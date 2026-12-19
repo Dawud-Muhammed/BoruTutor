@@ -2,25 +2,73 @@
 
 BoruTutor uses the [official Laravel 13 React starter kit](https://laravel.com/docs/13.x/starter-kits) with Inertia, TypeScript, Tailwind CSS, shadcn/ui, Fortify and PHPUnit.
 
+The first release covers Member identity, mobile verification, password recovery, profile and security settings in English and Amharic. The same account will support multiple marketplace activities. See the [system design and route map](docs/architecture.md), [product decisions and future acceptance checks](docs/decisions.md) and [local SMS guide](docs/sms.md).
+
 ## Start on the configured Omarchy machine
 
-Run these commands from the repository root.
+From the repository root, use the existing private environment files. Confirm that port 55432 is free or already belongs to the BoruTutor service. A successful readiness check alone cannot identify the project.
 
 ```sh
 systemctl --user start borututor-postgresql.service
 pg_isready -h 127.0.0.1 -p 55432 -U borututor -d borututor
+```
+
+If another project owns that port and the BoruTutor service is stopped, run the existing BoruTutor cluster on a free port in a dedicated terminal. Leave that process running. For this alternative, use `export DB_PORT=55433` in every application, queue and test shell. No environment file edits are necessary.
+
+```bash
+umask 077
+~/.local/share/borututor/postgresql/run /usr/bin/postgres -D /data -p 55433
+```
+
+For an existing checkout, back up your local database before upgrading. Verify the selected server, database and role before applying pending forward migrations. Preserve both application keys. Avoid a batch rollback after enrolment. See the [migration safeguards](docs/architecture.md).
+
+```bash
+composer install
+php artisan config:clear
+php artisan migrate:status
+php artisan migrate
+npm ci
+npm run build
+```
+
+Only the local SMS adapter is implemented. It requires developer opt-in for both the server and worker. Enter a fresh random password of at least 24 characters at the hidden prompt. Use fictional numbers only.
+
+```bash
+export SMS_CATCHER_ENABLED=true
+read -rsp 'Local inbox password ' SMS_CATCHER_PASSWORD
+echo
+export SMS_CATCHER_PASSWORD
 composer dev
 ```
 
-Open [localhost:8013](http://localhost:8013). The development command starts Laravel, Vite, the queue listener and the log viewer. Press Ctrl+C to stop them, then stop PostgreSQL when finished.
+Open [localhost:8013](http://localhost:8013). The development command starts Laravel, Vite, the queue listener and the log viewer. Use [SMS Catcher](http://localhost:8013/sms-catcher) in a separate private window with username `developer` and your inbox password. Register a fictional member, enter the sign-up code from the matching message, then open **Settings**. Existing email-only members can [enrol a mobile](http://localhost:8013/enrol-mobile) with their original credentials and any enabled second factor. Contact email is optional. Mobile login and password recovery use a verified Ethiopian mobile number. Members can also connect Google for sign-in.
+
+New passwords need at least eight characters, including an uppercase letter, a lowercase letter, a number and a special character. The checklist, strength estimate and confirmation update while you type. Switching between English and Amharic also updates visible form errors.
+
+In **Security**, confirm your password to set up an authenticator and store the backup codes privately. Passkeys require a browser and authenticator with user verification. Use the exact `APP_URL` origin, including the port. Restart the worker after configuration changes. Follow the [SMS guide](docs/sms.md) for delivery recovery, scheduled retries, cleanup and Mailpit.
+
+Press Ctrl+C to stop the development processes. Stop the database you started when finished. Use the first command for the user service or the second for the foreground alternative.
 
 ```sh
 systemctl --user stop borututor-postgresql.service
 ```
 
+```sh
+~/.local/share/borututor/postgresql/run /usr/bin/pg_ctl -D /data -m fast -w stop
+```
+
 The on-demand user service runs PostgreSQL 18 with PostGIS in an isolated Alpine filesystem using Bubblewrap. Its runtime, data and private socket live under `~/.local/share/borututor/postgresql/`. It listens only on `127.0.0.1:55432`. Starting BoruTutor does not require starting any other project's database.
 
 For DBeaver Community Edition, start the database and open the **BoruTutor** connection. Use the development password from the local `.env` when prompted.
+
+## Enable Google sign-in
+
+1. Follow the [Google OAuth setup guide](https://developers.google.com/identity/openid-connect/openid-connect#appsetup) to configure the consent screen and create a **Web application** client. For local development, choose **External** and keep the app in **Testing**. BoruTutor requests only `openid profile`, which qualifies for [Google’s exception to the test-user list](https://support.google.com/cloud/answer/15549945?hl=en).
+2. Register **`http://localhost:8013/auth/google/callback`** as an authorized redirect URI. For another environment, append `/auth/google/callback` to its exact `APP_URL`. Use HTTPS outside localhost.
+3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the server's private `.env`. Keep both out of browser configuration. Run `php artisan config:clear` and restart `composer dev`. Without credentials, the development button is disabled and the built site hides it.
+4. Existing members sign in as usual, open **Settings → Security → Connect Google** and confirm their identity. New members can select **Continue with Google**, choose a password and verify their mobile number. A matching email never links accounts. Linked members still complete any enabled two-factor challenge.
+
+The automated Google tests use simulated provider responses. They require no Google credentials.
 
 ## Install a fresh checkout
 
@@ -88,10 +136,9 @@ php artisan migrate
 php artisan migrate --env=testing
 npm ci
 npm run build
-composer dev
 ```
 
-To use the compiled assets without Vite, run `php artisan serve` after building. If an interrupted Vite session leaves a stale `public/hot` file, confirm Vite has stopped before removing that file.
+Start the local inbox and development processes as above. To use the compiled assets without Vite, run `php artisan serve` after building. If an interrupted Vite session leaves a stale `public/hot` file, confirm Vite has stopped before removing that file.
 
 ## Verify the environment
 
@@ -101,6 +148,9 @@ Run the checks with PostgreSQL running. Build first to generate the Wayfinder ty
 npm run build
 npm run types:check
 php artisan test
+composer ci:check
+composer audit
+npm audit
 ```
 
 `composer ci:check` also checks formatting, frontend lint, Pint and PHPStan.
@@ -111,3 +161,20 @@ php artisan test
 | PHPUnit     | `borututor_test`        | `.env.testing` |
 
 **Tests rebuild the test schema.** Keep valuable data out of `borututor_test`. PHPUnit pins the database and role. Before Laravel can refresh tables, the test harness checks the environment file, configuration and live PostgreSQL connection. It rejects cached configuration and database URL overrides. If the safety check fails, run `php artisan config:clear`, check `.env.testing` and remove conflicting shell overrides.
+
+## Browser regression
+
+Use the installed Playwright module and its compatible Chromium headless shell. This suite needs Bash, OpenSSL, PHP with PostgreSQL, Node, the local SMS package, available port 8014 and a fresh production frontend build. The PostgreSQL concurrency tests also need PHP `pcntl` and Unix sockets. No browser dependencies are installed by the suite.
+
+Stop Vite and any workers using the **test** database. Run the browser suite separately from PHPUnit. It starts by running the guarded extension test, which rebuilds `borututor_test`. It uses a temporary local application key, a private inbox and the database queue. The runner checks the server's unique session cookie and authenticated inbox before submitting forms.
+
+```bash
+npm run build
+PLAYWRIGHT_PATH=/absolute/path/to/node_modules/playwright bash tests/Browser/run.sh
+```
+
+Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. Screenshots of fictional flows are stored under the ignored `storage/app/phase1-screens/` directory. The suite checks layouts, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
+
+## Release limits
+
+Live SMS, device-specific passkeys and remote CI need separate verification. Keep SMS Catcher disabled outside a private loopback environment. Review Composer and npm audit results before deployment. Changes to dependencies require review. Broadcasting and marketplace, tutoring and payment workflows remain future work.

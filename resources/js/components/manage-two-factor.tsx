@@ -1,126 +1,80 @@
 import { Form } from '@inertiajs/react';
-import { ShieldCheck } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
 import Heading from '@/components/heading';
+import SubmitButton from '@/components/shared/submit-button';
 import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
 import { Button } from '@/components/ui/button';
-import { useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
-import { disable, enable } from '@/routes/two-factor';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { useLanguage } from '@/hooks/use-language';
+import { disable } from '@/routes/two-factor';
 
-export type Props = {
-    canManageTwoFactor?: boolean;
-    requiresConfirmation?: boolean;
-    twoFactorEnabled?: boolean;
-};
+type Props = { enabled: boolean; requiresConfirmation: boolean };
 
-export default function ManageTwoFactor(props: Props) {
-    const requiresConfirmation = props.requiresConfirmation ?? false;
-    const twoFactorEnabled = props.twoFactorEnabled ?? false;
-
-    const {
-        qrCodeSvg,
-        hasSetupData,
-        manualSetupKey,
-        clearSetupData,
-        clearTwoFactorAuthData,
-        fetchSetupData,
-        recoveryCodesList,
-        fetchRecoveryCodes,
-        errors,
-    } = useTwoFactorAuth();
-    const [showSetupModal, setShowSetupModal] = useState<boolean>(false);
-    const prevTwoFactorEnabled = useRef(twoFactorEnabled);
-
-    useEffect(() => {
-        if (prevTwoFactorEnabled.current && !twoFactorEnabled) {
-            clearTwoFactorAuthData();
-        }
-
-        prevTwoFactorEnabled.current = twoFactorEnabled;
-    }, [twoFactorEnabled, clearTwoFactorAuthData]);
-
-    if (!(props.canManageTwoFactor ?? false)) {
-        return null;
-    }
-
+export default function ManageTwoFactor({
+    enabled,
+    requiresConfirmation,
+}: Props) {
+    const { t } = useLanguage();
     return (
-        <div className="space-y-6">
-            <Heading
-                variant="small"
-                title="Two-factor authentication"
-                description="Manage your two-factor authentication settings"
-            />
-            {twoFactorEnabled ? (
-                <div className="flex flex-col items-start justify-start space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                        You will be prompted for a secure, random pin during
-                        login, which you can retrieve from the TOTP-supported
-                        application on your phone.
-                    </p>
-
-                    <div className="relative inline">
-                        <Form {...disable.form()}>
-                            {({ processing }) => (
-                                <Button
-                                    variant="destructive"
-                                    type="submit"
-                                    disabled={processing}
-                                >
-                                    Disable 2FA
+        <section className="section">
+            <Heading title={t('twoFactor')} description={t('twoFactorHint')} />
+            {enabled ? (
+                <>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span
+                            role="status"
+                            className="rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-link"
+                        >
+                            {t('enabled')}
+                        </span>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="outline">
+                                    {t('disable')}
                                 </Button>
-                            )}
-                        </Form>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogTitle>{t('disable')}</DialogTitle>
+                                <DialogDescription>
+                                    {t('disableHint')}
+                                </DialogDescription>
+                                <Form
+                                    action={disable()}
+                                    options={{ preserveScroll: true }}
+                                    disableWhileProcessing
+                                >
+                                    <DialogFooter>
+                                        <DialogClose asChild>
+                                            <Button
+                                                type="button"
+                                                variant="secondary"
+                                            >
+                                                {t('cancel')}
+                                            </Button>
+                                        </DialogClose>
+                                        <SubmitButton variant="destructive">
+                                            {t('disable')}
+                                        </SubmitButton>
+                                    </DialogFooter>
+                                </Form>
+                            </DialogContent>
+                        </Dialog>
                     </div>
-
-                    <TwoFactorRecoveryCodes
-                        recoveryCodesList={recoveryCodesList}
-                        fetchRecoveryCodes={fetchRecoveryCodes}
-                        errors={errors}
-                    />
-                </div>
+                    <TwoFactorRecoveryCodes />
+                </>
             ) : (
-                <div className="flex flex-col items-start justify-start space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                        When you enable two-factor authentication, you will be
-                        prompted for a secure pin during login. This pin can be
-                        retrieved from a TOTP-supported application on your
-                        phone.
-                    </p>
-
-                    <div>
-                        {hasSetupData ? (
-                            <Button onClick={() => setShowSetupModal(true)}>
-                                <ShieldCheck />
-                                Continue setup
-                            </Button>
-                        ) : (
-                            <Form
-                                {...enable.form()}
-                                onSuccess={() => setShowSetupModal(true)}
-                            >
-                                {({ processing }) => (
-                                    <Button type="submit" disabled={processing}>
-                                        Enable 2FA
-                                    </Button>
-                                )}
-                            </Form>
-                        )}
-                    </div>
-                </div>
+                <TwoFactorSetupModal
+                    requiresConfirmation={requiresConfirmation}
+                />
             )}
-
-            <TwoFactorSetupModal
-                isOpen={showSetupModal}
-                onClose={() => setShowSetupModal(false)}
-                requiresConfirmation={requiresConfirmation}
-                twoFactorEnabled={twoFactorEnabled}
-                qrCodeSvg={qrCodeSvg}
-                manualSetupKey={manualSetupKey}
-                clearSetupData={clearSetupData}
-                fetchSetupData={fetchSetupData}
-                errors={errors}
-            />
-        </div>
+        </section>
     );
 }

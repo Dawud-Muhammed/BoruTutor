@@ -1,32 +1,41 @@
 import { Head } from '@inertiajs/react';
-import AppearanceTabs from '@/components/appearance-tabs';
+import { Monitor, Moon, Sun } from 'lucide-react';
 import Heading from '@/components/heading';
-import { edit as editAppearance } from '@/routes/appearance';
+import { Button } from '@/components/ui/button';
+import { useAppearance } from '@/hooks/use-appearance';
+import { useLanguage } from '@/hooks/use-language';
+
+const themes = { light: Sun, dark: Moon, system: Monitor };
 
 export default function Appearance() {
+    const { t } = useLanguage();
+    const { appearance, updateAppearance } = useAppearance();
     return (
-        <>
-            <Head title="Appearance settings" />
-
-            <h1 className="sr-only">Appearance settings</h1>
-
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Appearance settings"
-                    description="Update the appearance settings for your account"
-                />
-                <AppearanceTabs />
+        <section className="section">
+            <Head title={t('appearance')} />
+            <Heading title={t('appearance')} description={t('themeHint')} />
+            <div
+                role="group"
+                aria-label={t('appearance')}
+                className="flex flex-wrap gap-2"
+            >
+                {(['light', 'dark', 'system'] as const).map((theme) => {
+                    const Icon = themes[theme];
+                    return (
+                        <Button
+                            key={theme}
+                            variant={
+                                appearance === theme ? 'default' : 'outline'
+                            }
+                            aria-pressed={appearance === theme}
+                            onClick={() => updateAppearance(theme)}
+                        >
+                            <Icon />
+                            {t(theme)}
+                        </Button>
+                    );
+                })}
             </div>
-        </>
+        </section>
     );
 }
-
-Appearance.layout = {
-    breadcrumbs: [
-        {
-            title: 'Appearance settings',
-            href: editAppearance(),
-        },
-    ],
-};

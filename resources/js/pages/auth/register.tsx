@@ -1,120 +1,93 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
+import AuthHeading from '@/components/auth/auth-heading';
+import CodeRequest from '@/components/auth/code-request';
+import GoogleSignIn from '@/components/auth/google-sign-in';
 import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
+import {
+    FormField,
+    MobileField,
+    PasswordFields,
+} from '@/components/shared/form-field';
+import SubmitButton from '@/components/shared/submit-button';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
+import { useLanguage } from '@/hooks/use-language';
 import { login } from '@/routes';
+import { cancel } from '@/routes/google';
 import { store } from '@/routes/register';
 
 type Props = {
     passwordRules: string;
+    googleEnabled: boolean;
+    googleRegistration: { name: string; ticket: string } | null;
 };
 
-export default function Register({ passwordRules }: Props) {
+export default function Register({
+    passwordRules,
+    googleEnabled,
+    googleRegistration,
+}: Props) {
+    const { t } = useLanguage();
+    const { errors } = usePage().props;
     return (
         <>
-            <Head title="Register" />
-            <Form
-                {...store.form()}
-                resetOnSuccess={['password', 'password_confirmation']}
-                disableWhileProcessing
-                className="flex flex-col gap-6"
-            >
-                {({ processing, errors }) => (
-                    <>
-                        <div className="grid gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
-                                <Input
-                                    id="name"
-                                    type="text"
-                                    required
-                                    autoFocus
-                                    tabIndex={1}
-                                    autoComplete="name"
-                                    name="name"
-                                    placeholder="Full name"
-                                />
-                                <InputError
-                                    message={errors.name}
-                                    className="mt-2"
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="email"
-                                    name="email"
-                                    placeholder="email@example.com"
-                                />
-                                <InputError message={errors.email} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">Password</Label>
-                                <PasswordInput
-                                    id="password"
-                                    required
-                                    tabIndex={3}
-                                    autoComplete="new-password"
-                                    name="password"
-                                    placeholder="Password"
-                                    passwordrules={passwordRules}
-                                />
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Confirm password
-                                </Label>
-                                <PasswordInput
-                                    id="password_confirmation"
-                                    required
-                                    tabIndex={4}
-                                    autoComplete="new-password"
-                                    name="password_confirmation"
-                                    placeholder="Confirm password"
-                                    passwordrules={passwordRules}
-                                />
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
-
-                            <Button
-                                type="submit"
-                                className="mt-2 w-full"
-                                tabIndex={5}
-                                data-test="register-user-button"
-                            >
-                                {processing && <Spinner />}
-                                Create account
-                            </Button>
-                        </div>
-
-                        <div className="text-center text-sm text-muted-foreground">
-                            Already have an account?{' '}
-                            <TextLink href={login()} tabIndex={6}>
-                                Log in
-                            </TextLink>
-                        </div>
-                    </>
+            <AuthHeading
+                title={t('join')}
+                description={t(
+                    googleRegistration ? 'googlePending' : 'joinHint',
                 )}
-            </Form>
+            />
+            <InputError
+                className="mb-5"
+                message={errors.google ?? errors.google_ticket}
+            />
+            {googleRegistration ? (
+                <div className="mb-5 rounded-lg bg-muted p-4 text-sm">
+                    <p>{t('googleExisting')}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4">
+                        <TextLink href={login()} className="py-2">
+                            {t('signIn')}
+                        </TextLink>
+                        <Form action={cancel()} disableWhileProcessing>
+                            <SubmitButton variant="link" className="px-0">
+                                {t('googleCancel')}
+                            </SubmitButton>
+                        </Form>
+                    </div>
+                </div>
+            ) : (
+                <GoogleSignIn mode="register" enabled={googleEnabled} />
+            )}
+            <CodeRequest key={googleRegistration?.ticket} action={store()}>
+                {googleRegistration && (
+                    <input
+                        type="hidden"
+                        name="google_ticket"
+                        value={googleRegistration.ticket}
+                    />
+                )}
+                <FormField
+                    name="name"
+                    defaultValue={googleRegistration?.name}
+                    autoComplete="name"
+                    maxLength={255}
+                    label={t('name')}
+                />
+                <MobileField />
+                <PasswordFields register passwordRules={passwordRules} />
+                <SubmitButton
+                    size="lg"
+                    className="text-base"
+                    data-test="register-user-button"
+                >
+                    {t('create')}
+                </SubmitButton>
+            </CodeRequest>
+            {!googleRegistration && (
+                <p className="mt-6 text-center text-sm text-muted-foreground">
+                    {t('existing')}{' '}
+                    <TextLink href={login()}>{t('signIn')}</TextLink>
+                </p>
+            )}
         </>
     );
 }
-
-Register.layout = {
-    title: 'Create an account',
-    description: 'Enter your details below to create your account',
-};

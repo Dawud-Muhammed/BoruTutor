@@ -1,17 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Settings;
 
-use App\Http\Controllers\Controller;
+use App\Actions\Auth\ChangePassword;
+use App\Actions\Auth\RevokeOtherSessions;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
+use App\Services\Auth\GoogleOAuth;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 use Laravel\Fortify\Features;
 
-class SecurityController extends Controller
+final class SecurityController
 {
     /**
      * Show the user's security settings page.
@@ -19,6 +24,8 @@ class SecurityController extends Controller
     public function edit(TwoFactorAuthenticationRequest $request): Response
     {
         $props = [
+            'googleEnabled' => GoogleOAuth::enabled(),
+            'googleLinked' => $request->user()->google_id_hash !== null,
             'canManageTwoFactor' => Features::canManageTwoFactorAuthentication(),
             'canManagePasskeys' => Features::canManagePasskeys(),
             'passkeys' => Features::canManagePasskeys()
@@ -50,17 +57,24 @@ class SecurityController extends Controller
         return Inertia::render('settings/security', $props);
     }
 
-    /**
-     * Update the user's password.
-     */
-    public function update(PasswordUpdateRequest $request): RedirectResponse
+    public function update(PasswordUpdateRequest $request, ChangePassword $change): RedirectResponse
     {
-        $request->user()->update([
-            'password' => $request->password,
-        ]);
+        $user = $change->execute($request->user(), $request->validated('password'), $request->session()->getId());
+        $request->session()->put('member_version', $user->session_version);
+        $request->session()->regenerate(true);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('auth.password_updated')]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Password updated.')]);
+        return to_route('security.edit');
+    }
 
-        return back();
+    public function revoke(Request $request, RevokeOtherSessions $revoke): RedirectResponse
+    {
+        $user = $request->user();
+        $revoke->execute($user, $request->session()->getId());
+        $request->session()->put('member_version', $user->session_version);
+        $request->session()->regenerate(true);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('auth.revoked')]);
+
+        return to_route('security.edit');
     }
 }

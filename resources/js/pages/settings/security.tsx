@@ -1,148 +1,114 @@
-import { Form, Head } from '@inertiajs/react';
-import { useRef } from 'react';
-import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
+import { Form, Head, usePage } from '@inertiajs/react';
+import GoogleSignIn from '@/components/auth/google-sign-in';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { edit } from '@/routes/security';
-import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys';
 import ManagePasskeys from '@/components/manage-passkeys';
-import type { Props as ManageTwoFactorProps } from '@/components/manage-two-factor';
 import ManageTwoFactor from '@/components/manage-two-factor';
+import { FormField, PasswordFields } from '@/components/shared/form-field';
+import SubmitButton from '@/components/shared/submit-button';
+import { useLanguage } from '@/hooks/use-language';
+import { disconnect } from '@/routes/google';
+import { destroy } from '@/routes/sessions';
+import { update } from '@/routes/user-password';
+import type { Passkey } from '@/types';
 
-// oxfmt-ignore
 type Props = {
     passwordRules: string;
-} & ManagePasskeysProps &
-    ManageTwoFactorProps;
+    googleEnabled: boolean;
+    googleLinked: boolean;
+    canManageTwoFactor: boolean;
+    requiresConfirmation?: boolean;
+    twoFactorEnabled?: boolean;
+    canManagePasskeys: boolean;
+    passkeys: Passkey[];
+};
 
 export default function Security(props: Props) {
-    const passwordInput = useRef<HTMLInputElement>(null);
-    const currentPasswordInput = useRef<HTMLInputElement>(null);
-
+    const { t } = useLanguage();
+    const { errors } = usePage().props;
     return (
         <>
-            <Head title="Security settings" />
-
-            <h1 className="sr-only">Security settings</h1>
-
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Update password"
-                    description="Ensure your account is using a long, random password to stay secure"
-                />
-
+            <Head title={t('security')} />
+            <InputError message={errors.google} />
+            <section className="section">
+                <Heading title={t('updatePassword')} />
                 <Form
-                    {...SecurityController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    resetOnError={[
-                        'password',
-                        'password_confirmation',
-                        'current_password',
-                    ]}
+                    action={update()}
+                    disableWhileProcessing
                     resetOnSuccess
-                    onError={(errors) => {
-                        if (errors.password) {
-                            passwordInput.current?.focus();
-                        }
-
-                        if (errors.current_password) {
-                            currentPasswordInput.current?.focus();
-                        }
-                    }}
-                    className="space-y-6"
+                    options={{ preserveScroll: true }}
+                    className="form-stack"
+                    noValidate
                 >
-                    {({ errors, processing }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="current_password">
-                                    Current password
-                                </Label>
-
-                                <PasswordInput
-                                    id="current_password"
-                                    ref={currentPasswordInput}
-                                    name="current_password"
-                                    className="mt-1 block w-full"
-                                    autoComplete="current-password"
-                                    placeholder="Current password"
-                                />
-
-                                <InputError message={errors.current_password} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">New password</Label>
-
-                                <PasswordInput
-                                    id="password"
-                                    ref={passwordInput}
-                                    name="password"
-                                    className="mt-1 block w-full"
-                                    autoComplete="new-password"
-                                    placeholder="New password"
-                                    passwordrules={props.passwordRules}
-                                />
-
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Confirm password
-                                </Label>
-
-                                <PasswordInput
-                                    id="password_confirmation"
-                                    name="password_confirmation"
-                                    className="mt-1 block w-full"
-                                    autoComplete="new-password"
-                                    placeholder="Confirm password"
-                                    passwordrules={props.passwordRules}
-                                />
-
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
-
-                            <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
-                                    data-test="update-password-button"
-                                >
-                                    Save
-                                </Button>
-                            </div>
-                        </>
-                    )}
+                    <FormField
+                        type="password"
+                        name="current_password"
+                        label={t('currentPassword')}
+                        autoComplete="current-password"
+                    />
+                    <PasswordFields passwordRules={props.passwordRules} />
+                    <SubmitButton
+                        className="justify-self-start"
+                        data-test="update-password-button"
+                    >
+                        {t('updatePassword')}
+                    </SubmitButton>
                 </Form>
-            </div>
-
-            <ManageTwoFactor
-                canManageTwoFactor={props.canManageTwoFactor}
-                requiresConfirmation={props.requiresConfirmation}
-                twoFactorEnabled={props.twoFactorEnabled}
-            />
-
-            <ManagePasskeys
-                canManagePasskeys={props.canManagePasskeys}
-                passkeys={props.passkeys}
-            />
+            </section>
+            {(props.googleEnabled ||
+                props.googleLinked ||
+                import.meta.env.DEV) && (
+                <section className="section">
+                    <Heading
+                        title={t('googleTitle')}
+                        description={t(
+                            props.googleLinked
+                                ? 'googleConnected'
+                                : 'googleHint',
+                        )}
+                    />
+                    {props.googleLinked ? (
+                        <Form
+                            action={disconnect()}
+                            disableWhileProcessing
+                            options={{ preserveScroll: true }}
+                        >
+                            <SubmitButton variant="outline">
+                                {t('googleDisconnect')}
+                            </SubmitButton>
+                        </Form>
+                    ) : (
+                        <div className="max-w-sm">
+                            <GoogleSignIn
+                                mode="connect"
+                                enabled={props.googleEnabled}
+                            />
+                        </div>
+                    )}
+                </section>
+            )}
+            {props.canManageTwoFactor && (
+                <ManageTwoFactor
+                    enabled={!!props.twoFactorEnabled}
+                    requiresConfirmation={!!props.requiresConfirmation}
+                />
+            )}
+            {props.canManagePasskeys && (
+                <ManagePasskeys passkeys={props.passkeys} />
+            )}
+            <section className="section">
+                <Heading
+                    title={t('sessions')}
+                    description={t('sessionsHint')}
+                />
+                <Form
+                    action={destroy()}
+                    disableWhileProcessing
+                    options={{ preserveScroll: true }}
+                >
+                    <SubmitButton variant="outline">{t('revoke')}</SubmitButton>
+                </Form>
+            </section>
         </>
     );
 }
-
-Security.layout = {
-    breadcrumbs: [
-        {
-            title: 'Security settings',
-            href: edit(),
-        },
-    ],
-};

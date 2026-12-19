@@ -1,36 +1,41 @@
-import { Head } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
-import { dashboard } from '@/routes';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { ArrowRight } from 'lucide-react';
+import { useSettingsLinks } from '@/hooks/use-settings-links';
+import { useLanguage } from '@/hooks/use-language';
 
 export default function Dashboard() {
+    const { t } = useLanguage();
+    const { auth } = usePage().props;
+    const links = useSettingsLinks();
     return (
-        <>
-            <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                </div>
+        <div className="page-width py-10 sm:py-16">
+            <Head title={t('account')} />
+            <p className="mb-2 text-sm font-semibold text-link">
+                {t('account')}
+            </p>
+            <h1 className="page-title">{auth.user?.name}</h1>
+            <div className="mt-7 grid gap-5 md:grid-cols-3">
+                {links.map(({ title, href, icon: Icon, hint }) => (
+                    <Link
+                        key={href.url}
+                        className="group section transition-colors hover:border-link"
+                        href={href}
+                    >
+                        <div className="flex items-center justify-between">
+                            <span className="rounded-lg bg-secondary p-3 text-link">
+                                <Icon />
+                            </span>
+                            <ArrowRight className="size-5 text-muted-foreground group-hover:text-link" />
+                        </div>
+                        <div>
+                            <h2 className="text-xl font-semibold">{title}</h2>
+                            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                                {hint}
+                            </p>
+                        </div>
+                    </Link>
+                ))}
             </div>
-        </>
+        </div>
     );
 }
-
-Dashboard.layout = {
-    breadcrumbs: [
-        {
-            title: 'Dashboard',
-            href: dashboard(),
-        },
-    ],
-};

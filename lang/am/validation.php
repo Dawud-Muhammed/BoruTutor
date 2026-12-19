@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'required' => 'እባክዎ :attribute ያስገቡ።',
+    'present' => 'እባክዎ :attribute ያስገቡ።',
+    'current_password' => 'የአሁኑ የይለፍ ቃል ትክክል አይደለም።',
+    'confirmed' => 'የይለፍ ቃሎቹ አይዛመዱም።',
+    'digits' => 'ኮዱ :digits አሃዞች ሊኖሩት ይገባል።',
+    'string' => 'ለ:attribute ትክክለኛ ጽሑፍ ያስገቡ።',
+    'array' => 'የ:attribute መረጃ ቅርጸት ትክክል አይደለም።',
+    'boolean' => 'ለ:attribute ትክክለኛ አማራጭ ይምረጡ።',
+    'in' => 'ትክክለኛ አማራጭ ይምረጡ።',
+    'email' => 'ትክክለኛ ኢሜይል ያስገቡ።',
+    'uuid' => 'ገጹን አድሰው እንደገና ይሞክሩ።',
+    'unique' => 'ይህን ኢሜይል መጠቀም አይቻልም።',
+    'regex' => 'እባክዎ ትክክለኛ ስም ያስገቡ።',
+    'prohibits' => 'አንድ ዓይነት ኮድ ብቻ ያስገቡ።',
+    'max' => ['string' => ':attribute ከ:max ቁምፊዎች መብለጥ የለበትም።'],
+    'min' => ['string' => ':attribute ቢያንስ :min ቁምፊዎች ሊኖሩት ይገባል።'],
+    'password' => [
+        'mixed' => 'አቢይ እና ንዑስ ፊደላትን ይጠቀሙ።',
+        'letters' => 'ቢያንስ አንድ ፊደል ያክሉ።',
+        'numbers' => 'ቢያንስ አንድ ቁጥር ያክሉ።',
+        'symbols' => 'ቢያንስ አንድ ምልክት ያክሉ።',
+        'uncompromised' => 'ሌላ የይለፍ ቃል ይምረጡ።',
+    ],
+    'attributes' => [
+        'mobile' => 'የሞባይል ቁጥር',
+        'password' => 'የይለፍ ቃል',
+        'password_confirmation' => 'የይለፍ ቃል ማረጋገጫ',
+        'current_password' => 'የአሁኑ የይለፍ ቃል',
+        'name' => 'ስም',
+        'email' => 'ኢሜይል',
+        'code' => 'ኮድ',
+        'recovery_code' => 'የመጠባበቂያ ኮድ',
+        'operation_id' => 'የጥያቄ መለያ',
+        'google_ticket' => 'የGoogle ማረጋገጫ',
+        'remember' => 'መለያዬን አስታውስ',
+        'credential' => 'የመግቢያ ቁልፍ',
+        'credential.id' => 'የመግቢያ ቁልፍ መለያ',
+        'credential.rawId' => 'የመግቢያ ቁልፍ መለያ',
+        'credential.type' => 'የመግቢያ ቁልፍ ዓይነት',
+        'credential.response' => 'የመግቢያ ቁልፍ ማረጋገጫ',
+    ],
+];

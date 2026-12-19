@@ -1,11 +1,36 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Http\Controllers\Auth\EnrollmentController;
+use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Auth\RecoveryController;
+use App\Http\Controllers\Auth\VerificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+Route::inertia('dashboard', 'dashboard')->middleware('auth')->name('dashboard');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+Route::get('auth/google/callback', [GoogleController::class, 'callback'])->middleware('throttle:20,1')->block(20, 10)->name('google.callback');
+
+Route::middleware('guest')->group(function (): void {
+    Route::post('auth/google', [GoogleController::class, 'start'])->middleware('throttle:10,1')->name('google.start');
+    Route::post('auth/google/cancel', [GoogleController::class, 'cancel'])->name('google.cancel');
+
+    Route::get('register', [EnrollmentController::class, 'create'])->name('register');
+    Route::post('register', [EnrollmentController::class, 'store'])->middleware('throttle:mobile')->name('register.store');
+    Route::inertia('enrol-mobile', 'auth/legacy')->name('legacy.create');
+    Route::post('enrol-mobile', [EnrollmentController::class, 'legacy'])->middleware(['throttle:legacy', 'throttle:mobile'])->name('legacy.store');
+
+    Route::inertia('forgot-password', 'auth/forgot-password')->name('password.request');
+    Route::post('forgot-password', [RecoveryController::class, 'store'])->middleware('throttle:mobile')->name('password.recover');
+    Route::get('reset-password', [RecoveryController::class, 'edit'])->name('password.reset');
+    Route::post('reset-password', [RecoveryController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
 });
+
+Route::get('verify-mobile', [VerificationController::class, 'show'])->name('verification.notice');
+Route::post('verify-mobile', [VerificationController::class, 'verify'])->middleware('throttle:verification')->name('verification.verify');
+Route::post('verify-mobile/resend', [VerificationController::class, 'resend'])->middleware('throttle:verification')->name('verification.send');
+Route::post('cancel-verification', [VerificationController::class, 'cancel'])->name('flow.cancel');
 
 require __DIR__.'/settings.php';

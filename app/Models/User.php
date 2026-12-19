@@ -1,15 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use App\Support\MobileNumber;
+use Carbon\CarbonInterface as Carbon;
 use Database\Factories\UserFactory;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -17,7 +20,12 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 /**
  * @property int $id
  * @property string $name
- * @property string $email
+ * @property string|null $email
+ * @property string|null $google_id_hash
+ * @property string|null $mobile
+ * @property Carbon|null $mobile_verified_at
+ * @property Carbon|null $suspended_at
+ * @property int $session_version
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -28,8 +36,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+#[Hidden(['google_id_hash', 'mobile', 'session_version', 'suspended_at', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
@@ -43,8 +51,35 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'mobile_verified_at' => 'datetime',
+            'suspended_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    public function hasVerifiedMobile(): bool
+    {
+        return $this->mobile !== null && $this->mobile_verified_at !== null;
+    }
+
+    public function isEligible(): bool
+    {
+        return $this->hasVerifiedMobile() && $this->suspended_at === null;
+    }
+
+    public function lockForAccountChange(): self
+    {
+        $current = self::whereKey($this->id)->lockForUpdate()->firstOrFail();
+        if ($current->session_version !== $this->session_version || ! $this->can('manage', $current) || ! $current->isEligible()) {
+            throw new AuthorizationException;
+        }
+
+        return $current;
+    }
+
+    public function getPasskeyUsername(): string
+    {
+        return $this->mobile ? MobileNumber::mask($this->mobile) : (string) $this->getKey();
     }
 }

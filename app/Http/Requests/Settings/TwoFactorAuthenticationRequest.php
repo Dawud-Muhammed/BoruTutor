@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests\Settings;
 
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -9,6 +11,11 @@ use Laravel\Fortify\InteractsWithTwoFactorState;
 class TwoFactorAuthenticationRequest extends FormRequest
 {
     use InteractsWithTwoFactorState;
+
+    public function authorize(): bool
+    {
+        return $this->user()?->can('manage', $this->user()) === true;
+    }
 
     /**
      * Get the validation rules that apply to the request.

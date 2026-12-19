@@ -1,0 +1,13 @@
+{
+    "The provided two factor authentication code was invalid.": "የማረጋገጫ ኮዱ ትክክል አይደለም።",
+    "The provided two factor recovery code was invalid.": "የመጠባበቂያ ኮዱ ትክክል አይደለም።",
+    "The provided password was incorrect.": "የይለፍ ቃሉ ትክክል አይደለም።",
+    "Unable to sign in with this account.": "በዚህ መለያ መግባት አልተቻለም።",
+    "Unable to verify passkey. Please try again.": "የመግቢያ ቁልፉን ማረጋገጥ አልተቻለም። እንደገና ይሞክሩ።",
+    "Passkey not recognized. It may have been removed from your account.": "የመግቢያ ቁልፉ አልታወቀም። ከመለያዎ ተወግዶ ሊሆን ይችላል።",
+    "Unable to register passkey. Please try again.": "የመግቢያ ቁልፉን መመዝገብ አልተቻለም። እንደገና ይሞክሩ።",
+    "Unable to register this passkey.": "ይህን የመግቢያ ቁልፍ መመዝገብ አልተቻለም።",
+    "Invalid credential format.": "የማረጋገጫ መረጃው ቅርጸት ትክክል አይደለም።",
+    "Passkey verification session expired. Please try again.": "የመግቢያ ቁልፍ ማረጋገጫ ጊዜው አልፏል። እንደገና ይሞክሩ።",
+    "Passkey registration session expired. Please try again.": "የመግቢያ ቁልፍ ምዝገባ ጊዜው አልፏል። እንደገና ይሞክሩ።"
+}

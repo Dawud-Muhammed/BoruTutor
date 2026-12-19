@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+final class MobileMigrationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_safe_rollback_and_upgrade_preserve_legacy_credentials_and_relationships(): void
+    {
+        $files = glob(database_path('migrations/2026_12_16_*'));
+        $this->assertCount(5, $files);
+        $files[] = database_path('migrations/2026_12_19_000001_add_google_identity_to_users.php');
+        foreach (array_reverse($files) as $file) {
+            (require $file)->down();
+        }
+        $this->assertFalse(Schema::hasColumn('users', 'mobile'));
+        $record = User::factory()->withTwoFactor()->make()->getAttributes();
+        unset($record['mobile'],$record['mobile_verified_at'],$record['session_version']);
+        $id = DB::table('users')->insertGetId($record);
+        $credential = Str::random();
+        DB::table('passkeys')->insert(['user_id' => $id, 'name' => 'Demo', 'credential_id' => $credential, 'credential' => '{}']);
+        foreach ($files as $file) {
+            (require $file)->up();
+        }
+        $user = User::findOrFail($id);
+        foreach (['email', 'name', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'] as $field) {
+            $this->assertTrue($record[$field] === $user->getRawOriginal($field), $field);
+        }
+        $this->assertNull($user->google_id_hash);
+        $this->assertNull($user->mobile);
+        $this->assertNull($user->mobile_verified_at);
+        $this->assertTrue($user->hasEnabledTwoFactorAuthentication());
+        $this->assertTrue($user->passkeys()->sole()->credential_id === $credential);
+        $this->assertFalse($user->isEligible());
+        $this->seed();
+        $this->assertDatabaseCount('users', 1);
+        User::factory()->create(['email' => null]);
+        $this->expectException(\LogicException::class);
+        (require $files[0])->down();
+    }
+}

@@ -1,77 +1,40 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { useCurrentUrl } from '@/hooks/use-current-url';
-import { cn, toUrl } from '@/lib/utils';
-import { edit as editAppearance } from '@/routes/appearance';
-import { edit } from '@/routes/profile';
-import { edit as editSecurity } from '@/routes/security';
-import type { NavItem } from '@/types';
-
-const sidebarNavItems: NavItem[] = [
-    {
-        title: 'Profile',
-        href: edit(),
-        icon: null,
-    },
-    {
-        title: 'Security',
-        href: editSecurity(),
-        icon: null,
-    },
-    {
-        title: 'Appearance',
-        href: editAppearance(),
-        icon: null,
-    },
-];
+import { useSettingsLinks } from '@/hooks/use-settings-links';
+import { useLanguage } from '@/hooks/use-language';
+import { cn } from '@/lib/utils';
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
-    const { isCurrentOrParentUrl } = useCurrentUrl();
-
+    const { t } = useLanguage();
+    const currentPath = usePage().url.split(/[?#]/)[0];
+    const links = useSettingsLinks();
     return (
-        <div className="px-4 py-6">
-            <Heading
-                title="Settings"
-                description="Manage your profile and account settings"
-            />
-
-            <div className="flex flex-col lg:flex-row lg:space-x-12">
-                <aside className="w-full max-w-xl lg:w-48">
-                    <nav
-                        className="flex flex-col space-y-1 space-x-0"
-                        aria-label="Settings"
-                    >
-                        {sidebarNavItems.map((item, index) => (
-                            <Button
-                                key={`${toUrl(item.href)}-${index}`}
-                                size="sm"
-                                variant="ghost"
-                                asChild
-                                className={cn('w-full justify-start', {
-                                    'bg-muted': isCurrentOrParentUrl(item.href),
-                                })}
-                            >
-                                <Link href={item.href}>
-                                    {item.icon && (
-                                        <item.icon className="h-4 w-4" />
-                                    )}
-                                    {item.title}
-                                </Link>
-                            </Button>
-                        ))}
-                    </nav>
-                </aside>
-
-                <Separator className="my-6 lg:hidden" />
-
-                <div className="flex-1 md:max-w-2xl">
-                    <section className="max-w-xl space-y-12">
-                        {children}
-                    </section>
-                </div>
+        <div className="page-width max-w-6xl py-8 sm:py-12">
+            <h1 className="page-title mb-6">{t('settings')}</h1>
+            <div className="grid items-start gap-5 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-9">
+                <nav
+                    aria-label={t('settings')}
+                    className="flex min-w-0 flex-wrap gap-1 md:flex-col"
+                >
+                    {links.map(({ title, href }) => (
+                        <Link
+                            key={href.url}
+                            href={href}
+                            aria-current={
+                                currentPath === href.url ? 'page' : undefined
+                            }
+                            className={cn(
+                                'rounded-md px-3 py-3 text-sm font-semibold md:px-4 md:text-base',
+                                currentPath === href.url
+                                    ? 'bg-secondary text-secondary-foreground'
+                                    : 'text-muted-foreground hover:bg-card',
+                            )}
+                        >
+                            {title}
+                        </Link>
+                    ))}
+                </nav>
+                <div className="grid min-w-0 grid-cols-1 gap-6">{children}</div>
             </div>
         </div>
     );

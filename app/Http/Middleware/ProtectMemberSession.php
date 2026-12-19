@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Middleware;
+
+use App\Models\User;
+use App\Support\VerificationFlow;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
+
+final class ProtectMemberSession
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $request->attributes->set('request_id', Str::uuid()->toString());
+        app()->setLocale($request->cookie('locale') === 'am' ? 'am' : 'en');
+        if ($request->routeIs('google.callback')) {
+            // Laravel remembers the previous GET URL even for an early session rejection.
+            $request->server->set('QUERY_STRING', '');
+        }
+        $session = $request->session();
+        $user = $request->user();
+        if ($user && (! $user->isEligible() || $session->get('member_version', 0) !== $user->session_version)) {
+            Auth::guard('web')->logoutCurrentDevice();
+            $session->invalidate();
+            $session->regenerateToken();
+
+            return $request->expectsJson() ? response()->json(['message' => __('auth.failed')], 403) : to_route('login');
+        }
+
+        if ($session->has('url.intended')) {
+            $target = $session->pull('url.intended');
+            foreach (['dashboard', 'profile.edit', 'security.edit', 'appearance.edit'] as $route) {
+                if ($target === route($route) || $target === route($route, absolute: false)) {
+                    $session->put('url.intended', route($route, absolute: false));
+                    break;
+                }
+            }
+        }
+
+        // Persist the browser binding before the first submission can lose its response.
+        if ($request->routeIs('register', 'legacy.create', 'password.request', 'profile.edit')) {
+            app(VerificationFlow::class)->secret();
+        }
+
+        if (! $request->isMethodSafe()) {
+            abort_if((int) $request->header('Content-Length') > 65536, 413);
+            if ($request->hasAny(['id', 'user_id', 'google_id', 'google_id_hash', 'role', 'roles', 'staff', 'is_admin', 'category', 'account_type', 'permissions', 'mobile_verified_at', 'verified', 'suspended_at', 'session_version', 'email_verified_at', 'two_factor_secret'])) {
+                throw ValidationException::withMessages(['mobile' => __('auth.invalid_request')]);
+            }
+        }
+
+        $response = $request->routeIs('two-factor.login.store')
+            ? $this->completeSecondFactor($request, $next)
+            : $next($request);
+        $response->headers->set('Cache-Control', 'private, no-store');
+        if ($request->routeIs('google.callback')) {
+            $response->headers->set('Referrer-Policy', 'no-referrer');
+        }
+        $response->headers->set('X-Request-ID', $request->attributes->get('request_id'));
+
+        return $response;
+    }
+
+    private function completeSecondFactor(Request $request, Closure $next): Response
+    {
+        // Hold the lock through Fortify's recovery-code replacement.
+        return DB::transaction(static function () use ($request, $next): Response {
+            $session = $request->session();
+            $user = User::whereKey($session->get('login.id'))->lockForUpdate()->first();
+            if (! $user || ! $user->isEligible() || ! $user->hasEnabledTwoFactorAuthentication()
+                || $user->session_version !== $session->get('login.version') || $session->get('login.expires', 0) <= now()->timestamp) {
+                $session->forget('login');
+
+                return to_route('login')->withErrors(['mobile' => __('auth.failed')]);
+            }
+
+            return $next($request);
+        });
+    }
+}

@@ -1,117 +1,99 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
+import AuthHeading from '@/components/auth/auth-heading';
+import GoogleSignIn from '@/components/auth/google-sign-in';
 import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
+import PasskeyVerify from '@/components/passkey-verify';
+import { FormField, MobileField } from '@/components/shared/form-field';
+import SubmitButton from '@/components/shared/submit-button';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
+import { useLanguage } from '@/hooks/use-language';
 import { register } from '@/routes';
+import { create } from '@/routes/legacy';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import PasskeyVerify from '@/components/passkey-verify';
 
 type Props = {
-    status?: string;
+    status?: string | null;
     canResetPassword: boolean;
+    googleEnabled: boolean;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({
+    status,
+    canResetPassword,
+    googleEnabled,
+}: Props) {
+    const { t } = useLanguage();
+    const { errors } = usePage().props;
     return (
         <>
-            <Head title="Log in" />
-
-            <PasskeyVerify />
-
-            <Form
-                {...store.form()}
-                resetOnSuccess={['password']}
-                className="flex flex-col gap-6"
-            >
-                {({ processing, errors }) => (
-                    <>
-                        <div className="grid gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    required
-                                    autoFocus
-                                    tabIndex={1}
-                                    autoComplete="email"
-                                    placeholder="email@example.com"
-                                />
-                                <InputError message={errors.email} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <div className="flex items-center">
-                                    <Label htmlFor="password">Password</Label>
-                                    {canResetPassword && (
-                                        <TextLink
-                                            href={request()}
-                                            className="ml-auto text-sm"
-                                            tabIndex={5}
-                                        >
-                                            Forgot your password?
-                                        </TextLink>
-                                    )}
-                                </div>
-                                <PasswordInput
-                                    id="password"
-                                    name="password"
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="current-password"
-                                    placeholder="Password"
-                                />
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="flex items-center space-x-3">
-                                <Checkbox
-                                    id="remember"
-                                    name="remember"
-                                    tabIndex={3}
-                                />
-                                <Label htmlFor="remember">Remember me</Label>
-                            </div>
-
-                            <Button
-                                type="submit"
-                                className="mt-4 w-full"
-                                tabIndex={4}
-                                disabled={processing}
-                                data-test="login-button"
-                            >
-                                {processing && <Spinner />}
-                                Log in
-                            </Button>
-                        </div>
-
-                        <div className="text-center text-sm text-muted-foreground">
-                            Don't have an account?{' '}
-                            <TextLink href={register()} tabIndex={5}>
-                                Sign up
-                            </TextLink>
-                        </div>
-                    </>
-                )}
-            </Form>
-
+            <AuthHeading title={t('welcome')} description={t('loginHint')} />
+            <InputError className="mb-5" message={errors.google} />
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <p
+                    role="status"
+                    className="mb-5 rounded-lg bg-secondary p-4 text-sm font-semibold text-secondary-foreground"
+                >
                     {status}
-                </div>
+                </p>
             )}
+            <Form
+                action={store()}
+                disableWhileProcessing
+                resetOnError={['password']}
+                className="form-stack"
+                noValidate
+            >
+                <MobileField login />
+                <FormField
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    label={t('password')}
+                />
+                <div className="-my-1 flex flex-wrap items-center justify-between gap-x-4 text-sm">
+                    <Label
+                        className="flex min-h-9 cursor-pointer items-center gap-2 font-medium"
+                        htmlFor="remember"
+                    >
+                        <Checkbox
+                            name="remember"
+                            id="remember"
+                            value="1"
+                            className="size-5"
+                        />
+                        {t('remember')}
+                    </Label>
+                    {canResetPassword && (
+                        <TextLink className="py-2" href={request()}>
+                            {t('forgot')}
+                        </TextLink>
+                    )}
+                </div>
+                <SubmitButton
+                    size="lg"
+                    className="text-base"
+                    data-test="login-button"
+                >
+                    {t('signIn')}
+                </SubmitButton>
+            </Form>
+            <PasskeyVerify />
+            <GoogleSignIn mode="login" enabled={googleEnabled} />
+            <div className="mt-6 grid gap-3 text-center text-sm text-muted-foreground">
+                <p>
+                    {t('newHere')}{' '}
+                    <TextLink href={register()}>{t('create')}</TextLink>
+                </p>
+                <TextLink
+                    className="font-medium text-muted-foreground"
+                    href={create()}
+                >
+                    {t('legacyLink')}
+                </TextLink>
+            </div>
         </>
     );
 }
-
-Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
-};

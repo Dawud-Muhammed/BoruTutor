@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/translations';
 import type { Auth } from '@/types/auth';
 
 declare module 'react' {
@@ -11,7 +12,8 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
-            sidebarOpen: boolean;
+            locale: Locale;
+            errorTranslations: Record<Locale, string>[];
             [key: string]: unknown;
         };
     }

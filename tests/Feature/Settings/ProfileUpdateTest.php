@@ -1,16 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Settings;
 
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ProfileUpdateTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_profile_page_is_displayed()
+    public function test_profile_page_is_displayed(): void
     {
         $user = User::factory()->create();
 
@@ -21,7 +25,7 @@ class ProfileUpdateTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_profile_information_can_be_updated()
+    public function test_profile_information_can_be_updated(): void
     {
         $user = User::factory()->create();
 
@@ -43,7 +47,7 @@ class ProfileUpdateTest extends TestCase
         $this->assertNull($user->email_verified_at);
     }
 
-    public function test_email_is_stored_in_lowercase_so_the_user_can_still_log_in()
+    public function test_contact_email_is_lowercase_and_login_remains_mobile_only(): void
     {
         $user = User::factory()->create();
 
@@ -60,14 +64,14 @@ class ProfileUpdateTest extends TestCase
         $this->post(route('logout'));
 
         $this->post(route('login.store'), [
-            'email' => 'Test@Example.com',
-            'password' => 'password',
+            'mobile' => $user->mobile,
+            'password' => UserFactory::password(),
         ]);
 
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_email_must_be_unique_regardless_of_case()
+    public function test_email_must_be_unique_regardless_of_case(): void
     {
         User::factory()->create(['email' => 'taken@example.com']);
 
@@ -86,7 +90,7 @@ class ProfileUpdateTest extends TestCase
             ->assertRedirect(route('profile.edit'));
     }
 
-    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged()
+    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
     {
         $user = User::factory()->create();
 
@@ -104,14 +108,25 @@ class ProfileUpdateTest extends TestCase
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
 
-    public function test_user_can_delete_their_account()
+    public function test_name_only_edits_preserve_legacy_email_casing_and_verification(): void
+    {
+        $user = User::factory()->create(['email' => 'Member@example.test']);
+        User::factory()->create(['email' => 'member@example.test']);
+        foreach ([[], ['email' => $user->email]] as $contact) {
+            $this->actingAs($user)->patch(route('profile.update'), ['name' => 'ሰላም'] + $contact)->assertSessionHasNoErrors();
+            $this->assertSame('Member@example.test', $user->refresh()->email);
+            $this->assertNotNull($user->email_verified_at);
+        }
+    }
+
+    public function test_user_can_delete_their_account(): void
     {
         $user = User::factory()->create();
 
         $response = $this
             ->actingAs($user)
             ->delete(route('profile.destroy'), [
-                'password' => 'password',
+                'password' => UserFactory::password(),
             ]);
 
         $response
@@ -122,7 +137,7 @@ class ProfileUpdateTest extends TestCase
         $this->assertNull($user->fresh());
     }
 
-    public function test_correct_password_must_be_provided_to_delete_account()
+    public function test_correct_password_must_be_provided_to_delete_account(): void
     {
         $user = User::factory()->create();
 
@@ -130,7 +145,7 @@ class ProfileUpdateTest extends TestCase
             ->actingAs($user)
             ->from(route('profile.edit'))
             ->delete(route('profile.destroy'), [
-                'password' => 'wrong-password',
+                'password' => Str::random(),
             ]);
 
         $response

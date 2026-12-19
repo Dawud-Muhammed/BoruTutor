@@ -1,29 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Concerns;
 
-use Illuminate\Contracts\Validation\ValidationRule;
+use Closure;
 use Illuminate\Validation\Rules\Password;
 
 trait PasswordValidationRules
 {
-    /**
-     * Get the validation rules used to validate passwords.
-     *
-     * @return array<int, Password|ValidationRule|array<mixed>|string>
-     */
+    /** @return list<string|Password|Closure> */
     protected function passwordRules(): array
     {
-        return ['required', 'string', Password::default(), 'confirmed'];
+        return ['bail', 'required', 'string', 'confirmed', static function (string $attribute, string $value, Closure $fail): void {
+            if (strlen($value) > 72 || str_contains($value, "\0")) {
+                $fail(__('auth.password_length'));
+            }
+        }, Password::default()];
     }
 
-    /**
-     * Get the validation rules used to validate the current password.
-     *
-     * @return array<int, Password|ValidationRule|array<mixed>|string>
-     */
+    /** @return list<string> */
     protected function currentPasswordRules(): array
     {
-        return ['required', 'string', 'current_password'];
+        return ['bail', 'required', 'string', 'max:1024', 'current_password'];
     }
 }

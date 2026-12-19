@@ -1,100 +1,74 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
-use App\Actions\Fortify\CreateNewUser;
-use App\Actions\Fortify\ResetUserPassword;
+use App\Actions\Auth\AuthenticateMember;
+use App\Http\Requests\Auth\MobileLoginRequest;
+use App\Models\User;
+use App\Services\Auth\GoogleOAuth;
+use App\Support\MobileLoginLimiter;
+use App\Support\MobileNumber;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
-use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Http\Requests\LoginRequest;
+use Laravel\Fortify\LoginRateLimiter;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\Passkeys;
 
-class FortifyServiceProvider extends ServiceProvider
+final class FortifyServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        //
+        $this->app->bind(LoginRequest::class, MobileLoginRequest::class);
+        $this->app->bind(LoginRateLimiter::class, MobileLoginLimiter::class);
     }
 
-    /**
-     * Bootstrap any application services.
-     */
-    public function boot(): void
+    public function boot(AuthenticateMember $authenticate): void
     {
-        $this->configureActions();
-        $this->configureViews();
+        Fortify::authenticateUsing(static function (Request $request) use ($authenticate): ?User {
+            // Both Fortify's two-factor check and password sign-in validate the same request.
+            if (! $request->attributes->has('login_candidate')) {
+                $request->attributes->set('login_candidate', $authenticate->execute(
+                    $request->input('mobile'), $request->input('password')
+                ));
+            }
+
+            return $request->attributes->get('login_candidate');
+        });
+        Passkeys::authorizeLoginUsing(static fn (Request $request, PasskeyUser $user): bool => $user instanceof User && $user->isEligible());
+        Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
+            'googleEnabled' => GoogleOAuth::enabled(),
+            'canResetPassword' => true, 'status' => $request->session()->get('status'),
+        ]));
+        Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
+        Fortify::confirmPasswordView(fn () => Inertia::render('auth/confirm-password'));
         $this->configureRateLimiting();
     }
 
-    /**
-     * Configure Fortify actions.
-     */
-    private function configureActions(): void
-    {
-        Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
-        Fortify::createUsersUsing(CreateNewUser::class);
-    }
-
-    /**
-     * Configure Fortify views.
-     */
-    private function configureViews(): void
-    {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
-            'status' => $request->session()->get('status'),
-        ]));
-
-        Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
-            'email' => $request->email,
-            'token' => $request->route('token'),
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
-        ]));
-
-        Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/forgot-password', [
-            'status' => $request->session()->get('status'),
-        ]));
-
-        Fortify::verifyEmailView(fn (Request $request) => Inertia::render('auth/verify-email', [
-            'status' => $request->session()->get('status'),
-        ]));
-
-        Fortify::registerView(fn () => Inertia::render('auth/register', [
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
-        ]));
-
-        Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
-
-        Fortify::confirmPasswordView(fn () => Inertia::render('auth/confirm-password'));
-    }
-
-    /**
-     * Configure rate limiting.
-     */
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
-        });
+        RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by('factor:'.$request->session()->get('login.id')));
+        RateLimiter::for('legacy', fn (Request $request) => Limit::perMinute(5)->by(hash('sha256', mb_strtolower(is_string($request->input('email')) ? $request->input('email') : ''))));
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(30)->by('ip:'.$request->ip()),
+            Limit::perMinute(config('mobile.request_limit'))->by(MobileLoginLimiter::key($request)),
+        ]);
+        RateLimiter::for('mobile', function (Request $request): array {
+            $input = $request->input('mobile');
+            $mobile = is_string($input) ? MobileNumber::normalize($input) : null;
 
-        RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
-
-            return Limit::perMinute(5)->by($throttleKey);
+            return [
+                Limit::perMinute(30)->by('ip:'.$request->ip()),
+                Limit::perMinute(config('mobile.request_limit'))->by(hash_hmac('sha256', (string) $mobile, config('app.key'))),
+            ];
         });
-
-        RateLimiter::for('passkeys', function (Request $request) {
-            return Limit::perMinute(10)->by(
-                ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),
-            );
-        });
+        RateLimiter::for('verification', fn (Request $request) => Limit::perMinute(15)->by($request->ip()));
+        RateLimiter::for('passkeys', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
     }
 }

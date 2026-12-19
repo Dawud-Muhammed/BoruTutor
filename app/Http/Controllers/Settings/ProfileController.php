@@ -1,62 +1,53 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Settings;
 
-use App\Http\Controllers\Controller;
+use App\Actions\Auth\DeleteMemberAccount;
+use App\Actions\Auth\RequestMobileChange;
+use App\Actions\Auth\UpdateAccountProfile;
+use App\Enums\ChallengePurpose;
+use App\Http\Requests\Auth\MobileRequest;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\VerificationFlow;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class ProfileController extends Controller
+final class ProfileController
 {
-    /**
-     * Show the user's profile settings page.
-     */
-    public function edit(Request $request): Response
+    public function edit(): Response
     {
-        return Inertia::render('settings/profile', [
-            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
-            'status' => $request->session()->get('status'),
-        ]);
+        return Inertia::render('settings/profile');
     }
 
-    /**
-     * Update the user's profile information.
-     */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request, UpdateAccountProfile $update): RedirectResponse
     {
-        $request->user()->fill($request->validated());
-
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
-
-        $request->user()->save();
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
+        $update->execute($request->user(), $request->validated('name'), $request->validated('email'));
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('auth.updated')]);
 
         return to_route('profile.edit');
     }
 
-    /**
-     * Delete the user's profile.
-     */
-    public function destroy(ProfileDeleteRequest $request): RedirectResponse
+    public function mobile(MobileRequest $request, RequestMobileChange $change, VerificationFlow $flow): RedirectResponse
     {
-        $user = $request->user();
+        $data = $request->validated();
+        $id = $change->execute($request->user(), $data['mobile'], $flow->secret(), $data['operation_id']);
+        $flow->begin(ChallengePurpose::Change, $data['mobile'], $id, $data['operation_id']);
 
-        Auth::logout();
+        return to_route('verification.notice');
+    }
 
-        $user->delete();
-
+    public function destroy(ProfileDeleteRequest $request, DeleteMemberAccount $delete): RedirectResponse
+    {
+        $delete->execute($request->user());
+        Auth::guard('web')->logoutCurrentDevice();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return to_route('home');
     }
 }

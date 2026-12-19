@@ -1,138 +1,80 @@
 import { Form, Head, usePage } from '@inertiajs/react';
-import { Link } from '@inertiajs/react';
-import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import { BadgeCheck } from 'lucide-react';
+import CodeRequest from '@/components/auth/code-request';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { edit } from '@/routes/profile';
-import type { Auth } from '@/types';
-import { send } from '@/routes/verification';
+import { FormField, MobileField } from '@/components/shared/form-field';
+import SubmitButton from '@/components/shared/submit-button';
+import { useLanguage } from '@/hooks/use-language';
+import { store } from '@/routes/mobile';
+import { update } from '@/routes/profile';
 
-type PageProps = {
-    auth: Auth;
-};
-
-export default function Profile({
-    mustVerifyEmail,
-    status,
-}: {
-    mustVerifyEmail: boolean;
-    status?: string;
-}) {
-    const { auth } = usePage<PageProps>().props;
-
+export default function Profile() {
+    const { t } = useLanguage();
+    const { user } = usePage().props.auth;
+    if (!user) return null;
     return (
         <>
-            <Head title="Profile settings" />
-
-            <h1 className="sr-only">Profile settings</h1>
-
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Profile"
-                    description="Update your name and email address"
-                />
-
+            <Head title={t('profile')} />
+            <section className="section">
+                <Heading title={t('personal')} />
                 <Form
-                    {...ProfileController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    className="space-y-6"
+                    action={update()}
+                    options={{ preserveScroll: true }}
+                    disableWhileProcessing
+                    className="form-stack"
+                    noValidate
                 >
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
-
-                                <Input
-                                    id="name"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.name}
-                                    name="name"
-                                    required
-                                    autoComplete="name"
-                                    placeholder="Full name"
-                                />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.name}
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
-                                    name="email"
-                                    required
-                                    autoComplete="username"
-                                    placeholder="Email address"
-                                />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.email}
-                                />
-                            </div>
-
-                            {mustVerifyEmail &&
-                                auth.user.email_verified_at === null && (
-                                    <div>
-                                        <p className="-mt-4 text-sm text-muted-foreground">
-                                            Your email address is unverified.{' '}
-                                            <Link
-                                                href={send()}
-                                                as="button"
-                                                className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                            >
-                                                Click here to re-send the
-                                                verification email.
-                                            </Link>
-                                        </p>
-
-                                        {status ===
-                                            'verification-link-sent' && (
-                                            <div className="mt-2 text-sm font-medium text-green-600">
-                                                A new verification link has been
-                                                sent to your email address.
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
-
-                            <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
-                                    data-test="update-profile-button"
-                                >
-                                    Save
-                                </Button>
-                            </div>
-                        </>
-                    )}
+                    <FormField
+                        name="name"
+                        label={t('name')}
+                        defaultValue={user.name}
+                        maxLength={255}
+                        autoComplete="name"
+                    />
+                    <FormField
+                        name="email"
+                        label={t('optionalEmail')}
+                        type="email"
+                        defaultValue={user.email ?? ''}
+                        autoComplete="email"
+                        required={false}
+                        maxLength={255}
+                        hint={t('emailHint')}
+                    />
+                    <SubmitButton
+                        className="justify-self-start"
+                        data-test="update-profile-button"
+                    >
+                        {t('save')}
+                    </SubmitButton>
                 </Form>
-            </div>
-
+            </section>
+            <section className="section">
+                <Heading title={t('mobile')} description={t('changeHint')} />
+                <p className="flex flex-wrap items-center gap-3">
+                    <bdi className="font-semibold">{user.mobile}</bdi>
+                    {user.mobile_verified && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-link">
+                            <BadgeCheck className="size-4" />
+                            {t('verified')}
+                        </span>
+                    )}
+                </p>
+                <CodeRequest action={store()}>
+                    <MobileField label={t('newMobile')} />
+                    <FormField
+                        name="current_password"
+                        type="password"
+                        label={t('currentPassword')}
+                        autoComplete="current-password"
+                    />
+                    <SubmitButton className="justify-self-start">
+                        {t('sendCode')}
+                    </SubmitButton>
+                </CodeRequest>
+            </section>
             <DeleteUser />
         </>
     );
 }
-
-Profile.layout = {
-    breadcrumbs: [
-        {
-            title: 'Profile settings',
-            href: edit(),
-        },
-    ],
-};

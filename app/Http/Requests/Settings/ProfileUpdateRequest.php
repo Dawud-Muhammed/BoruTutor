@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests\Settings;
 
 use App\Concerns\ProfileValidationRules;
@@ -16,9 +18,16 @@ class ProfileUpdateRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        if (config('fortify.lowercase_usernames') && is_string($this->input('email'))) {
+        if (! $this->has('email')) {
+            $this->merge(['email' => $this->user()?->email]);
+        } elseif (is_string($this->input('email')) && $this->input('email') !== $this->user()?->email) {
             $this->merge(['email' => Str::lower($this->input('email'))]);
         }
+    }
+
+    public function authorize(): bool
+    {
+        return $this->user()?->can('manage', $this->user()) === true;
     }
 
     /**
