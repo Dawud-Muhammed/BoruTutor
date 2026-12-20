@@ -21,6 +21,8 @@ final class MemberResource extends JsonResource
             'email' => $this->email,
             'mobile' => MobileNumber::mask((string) $this->mobile),
             'mobile_verified' => $this->hasVerifiedMobile(),
+            'photo' => $this->photo_uuid ? route('photo.show', $this->photo_uuid, false) : null,
+            'photoRevision' => (int) $this->photo_revision,
         ];
     }
 }

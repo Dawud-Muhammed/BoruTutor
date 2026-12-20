@@ -10,6 +10,9 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "ext-exif": "*",
+        "ext-fileinfo": "*",
+        "ext-gd": "*",
         "ext-pdo_pgsql": "*",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/fortify": "^1.45.0",
@@ -45,6 +48,7 @@
         "setup": [
             "composer install",
             "@php artisan migrate",
+            "@php artisan db:seed --class=ReferenceSeeder",
             "npm ci",
             "npm run build"
         ],
@@ -63,6 +67,7 @@
             "@php artisan translations:check",
             "npm run check",
             "npm run types:check",
+            "node --test tests/Unit/calendar.test.mjs",
             "@test"
         ],
         "types:check": [

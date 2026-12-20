@@ -47,12 +47,21 @@ Keep saved preferences out of public profiles, search, analytics and AI requests
 
 [The stylesheet](../resources/css/app.css) maps white `#FFFFFF`, electric blue `#1455FF` and terracotta `#B83E1B` to semantic colours. Use `bg-card` with `text-foreground`, `bg-primary` with `text-primary-foreground`, and `text-link` for links. Reuse input, focus ring, overlay, warning, success, assistant and translation tokens. Preserve forced colours, increased contrast and reduced motion. Pair colour with a label, icon or border.
 
+## Profile and account checks
+
+The browser runner's `features` suite checks these operations with the assistant disabled. Repeat them on a physical device with a keyboard and screen reader.
+
+- Choose a photo. Tab through zoom and position, use the arrow keys, rotate, reset and save. Check progress, error recovery and focus after cancel. Confirm removal and listen for the return to initials.
+- Change calendars independently of language. Check typed dates, month navigation, the last day of Pagumen and the announced equivalent date. Try a sixth day in a short year.
+- Open the bell by keyboard. Check the accessible unread count, retry on failure, focus return on Escape, opening a notice and marking all read.
+- Toggle a support choice with Space. Check the skip link preserves unsaved choices. Save and check persistence after a reload.
+
 ## Future features and media
 
 Follow the [six-language workflow](localization.md). Mark passages in another language with `lang`. Use the same controls and themes across roles. Check dynamic translation eligibility and define permitted assistant actions separately. Enforce authentication, authorization and consent on the server. Provide a direct keyboard path for every action.
 
-- Offer labelled position and zoom controls for cropping, and address search with a results list for maps.
-- Pair calendars with typed dates. Use labelled choices for booking slots and a table with row and column headings for tutor comparisons.
+- Offer address search with a results list for maps.
+- Use labelled choices for booking slots and a table with row and column headings for tutor comparisons.
 - Use [AccessibleMedia](../resources/js/components/shared/accessible-media.tsx) for recorded video. Supply accurate caption tracks, a transcript and descriptions of essential visuals. Provide text alternatives for audio. Check caption readability, keyboard playback and accessible playback status on target devices.
 - Google Meet remains the external meeting provider. Verify any claimed capabilities with the actual provider setup. BoruTutor provides no built-in conferencing or automatic recording.
 
@@ -64,7 +73,7 @@ Repeat the audit in English, Amharic, Afaan Oromoo, Tigrinya, Somali and Afar at
 
 [Automated contrast checks](../tests/Browser/contrast.mjs) sample text, input borders, labelled icon controls and focus outlines against solid colours. Inspect overlays, gradients, images and focus indicators on a device as well. Target 4.5 to 1 for normal text and 3 to 1 for large text and essential control indicators.
 
-The [Chromium checks](../tests/Browser/semantics.mjs) inspect the browser's computed accessibility tree. They check names, roles, headings, landmarks, error descriptions and live regions. Successful runs write counts to `storage/app/phase1-screens/accessibility-*.json`. The files omit names, field contents, chat text and raw trees. The [assistant suite](../tests/Browser/assistant.mjs) uses simulated replies. It checks keyboard focus and status text after completion, cancellation, interruption and recovery.
+The [Chromium checks](../tests/Browser/semantics.mjs) inspect the browser's computed accessibility tree. They check names, roles, headings, landmarks, error descriptions and live regions. Set `EVIDENCE_DIR` to keep the generated `accessibility-*.json` counts. The files omit names, field contents, chat text and raw trees. The [assistant suite](../tests/Browser/assistant.mjs) uses simulated replies. It checks keyboard focus and status text after completion, cancellation, interruption and recovery.
 
 Chromium page scaling tests visual zoom. The viewport matrix checks reflow separately. Neither measures physical touch behavior or actual screen reader speech. Automated checks alone cannot establish WCAG conformance.
 

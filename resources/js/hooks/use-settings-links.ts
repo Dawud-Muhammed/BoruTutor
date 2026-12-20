@@ -1,9 +1,10 @@
 import { usePage } from '@inertiajs/react';
-import { Palette, ShieldCheck, UserRound } from 'lucide-react';
+import { HandHeart, Palette, ShieldCheck, UserRound } from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
 import { edit as appearance } from '@/routes/appearance';
 import { edit as profile } from '@/routes/profile';
 import { edit as security } from '@/routes/security';
+import { edit as support } from '@/routes/support';
 
 export function useSettingsLinks() {
     const { t } = useLanguage();
@@ -30,6 +31,17 @@ export function useSettingsLinks() {
             icon: Palette,
             hint: t('themeHint'),
         },
+        ...(workspace?.ready
+            ? [
+                  {
+                      key: 'support',
+                      title: t('supportTitle'),
+                      href: support(),
+                      icon: HandHeart,
+                      hint: t('supportHint'),
+                  },
+              ]
+            : []),
     ].filter(
         (item) => !workspace || workspace.ready || item.key === 'security',
     );

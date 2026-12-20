@@ -10,6 +10,8 @@ import {
 } from 'react';
 import type { PropsWithChildren } from 'react';
 import { useLanguage } from '@/hooks/use-language';
+import { calendars } from '@/lib/calendar';
+import type { Calendar } from '@/lib/calendar';
 import { requestHeaders } from '@/lib/http';
 import { update } from '@/routes/preferences';
 
@@ -25,8 +27,9 @@ export const options = [
 export type Preferences = Record<(typeof options)[number], boolean> & {
     appearance: Appearance;
     textSize: (typeof sizes)[number];
+    calendar: Calendar;
 };
-export const defaults: Preferences = {
+export const defaults: Omit<Preferences, 'calendar'> = {
     appearance: 'system',
     textSize: 100,
     contrast: false,
@@ -63,6 +66,7 @@ export function validPreferences(
     return (
         !!value &&
         ['light', 'dark', 'system'].includes(value.appearance) &&
+        calendars.includes(value.calendar) &&
         sizes.includes(value.textSize) &&
         options.every((key) => typeof value[key] === 'boolean')
     );
@@ -75,6 +79,7 @@ function paint(p: Preferences, dark: boolean) {
     root.style.fontSize = p.textSize + '%';
     root.dataset.textSize = String(p.textSize);
     root.dataset.appearance = p.appearance;
+    root.dataset.calendar = p.calendar;
     for (const key of options) root.dataset[key] = String(p[key]);
 }
 

@@ -27,6 +27,7 @@ final class DisplayPreferenceTest extends TestCase
         'spacing' => true,
         'emphasizeLinks' => true,
         'simplified' => true,
+        'calendar' => 'ethiopian',
     ];
 
     public function test_guest_changes_merge_with_the_original_theme_and_survive_navigation_until_reset(): void
@@ -94,6 +95,7 @@ final class DisplayPreferenceTest extends TestCase
         $this->withHeader('X-Preference-Scope', (string) $actor->id);
         foreach ([
             [], ['appearance' => ' dark '], ['appearance' => 'auto'], ['appearance' => null],
+            ['calendar' => 'ethiopic'], ['calendar' => ' Gregorian '], ['calendar' => ['gregorian']], ['calendar' => true],
             ['textSize' => '125'], ['textSize' => 110], ['textSize' => 250],
             ['contrast' => 1], ['spacing' => 'true'], ['simplified' => []],
             ['appearance' => 'light', 'diagnosis' => true], ['member_id' => $actor->id], ['display_revision' => 5],
@@ -108,6 +110,36 @@ final class DisplayPreferenceTest extends TestCase
         $this->assertSame(0, $actor->display_revision);
         $this->assertSame('am', $actor->locale);
         $this->assertSame(0, $actor->session_version);
+    }
+
+    public function test_guest_calendar_persists_for_the_session_and_does_not_override_a_member(): void
+    {
+        $this->patchJson(route('preferences.update'), ['calendar' => 'ethiopian'], ['X-Preference-Scope' => 'guest'])
+            ->assertOk()->assertJsonPath('preferences.calendar', 'ethiopian');
+        $this->get(route('login'))->assertInertia(fn ($page) => $page->where('preferences.calendar', 'ethiopian'));
+
+        $member = User::factory()->create(['display_preferences' => ['appearance' => 'dark']]);
+        $this->login($member);
+        $this->get(route('appearance.edit'))->assertInertia(fn ($page) => $page
+            ->where('preferences.calendar', 'gregorian')->where('preferences.appearance', 'dark'));
+    }
+
+    public function test_calendar_and_language_changes_keep_the_other_choice_and_the_original_instant(): void
+    {
+        $member = User::factory()->create(['locale' => 'am']);
+        $instant = $member->refresh()->created_at;
+        $scope = (string) $member->id;
+        $this->actingAs($member)->patchJson(route('preferences.update'), ['calendar' => 'ethiopian'], ['X-Preference-Scope' => $scope])
+            ->assertOk()->assertJsonPath('preferences.calendar', 'ethiopian');
+        $this->assertSame('am', $member->refresh()->locale);
+        $this->postJson(route('language.update'), ['locale' => 'om'], ['X-Language-Scope' => $scope])->assertOk();
+        $this->get(route('appearance.edit'))->assertInertia(fn ($page) => $page
+            ->where('preferences.calendar', 'ethiopian')->where('locale', 'om'));
+        $this->patchJson(route('preferences.update'), ['calendar' => 'gregorian'], ['X-Preference-Scope' => $scope])
+            ->assertOk()->assertJsonPath('preferences.calendar', 'gregorian');
+        $this->assertSame('om', $member->refresh()->locale);
+        $this->assertNull($member->display_preferences);
+        $this->assertSame($instant?->toISOString(), $member->created_at?->toISOString());
     }
 
     public function test_stale_member_snapshots_merge_independent_changes_and_retries_do_not_increment_the_revision(): void

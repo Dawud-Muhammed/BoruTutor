@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
 import SubmitButton from '@/components/shared/submit-button';
+import { Timestamp } from '@/components/shared/timestamp';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -16,18 +17,20 @@ import { destroy } from '@/routes/passkey';
 import type { Passkey } from '@/types';
 
 export default function PasskeyItem({ passkey }: { passkey: Passkey }) {
-    const { t, format } = useLanguage();
+    const { t } = useLanguage();
     return (
         <div className="flex items-center justify-between gap-2 border-t pt-4">
             <div className="min-w-0 text-sm text-muted-foreground">
                 <p className="font-semibold text-foreground">{passkey.name}</p>
                 {passkey.authenticator && <p>{passkey.authenticator}</p>}
                 <p>
-                    {t('added')} {format.date(passkey.created_at)}
+                    {t('added')}{' '}
+                    <Timestamp value={passkey.created_at} dateOnly />
                 </p>
                 {passkey.last_used_at && (
                     <p>
-                        {t('lastUsed')} {format.date(passkey.last_used_at)}
+                        {t('lastUsed')}{' '}
+                        <Timestamp value={passkey.last_used_at} dateOnly />
                     </p>
                 )}
             </div>

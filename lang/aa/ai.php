@@ -66,4 +66,9 @@ return [
     'translationSimulated' => 'Mokkoroh tarjama',
     'translationLive' => 'OpenAI tarjama',
     'aiConfirmReset' => 'Naharsi massoyna gacisnaa? Mabla sistemih tanim katattah, kutbeh giddá 100% takkeh, akriyyih kee mabloh dooritte inkih damman.',
+    'aiPhotoGuide' => 'Culusuk Cisaabih massoynal Yi oyti fak. 2 MiB fanah yan JPEG, PNG hinnay WebP door, yablen baaxo massoysaay dacayri. Milaagu faxtek qagis. Duugu faxtek Mabla duug dooruk asmatis. Miggaaqeytek faylih giddá kee mabla wagittaay, qunxa mabla gibbat. Mabla ku cankâ sirrih yan.',
+    'aiCalendarGuide' => 'Gufne hinnay Cisaabih massoynal Mablâ gurrá fak. Itiyoppiyah hinnay Girigooriyah ayroh caagid door. Qangara milaagak kal ayroh mabla milaagima. Sittal geya ayro tablemkeh ayro culus. Ayro kee saacat mimilaagiman.',
+    'aiInboxGuide' => 'Culteek lakal kassiisitte tablemkeh dawal astá fak. Inkih yan kassiisitte wagit door. Inki hinnay inkih tangarreemik astâ ab.',
+    'aiSupportGuide' => 'Kitaabat giddá, bisittê baxsa kee harakat massoysamkeh Gufne fak. Cankâ cato dooritamkeh culusuk Cisaabih massoynal Barittoh cato fak. Qaafiyatih baarisiyya mafaxximta.',
+    'aiPrivate' => 'Aban taama baxxaqisam duudah. Cankâ mablitte, faylitte, kassiisitte hinnay catoh doorititte able ma duuda. Ku cankâ oyti akkel ma shaacin.',
 ];

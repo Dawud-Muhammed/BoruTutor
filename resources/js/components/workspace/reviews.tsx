@@ -1,10 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
-import {
-    Pagination,
-    Table,
-    Timestamp,
-} from '@/components/workspace/presentation';
+import { Timestamp } from '@/components/shared/timestamp';
+import { Pagination, Table } from '@/components/workspace/presentation';
 import { useLanguage } from '@/hooks/use-language';
 import { record } from '@/routes/staff';
 import type { Grant, Page, Ref, Review } from '@/types/workspace';

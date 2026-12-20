@@ -13,6 +13,15 @@ use Closure;
 
 final readonly class AssistantResponder
 {
+    // A provider can skip the help tool. Screen direct claims of completed account changes too.
+    private const ACCOUNT_RECEIPTS = [
+        '~(?:^|[.!?:,]\s+)(?:(?:your|the) )?(?:(?:profile|preferred|learning) )?(?:calendar|photo|image|picture|file|upload|notifications?|support preferences) (?:upload |preference )?(?:(?:has been|have been|was|were|is|are) )?(?:now |successfully )?(?:saved|changed|deleted|uploaded|removed|replaced|set|updated|marked|succeeded|successful|ethiopian|gregorian)\b~imu',
+        '~(?:ፎቶ|ምስል|አቆጣጠር|ማሳወቂያ|ድጋፍ|ስእሊ|ስእል|ኣቆጻጽራ|መፍለጢ|ደገፍ).{0,45}(?:ተሰቅሏል|ተጭኗል|ተቀምጧል|ተቀምጠዋል|ተቀይሯል|ተወግዷል|ተዓቂቡ|ተኣልዩ|ተቐይሩ|ተቐሚጦም)~u',
+        '~(?:suuraa|lakkoofsa|beeksis|deeggarsa).{0,45}(?:kuufameera|kuufamaniiru|haqameera|olkaa.ameera|haaromfameera|jijjiirameera|fe.ameera)~iu',
+        '~(?:sawir|jadwal|kalandar|ogeysiis|taageerada).{0,45}waa la(?:ga)? (?:kayd|cusboonays|saar|beddel|gel|soo gel)~iu',
+        '~(?:suurat|mabla|ayro|kassiisi|barittoh cato).{0,45}(?:dacrime|duugume|qusboowe|milaagime|daffeysimte)~iu',
+    ];
+
     public function __construct(private AiGateway $gateway) {}
 
     /**
@@ -24,7 +33,11 @@ final readonly class AssistantResponder
     public function respond(?User $actor, string $owner, string $requestId, string $locale, string $page, array $input, ?Closure $heartbeat = null, ?Closure $authorizeTool = null): array
     {
         foreach ($input as $turn) {
-            AiSafety::check($turn['content']);
+            if ($turn['role'] === 'user') {
+                AiSafety::question($turn['content']);
+            } else {
+                AiSafety::check($turn['content']);
+            }
             if (! in_array($turn['role'], ['user', 'assistant'], true)) {
                 throw new AiFailure('invalid');
             }
@@ -57,6 +70,11 @@ final readonly class AssistantResponder
                 if (preg_match('/^\s*\[([a-z]{2})\]\s*/iu', $text, $tag)) {
                     $locale = Languages::valid(strtolower($tag[1])) ?? throw new AiFailure('invalid');
                     $text = substr($text, strlen($tag[0]));
+                }
+                $topic = $results['help']['topic'] ?? null;
+                if (is_string($topic) && isset(AssistantKnowledge::LOCAL_GUIDES[$topic])) {
+                    // Publish the approved steps in the reply language, never a generated receipt.
+                    $text = AssistantKnowledge::guide($actor, $topic, $locale);
                 }
                 self::screen($text);
                 if (in_array($locale, ['am', 'ti'], true) && ! preg_match('/\p{Ethiopic}/u', $text)) {
@@ -159,7 +177,12 @@ final readonly class AssistantResponder
     private static function screen(string $text): void
     {
         AiSafety::check($text);
-        if (mb_strlen($text) > 4000 || preg_match('~(?:^|\s)/[a-z]|\b[\w-]+\.(?:com|net|org|io|et)\b|\b(?:i(?: have|.ve)?|successfully) (?:changed|saved|updated|paid|booked|approved|transferred|refunded|enabled|disabled|switched)|(?:booking|tutor|transaction) (?:id|#)\s*\d~iu', $text)) {
+        foreach (self::ACCOUNT_RECEIPTS as $pattern) {
+            if (preg_match($pattern, $text)) {
+                throw new AiFailure('unsafe');
+            }
+        }
+        if (mb_strlen($text) > 4000 || preg_match('~(?:^|\s)/[a-z]|\b[\w-]+\.(?:com|net|org|io|et)\b|\b(?:i(?: have|.ve)?|successfully) (?:changed|saved|updated|uploaded|replaced|removed|deleted|paid|booked|approved|transferred|refunded|enabled|disabled|switched)|(?:booking|tutor|transaction) (?:id|#)\s*\d~iu', $text)) {
             throw new AiFailure('unsafe');
         }
     }

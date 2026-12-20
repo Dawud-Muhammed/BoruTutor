@@ -1,3 +1,5 @@
+import { calendarInZone } from './calendar';
+import type { Calendar, CalendarDate } from './calendar';
 import { languages, timeZone, keys } from './localization.json';
 
 export { languages };
@@ -32,6 +34,58 @@ export function isCompleteCatalog(value: Catalog | null): value is Catalog {
     );
 }
 
+const monthKeys = {
+    gregorian: [
+        'gregorianMonth1',
+        'gregorianMonth2',
+        'gregorianMonth3',
+        'gregorianMonth4',
+        'gregorianMonth5',
+        'gregorianMonth6',
+        'gregorianMonth7',
+        'gregorianMonth8',
+        'gregorianMonth9',
+        'gregorianMonth10',
+        'gregorianMonth11',
+        'gregorianMonth12',
+    ],
+    ethiopian: [
+        'ethiopianMonth1',
+        'ethiopianMonth2',
+        'ethiopianMonth3',
+        'ethiopianMonth4',
+        'ethiopianMonth5',
+        'ethiopianMonth6',
+        'ethiopianMonth7',
+        'ethiopianMonth8',
+        'ethiopianMonth9',
+        'ethiopianMonth10',
+        'ethiopianMonth11',
+        'ethiopianMonth12',
+        'ethiopianMonth13',
+    ],
+} as const;
+
+export function monthNames(calendar: Calendar, t: Translate) {
+    return monthKeys[calendar].map((key) => t(key));
+}
+
+export function dateText(date: CalendarDate, t: Translate) {
+    return [
+        date.day,
+        t(monthKeys[date.calendar][date.month - 1]),
+        date.year,
+    ].join(' ');
+}
+
+export const localDate = calendarInZone(timeZone);
+function date(value: string | Date, calendar: Calendar, t: Translate) {
+    const converted = localDate(value);
+    if (!converted)
+        throw new RangeError('Expected a valid date or zoned timestamp');
+    return dateText(converted[calendar], t);
+}
+
 const formats = new Map<Locale, ReturnType<typeof createFormatters>>();
 export function regional(locale: Locale) {
     const cached = formats.get(locale);
@@ -52,11 +106,6 @@ function createFormatters(locale: Locale) {
     const plurals = new Intl.PluralRules(
         Intl.PluralRules.supportedLocalesOf(region).length ? region : 'en-GB',
     );
-    const dates = new Intl.DateTimeFormat(dateLocale, {
-        timeZone,
-        calendar: 'gregory',
-        dateStyle: supported ? 'medium' : 'short',
-    });
     const times = new Intl.DateTimeFormat(dateLocale, {
         timeZone,
         timeStyle: 'short',
@@ -89,10 +138,15 @@ function createFormatters(locale: Locale) {
                 digits.slice(-2);
             return etb.format(amount as Intl.StringNumericLiteral);
         },
-        date: (value: string | Date) => dates.format(new Date(value)),
+        date,
         time: (value: string | Date) => times.format(new Date(value)),
-        relative: (when: Date, now = new Date()) => {
-            if (!relative) return dates.format(when);
+        relative: (
+            when: Date,
+            calendar: Calendar,
+            t: Translate,
+            now = new Date(),
+        ) => {
+            if (!relative) return date(when, calendar, t);
             const seconds = (when.getTime() - now.getTime()) / 1000;
             const [size, unit] =
                 Math.abs(seconds) >= 86400

@@ -23,6 +23,7 @@ const dialog = (page) => page.getByRole('dialog', { name: /\S/ });
 const checkbox = (page, name) =>
     dialog(page).locator('input[name="' + name + '"]');
 const size = (page) => dialog(page).locator('select[name=textSize]');
+const calendar = (page) => dialog(page).locator('select[name=calendar]');
 const changeTimes = [];
 const isPreference = (request) =>
     request.method() === 'PATCH' &&
@@ -122,7 +123,13 @@ async function openPreferences(page) {
         await modal.getByRole('checkbox', { name: /\S/ }).count(),
         switches.length,
     );
-    assert.equal(await modal.getByRole('combobox', { name: /\S/ }).count(), 1);
+    assert.equal(await modal.getByRole('combobox', { name: /\S/ }).count(), 2);
+    assert.deepEqual(
+        await calendar(page)
+            .locator('option')
+            .evaluateAll((options) => options.map((o) => o.value)),
+        ['gregorian', 'ethiopian'],
+    );
     assert.deepEqual(
         await size(page)
             .locator('option')
@@ -250,6 +257,10 @@ async function checkDisplay(page, locale, dir) {
     assert.ok(
         await modal.evaluate((el) => el.contains(document.activeElement)),
     );
+    assert.equal(await calendar(page).inputValue(), 'gregorian');
+    await savePreference(page, () => calendar(page).press('End'), {
+        calendar: 'ethiopian',
+    });
     for (const key of switches) await toggle(page, key);
     await size(page).focus();
     await savePreference(page, () => page.keyboard.press('End'), {
@@ -279,6 +290,7 @@ async function checkDisplay(page, locale, dir) {
     for (const key of switches)
         assert.ok(await checkbox(page, key).isChecked());
     assert.equal(await size(page).inputValue(), '200');
+    assert.equal(await calendar(page).inputValue(), 'ethiopian');
     await page.screenshot({
         path: join(dir, locale + '-accessibility-320.png'),
         animations: 'disabled',
@@ -287,6 +299,7 @@ async function checkDisplay(page, locale, dir) {
     await resetPreferences(page);
     await page.reload();
     await currentLanguage(page, locale);
+    await page.locator('html[data-calendar=ethiopian]').waitFor();
     await checkGuestDefaults(page, locale);
     await page.emulateMedia({
         forcedColors: 'active',

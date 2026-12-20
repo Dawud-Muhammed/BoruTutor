@@ -66,4 +66,9 @@ return [
     'translationSimulated' => 'Simulated translation',
     'translationLive' => 'OpenAI translation',
     'aiConfirmReset' => 'Restore defaults? This sets the theme to System, text size to 100% and turns off all reading and display options.',
+    'aiPhotoGuide' => 'Sign in and open Settings, then Profile. Choose a JPEG, PNG or WebP up to 2 MiB, adjust the crop and save. Repeat to replace it, or choose Remove photo and confirm. If it fails, check the file size and dimensions, then try a smaller image. The photo stays private.',
+    'aiCalendarGuide' => 'Open Accessibility or Settings, then Appearance. Select Ethiopian or Gregorian. This changes how dates appear, independently of language. Try a date to see its equivalent. The day and time stay the same.',
+    'aiInboxGuide' => 'After signing in, open the bell to preview notifications. Choose View all notifications for the full list. Mark one or all as read.',
+    'aiSupportGuide' => 'Open Accessibility for text size, contrast and motion. For private support choices, sign in and open Learning support in Settings. No medical details are needed.',
+    'aiPrivate' => 'I can explain the steps, but I cannot access private photos, files, notifications or support choices. Keep personal details out of the chat.',
 ];

@@ -1,3 +1,4 @@
+import ProfileAvatar from '@/components/photo/profile-avatar';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowUpRight,
@@ -90,7 +91,8 @@ export default function Dashboard({
             <Head title={t('account')} />
             <ActivityPicker />
             <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="min-w-0 space-y-2">
+                <ProfileAvatar className="size-16 text-xl" />
+                <div className="min-w-0 flex-1 basis-48 space-y-2">
                     <p className="text-sm font-semibold text-link">
                         {t('account')}
                     </p>

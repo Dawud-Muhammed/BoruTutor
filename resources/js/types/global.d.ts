@@ -14,6 +14,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             workspace: Workspace | null;
             name: string;
+            unreadCount: number;
             ai: {
                 scope: string;
                 assistant: boolean;

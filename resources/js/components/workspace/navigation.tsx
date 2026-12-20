@@ -1,3 +1,4 @@
+import ProfileAvatar from '@/components/photo/profile-avatar';
 import owner from '@/routes/owner';
 import { Link, usePage } from '@inertiajs/react';
 import {
@@ -34,7 +35,7 @@ export default function WorkspaceNavigation({
 }) {
     const { t } = useLanguage();
     const {
-        props: { workspace },
+        props: { workspace, auth },
         url,
     } = usePage();
     const settings = useSettingsLinks();
@@ -85,6 +86,19 @@ export default function WorkspaceNavigation({
                         'sticky top-0 max-h-svh overflow-y-auto px-4 py-6',
                 )}
             >
+                <div
+                    className={cn(
+                        'mb-5 flex items-center gap-3',
+                        collapsed ? 'justify-center' : 'px-2',
+                    )}
+                >
+                    <ProfileAvatar />
+                    {!collapsed && (
+                        <bdi className="min-w-0 text-sm font-semibold">
+                            {auth.user?.name}
+                        </bdi>
+                    )}
+                </div>
                 {groups.map(({ title, links }, index) => (
                     <div
                         key={index}

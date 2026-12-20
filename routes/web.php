@@ -41,6 +41,9 @@ Route::post('verify-mobile/resend', [VerificationController::class, 'resend'])->
 Route::post('cancel-verification', [VerificationController::class, 'cancel'])->name('flow.cancel');
 
 require __DIR__.'/settings.php';
+require __DIR__.'/photo.php';
+require __DIR__.'/notifications.php';
+require __DIR__.'/support.php';
 require __DIR__.'/assistant.php';
 require __DIR__.'/translations.php';
 

@@ -25,7 +25,7 @@ final readonly class AssistantTools
             ]),
         ];
         if ($this->actor?->can('manage', $this->actor)) {
-            $tools[] = self::schema('prepare_appearance', 'For explicit change requests only. Propose one display setting. larger increases text by one step. resetPreferences resets all display settings. Only the confirmation button can save.', [
+            $tools[] = self::schema('prepare_appearance', 'For explicit change requests only. Propose one display setting. larger increases text by one step. resetPreferences resets appearance and reading settings but preserves the calendar. Only the confirmation button can save.', [
                 'appearance' => ['type' => 'string', 'enum' => DisplayProposal::OPTIONS],
             ]);
         }
@@ -65,7 +65,7 @@ final readonly class AssistantTools
         return match ($name) {
             'navigation' => $fields === [] ? ['links' => $this->links()] : throw new AiFailure('invalid'),
             'help' => array_keys($fields) === ['topic'] && is_string($fields['topic']) && isset(AssistantKnowledge::TOPICS[$fields['topic']])
-                ? ['guide' => AssistantKnowledge::guide($this->actor, $fields['topic'])] : throw new AiFailure('invalid'),
+                ? ['topic' => $fields['topic'], 'guide' => AssistantKnowledge::guide($this->actor, $fields['topic'], $this->locale)] : throw new AiFailure('invalid'),
             'prepare_appearance' => $this->proposal($fields),
             default => throw new AiFailure('unsafe'),
         };
@@ -94,6 +94,7 @@ final readonly class AssistantTools
         $pages = $this->actor ? [
             'dashboard' => 'common.account', 'profile.edit' => 'common.profile',
             'security.edit' => 'common.security', 'appearance.edit' => 'common.appearance',
+            'support.edit' => 'notifications.supportTitle', 'notifications.index' => 'common.notifications',
         ] : [
             'login' => 'common.signIn', 'register' => 'common.create', 'password.request' => 'access.forgot', 'legacy.create' => 'access.legacy',
         ];

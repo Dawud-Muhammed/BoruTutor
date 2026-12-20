@@ -4,8 +4,8 @@ umask 077
 cd "$(dirname "$0")/../.."
 
 case "${1:-all}" in
-    all|accessibility|ai) ;;
-    *) echo 'Usage: bash tests/Browser/run.sh [all|accessibility|ai]' >&2; exit 1 ;;
+    all|accessibility|localization|ai|access|features|guidance) ;;
+    *) echo 'Usage: bash tests/Browser/run.sh [all|accessibility|localization|ai|access|features|guidance]' >&2; exit 1 ;;
 esac
 
 if [[ -e public/hot || ! -f public/build/manifest.json ]]; then
@@ -20,10 +20,12 @@ export OPENAI_API_KEY='' AI_LIVE_TESTS_ENABLED=false AI_LOCAL_DEVELOPER=false AI
 export AI_ASSISTANT_ENABLED=false AI_TRANSLATION_ENABLED=false AI_DEMO_ENABLED=false
 DB_PASSWORD="$(php -r 'require "vendor/autoload.php";echo Dotenv\Dotenv::createArrayBacked(getcwd(),".env.testing")->load()["DB_PASSWORD"];')"
 export DB_PASSWORD
-APP_ENV=testing php artisan test --filter='test_required_extensions_survive_a_database_refresh'
+[[ ! -f bootstrap/cache/config.php && ! -f bootstrap/cache/routes-v7.php ]] || { echo 'Clear configuration and route caches first.' >&2; exit 1; }
+[[ -n "$DB_PASSWORD" ]]
+export APP_PREVIOUS_KEYS='' SESSION_CONNECTION=pgsql MAIL_MAILER=array BROADCAST_CONNECTION=null
 
 # Only a local boot can register the real development inbox.
-export APP_ENV=local APP_DEBUG=false APP_URL=http://localhost:8014
+export APP_ENV=local APP_DEBUG=false LOG_CHANNEL=null APP_URL=http://localhost:8014
 export SESSION_DRIVER=database SESSION_ENCRYPT=true QUEUE_CONNECTION=database CACHE_STORE=database
 export DB_CACHE_CONNECTION=pgsql DB_CACHE_TABLE=cache
 APP_KEY="base64:$(openssl rand -base64 32)"
@@ -35,26 +37,60 @@ export APP_KEY SESSION_COOKIE SMS_CATCHER_PASSWORD SMS_CATCHER_INBOX SMS_CATCHER
 GOOGLE_CLIENT_ID="browser-$(openssl rand -hex 8).apps.googleusercontent.com"
 GOOGLE_CLIENT_SECRET="$(openssl rand -hex 32)"
 export GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET
-export EVIDENCE_DIR="$PWD/storage/app/phase1-screens"
-
-cleanup() {
-    kill "$server" 2>/dev/null || true
-    wait "$server" 2>/dev/null || true
-    php artisan sms:clear
+scratch="$(mktemp -d /tmp/borututor-test-XXXXXXXX)"
+server=
+stop_server() {
+    if [[ -n "$server" ]]; then
+        kill "$server" 2>/dev/null || true
+        wait "$server" 2>/dev/null || true
+        server=
+    fi
 }
+cleanup() {
+    stop_server
+    php -r 'require "vendor/autoload.php"; $root = $argv[1]; if (preg_match("~^/tmp/borututor-test-[a-zA-Z0-9]{8}$~D", $root)) (new Illuminate\Filesystem\Filesystem)->deleteDirectory($root);' "$scratch"
+    local inbox="storage/app/sms-catcher/$SMS_CATCHER_INBOX"
+    if [[ "$SMS_CATCHER_INBOX" =~ ^phase1-[a-f0-9]{24}$ && -d "$inbox" && ! -L "$inbox" ]]; then
+        for file in messages.enc messages.enc.lock; do
+            if [[ -f "$inbox/$file" ]]; then unlink "$inbox/$file"; fi
+        done
+        rmdir "$inbox"
+    fi
+}
+trap cleanup EXIT
+export EVIDENCE_DIR="${EVIDENCE_DIR:-$scratch/evidence}"
+mkdir -p "$EVIDENCE_DIR"
 run_browser_suite() {
+    php -r 'exit(@stream_socket_server("tcp://127.0.0.1:8014") ? 0 : 1);' || { echo 'Test port 8014 is occupied.' >&2; exit 1; }
+    export MEDIA_ROOT="$scratch/media-$1"
+    APP_ENV=testing php artisan test --filter='test_required_extensions_survive_a_database_refresh'
+    APP_ENV=testing php artisan db:seed --class=ReferenceSeeder --quiet
     (cd public && exec php -S 127.0.0.1:8014 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) >/dev/null 2>&1 &
     server=$!
-    trap cleanup EXIT
-    node tests/Browser/member.mjs "$1"
-    cleanup
-    trap - EXIT
+    for ((attempt = 0; attempt < 50; attempt++)); do
+        kill -0 "$server" 2>/dev/null || exit 1
+        if curl --silent --fail --noproxy '*' http://127.0.0.1:8014/up >/dev/null; then break; fi
+        sleep 0.1
+    done
+    kill -0 "$server" 2>/dev/null || exit 1
+    case "$1" in
+        access) node tests/Browser/access.mjs ;;
+        features|guidance) node tests/Browser/features.mjs "$1" ;;
+        *) node tests/Browser/member.mjs "$1" ;;
+    esac
+    stop_server
+    php artisan sms:clear
 }
 suite="${1:-all}"
-if [[ $suite != ai ]]; then
+if [[ $suite == accessibility || $suite == localization || $suite == all ]]; then
     run_browser_suite "$suite"
 fi
-if [[ $suite != accessibility ]]; then
-    export AI_ASSISTANT_ENABLED=true AI_TRANSLATION_ENABLED=true AI_DEMO_ENABLED=true
-    run_browser_suite ai
+if [[ $suite == features || $suite == all ]]; then
+    run_browser_suite features
 fi
+export AI_ASSISTANT_ENABLED=true AI_TRANSLATION_ENABLED=true AI_DEMO_ENABLED=true
+for check in ai access guidance; do
+    if [[ $suite == "$check" || $suite == all ]]; then
+        run_browser_suite "$check"
+    fi
+done

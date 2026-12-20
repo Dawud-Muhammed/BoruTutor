@@ -1,0 +1,181 @@
+import { router, usePage } from '@inertiajs/react';
+import { ArrowUpRight, Check, CheckCheck } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Timestamp } from '@/components/shared/timestamp';
+import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/hooks/use-language';
+import { requestHeaders } from '@/lib/http';
+import { all, read } from '@/routes/notifications';
+import { edit } from '@/routes/profile';
+
+export type Notice = {
+    id: string;
+    title: 'inboxPhotoUpdated' | 'inboxPhotoRemoved';
+    time: string;
+    read: boolean;
+};
+type Props = {
+    items: Notice[];
+    unreadCount: number;
+    close?: () => void;
+    afterRead?: (id: string | null, count: number) => void;
+};
+
+export default function NotificationList({
+    items,
+    unreadCount,
+    close,
+    afterRead,
+}: Props) {
+    const { t } = useLanguage();
+    const {
+        props: { auth },
+        component,
+    } = usePage();
+    const prefix = useId();
+    const request = useRef<AbortController | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [failed, setFailed] = useState(false);
+    useEffect(() => () => request.current?.abort(), []);
+
+    async function mark(id: string | null, open = false) {
+        if (request.current) return;
+        const controller = new AbortController();
+        request.current = controller;
+        setBusy(true);
+        setFailed(false);
+        const route = id === null ? all() : read(id);
+        try {
+            const response = await fetch(route.url, {
+                method: route.method.toUpperCase(),
+                headers: {
+                    ...requestHeaders(),
+                    'X-Inbox-Scope': String(auth.user?.id),
+                },
+                redirect: 'error',
+                signal: controller.signal,
+            });
+            if (!response.ok) throw new Error();
+            const { unreadCount: count }: { unreadCount: number } =
+                await response.json();
+            if (controller.signal.aborted) return;
+            if (open) {
+                close?.();
+                router.visit(edit.url());
+                return;
+            }
+            afterRead?.(id, count);
+            if (component === 'notifications') {
+                router.reload({ only: ['unreadCount', 'inbox'] });
+            } else {
+                router.replaceProp('unreadCount', count);
+            }
+        } catch {
+            if (!controller.signal.aborted) setFailed(true);
+        } finally {
+            request.current = null;
+            setBusy(false);
+        }
+    }
+
+    return (
+        <div className="space-y-4" aria-busy={busy}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <p
+                    className="text-sm font-semibold"
+                    role="status"
+                    aria-atomic="true"
+                >
+                    {t('inboxUnread', { count: unreadCount })}
+                </p>
+                {items.length > 0 && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        data-test="notifications-read-all"
+                        aria-disabled={busy || !unreadCount}
+                        className="aria-disabled:text-muted-foreground"
+                        onClick={() => unreadCount && void mark(null)}
+                    >
+                        <CheckCheck aria-hidden />
+                        {t('inboxReadAll')}
+                    </Button>
+                )}
+            </div>
+            {failed && (
+                <p role="alert" className="text-sm text-destructive-foreground">
+                    {t('failed')}
+                </p>
+            )}
+            {!items.length ? (
+                <p className="rounded-xl border border-dashed p-5 text-center text-muted-foreground">
+                    {t('inboxEmpty')}
+                </p>
+            ) : (
+                <ul className="divide-y rounded-xl border bg-card">
+                    {items.map((item) => (
+                        <li
+                            key={item.id}
+                            data-test="notification-item"
+                            className="grid min-w-0 gap-2 p-4"
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+                                <span
+                                    className={
+                                        item.read
+                                            ? ''
+                                            : 'rounded-md bg-secondary px-2 py-1 font-semibold text-link'
+                                    }
+                                >
+                                    {t(item.read ? 'inboxSeen' : 'inboxNew')}
+                                </span>
+                                <span id={prefix + item.id + '-time'}>
+                                    <Timestamp value={item.time} />
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                data-test="notification-open"
+                                id={prefix + item.id}
+                                aria-describedby={prefix + item.id + '-time'}
+                                aria-disabled={busy}
+                                onClick={() => void mark(item.id, true)}
+                                className="grid min-h-11 gap-1 text-start"
+                            >
+                                <span className="action-link flex items-start justify-between gap-1">
+                                    {t(item.title)}{' '}
+                                    <ArrowUpRight
+                                        className="mt-0.5 size-5 shrink-0"
+                                        aria-hidden
+                                    />
+                                </span>
+                                <span className="text-sm text-muted-foreground">
+                                    {t('inboxProfile')}
+                                </span>
+                            </button>
+                            {!item.read && (
+                                <Button
+                                    variant="ghost"
+                                    type="button"
+                                    data-test="notification-read"
+                                    aria-describedby={`${prefix}${item.id} ${prefix}${item.id}-time`}
+                                    aria-disabled={busy}
+                                    className="justify-self-start text-link"
+                                    onClick={() => {
+                                        document
+                                            .getElementById(prefix + item.id)
+                                            ?.focus();
+                                        void mark(item.id);
+                                    }}
+                                >
+                                    <Check aria-hidden />
+                                    {t('inboxRead')}
+                                </Button>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}

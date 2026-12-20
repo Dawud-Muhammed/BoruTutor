@@ -20,6 +20,8 @@ const memberLinks = [
     '/settings/profile',
     '/settings/security',
     '/settings/appearance',
+    '/settings/support',
+    '/notifications',
 ];
 
 function formatted(text: string) {

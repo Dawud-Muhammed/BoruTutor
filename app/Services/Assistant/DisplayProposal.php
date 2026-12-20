@@ -34,7 +34,7 @@ final class DisplayProposal
             'system', 'light', 'dark' => ['appearance' => $target],
             'text125', 'text150', 'text175', 'text200' => ['textSize' => (int) substr($target, 4)],
             'contrast', 'reducedMotion' => [$target => true],
-            'resetPreferences' => DisplayPreferences::DEFAULTS,
+            'resetPreferences' => DisplayPreferences::READING_DEFAULTS,
             default => throw new AiFailure('invalid'),
         };
     }

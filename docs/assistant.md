@@ -20,7 +20,7 @@ The model can request only three tools. [AssistantTools](../app/Services/Assista
 | `navigation`         | All eligible viewers | Empty object                                                                                    | Authorized links with translated labels. The destination still checks access. |
 | `prepare_appearance` | Signed-in viewers    | One `appearance` from [DisplayProposal::OPTIONS](../app/Services/Assistant/DisplayProposal.php) | A display proposal for separate confirmation.                                 |
 
-Guest links cover sign-in, registration, password recovery, and mobile enrollment. Member links cover the dashboard, profile, security, and appearance.
+Guest links cover sign-in, registration, password recovery, and mobile enrollment. Member links cover the dashboard, profile, security, appearance, notifications and learning support. Help explains cropping and replacing a private photo, choosing a calendar, reading notifications and changing support preferences. The server sends no media, upload names, inbox contents or support choices to the provider. The assistant has no tools to retrieve these records, edit photos, read or mark notifications, or select a calendar or accommodations. A help call for one of these topics returns the approved guide in the reply language. Safety checks exclude an older private exchange and all preceding turns from new model context without deleting the conversation. Keep personal details out of questions.
 
 ### Workspace changes
 
@@ -28,7 +28,7 @@ A Staff member with at least one current view grant can get **My reviews**. Owne
 
 The browser sends the current authorization scope with each assistant request. The original Member overview keeps its conversation key. A changed activity selection or eligibility set rotates a per-session nonce. Privileged keys include category, readiness and access version. Suspension and security changes also invalidate sessions. A previous key cannot retrieve history or confirm a pending proposal. Account usage accounting remains tied to the same identity. A scope change gives no extra spend allowance.
 
-The request Action checks current ownership before loading history, before each provider call, before executing a tool, and again before saving. It never holds a database lock over model I/O. Only the display proposal can change state. Staff invitation, revocation, assignment, and role editing must use their own confirmed forms. Use `navigation` in the [simulated demo](demo.md) to compare actual links across accounts.
+The request Action checks current ownership before loading history, before each provider call, before executing a tool, and again before saving. It never holds a database lock over model I/O. Only the display proposal can change state. Staff invitation, revocation, assignment, and role editing must use their own confirmed forms. The [workspace browser checks](../README.md#browser-regression) compare navigation across four separate sessions.
 
 There are no tools for identity recovery, security changes, private record lookup, financial decisions, or arbitrary network, file, or database access. The model has no authority to assign roles or approve business operations.
 

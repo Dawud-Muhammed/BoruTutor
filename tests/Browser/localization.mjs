@@ -310,6 +310,7 @@ async function logout(page, locale) {
     await button(page, copy[locale].common.menu).click();
     await page.locator('[data-test=logout-button]').click();
     await arrived(page, '/', locale);
+    await page.getByText(copy[locale].common.about, { exact: true }).waitFor();
 }
 
 async function login(page, locale, member, invalidFirst = false) {
@@ -463,16 +464,19 @@ async function navigation(page) {
     await page.locator('a[href$="/login"]:visible').first().click();
     await arrived(page, '/login', 'ti');
     await selectLanguage(page, 'om');
-    await page.goBack();
-    await arrived(page, '/', 'om');
-    await page.goForward();
-    await arrived(page, '/login', 'om');
+    // URL changes precede Inertia rendering. Both screens have an h1 and a language switcher.
+    async function traverseHistory() {
+        await page.goBack();
+        await page.getByText(copy.om.common.about, { exact: true }).waitFor();
+        await arrived(page, '/', 'om');
+        await page.goForward();
+        await heading(page, copy.om.access.welcome);
+        await arrived(page, '/login', 'om');
+    }
+    await traverseHistory();
     await page.reload();
     await currentLanguage(page, 'om');
-    await page.goBack();
-    await arrived(page, '/', 'om');
-    await page.goForward();
-    await arrived(page, '/login', 'om');
+    await traverseHistory();
     await selectLanguage(page, 'en');
     await page.goto('/');
     await currentLanguage(page, 'en');
@@ -544,9 +548,18 @@ export async function checkLocalization({
             if (['error', 'warning'].includes(msg.type()))
                 errors.push([locale, msg.type()]);
         });
-        page.on('requestfailed', (request) =>
-            errors.push([locale, new URL(request.url()).pathname]),
-        );
+        page.on('requestfailed', (request) => {
+            const incident = [
+                locale,
+                new URL(page.url()).pathname,
+                request.resourceType(),
+                new URL(request.url()).pathname,
+                request.failure()?.errorText,
+                writes.length,
+            ];
+            console.error('Request failed', incident);
+            errors.push(incident);
+        });
         page.on('request', (request) => {
             if (request.method() !== 'GET')
                 writes.push(new URL(request.url()).pathname);

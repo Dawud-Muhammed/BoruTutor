@@ -66,4 +66,9 @@ return [
     'translationSimulated' => 'Tarjumaad tijaabo ah',
     'translationLive' => 'Tarjumaadda OpenAI',
     'aiConfirmReset' => 'Soo celi dejimihii hore? Muuqaalku wuxuu raacayaa nidaamka, cabbirka qoraalku wuxuu noqonayaa 100%, dhammaan dookhyada akhriska iyo muuqaalka way damayaan.',
+    'aiPhotoGuide' => 'Gal oo Dejimaha ka fur Boggaaga. Dooro JPEG, PNG ama WebP ilaa 2 MiB, hagaaji qaybta muuqata oo kaydi. Ku celi si aad u beddesho, ama dooro Ka saar sawirka oo xaqiiji. Haddii ay fashilanto, hubi cabbirka faylka iyo sawirka oo isku day sawir yar. Sawirku waa kuu gaar.',
+    'aiCalendarGuide' => 'Fur Helitaanka ama Muuqaalka ee Dejimaha. Dooro kalandarka Itoobiya ama Miilaadiga. Qaabka taariikhdu u muuqato ayaa is beddela iyadoo luqaddu sidoodii tahay. Geli taariikh si aad u aragto ta u dhiganta. Maalinta iyo saacaddu isma beddelaan.',
+    'aiInboxGuide' => 'Markaad gasho, fur astaanta gambaleelka si aad u aragto ogeysiisyada. Dooro Arag dhammaan ogeysiisyada si aad u hesho liiska oo dhan. Mid ama dhammaan u calaamadee in la akhriyey.',
+    'aiSupportGuide' => 'Fur Helitaanka si aad u hagaajiso cabbirka qoraalka, kala duwanaanta midabbada iyo dhaqdhaqaaqa. Si aad u doorato taageeradaada gaarka ah, gal oo Dejimaha ka fur Taageerada waxbarashada. Looma baahna baaritaan caafimaad.',
+    'aiPrivate' => 'Waxaan sharxi karaa tallaabooyinka. Ma arki karo sawirro, faylal, ogeysiisyo ama xulashooyin taageero oo gaar ah. Halkan ha ku wadaagin xogtaada gaarka ah.',
 ];

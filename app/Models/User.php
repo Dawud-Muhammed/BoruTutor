@@ -25,6 +25,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $locale
  * @property array<string, bool|int|string>|null $display_preferences
  * @property int $display_revision
+ * @property string|null $photo_uuid
+ * @property int $photo_revision
+ * @property list<string>|null $accommodations
  * @property string $name
  * @property string|null $email
  * @property string|null $google_id_hash
@@ -42,14 +45,14 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['category', 'access_version', 'locale', 'display_preferences', 'display_revision', 'google_id_hash', 'mobile', 'session_version', 'suspended_at', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['photo_uuid', 'photo_revision', 'accommodations', 'category', 'access_version', 'locale', 'display_preferences', 'display_revision', 'google_id_hash', 'mobile', 'session_version', 'suspended_at', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['category' => 'member', 'access_version' => 0, 'session_version' => 0];
+    protected $attributes = ['category' => 'member', 'access_version' => 0, 'session_version' => 0, 'photo_revision' => 0];
 
     /**
      * Get the attributes that should be cast.
@@ -63,6 +66,8 @@ class User extends Authenticatable implements PasskeyUser
             'access_version' => 'integer',
             'display_preferences' => 'encrypted:array',
             'display_revision' => 'integer',
+            'photo_revision' => 'integer',
+            'accommodations' => 'encrypted:array',
             'email_verified_at' => 'datetime',
             'mobile_verified_at' => 'datetime',
             'suspended_at' => 'datetime',

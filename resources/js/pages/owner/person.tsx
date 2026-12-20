@@ -7,7 +7,8 @@ import type { Options } from '@/components/workspace/assignment-form';
 import ConfirmChange from '@/components/workspace/confirm-change';
 import Grants from '@/components/workspace/grants';
 import History from '@/components/workspace/history';
-import { Frame, Status, Timestamp } from '@/components/workspace/presentation';
+import { Timestamp } from '@/components/shared/timestamp';
+import { Frame, Status } from '@/components/workspace/presentation';
 import { useLanguage } from '@/hooks/use-language';
 import type { AuditEvent, Grant, Staff } from '@/types/workspace';
 

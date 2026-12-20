@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Http\Resources\MemberResource;
+use App\Queries\NotificationInbox;
 use App\Services\Access\Workspace;
 use App\Services\Ai\AiAccess;
 use App\Services\Ai\AiScope;
@@ -41,6 +42,7 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            'unreadCount' => Inertia::always(fn () => NotificationInbox::unread($request->user())),
             'workspace' => Inertia::always(fn () => app(Workspace::class)->share($request)),
             'errorTranslations' => Inertia::always(FieldMessages::render($request->session()->get('field_messages', []))),
             'name' => config('app.name'),

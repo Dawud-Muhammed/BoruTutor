@@ -1,4 +1,5 @@
 import { Accessibility, Monitor, Moon, Sun, RotateCcw } from 'lucide-react';
+import WrappingSelect from '@/components/shared/wrapping-select';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -21,9 +22,37 @@ import {
     useAppearance,
 } from '@/hooks/use-appearance';
 import { useLanguage } from '@/hooks/use-language';
+import { calendars } from '@/lib/calendar';
 
 const themes = { light: Sun, dark: Moon, system: Monitor };
 const modes = ['light', 'dark', 'system'] as const;
+
+export function CalendarSwitcher() {
+    const { preferences, change } = useAppearance();
+    const { t } = useLanguage();
+    return (
+        <label className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+            {t('calendarPreference')}
+            <WrappingSelect
+                name="calendar"
+                label={t(preferences.calendar)}
+                value={preferences.calendar}
+                onChange={(event) => {
+                    const calendar = calendars.find(
+                        (code) => code === event.target.value,
+                    );
+                    if (calendar) change({ calendar });
+                }}
+            >
+                {calendars.map((calendar) => (
+                    <option key={calendar} value={calendar}>
+                        {t(calendar)}
+                    </option>
+                ))}
+            </WrappingSelect>
+        </label>
+    );
+}
 
 export function ThemeSwitcher({
     expanded = false,
@@ -117,6 +146,7 @@ export function ReadingControls({ dialog = false }: { dialog?: boolean } = {}) {
     const { t, format } = useLanguage();
     return (
         <div className="grid min-w-0 gap-3">
+            {dialog && <CalendarSwitcher />}
             <label className="flex flex-wrap items-center justify-between gap-2 font-semibold">
                 {t('textSize')}
                 <select

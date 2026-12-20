@@ -33,6 +33,36 @@ export function useWorkspace() {
             // Storage is optional. Authorization doesn't depend on this notice.
         }
     }, [t, workspace]);
+    const authenticated = !!workspace;
+    useEffect(() => {
+        if (!authenticated) return;
+        // A saved snapshot may predate a change to private data or access.
+        function restore(event: PopStateEvent | PageTransitionEvent) {
+            // Native skip links and error anchors do not restore an Inertia snapshot.
+            if ('state' in event && event.state === null) return;
+            if ('persisted' in event && !event.persisted) return;
+            if (
+                !sensitive &&
+                ![
+                    '/notifications',
+                    '/settings/profile',
+                    '/settings/support',
+                    '/settings/appearance',
+                    '/dashboard',
+                ].includes(window.location.pathname)
+            )
+                return;
+            event.stopImmediatePropagation();
+            document.documentElement.style.visibility = 'hidden';
+            window.location.reload();
+        }
+        window.addEventListener('popstate', restore, true);
+        window.addEventListener('pageshow', restore, true);
+        return () => {
+            window.removeEventListener('popstate', restore, true);
+            window.removeEventListener('pageshow', restore, true);
+        };
+    }, [authenticated, sensitive]);
     useEffect(() => {
         if (!sensitive || !version) return;
         const controller = new AbortController();
@@ -65,19 +95,10 @@ export function useWorkspace() {
                 pending = false;
             }
         }
-        // Do not hydrate a prior privileged Inertia snapshot on back/forward.
-        function restore(event: PopStateEvent | PageTransitionEvent) {
-            if ('persisted' in event && !event.persisted) return;
-            event.stopImmediatePropagation();
-            document.documentElement.style.visibility = 'hidden';
-            window.location.reload();
-        }
         const timer = window.setInterval(check, 15000);
         window.addEventListener('focus', check);
         document.addEventListener('visibilitychange', check);
         window.addEventListener('online', check);
-        window.addEventListener('popstate', restore, true);
-        window.addEventListener('pageshow', restore, true);
         const refused = router.on('httpException', (event) => {
             if ([401, 403, 404, 419].includes(event.detail.response.status)) {
                 event.preventDefault();
@@ -91,8 +112,6 @@ export function useWorkspace() {
             window.removeEventListener('focus', check);
             document.removeEventListener('visibilitychange', check);
             window.removeEventListener('online', check);
-            window.removeEventListener('popstate', restore, true);
-            window.removeEventListener('pageshow', restore, true);
         };
     }, [sensitive, version]);
 }

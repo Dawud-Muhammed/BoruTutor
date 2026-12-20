@@ -68,10 +68,10 @@ npm run build
 php artisan serve --host=127.0.0.1 --port=8013
 ```
 
-Run the translation worker in another terminal. This queue processes only explicit developer requests. Leave the default job queue separate.
+Reuse a running worker if it serves both queues. Otherwise, for this local setup run one worker in a separate terminal. The `default` queue handles account jobs including photo cleanup and notifications. The `ai-developer` queue handles explicit developer requests. Keep server and worker environment settings aligned.
 
 ```bash
-env -u OPENAI_API_KEY DB_PORT=55433 php artisan queue:work database --queue=ai-developer --sleep=1 --timeout=65
+env -u OPENAI_API_KEY DB_PORT=55433 php artisan queue:work database --queue=default,ai-developer --sleep=1 --timeout=65 --tries=3
 ```
 
 1. Open [localhost:8013](http://localhost:8013). Sign in with a fictional member to test writes. Guests can ask questions.

@@ -4,6 +4,8 @@ export type User = {
     email: string | null;
     mobile: string;
     mobile_verified: boolean;
+    photo: string | null;
+    photoRevision: number;
 };
 
 export type Auth = {

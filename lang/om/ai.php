@@ -66,4 +66,9 @@ return [
     'translationSimulated' => 'Hiika yaalii',
     'translationLive' => 'Hiika OpenAI',
     'aiConfirmReset' => 'Qindaaʼina duraa haa deebifnu? Bifni sirnicha hordofa, hammi barruu 100% taʼa, filannoowwan dubbisaa fi agarsiisaa hundi ni dhaamu.',
+    'aiPhotoGuide' => 'Seeniitii Qindaa’inoota keessaa Ibsa dhuunfaa bani. JPEG, PNG ykn WebP hanga 2 MiB filadhu, kutaa mul’atu sirreessiitii olkaa’i. Bakka buusuuf irra deebi’i. Haquuf Suuraa haqi filadhuutii mirkaneessi. Yoo hin milkoofne hamma faayilii fi bal’ina suuraa ilaaliitii suuraa xiqqaa yaali. Suuraan dhuunfaa dha.',
+    'aiCalendarGuide' => 'Dhaqqabamummaa ykn Qindaa’inoota keessaa Bifa bani. Lakkoofsa Itoophiyaa ykn Giriigooriyaanii filadhu. Afaan irraa adda ta’ee akkaataan guyyaan itti mul’atu ni jijjiirama. Guyyaa wal gitu arguuf guyyaa galchi. Guyyaa fi sa’aatiin hin jijjiiraman.',
+    'aiInboxGuide' => 'Erga seentee booda beeksisoota ilaaluuf mallattoo bilbilaa bani. Tarree guutuuf Beeksisoota hunda ilaali filadhu. Tokko ykn hunda akka dubbifametti mallatteessi.',
+    'aiSupportGuide' => 'Hamma barruu, walfaallaa halluu fi sochii sirreessuuf Dhaqqabamummaa bani. Filannoo deeggarsa dhuunfaaf seeniitii Qindaa’inoota keessaa Deeggarsa barnootaa bani. Qorannoon fayyaa hin barbaachisu.',
+    'aiPrivate' => 'Tarkaanfilee ibsuu nan danda’a. Suuraalee, faayiloota, beeksisoota ykn filannoowwan deeggarsa dhuunfaa ilaaluu hin danda’u. Odeeffannoo dhuunfaa asitti hin qoodin.',
 ];

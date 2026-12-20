@@ -19,6 +19,7 @@ final class DisplayProposalTest extends AssistantCase
         yield 'contrast' => ['simulate high contrast', 'contrast', ['textSize' => 175], ['contrast' => true]];
         yield 'motion' => ['simulate reduced motion', 'reducedMotion', ['appearance' => 'dark'], ['reducedMotion' => true]];
         yield 'defaults' => ['simulate defaults', 'resetPreferences', ['appearance' => 'dark', 'textSize' => 200, 'contrast' => true, 'simplified' => true], DisplayPreferences::DEFAULTS];
+        yield 'reset preserves calendar' => ['simulate defaults', 'resetPreferences', ['appearance' => 'dark', 'calendar' => 'ethiopian'], DisplayPreferences::READING_DEFAULTS];
     }
 
     #[DataProvider('settings')]

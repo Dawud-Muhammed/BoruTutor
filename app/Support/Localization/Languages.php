@@ -23,7 +23,7 @@ final class Languages
         'aa' => ['name' => 'Afar', 'native' => 'Qafar af', 'region' => 'aa-ET', 'dir' => 'ltr'],
     ];
 
-    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege'];
+    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo'];
 
     public const GROUPS = [...self::UI, 'auth', 'mobile', 'google', 'validation', 'sms', 'errors'];
 
@@ -69,8 +69,20 @@ final class Languages
             $page->routeIs('home', 'dashboard') => ['common'],
             default => ['common', 'access'],
         };
-        if ($page?->user() && ! in_array('workspace', $groups, true)) {
-            $groups[] = 'workspace';
+        if ($page) {
+            $groups[] = 'calendar';
+        }
+        if ($page?->user()) {
+            $groups[] = 'notifications';
+            if (! in_array('workspace', $groups, true)) {
+                $groups[] = 'workspace';
+            }
+        }
+        if ($page?->is('settings/profile')) {
+            $groups[] = 'photo';
+        }
+        if ($page?->is('settings/support')) {
+            $groups[] = 'support';
         }
         if ($page && (config('ai.assistant') || config('ai.translation') || $page->routeIs('translations.demo'))) {
             $groups[] = 'ai';

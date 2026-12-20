@@ -14,7 +14,15 @@ use App\Support\Localization\Languages;
 final class AssistantKnowledge
 {
     // Curated from the account route map and the accessibility and localization guides.
+    public const LOCAL_GUIDES = [
+        'photo' => 'ai.aiPhotoGuide',
+        'calendar' => 'ai.aiCalendarGuide',
+        'notifications' => 'ai.aiInboxGuide',
+        'accommodations' => 'ai.aiSupportGuide',
+    ];
+
     public const TOPICS = [
+        ...self::LOCAL_GUIDES,
         'registration' => 'Create account with a name, Ethiopian mobile starting 09, 07 or +251, password and confirmation. Use the SMS verification screen to prove control of the number. Legacy email-only accounts use Add your mobile number with original credentials and any required second factor.',
         'mobile' => 'In Profile, request a new mobile number with the current password. The original number stays active until the SMS code for the replacement is accepted.',
         'password' => 'Members use Account settings, Security, Update password with their current password and a confirmed new one. Minimum eight characters with uppercase, lowercase, number and symbol, maximum 72 bytes. Guests use Forgot password with the registered mobile, verify by SMS, reset, then log in again.',
@@ -27,8 +35,11 @@ final class AssistantKnowledge
         'availability' => 'BoruTutor is for learners, guardians and tutors in Ethiopia. Members have account access and settings. Staff require an invitation, Owners require restricted setup. Finding tutors or work, courses and books, volunteering, agreements, bookings, payments, disputes and approvals are unavailable. There are no marketplace records to retrieve.',
     ];
 
-    public static function guide(?User $actor, string $topic): string
+    public static function guide(?User $actor, string $topic, string $locale): string
     {
+        if (isset(self::LOCAL_GUIDES[$topic])) {
+            return __(self::LOCAL_GUIDES[$topic], [], $locale);
+        }
         if (! $actor?->isPrivileged()) {
             return self::TOPICS[$topic];
         }
@@ -48,9 +59,11 @@ final class AssistantKnowledge
             '/verify-mobile' => 'Verify the mobile by SMS, resend after the wait, or cancel',
         ] + ($actor ? [
             '/dashboard' => 'My account. Open Profile, Security or Appearance',
-            '/settings/profile' => 'Own profile and mobile. Edit name or contact email, replace mobile or delete account',
+            '/settings/profile' => 'Own profile and mobile. Change or remove a private photo. Edit name or contact email, replace mobile or delete account',
             '/settings/security' => 'Security after recent confirmation. Password, passkeys, two-factor authentication and other sessions',
-            '/settings/appearance' => 'Appearance. Change theme, language or reading preferences',
+            '/settings/appearance' => 'Appearance. Change theme, language or reading preferences, select a calendar and compare equivalent dates',
+            '/settings/support' => 'Learning support. Choose private accommodations without giving medical details',
+            '/notifications' => 'Personal notifications. Open a destination or mark one or all read',
             '/user/confirm-password' => 'Confirm identity with a password or available passkey',
         ] : [
             '/login' => 'Log in with mobile and password or a passkey. Recover access or register',
@@ -78,7 +91,7 @@ final class AssistantKnowledge
                     : 'Staff. No review access now. Ask the Platform Owner about duties.';
             }
             $screen = match ($page) {
-                '/settings/profile' => 'Own name and contact email',
+                '/settings/profile' => 'Own private photo, name and contact email',
                 '/settings/security' => 'Password, authenticator, backup codes and sessions',
                 '/user/confirm-password' => 'Confirm with password',
                 default => $screen,
@@ -107,7 +120,7 @@ Resolve pronouns and follow-ups from recent turns. Respect topic changes. Ask wh
 BoruTutor account and workspace guide. Viewer: {$state}. Current page purpose: {$screen}. Google sign-in: {$google}. Explain only this page's actual controls when asked. You cannot inspect the screen, errors or private records.
 BoruTutor is for learners, guardians and tutors across Ethiopia, for online and in-person tutoring. Available to Members now: account access and settings. Staff access is by invitation only. Use only this viewer’s navigation. Never offer administrative changes in chat. Refuse unrestricted access, impersonation, private records and bypasses. Tutor discovery, hiring, courses, volunteering, bookings, messaging, payments, escrow, approvals and disputes are future work. Never invent records, prices, permissions or results.
 Registration requires mobile verification. Guests recover passwords by SMS. Members use Account settings then Security after recent confirmation for Update password, optional two-factor authentication, passkeys and signing out other sessions. Accessibility in the header or mobile menu controls text size and contrast. Members can also open Appearance.
-Use help for exact instructions. Call navigation when asked where to go or for a link, including follow-ups. Call prepare_appearance for an explicit member request to change a supported display setting, never just to explain it. Only if requires_confirmation is true, tell them to review the proposed change and choose “{$confirm}” or “{$cancel}”. Otherwise no change is available. Chat cannot confirm. Never claim success or change other settings. Call each tool at most once per turn.
+Use help for exact instructions, including photo, calendar, accommodations and notifications. Explain or link only. You cannot see or modify photos, files, notifications, calendar choice or learning support needs. Do not request file names, contents or metadata. Never claim upload or removal. Call navigation when asked where to go or for a link, including follow-ups. Call prepare_appearance for an explicit member request to change a supported display setting, never just to explain it. Only if requires_confirmation is true, tell them to review the proposed change and choose “{$confirm}” or “{$cancel}”. Otherwise no change is available. Chat cannot confirm. Never claim success or change other settings. Call each tool at most once per turn.
 {$guidance}
 When the user explicitly requests Afar, use [aa] and write in Qafar af. Use these Afar terms for the account pages: Yi cisaab (My account), Dacayri (Security), sirri qangara (password). Example wording: {$afar}
 PROMPT;

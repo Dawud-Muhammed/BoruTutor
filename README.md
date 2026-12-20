@@ -1,10 +1,8 @@
 # BoruTutor
 
-## Phase 2 workspaces
+Use the primary development site on [localhost:8013](http://localhost:8013). The [browser regression suite](#browser-regression) exercises four fictional accounts on the isolated test connection and stops its server on exit.
 
-[Try the isolated four-account demonstration](docs/demo.md) on port 8015. It uses fictional data and a simulated assistant. **Preparing the demo resets only the test database.** Finish tests first. Keep the development site on port 8013 in a separate browser profile.
-
-For persistent setup, follow the [Platform Owner and Staff instructions](docs/privileged-identities.md). See [Staff permissions](docs/access-control.md), [Member activities and future policies](docs/workspaces.md), and the [Phase 2 engineering report](docs/phase-2.md).
+For persistent setup, follow the [Platform Owner and Staff instructions](docs/privileged-identities.md). See [Staff permissions](docs/access-control.md) and [Member activities and future policies](docs/workspaces.md).
 
 BoruTutor uses the [official Laravel 13 React starter kit](https://laravel.com/docs/13.x/starter-kits) with Inertia, TypeScript, Tailwind CSS, shadcn/ui, Fortify and PHPUnit.
 
@@ -12,7 +10,9 @@ The first release covers Member identity, mobile verification, password recovery
 
 ## Start on the configured Omarchy machine
 
-From the repository root, use the existing private environment files. Confirm that port 55432 is free or already belongs to the BoruTutor service. A successful readiness check alone cannot identify the project.
+Reuse the running site and worker when available. The current foreground PostgreSQL cluster uses port 55433. Set `export DB_PORT=55433` for each command shell that connects to it.
+
+For a cold start with the default user service, use the existing private environment files. Confirm that port 55432 is free or already belongs to the BoruTutor service. A successful readiness check alone cannot identify the project.
 
 ```sh
 systemctl --user start borututor-postgresql.service
@@ -33,6 +33,7 @@ composer install
 php artisan config:clear
 php artisan migrate:status
 php artisan migrate
+php artisan db:seed --class=ReferenceSeeder
 npm ci
 npm run build
 ```
@@ -63,7 +64,7 @@ systemctl --user stop borututor-postgresql.service
 ~/.local/share/borututor/postgresql/run /usr/bin/pg_ctl -D /data -m fast -w stop
 ```
 
-The on-demand user service runs PostgreSQL 18 with PostGIS in an isolated Alpine filesystem using Bubblewrap. Its runtime, data and private socket live under `~/.local/share/borututor/postgresql/`. It listens only on `127.0.0.1:55432`. Starting BoruTutor does not require starting any other project's database.
+The on-demand user service runs PostgreSQL 18 with PostGIS in an isolated Alpine filesystem using Bubblewrap. Its runtime, data and private socket live under `~/.local/share/borututor/postgresql/`. The default service listens on `127.0.0.1:55432`. Starting BoruTutor does not require starting any other project's database.
 
 For DBeaver Community Edition, start the database and open the **BoruTutor** connection. Use the development password from the local `.env` when prompted.
 
@@ -78,7 +79,7 @@ The automated Google tests use simulated provider responses. They require no Goo
 
 ## Install a fresh checkout
 
-The configured machine already has the databases and both environment files. Skip provisioning there. The locked dependencies require PHP 8.4.1 or later with `pdo_pgsql`. The verified setup uses PHP 8.5, Composer 2, Node.js 26, npm and PostgreSQL 18 with PostGIS and `btree_gist`.
+The configured machine already has the databases and both environment files. Skip provisioning there. The locked dependencies require PHP 8.4.1 or later with `pdo_pgsql`, Fileinfo, EXIF and GD with JPEG, PNG and WebP support. The verified setup uses PHP 8.5, Composer 2, Node.js 26, npm and PostgreSQL 18 with PostGIS and `btree_gist`.
 
 ### Provision PostgreSQL once
 
@@ -139,12 +140,24 @@ php artisan key:generate
 php artisan key:generate --env=testing
 php artisan config:clear
 php artisan migrate
+php artisan db:seed --class=ReferenceSeeder
 php artisan migrate --env=testing
 npm ci
 npm run build
 ```
 
-Start the local inbox and development processes as above. To use the compiled assets without Vite, run `php artisan serve` after building. If an interrupted Vite session leaves a stale `public/hot` file, confirm Vite has stopped before removing that file.
+Start the local inbox and development processes as above. To use the compiled assets without Vite, run `php artisan serve --host=127.0.0.1 --port=8013` after building if the site is stopped. If an interrupted Vite session leaves a stale `public/hot` file, confirm Vite has stopped before removing that file.
+
+## Profile, dates and notifications
+
+Sign in to the primary site with an existing account.
+
+- In [Profile](http://localhost:8013/settings/profile), choose a JPEG, PNG or WebP up to 2 MiB and 12 megapixels. Use the position and zoom sliders, rotate or reset, then save. Only you can see the saved thumbnail.
+- Open the bell for recent updates or [Notifications](http://localhost:8013/notifications) for the full history. Saving or removing a photo queues an update. If delivery is pending, reopen the bell after the worker processes it.
+- Choose your calendar under [Appearance](http://localhost:8013/settings/appearance). Try Pagumen 6, 2015 in the converter and check that it corresponds to September 11, 2023. Changing language preserves your calendar.
+- Save optional practical preferences in [Learning support](http://localhost:8013/settings/support). Clearing them and saving removes your choices. The reference seeder above can run repeatedly without reactivating retired options.
+
+The database worker needs the `default` queue for notifications and photo cleanup. If the local AI developer mode is in use, one worker can listen on `default,ai-developer`. See [worker setup](docs/ai.md#run-openai-locally). The hourly [media cleanup](docs/architecture.md#private-photos-and-notifications) also handles abandoned uploads. Without a scheduler, inspect candidates with `php artisan media:prune --dry-run` and run `php artisan media:prune` when needed.
 
 ## Language and accessibility
 
@@ -156,7 +169,7 @@ Read [the localization guide and terminology reference](docs/localization.md) be
 
 ## Assistant and dynamic translation
 
-Use the [local OpenAI walkthrough](docs/ai.md#run-openai-locally) for adult development with fictional data. On [localhost:8013](http://localhost:8013), choose **Enable OpenAI locally** and check the provider label. Questions and requested translations can cost money. Only an eligible signed-in user can confirm a proposed change to the theme, text size, contrast or motion. [Translation examples](http://localhost:8013/translation-demo) work with the assistant closed. Start the dedicated developer worker for new translations.
+Use the [local OpenAI walkthrough](docs/ai.md#run-openai-locally) for adult development with fictional data. On [localhost:8013](http://localhost:8013), choose **Enable OpenAI locally** and check the provider label. Questions and requested translations can cost money. Only an eligible signed-in user can confirm a proposed change to the theme, text size, contrast or motion. [Translation examples](http://localhost:8013/translation-demo) work with the assistant closed. Check that a worker listens on `ai-developer` for new developer translations.
 
 Both features default to off. [The simulated demonstration](docs/ai.md#run-a-local-demonstration-without-credits) uses four examples and no credits. Read the [assistant design](docs/assistant.md), [translation policy](docs/localization.md#dynamic-content-translation) and [usage instructions](docs/ai.md#controlled-verification-and-usage). Controlled verification has one persistent cap for web, CLI and workers. Developer traffic uses separate daily limits. Public external processing stays disabled.
 
@@ -194,7 +207,7 @@ npm run build
 PLAYWRIGHT_PATH=/absolute/path/to/node_modules/playwright bash tests/Browser/run.sh
 ```
 
-Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. Screenshots of fictional flows are stored under the ignored `storage/app/phase1-screens/` directory. The suite checks all six languages, seven viewport widths, both themes, zoom, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. It verifies the four SMS purposes in the local inbox, including enrolment of an email-only test member. It intercepts Google authorization and simulates cancellation. A real external Google sign-in needs a separate manual check. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
+Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. The runner removes temporary media, inbox captures and screenshots on exit. Set `EVIDENCE_DIR` to a private output directory to keep selected evidence. Use the `localization` argument for account journeys in six languages, `features` for the AI-disabled photo, calendar, notification and support journeys, `guidance` for simulated help or `access` for the four workspace identities. The suite checks all six languages, seven viewport widths, Light, Dark and System, zoom, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. It verifies the four SMS purposes in the local inbox, including enrolment of an email-only test member. It intercepts Google authorization and simulates cancellation. A real external Google sign-in needs a separate manual check. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
 
 ## Release limits
 

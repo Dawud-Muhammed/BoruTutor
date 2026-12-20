@@ -1,3 +1,4 @@
+import ProfileAvatar from '@/components/photo/profile-avatar';
 import { Form, Head, Link, useFormContext, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, Inbox, Search } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
@@ -62,13 +63,19 @@ export function Frame({
     children: ReactNode;
 }) {
     const { t } = useLanguage();
-    const { workspace } = usePage().props;
+    const {
+        props: { workspace },
+        component,
+    } = usePage();
     return (
         <div className="workspace-page">
             {/* Personal names and record titles stay out of browser history. */}
             <Head title={pageTitle ?? parent?.name ?? title} />
             <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="min-w-0 space-y-2">
+                {component.endsWith('/dashboard') && (
+                    <ProfileAvatar className="size-16 text-xl" />
+                )}
+                <div className="min-w-0 flex-1 basis-48 space-y-2">
                     {parent ? (
                         <nav aria-label={t('breadcrumb')}>
                             <Link
@@ -326,14 +333,5 @@ export function Table<T extends { id: number }>({
                 </tbody>
             </table>
         </div>
-    );
-}
-
-export function Timestamp({ value }: { value: string }) {
-    const { format } = useLanguage();
-    return (
-        <time dateTime={value}>
-            {format.date(value)} · {format.time(value)}
-        </time>
     );
 }

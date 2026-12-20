@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\Assistant;
 
+use App\Exceptions\AiFailure;
 use App\Models\AssistantConversation;
 use App\Models\AssistantMessage;
 use App\Models\User;
+use App\Services\Ai\AiSafety;
 use App\Services\Ai\AiScope;
 
 final readonly class AssistantHistory
@@ -59,6 +61,13 @@ final readonly class AssistantHistory
             $prompt = $question->content;
             $remaining -= strlen($content) + strlen($prompt);
             if ($remaining < 0) {
+                break;
+            }
+            // A saved exchange may predate the current privacy rules. Keep only newer complete pairs.
+            try {
+                AiSafety::question($prompt);
+                AiSafety::question($content);
+            } catch (AiFailure) {
                 break;
             }
             $input[] = ['role' => 'assistant', 'content' => $content];

@@ -35,7 +35,7 @@ final class ProtectMemberSession
 
         if ($session->has('url.intended')) {
             $target = $session->pull('url.intended');
-            foreach (['dashboard', 'profile.edit', 'security.edit', 'appearance.edit'] as $route) {
+            foreach (['dashboard', 'profile.edit', 'security.edit', 'appearance.edit', 'support.edit', 'notifications.index'] as $route) {
                 if ($target === route($route) || $target === route($route, absolute: false)) {
                     $session->put('url.intended', route($route, absolute: false));
                     break;
@@ -49,8 +49,9 @@ final class ProtectMemberSession
         }
 
         if (! $request->isMethodSafe()) {
-            abort_if((int) $request->header('Content-Length') > 65536, 413);
-            if ($request->hasAny(['id', 'user_id', 'google_id', 'google_id_hash', 'role', 'roles', 'staff', 'is_admin', 'category', 'account_type', 'account_category', 'access_version', 'permissions', 'mobile_verified_at', 'verified', 'suspended_at', 'session_version', 'email_verified_at', 'two_factor_secret'])) {
+            $limit = $request->routeIs('photo.store') ? config('media.max_bytes') + 65536 : 65536;
+            abort_if((int) $request->header('Content-Length') > $limit, 413);
+            if ($request->hasAny(['id', 'user_id', 'photo_uuid', 'photo_revision', 'google_id', 'google_id_hash', 'role', 'roles', 'staff', 'is_admin', 'category', 'account_type', 'account_category', 'access_version', 'permissions', 'mobile_verified_at', 'verified', 'suspended_at', 'session_version', 'email_verified_at', 'two_factor_secret'])) {
                 throw FieldMessages::failure('mobile', 'auth.invalid_request');
             }
         }

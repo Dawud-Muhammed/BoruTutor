@@ -5,6 +5,7 @@ import {
     ThemeSwitcher,
 } from '@/components/shared/display-controls';
 import LanguageSwitcher from '@/components/shared/language-switcher';
+import CalendarPreference from '@/components/shared/calendar-preference';
 import { useLanguage } from '@/hooks/use-language';
 
 export default function Appearance() {
@@ -20,6 +21,7 @@ export default function Appearance() {
                     <LanguageSwitcher className="border" />
                 </div>
             </section>
+            <CalendarPreference />
             <section className="section">
                 <Heading
                     title={t('displaySettings')}

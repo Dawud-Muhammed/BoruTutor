@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { work, workspaceAccounts } from './accounts.mjs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
@@ -12,20 +12,10 @@ import { selectLanguage, copy, languages, switchTimings } from './language.mjs';
 import { savePreference } from './accessibility.mjs';
 
 const { APP_URL: base, EVIDENCE_DIR: dir } = process.env;
-assert.equal(base, 'http://localhost:8015');
-assert.equal(process.env.BORUTUTOR_BROWSER, 'phase2');
-assert.equal(process.env.DB_DATABASE, 'borututor_test');
-assert.equal(process.env.AI_FAKE, 'true');
-assert.ok(dir && !process.env.OPENAI_API_KEY);
+const accounts = workspaceAccounts();
 const { chromium } = createRequire(import.meta.url)(
     process.env.PLAYWRIGHT_PATH || 'playwright',
 );
-const demo = (action) =>
-    execFileSync('bash', ['scripts/access-demo.sh', action], {
-        stdio: 'pipe',
-        encoding: 'utf8',
-    });
-const fixture = () => JSON.parse(demo('fixture'));
 const browser = await chromium.launch();
 const errors = [];
 const stats = {
@@ -88,14 +78,14 @@ async function login(key) {
     context.on('weberror', () => errors.push('page error'));
     const p = await context.newPage();
     p.setDefaultTimeout(9000);
-    const account = fixture()[key];
+    const account = accounts[key];
     await status(p, '/login');
     await field(p, 'mobile').fill(account.mobile);
     await field(p, 'password').fill(account.password);
     await test(p, 'login-button').click();
     if (key !== 'member') {
         await p.waitForURL(base + '/two-factor-challenge');
-        await field(p, 'code').fill(String(fixture()[key].code));
+        await field(p, 'code').fill(totp(account.secret));
         await p
             .locator('form')
             .filter({ has: field(p, 'code') })
@@ -249,7 +239,7 @@ async function invitation(owner) {
     await field(owner, 'queue_id').selectOption({ label: 'B' });
     await confirm(owner, 'review-changes');
     await test(owner, 'cancel').waitFor();
-    demo('work');
+    work();
     const dev = await browser.newContext({
         baseURL: base,
         httpCredentials: {
@@ -348,7 +338,7 @@ async function run() {
     const {
         a: { id: aId },
         b: { id: bId },
-    } = fixture();
+    } = accounts;
     const member = await login('member');
     await absent(member, 'a[href^="/owner/"],a[href^="/staff/"]');
     await navigation(member, null);
@@ -440,7 +430,7 @@ async function run() {
     await tab.waitForURL(base + '/dashboard', { timeout: 18000 });
     await absent(tab, 'a[href^="/staff/"]');
     await tab.close();
-    demo('work');
+    work();
     await navigation(a, null);
     const [historyResponse] = await Promise.all([
         a.waitForResponse(

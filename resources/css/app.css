@@ -317,6 +317,10 @@ button:disabled {
     .main-navigation [data-testid='language-switcher'] {
         max-width: calc(100% - 170px);
     }
+    .main-navigation.with-inbox [data-testid='language-switcher'] {
+        /* Leave space for the 36px logo and four 44px controls. */
+        max-width: calc(100% - 212px);
+    }
     .page-width:not(.main-navigation) {
         padding-inline: min(5vw, 20px);
     }
@@ -328,6 +332,11 @@ button:disabled {
     }
     [data-slot='dialog-content'] {
         max-width: calc(100vw - 24px);
+    }
+}
+@media (max-width: 374px) {
+    .main-navigation.with-inbox [data-testid='language-switcher'] svg {
+        display: none;
     }
 }
 @media (max-width: 900px) {

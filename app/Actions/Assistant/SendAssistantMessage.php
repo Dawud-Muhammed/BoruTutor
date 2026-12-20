@@ -29,7 +29,7 @@ final readonly class SendAssistantMessage
      */
     public function execute(?User $actor, string $owner, ?AssistantConversation $conversation, array $turn, Closure $heartbeat): array
     {
-        AiSafety::check($turn['message']);
+        AiSafety::question($turn['message']);
         $fresh = $actor?->fresh();
         if (($actor && (! $fresh?->isEligible() || $fresh->session_version !== $actor->session_version || $fresh->access_version !== $actor->access_version || $fresh->category !== $actor->category))
             || ! hash_equals(AiScope::forActor($fresh, $this->session->getId()), $owner)

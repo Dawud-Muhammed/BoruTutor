@@ -1,7 +1,8 @@
 import owner from '@/routes/owner';
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
-import { Status, Table, Timestamp } from '@/components/workspace/presentation';
+import { Timestamp } from '@/components/shared/timestamp';
+import { Status, Table } from '@/components/workspace/presentation';
 import { useLanguage } from '@/hooks/use-language';
 import type { AuditEvent, Changes, LabelKey } from '@/types/workspace';
 

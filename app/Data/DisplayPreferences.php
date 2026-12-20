@@ -16,7 +16,7 @@ final class DisplayPreferences
 
     public const TEXT_SIZES = [100, 125, 150, 175, 200];
 
-    public const DEFAULTS = [
+    public const READING_DEFAULTS = [
         'appearance' => 'system',
         'textSize' => 100,
         'contrast' => false,
@@ -25,6 +25,8 @@ final class DisplayPreferences
         'emphasizeLinks' => false,
         'simplified' => false,
     ];
+
+    public const DEFAULTS = [...self::READING_DEFAULTS, 'calendar' => 'gregorian'];
 
     public const GUEST_KEY = 'guest_display_preferences';
 
@@ -38,6 +40,7 @@ final class DisplayPreferences
         foreach ($changes as $key => $value) {
             $valid = match ($key) {
                 'appearance' => in_array($value, self::APPEARANCES, true),
+                'calendar' => in_array($value, ['gregorian', 'ethiopian'], true),
                 'textSize' => in_array($value, self::TEXT_SIZES, true),
                 default => array_key_exists($key, self::DEFAULTS) && is_bool($value),
             };

@@ -277,17 +277,6 @@ async function cancelGoogleSignIn(context, locale) {
 async function runSuite() {
     mkdirSync(dir, { recursive: true });
     const cdp = await ctx.newCDPSession(page);
-    await cdp.send('WebAuthn.enable');
-    await cdp.send('WebAuthn.addVirtualAuthenticator', {
-        options: {
-            protocol: 'ctap2',
-            transport: 'internal',
-            hasResidentKey: true,
-            hasUserVerification: true,
-            isUserVerified: true,
-            automaticPresenceSimulation: true,
-        },
-    });
     await go('/');
     assert.ok(
         (await ctx.cookies()).some(
@@ -314,6 +303,7 @@ async function runSuite() {
         return;
     }
     assert.equal(await page.getByTestId('assistant-open').count(), 0);
+    if (process.argv[2] === 'localization') return localizedJourneys();
     await checkAccessibility({ browser, base, dir });
     if (process.argv[2] === 'accessibility') return;
     await inspect('welcome');
@@ -441,6 +431,21 @@ async function runSuite() {
         1,
     );
     await inspect('account');
+    await go('/settings/support');
+    await checkTree(page, 'en', 'support-settings');
+    const captions = page.locator('input[value=supportCaptions]');
+    await captions.press('Space');
+    await page.locator('a[href="#main"]').press('Enter');
+    await page.locator('main:focus').waitFor();
+    assert.ok(
+        await captions.isChecked(),
+        'Skip link must preserve unsaved choices',
+    );
+    await go('/notifications');
+    await page
+        .getByText(copy.en.notifications.inboxEmpty, { exact: true })
+        .waitFor();
+    await checkTree(page, 'en', 'empty-inbox');
     await go('/settings/profile');
     await inspect('profile');
     await selectLanguage(page, 'am');
@@ -480,6 +485,19 @@ async function runSuite() {
     await verify(second, 'change', '/settings/profile');
     await security(updated);
     await inspect('security');
+    // Attach the virtual device to the current security page after full navigations.
+    await page.bringToFront();
+    await cdp.send('WebAuthn.enable');
+    await cdp.send('WebAuthn.addVirtualAuthenticator', {
+        options: {
+            protocol: 'ctap2',
+            transport: 'internal',
+            hasResidentKey: true,
+            hasUserVerification: true,
+            isUserVerified: true,
+            automaticPresenceSimulation: true,
+        },
+    });
     await button('Add passkey').click();
     await page.locator('#passkey-name:focus').waitFor();
     await checkTree(page, 'en', 'passkey-registration', cdp);
@@ -584,6 +602,10 @@ async function runSuite() {
         [],
     );
     assert.deepEqual(errors, []);
+    await localizedJourneys();
+}
+
+async function localizedJourneys() {
     await checkLocalization({
         browser,
         base,

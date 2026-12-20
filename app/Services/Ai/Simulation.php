@@ -34,19 +34,29 @@ final class Simulation implements AiProvider
             'simulate defaults' => 'resetPreferences',
             default => str_contains($message, 'dark mode') ? 'dark' : null,
         };
-        $name = match (true) {
-            $appearance !== null => 'prepare_appearance',
-            str_contains($message, 'navigation') => 'navigation',
+        $topic = match (true) {
+            preg_match('/photo|avatar|picture|ፎቶ|ስእሊ|suuraa|sawir|mabla/u', $message) === 1 => 'photo',
+            preg_match('/calendar|ቀን አቆጣጠር|ዘመን አቆጣጠር|ኣቆጻጽራ|lakkoofsa|kalandar|ayroh/u', $message) === 1 => 'calendar',
+            preg_match('/notification|inbox|ማሳወቂያ|መፍለጢ|beeksis|ogeysiis|kassiisi/u', $message) === 1 => 'notifications',
+            preg_match('/learning support|accommodation|የትምህርት ድጋፍ|ደገፍ ትምህርቲ|deeggarsa|taageerada|barittoh cato/u', $message) === 1 => 'accommodations',
             default => null,
         };
-        if ($name) {
-            return ['usage' => $usage, 'output' => [[
-                'type' => 'function_call', 'call_id' => 'call_fixture', 'name' => $name,
-                'arguments' => $name === 'navigation' ? '{}' : json_encode(['appearance' => $appearance], JSON_THROW_ON_ERROR),
-            ]]];
+        if ($appearance !== null) {
+            return $this->call($usage, 'prepare_appearance', ['appearance' => $appearance]);
+        }
+        if ($topic !== null) {
+            return $this->call($usage, 'help', ['topic' => $topic]);
+        }
+        if (str_contains($message, 'navigation') || ($last['call_id'] ?? null) === 'fixture_help') {
+            return $this->call($usage, 'navigation', []);
         }
         $locale = substr($payload['instructions'], 8, 2);
         $text = __('ai.aiSample', [], $locale);
+        foreach ($input as $item) {
+            if (($item['type'] ?? null) === 'function_call_output' && $item['call_id'] === 'fixture_help') {
+                $text = json_decode($item['output'], true, flags: JSON_THROW_ON_ERROR)['guide'];
+            }
+        }
         if ($onDelta) {
             foreach (mb_str_split($text, 6) as $delta) {
                 if (str_contains($message, 'slow reply')) {
@@ -57,5 +67,17 @@ final class Simulation implements AiProvider
         }
 
         return ['usage' => $usage, 'output' => [['type' => 'message', 'role' => 'assistant', 'content' => [['type' => 'output_text', 'text' => $text]]]]];
+    }
+
+    /** @param array<string, int> $usage
+     * @param  array<string, string>  $arguments
+     * @return array<string, mixed>
+     */
+    private function call(array $usage, string $name, array $arguments): array
+    {
+        return ['usage' => $usage, 'output' => [[
+            'type' => 'function_call', 'call_id' => 'fixture_'.$name, 'name' => $name,
+            'arguments' => json_encode((object) $arguments, JSON_THROW_ON_ERROR),
+        ]]];
     }
 }

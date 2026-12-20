@@ -31,6 +31,7 @@ export type Resume = { conversation: string | null; draft: string };
 const reasons = {
     limit: 'aiLimit',
     unsafe: 'aiUnsafe',
+    private: 'aiPrivate',
     busy: 'aiBusy',
     duplicate: 'aiInterrupted',
     expired: 'expired',

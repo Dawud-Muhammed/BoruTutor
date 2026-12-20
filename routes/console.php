@@ -15,6 +15,7 @@ Artisan::command('sms:recover {--stale}', function (RecoverPendingSms $recover):
 })->purpose('Requeue up to 100 pending authentication messages');
 
 Schedule::command('sms:recover --stale')->everyMinute();
+Schedule::command('media:prune')->hourly();
 
 if (SmsCatcherSender::enabled()) {
     Artisan::command('sms:clear', function (MessageRepository $inbox): void {

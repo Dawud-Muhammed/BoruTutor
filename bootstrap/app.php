@@ -38,7 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['message', 'requestId', 'code', 'recovery_code', 'credential', 'mobile', 'operation_id', 'google_ticket']);
+        $exceptions->dontFlash(['message', 'requestId', 'code', 'recovery_code', 'credential', 'mobile', 'operation_id', 'google_ticket', 'accommodations', 'photo']);
         $exceptions->report(function (QueryException $error): bool {
             Log::error('Database operation failed', [
                 'state' => $error->getCode(),

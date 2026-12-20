@@ -6,6 +6,7 @@ import LanguageSwitcher from '@/components/shared/language-switcher';
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronDown, LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
+import NotificationButton from '@/components/notifications/button';
 import WorkspaceNavigation from '@/components/workspace/navigation';
 import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,7 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '@/components/ui/sheet';
-import { useInitials } from '@/hooks/use-initials';
+import ProfileAvatar from '@/components/photo/profile-avatar';
 import { useLanguage } from '@/hooks/use-language';
 import { useSettingsLinks } from '@/hooks/use-settings-links';
 import { cn } from '@/lib/utils';
@@ -33,7 +34,6 @@ export default function AppHeader() {
         component,
     } = usePage();
     const { t } = useLanguage();
-    const initials = useInitials();
     const [open, setOpen] = useState(false);
     const settings = useSettingsLinks();
     const guestLinks = [
@@ -55,12 +55,14 @@ export default function AppHeader() {
                 className={cn(
                     'page-width main-navigation flex min-h-16 flex-wrap items-center gap-1 sm:min-h-20',
                     workspace && 'max-w-none',
+                    workspace?.ready && 'with-inbox',
                 )}
             >
                 <AppLogo />
                 <LanguageSwitcher className="ml-auto min-w-0 gap-1.5 px-1.5 has-[>svg]:px-1.5" />
                 <ThemeSwitcher />
                 <AccessibilityButton />
+                {auth.user && workspace?.ready && <NotificationButton />}
                 <span className="hidden h-6 w-px bg-border sm:block" />
                 {auth.user ? (
                     <DropdownMenu>
@@ -71,9 +73,7 @@ export default function AppHeader() {
                                 aria-label={t('menu')}
                                 aria-description={auth.user.name}
                             >
-                                <span className="flex size-9 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-                                    {initials(auth.user.name)}
-                                </span>
+                                <ProfileAvatar />
                                 <span>{t('menu')}</span>
                                 <ChevronDown aria-hidden="true" />
                             </Button>
@@ -82,6 +82,11 @@ export default function AppHeader() {
                             align="end"
                             className="min-w-52 p-2"
                         >
+                            <div className="flex items-center gap-3 px-2 py-3 text-sm font-semibold">
+                                <ProfileAvatar />
+                                <bdi className="min-w-0">{auth.user.name}</bdi>
+                            </div>
+                            <DropdownMenuSeparator />
                             {links.map((item) => (
                                 <DropdownMenuItem
                                     asChild

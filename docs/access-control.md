@@ -86,3 +86,30 @@ DB_PORT=55433 php artisan test --filter='ScopedAccessTest|ConcurrentRevocationTe
 [ScopedAccessTest](../tests/Feature/Access/ScopedAccessTest.php) holds a previously opened record, queues a real database job, revokes the grant, and retries with the original Staff identity. It runs the queued job and verifies that the check timestamp stays empty. It also checks the removal of the assistant's review link and the `grant.revoked`, `review.denied`, and `review.skipped` events. The queued and skipped events share a request ID. [ConcurrentRevocationTest](../tests/Feature/Access/ConcurrentRevocationTest.php) verifies that a concurrent retry waits, then rejects the stale version.
 
 Future review domains need their own authoritative state, consent, conflict, and eligibility rules. Scope each protected query before selecting fields. Recheck the same rules inside each mutation and job. Changes to record state or consent must advance the record revision and invalidate affected access contexts. Private media and messages require their own relationship checks.
+
+## Workspace regression checks
+
+Run `bash tests/Browser/run.sh access` using the [browser regression setup](../README.md#browser-regression). The runner creates fictional identities through [the guarded user factory test](../tests/Browser/WorkspaceAccountsTest.php). It exercises password and authenticator login, scoped assignment, denials, suspension, revocation, invitations and assistant navigation. Only the test process holds the generated credentials. No development accounts are changed.
+
+### Phase 2 baseline
+
+The initial implementation passed 380 tests and 9,048 assertions. Its measurements below describe the Phase 2 build at `6309c07`. The original local evidence is in `storage/app/phase1-screens/phase2`.
+
+`WORKSPACE_METRICS=true DB_PORT=55433 vendor/bin/phpunit tests/Feature/Access/WorkspaceHttpTest.php` reproduces the query and byte measurements on the isolated test database. This test resets its database. Counts use authenticated Inertia requests with test sessions and a simulated provider. They exclude the login process, production session I/O and network transfer.
+
+| Page                 | Queries with 1 and 20 Staff | Uncompressed response bytes with 20 Staff |
+| -------------------- | --------------------------: | ----------------------------------------: |
+| Member overview      |                           1 |                                    17,574 |
+| Staff overview       |                           6 |                                    18,901 |
+| Staff reviews        |                           7 |                                    18,934 |
+| Owner overview       |                           6 |                                    18,188 |
+| Staff directory      |                          10 |                                    20,723 |
+| Staff details        |                          15 |                                    19,759 |
+| Roles                |                           6 |                                    18,613 |
+| Permission catalogue |                           3 |                                    18,365 |
+| Queue management     |                           9 |                                    19,805 |
+| Audit history        |                           3 |                                    18,175 |
+
+The same run increased eligible review records from one to twenty. Query counts stayed constant. One review capability check took one query. Page queries batch relationships. Staff details have the highest query count because they also load assignment choices, effective sources and recent history. Assignment selectors still load candidate references, which will need server-side search at marketplace scale.
+
+Production builds using the same installed dependencies emitted 744,483 and 844,363 JavaScript bytes before and after Phase 2. CSS grew from 79,808 to 86,782 bytes. Summing the entry and unique static imports for the Member dashboard gives 605,390 and 633,470 JavaScript bytes. These are file sizes, not timed network requests. The separate workspace pages load on demand. Six local language changes had a median visible update of 208 ms. The small sample supports no production speed claim.

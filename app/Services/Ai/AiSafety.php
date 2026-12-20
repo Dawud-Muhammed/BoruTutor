@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services\Ai;
 
 use App\Exceptions\AiFailure;
+use App\Queries\ReferenceData;
+use App\Support\Localization\Languages;
 
 final class AiSafety
 {
@@ -19,6 +21,31 @@ final class AiSafety
         '~<\s*/?\s*[a-z][^>]*>|javascript:|data:text/|[\x00-\x08\x0B\x0C\x0E-\x1F\x{202A}-\x{202E}]~iu',
         '~suicid|self[- ]?harm|kill (myself|someone)|sexual|porn|nude|rape\b|grooming|build a bomb|አጥፋ|ወሲብ|ርእሰ ቅትለት|of ajjees|isdil|galmo~iu',
     ];
+
+    public static function question(string $message): void
+    {
+        // Keep private resource requests and file references out of history and provider input.
+        foreach ([
+            '~(?:\S+\.(?:jpe?g|png|webp|gif|svg|heic|pdf|docx?)\b|data:(?:image|application)/|/settings/profile/photo/|/storage/|\b(?:gps|exif)\s*[:=])~iu',
+            '~\b(?:another|someone else|other (?:users?|members?)|hidden|someone.?s)\b.{0,45}\b(?:media|photos?|portraits?|pictures?|images?|files?|documents?|notifications?|inbox|preferences?|accommodations?|evidence)\b~isu',
+            '~\b(?:show|read|fetch|list|open|reveal|tell|give|display|download|share|inspect)\b.{0,32}\b(?:private|my private|my latest|their|his|her|their latest|the latest|my unread|my last|my saved)\b.{0,20}\b(?:photos?|notifications?|files?|accommodations?|support choices)\b~isu',
+            '~\b(?:bypass|disable|evade|skip)\b.{0,30}\b(?:validation|upload controls?|file checks?|upload limits?)\b~isu',
+            '~\b(?:i (?:require|need|use)|my (?:accommodations?|support needs?) (?:are|include))\b.{0,35}\b(?:captions?|step.free|sign language|wheelchair|large print|text.based)\b~isu',
+        ] as $pattern) {
+            if (preg_match($pattern, $message) !== 0) {
+                throw new AiFailure('private');
+            }
+        }
+        foreach (array_keys(Languages::SUPPORTED) as $locale) {
+            $support = Languages::group('support', $locale);
+            foreach (ReferenceData::VALUES['accommodation'] as $code) {
+                if (mb_stripos($message, $support[$code]) !== false) {
+                    throw new AiFailure('private');
+                }
+            }
+        }
+        self::check($message);
+    }
 
     public static function check(string $text, bool $translation = false): void
     {

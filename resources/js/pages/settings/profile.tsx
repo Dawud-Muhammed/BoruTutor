@@ -1,3 +1,4 @@
+import ProfilePhoto from '@/components/photo/profile-photo';
 import { Form, Head, usePage } from '@inertiajs/react';
 import { BadgeCheck } from 'lucide-react';
 import CodeRequest from '@/components/auth/code-request';
@@ -20,6 +21,7 @@ export default function Profile() {
     return (
         <>
             <Head title={t('profile')} />
+            <ProfilePhoto user={user} />
             <section className="section">
                 <Heading title={t('personal')} />
                 <Form

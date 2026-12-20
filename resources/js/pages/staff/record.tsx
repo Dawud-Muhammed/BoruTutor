@@ -1,7 +1,8 @@
 import { Form } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import SubmitButton from '@/components/shared/submit-button';
-import { Frame, Timestamp } from '@/components/workspace/presentation';
+import { Timestamp } from '@/components/shared/timestamp';
+import { Frame } from '@/components/workspace/presentation';
 import { useLanguage } from '@/hooks/use-language';
 import { check, reviews } from '@/routes/staff';
 import type { Review } from '@/types/workspace';

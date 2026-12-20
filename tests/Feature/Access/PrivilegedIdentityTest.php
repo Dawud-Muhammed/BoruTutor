@@ -20,6 +20,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
@@ -71,11 +72,12 @@ final class PrivilegedIdentityTest extends TestCase
         }
     }
 
-    public function test_demo_command_refuses_to_seed_or_disclose_an_ordinary_test_environment(): void
+    public function test_privileged_fixture_commands_are_absent_from_the_application(): void
     {
-        foreach (['seed', 'credentials', 'fixture'] as $operation) {
-            $this->artisan('borututor:access-demo', ['operation' => $operation])->assertFailed();
-        }
+        $commands = Artisan::all();
+        $this->assertArrayNotHasKey('borututor:access-demo', $commands);
+        $this->assertArrayNotHasKey('borututor:credentials', $commands);
+        $this->assertArrayNotHasKey('borututor:fixture', $commands);
         $this->assertDatabaseCount('users', 0);
     }
 
