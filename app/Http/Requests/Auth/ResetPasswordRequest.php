@@ -19,6 +19,6 @@ final class ResetPasswordRequest extends FormRequest
     /** @return array<string,mixed> */
     public function rules(): array
     {
-        return ['password' => $this->passwordRules()];
+        return ['password' => $this->passwordRules(), 'recovery_code' => ['nullable', 'string', 'max:100']];
     }
 }

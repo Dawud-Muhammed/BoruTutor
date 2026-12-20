@@ -9,6 +9,7 @@ use App\Actions\Auth\ResetPasswordWithMobileCode;
 use App\Enums\ChallengePurpose;
 use App\Http\Requests\Auth\MobileRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
+use App\Models\AuthChallenge;
 use App\Support\Localization\FieldMessages;
 use App\Support\VerificationFlow;
 use Illuminate\Http\RedirectResponse;
@@ -33,7 +34,10 @@ final readonly class RecoveryController
     public function edit(): Response|RedirectResponse
     {
         if ($this->flow->grant()) {
-            return Inertia::render('auth/reset-password', ['passwordRules' => Password::default()->toPasswordRulesString()]);
+            return Inertia::render('auth/reset-password', [
+                'passwordRules' => Password::default()->toPasswordRulesString(),
+                'requiresBackup' => AuthChallenge::find($this->flow->id())?->user->isPrivileged() === true,
+            ]);
         }
 
         return $this->restart();
@@ -46,7 +50,7 @@ final readonly class RecoveryController
         if (! $grant || ! $id) {
             return $this->restart();
         }
-        $reset->execute($id, $this->flow->secret(), $grant, $request->validated('password'));
+        $reset->execute($id, $this->flow->secret(), $grant, $request->validated('password'), $request->validated('recovery_code'));
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

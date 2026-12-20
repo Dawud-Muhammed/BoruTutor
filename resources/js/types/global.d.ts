@@ -1,3 +1,4 @@
+import type { Workspace } from '@/types/workspace';
 import type { Catalog, Locale, Variants } from '@/lib/translations';
 import type { Preferences } from '@/hooks/use-appearance';
 import type { Auth } from '@/types/auth';
@@ -11,6 +12,7 @@ declare module 'react' {
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
+            workspace: Workspace | null;
             name: string;
             ai: {
                 scope: string;

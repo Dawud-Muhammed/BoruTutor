@@ -1,6 +1,6 @@
 import { Form } from '@inertiajs/react';
 import AuthHeading from '@/components/auth/auth-heading';
-import { PasswordFields } from '@/components/shared/form-field';
+import { FormField, PasswordFields } from '@/components/shared/form-field';
 import SubmitButton from '@/components/shared/submit-button';
 import TextLink from '@/components/text-link';
 import { useLanguage } from '@/hooks/use-language';
@@ -9,8 +9,10 @@ import { update } from '@/routes/password';
 
 export default function ResetPassword({
     passwordRules,
+    requiresBackup,
 }: {
     passwordRules: string;
+    requiresBackup: boolean;
 }) {
     const { t } = useLanguage();
     return (
@@ -22,6 +24,15 @@ export default function ResetPassword({
                 className="form-stack"
                 noValidate
             >
+                {requiresBackup && (
+                    <FormField
+                        name="recovery_code"
+                        type="password"
+                        autoComplete="one-time-code"
+                        maxLength={100}
+                        label={t('backupCode')}
+                    />
+                )}
                 <PasswordFields passwordRules={passwordRules} />
                 <SubmitButton size="lg" data-test="reset-password-button">
                     {t('reset')}

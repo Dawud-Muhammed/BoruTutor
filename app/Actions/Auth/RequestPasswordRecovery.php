@@ -20,7 +20,7 @@ final readonly class RequestPasswordRecovery
         return $this->issue->execute($command, static function (ChallengeCommand $command): ?User {
             $user = User::query()->where('mobile', $command->mobile)->lockForUpdate()->first();
 
-            return $user?->isEligible() ? $user : null;
+            return $user?->isEligible() && (! $user->isPrivileged() || $user->privilegedReady()) ? $user : null;
         });
     }
 }

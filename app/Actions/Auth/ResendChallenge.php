@@ -17,6 +17,9 @@ final readonly class ResendChallenge
 
     public function execute(?int $challengeId, ChallengePurpose $purpose, string $mobile, #[SensitiveParameter] string $flow, string $operationId): ?int
     {
+        if ($purpose === ChallengePurpose::Invitation) {
+            throw FieldMessages::failure('code', 'mobile.restart');
+        }
         $command = new ChallengeCommand($purpose, $mobile, $flow, $operationId, ['resend', $challengeId]);
 
         return $this->issue->execute($command, static function (ChallengeCommand $command) use ($challengeId): ?AuthChallenge {

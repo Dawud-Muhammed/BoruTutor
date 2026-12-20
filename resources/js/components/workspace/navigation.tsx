@@ -1,0 +1,161 @@
+import owner from '@/routes/owner';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    ClipboardList,
+    Folders,
+    History,
+    LayoutDashboard,
+    ListChecks,
+    PanelLeftClose,
+    PanelLeftOpen,
+    ShieldCheck,
+    Users,
+} from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/hooks/use-language';
+import { useSettingsLinks } from '@/hooks/use-settings-links';
+import { cn } from '@/lib/utils';
+import { reviews } from '@/routes/staff';
+import { dashboard } from '@/routes';
+
+const ownerLinks = [
+    { title: 'staffAccounts', url: owner.staff.url(), icon: Users },
+    { title: 'roles', url: owner.roles.url(), icon: ShieldCheck },
+    { title: 'permissions', url: owner.permissions.url(), icon: ListChecks },
+    { title: 'queues', url: owner.queues.url(), icon: Folders },
+    { title: 'audit', url: owner.audit.url(), icon: History },
+] as const;
+
+export default function WorkspaceNavigation({
+    onNavigate,
+}: {
+    onNavigate?: () => void;
+}) {
+    const { t } = useLanguage();
+    const {
+        props: { workspace },
+        url,
+    } = usePage();
+    const settings = useSettingsLinks();
+    const [collapsed, setCollapsed] = useState(false);
+    if (!workspace) return null;
+    const path = url.split(/[?#]/)[0];
+    const main = [
+        ...(workspace.ready
+            ? [
+                  {
+                      title: t('overview'),
+                      url: dashboard.url(),
+                      icon: LayoutDashboard,
+                  },
+              ]
+            : []),
+        ...(workspace.category === 'owner' && workspace.ready
+            ? ownerLinks.map((link) => ({ ...link, title: t(link.title) }))
+            : []),
+        ...(workspace.canReview
+            ? [
+                  {
+                      title: t('reviews'),
+                      url: reviews.url(),
+                      icon: ClipboardList,
+                  },
+              ]
+            : []),
+    ];
+    const groups = [
+        { title: t(workspace.category), links: main },
+        {
+            title: t('settings'),
+            links: settings.map((item) => ({ ...item, url: item.href.url })),
+        },
+    ];
+    return (
+        <nav
+            aria-label={t('sidebar')}
+            className={cn(
+                !onNavigate && 'hidden shrink-0 border-r bg-sidebar lg:block',
+                !onNavigate && (collapsed ? 'w-20' : 'w-[min(24vw,17rem)]'),
+            )}
+        >
+            <div
+                className={cn(
+                    !onNavigate &&
+                        'sticky top-0 max-h-svh overflow-y-auto px-4 py-6',
+                )}
+            >
+                {groups.map(({ title, links }, index) => (
+                    <div
+                        key={index}
+                        className="space-y-1 border-b pb-5 not-first:pt-5"
+                    >
+                        <div
+                            className={cn(
+                                'mb-2 px-3 text-sm font-semibold text-muted-foreground',
+                                collapsed && 'sr-only',
+                            )}
+                        >
+                            {title}
+                        </div>
+                        {links.map(({ title, url, icon: Icon }) => {
+                            const current =
+                                path === url || path.startsWith(url + '/');
+                            return (
+                                <Link
+                                    key={url}
+                                    href={url}
+                                    onClick={onNavigate}
+                                    title={collapsed ? title : undefined}
+                                    aria-current={current ? 'page' : undefined}
+                                    className={cn(
+                                        'flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold transition-colors',
+                                        current
+                                            ? 'bg-secondary text-link shadow-[inset_3px_0_currentColor]'
+                                            : 'hover:bg-muted',
+                                        collapsed && 'justify-center px-0',
+                                    )}
+                                >
+                                    <Icon
+                                        aria-hidden
+                                        className="size-5 shrink-0"
+                                    />
+                                    <span
+                                        className={
+                                            collapsed ? 'sr-only' : undefined
+                                        }
+                                    >
+                                        {title}
+                                    </span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                ))}
+                {!onNavigate && (
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        className={cn(
+                            'mt-3 w-full justify-start gap-3 text-muted-foreground',
+                            collapsed && 'justify-center px-0 has-[>svg]:px-0',
+                        )}
+                        title={t('toggleSidebar')}
+                        aria-label={t('toggleSidebar')}
+                        aria-expanded={!collapsed}
+                        onClick={() => setCollapsed(!collapsed)}
+                    >
+                        {collapsed ? (
+                            <PanelLeftOpen />
+                        ) : (
+                            <>
+                                <PanelLeftClose />
+                                {t('sidebar')}
+                            </>
+                        )}
+                    </Button>
+                )}
+            </div>
+        </nav>
+    );
+}

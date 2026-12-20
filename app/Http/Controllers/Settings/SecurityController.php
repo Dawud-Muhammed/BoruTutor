@@ -24,12 +24,14 @@ final class SecurityController
      */
     public function edit(TwoFactorAuthenticationRequest $request): Response
     {
+        $privileged = $request->user()->isPrivileged();
+        $canManagePasskeys = ! $privileged && Features::canManagePasskeys();
         $props = [
-            'googleEnabled' => GoogleOAuth::enabled(),
+            'googleEnabled' => ! $privileged && GoogleOAuth::enabled(),
             'googleLinked' => $request->user()->google_id_hash !== null,
             'canManageTwoFactor' => Features::canManageTwoFactorAuthentication(),
-            'canManagePasskeys' => Features::canManagePasskeys(),
-            'passkeys' => Features::canManagePasskeys()
+            'canManagePasskeys' => $canManagePasskeys,
+            'passkeys' => $canManagePasskeys
                 ? $request->user()
                     ->passkeys()
                     ->select(['id', 'name', 'credential', 'created_at', 'last_used_at'])
@@ -49,7 +51,9 @@ final class SecurityController
         ];
 
         if (Features::canManageTwoFactorAuthentication()) {
-            $request->ensureStateIsValid();
+            if (! $privileged) {
+                $request->ensureStateIsValid();
+            }
 
             $props['twoFactorEnabled'] = $request->user()->hasEnabledTwoFactorAuthentication();
             $props['requiresConfirmation'] = Features::optionEnabled(Features::twoFactorAuthentication(), 'confirm');

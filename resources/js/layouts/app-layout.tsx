@@ -8,19 +8,20 @@ import AppHeader from '@/components/app-header';
 import RequestFeedback from '@/components/shared/request-feedback';
 import { Toaster } from '@/components/ui/sonner';
 import { LanguageProvider, useLanguage } from '@/hooks/use-language';
-import { cn } from '@/lib/utils';
+import WorkspaceNavigation from '@/components/workspace/navigation';
+import { useWorkspace } from '@/hooks/use-workspace';
 
 function Shell({ children }: PropsWithChildren) {
-    const { component } = usePage();
+    const { workspace } = usePage().props;
+    useWorkspace();
     const { t } = useLanguage();
     return (
         <div
-            className={cn(
-                'flex min-h-svh flex-col',
-                (component.startsWith('settings/') ||
-                    component === 'dashboard') &&
-                    'bg-muted',
-            )}
+            className={
+                workspace
+                    ? 'flex min-h-svh flex-col bg-muted'
+                    : 'flex min-h-svh flex-col'
+            }
         >
             <a className="sr-only focus:not-sr-only focus:p-4" href="#main">
                 {t('skip')}
@@ -28,9 +29,24 @@ function Shell({ children }: PropsWithChildren) {
             <AppHeader />
             <LocalAi />
             <RequestFeedback />
-            <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
-                {children}
-            </main>
+            <div className="flex flex-1">
+                {workspace && <WorkspaceNavigation />}
+                <main
+                    id="main"
+                    tabIndex={-1}
+                    className="flex min-w-0 flex-1 flex-col"
+                >
+                    {workspace?.notice && (
+                        <div
+                            role="status"
+                            className="border-b bg-card px-5 py-3 text-center text-sm font-semibold text-link"
+                        >
+                            {t(workspace.notice)}
+                        </div>
+                    )}
+                    {children}
+                </main>
+            </div>
             <Assistant />
         </div>
     );

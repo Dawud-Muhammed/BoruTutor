@@ -1,0 +1,88 @@
+# Staff roles and review access
+
+A Staff member can open a record only when one current grant covers both the requested operation and that record. The subject, consent, state, and exclusive assignment can still block access. These rules implement T03 in the [decision register](decisions.md). For account setup, see [Platform Owner and Staff enrollment](privileged-identities.md).
+
+## Identity and authority
+
+| Category       | Authority                                            | Limits                                                                                                                 |
+| -------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Member         | Own account and eligible activities                  | Selecting an activity provides no proof of eligibility.                                                                |
+| Staff          | A role granted for a queue or an individual record   | Each access requires an active account, a verified mobile, confirmed two-factor authentication, and a current session. |
+| Platform Owner | Manage Staff, roles, assignments, and access history | Assignment screens display record references. The owner cannot read a private review through this authority.           |
+
+The owner category has no global policy override. No role can administer accounts, impersonate consent, read unrelated conversations, approve its own evidence, or complete a transfer. The settlement restrictions in [R1 through R6](decisions.md#settlement-controls) still apply to future features.
+
+## Permission catalogue
+
+[ReviewPermission](../app/Enums/ReviewPermission.php) defines the supported codes. Each code has a group, sensitivity, permitted scope types, and availability. Six language catalogues provide the names and explanations in `lang/{locale}/governance.php`. Role names and descriptions come from the owner. Renaming a role leaves its permissions unchanged.
+
+| Code                       | Availability | Scope and effect                                                                                 |
+| -------------------------- | ------------ | ------------------------------------------------------------------------------------------------ |
+| `reviews.view`             | Active       | View eligible records in one queue or a single eligible record.                                  |
+| `reviews.review`           | Active       | Request a background access check for the same scope. The role must also contain `reviews.view`. |
+| `tutor_credentials.review` | Reserved     | Requires a future qualification policy and evidence access rules.                                |
+| `disputes.review`          | Reserved     | Requires a future dispute policy. It grants no settlement authority.                             |
+
+The migration adds empty queues **A** and **B**. Fictional records, roles, and identities belong to the isolated demonstration or tests. The review check records a timestamp and increments a revision. It makes no approval decision.
+
+The [permission seeder](../database/seeders/PermissionSeeder.php) upserts definitions by code. Its standalone command is `DB_PORT=55433 php artisan db:seed --class=PermissionSeeder`. The default seeder runs the same synchronization. Repeated runs preserve assignments and history. New codes enter no role automatically. A foreign key prevents a reserved definition from joining a role. Retiring a used code requires an explicit migration of existing role memberships.
+
+## Data relationships
+
+| Table                                | Invariant                                                                                                                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`                              | Category, session version, access version, and suspension are separate. A composite key lets PostgreSQL require a Staff identity for each grant and exclusive assignment.                   |
+| `roles`                              | Names are unique after trimming and case folding. A version protects edits and the affected Staff list. Archived roles remain available for inspection.                                     |
+| `permissions` and `role_permissions` | A permission has one stable code. The composite primary key prevents duplicate membership in a role.                                                                                        |
+| `staff_grants`                       | One Staff account, one role, and exactly one of `queue_id` or `record_id`. A partial unique index with `NULLS NOT DISTINCT` prevents duplicate active grants. Revocation preserves the row. |
+| `review_queues` and `review_records` | A record belongs to one queue. Consent defaults to false. The optional assignee must differ from the subject.                                                                               |
+| `access_events`                      | Each event retains actor and target references independently of future account or role changes.                                                                                             |
+
+The [migration](../database/migrations/2026_12_21_000002_create_access_tables.php) indexes role usage, queue and record lookups, and event history by actor, target, and action. Rollback refuses to drop populated operational data or audit evidence.
+
+## Effective access
+
+[Authority](../app/Services/Access/Authority.php) checks the account against the database. Its review query requires an open record, affirmative consent, a different subject, and either no exclusive assignee or the current Staff member. A correlated SQL `EXISTS` then requires a matching active grant, an active role, and an available permission for that scope. A missing scope never means all records.
+
+The [review policy](../app/Policies/ReviewRecordPolicy.php), Staff list queries, record detail, and background check use the same rules. Search, counts, and pagination operate on the authorized query. A grant for one record exposes no queue-wide listing. An inaccessible record and an unknown record both return 404. A queue grant can remain valid when its eligible count reaches zero.
+
+Consider a Staff member with a Reader role for queue A and a Checker role for queue B. Reader contains View. Checker contains View and Review.
+
+| Request                                       | Result                                                                                        |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Open an eligible record in A                  | Allowed by Reader.                                                                            |
+| Request a check in A                          | Denied. Checker covers B only.                                                                |
+| Request a check in B                          | Allowed by Checker for an eligible record.                                                    |
+| Add Checker for one record in A               | Only that record in A becomes eligible for a check.                                           |
+| Revoke that individual grant                  | Reader still permits viewing in A. Queue B is unchanged.                                      |
+| Assign the record exclusively to someone else | Both Reader and an individual grant lose access to that record while the restriction applies. |
+
+**Review queues** lets the owner narrow access to one already authorized Staff member. A handoff checks the recipient's underlying grant, current eligibility, and conflicts before replacing the exclusive assignment. Releasing that assignment restores access under surviving grants. To end a grant permanently, revoke it in **Staff accounts**.
+
+## Changes and outstanding work
+
+[ManageRoles](../app/Actions/Access/ManageRoles.php) requires a nonempty permission set on creation. An edit can remove the final permission. Existing assignments then confer no capabilities. Adding permissions later affects those assignments, so the editor displays the affected people. Archiving revokes every grant for the role. Restoring the role permits new grants and leaves old grants revoked.
+
+[ManageGrants](../app/Actions/Access/ManageGrants.php) rejects stale Staff and role versions. Assignment changes advance the role version so an open editor cannot confirm an obsolete impact preview. A pending invitation can hold initial grants. Access begins only after verification and enrollment. Cancellation revokes those grants. Suspension blocks all access and ends sessions. Reactivation leaves explicitly revoked grants and previous sessions invalid.
+
+Administrative writes take the transaction-scoped PostgreSQL advisory lock for `borututor.access` and lock the affected rows. The owner check runs again under that lock. Review submissions and workers take the corresponding shared lock. Reviews can proceed concurrently while administrative changes wait for in-progress checks. Once revocation commits, subsequent checks must see the change.
+
+Grant, role, and reassignment changes increment the affected accounts' `access_version`. The workspace and assistant use that version to discard stale context. No persistent permission snapshot authorizes a record.
+
+[QueueReview](../app/Actions/Access/QueueReview.php) submits an encrypted job to the database queue. The job carries the Staff and record identifiers, session and access versions, record revision, and correlation ID. [CheckReview](../app/Jobs/CheckReview.php) checks the versions and current authorization before writing. A duplicate job for the old revision cannot update the record twice. Any access version change invalidates outstanding checks for that Staff account, even if another grant would allow a fresh request.
+
+## Audit evidence and T03
+
+**Access history** shows the owner who acted, which reference changed, the outcome, the reason, and the redacted changes. [AccessAudit](../app/Services/Access/AccessAudit.php) retains identifiers, approved permission codes, status, and revision data. Reasons come from a fixed list. Authentication events remain in `security_events`. The audit snapshot excludes credentials, contact details, invitation codes, role descriptions, and document contents.
+
+Successful changes and their audit rows commit together. The administrative transaction handler records failures after rollback. Record denials and skipped jobs have distinct events. A PostgreSQL trigger rejects updates, deletes, and truncation of access history. Database administrators with schema privileges remain trusted.
+
+Run these checks on the isolated `borututor_test` database and role while other database-resetting suites are idle.
+
+```bash
+DB_PORT=55433 php artisan test --filter='ScopedAccessTest|ConcurrentRevocationTest'
+```
+
+[ScopedAccessTest](../tests/Feature/Access/ScopedAccessTest.php) holds a previously opened record, queues a real database job, revokes the grant, and retries with the original Staff identity. It runs the queued job and verifies that the check timestamp stays empty. It also checks the removal of the assistant's review link and the `grant.revoked`, `review.denied`, and `review.skipped` events. The queued and skipped events share a request ID. [ConcurrentRevocationTest](../tests/Feature/Access/ConcurrentRevocationTest.php) verifies that a concurrent retry waits, then rejects the stale version.
+
+Future review domains need their own authoritative state, consent, conflict, and eligibility rules. Scope each protected query before selecting fields. Recheck the same rules inside each mutation and job. Changes to record state or consent must advance the record revision and invalidate affected access contexts. Private media and messages require their own relationship checks.

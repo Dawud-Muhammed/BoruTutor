@@ -1,6 +1,6 @@
 # BoruTutor assistant
 
-The assistant explains available account features and links to authorized screens. A signed-in member can request one display change and confirm it with a separate button. Only an adult developer using fictional information should enable local OpenAI access.
+The assistant explains available account features and links to authorized screens. An eligible signed-in user can request one display change and confirm it with a separate button. Only an adult developer using fictional information should enable local OpenAI access.
 
 A reply uses the current interface language by default. A request such as "Answer in Somali" applies to that turn. It leaves the account language unchanged. The model marks a language override with a two-letter code. The server strips the marker, checks the code against the six supported languages, and stores the reply language. It requires Ethiopic text for Amharic and Tigrinya. This check cannot establish fluency or identify every wrong-language answer.
 
@@ -14,13 +14,21 @@ The server selects the viewer type, language, Google availability, and page purp
 
 The model can request only three tools. [AssistantTools](../app/Services/Assistant/AssistantTools.php) defines their schemas and checks every call again in PHP.
 
-| Tool                 | Who can use it     | Accepted input                                                                                  | Result                                                                        |
-| -------------------- | ------------------ | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `help`               | Guests and members | One `topic` from `AssistantKnowledge::TOPICS`                                                   | A short account guide.                                                        |
-| `navigation`         | Guests and members | Empty object                                                                                    | Authorized links with translated labels. The destination still checks access. |
-| `prepare_appearance` | Eligible members   | One `appearance` from [DisplayProposal::OPTIONS](../app/Services/Assistant/DisplayProposal.php) | A display proposal for separate confirmation.                                 |
+| Tool                 | Who can use it       | Accepted input                                                                                  | Result                                                                        |
+| -------------------- | -------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `help`               | All eligible viewers | One `topic` from `AssistantKnowledge::TOPICS`                                                   | A short account guide.                                                        |
+| `navigation`         | All eligible viewers | Empty object                                                                                    | Authorized links with translated labels. The destination still checks access. |
+| `prepare_appearance` | Signed-in viewers    | One `appearance` from [DisplayProposal::OPTIONS](../app/Services/Assistant/DisplayProposal.php) | A display proposal for separate confirmation.                                 |
 
 Guest links cover sign-in, registration, password recovery, and mobile enrollment. Member links cover the dashboard, profile, security, and appearance.
+
+### Workspace changes
+
+A Staff member with at least one current view grant can get **My reviews**. Owners can get Staff accounts, roles, permissions, review queues, and access history. The server sends the provider only generic page purposes, category guidance, the selected activity where relevant, and approved navigation. It omits role names, assignments, IDs, Staff details, and audit records. Keep private data out of free text. The local screen can catch common secrets but cannot identify every personal name.
+
+The browser sends the current authorization scope with each assistant request. The original Member overview keeps its conversation key. A changed activity selection or eligibility set rotates a per-session nonce. Privileged keys include category, readiness and access version. Suspension and security changes also invalidate sessions. A previous key cannot retrieve history or confirm a pending proposal. Account usage accounting remains tied to the same identity. A scope change gives no extra spend allowance.
+
+The request Action checks current ownership before loading history, before each provider call, before executing a tool, and again before saving. It never holds a database lock over model I/O. Only the display proposal can change state. Staff invitation, revocation, assignment, and role editing must use their own confirmed forms. Use `navigation` in the [simulated demo](demo.md) to compare actual links across accounts.
 
 There are no tools for identity recovery, security changes, private record lookup, financial decisions, or arbitrary network, file, or database access. The model has no authority to assign roles or approve business operations.
 

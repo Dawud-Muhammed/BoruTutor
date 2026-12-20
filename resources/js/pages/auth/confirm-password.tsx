@@ -1,15 +1,16 @@
-import { Form } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
 import AuthHeading from '@/components/auth/auth-heading';
 import PasskeyVerify from '@/components/passkey-verify';
 import { FormField } from '@/components/shared/form-field';
 import SubmitButton from '@/components/shared/submit-button';
 import TextLink from '@/components/text-link';
 import { useLanguage } from '@/hooks/use-language';
-import { dashboard } from '@/routes';
+import { dashboard, logout } from '@/routes';
 import { store } from '@/routes/password/confirm';
 
 export default function ConfirmPassword() {
     const { t } = useLanguage();
+    const { workspace } = usePage().props;
     return (
         <>
             <AuthHeading
@@ -33,9 +34,15 @@ export default function ConfirmPassword() {
                     {t('confirmPassword')}
                 </SubmitButton>
             </Form>
-            <PasskeyVerify confirmation />
+            {workspace?.category === 'member' && <PasskeyVerify confirmation />}
             <p className="mt-6 text-center text-sm">
-                <TextLink href={dashboard()}>{t('cancel')}</TextLink>
+                {workspace?.ready === false ? (
+                    <TextLink href={logout()} as="button">
+                        {t('signOut')}
+                    </TextLink>
+                ) : (
+                    <TextLink href={dashboard()}>{t('cancel')}</TextLink>
+                )}
             </p>
         </>
     );

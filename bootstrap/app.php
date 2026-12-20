@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ProtectMemberSession;
+use App\Http\Middleware\ProtectPrivilegedAccess;
 use App\Http\Middleware\ResolveLanguage;
 use App\Support\Localization\ErrorResponse;
 use Illuminate\Database\QueryException;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             ResolveLanguage::class,
             ProtectMemberSession::class,
+            ProtectPrivilegedAccess::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

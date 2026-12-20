@@ -1,6 +1,7 @@
+import { totp } from './totp.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHmac, randomBytes, randomInt } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -273,26 +274,6 @@ async function cancelGoogleSignIn(context, locale) {
     await oauth.close();
     console.log('Google redirect, cancellation and translation passed');
 }
-function totp(secret) {
-    const bits = [...secret]
-        .map((ch) =>
-            'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
-                .indexOf(ch)
-                .toString(2)
-                .padStart(5, '0'),
-        )
-        .join('');
-    const key = Buffer.from(
-        bits.match(/.{8}/g).map((byte) => parseInt(byte, 2)),
-    );
-    const counter = Buffer.alloc(8);
-    counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-    const digest = createHmac('sha1', key).update(counter).digest();
-    return String(
-        (digest.readUInt32BE(digest[19] & 15) & 0x7fffffff) % 1e6,
-    ).padStart(6, '0');
-}
-
 async function runSuite() {
     mkdirSync(dir, { recursive: true });
     const cdp = await ctx.newCDPSession(page);

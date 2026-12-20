@@ -51,12 +51,22 @@ export default function Bubble({
     close,
 }: Props) {
     const { t, format } = useLanguage();
-    const { auth } = usePage().props;
+    const { auth, workspace } = usePage().props;
     const { saving } = useAppearance();
     const [copied, copy] = useClipboard();
     const [failed, setFailed] = useState(false);
     const assistant = row.role === 'assistant';
-    const paths = auth.user ? memberLinks : guestLinks;
+    const paths = auth.user ? [...memberLinks] : [...guestLinks];
+    if (workspace?.ready && workspace.category === 'owner') {
+        paths.push(
+            '/owner/roles',
+            '/owner/staff',
+            '/owner/permissions',
+            '/owner/queues',
+            '/owner/audit',
+        );
+    }
+    if (workspace?.canReview) paths.push('/staff/reviews');
     const links = row.links?.filter((link) => paths.includes(link.url));
     const proposal = auth.user && row.proposal;
     const source =

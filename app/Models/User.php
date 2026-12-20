@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\AccountCategory;
 use App\Support\MobileNumber;
 use Carbon\CarbonInterface as Carbon;
 use Database\Factories\UserFactory;
@@ -19,6 +20,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property int $id
+ * @property AccountCategory $category
+ * @property int $access_version
  * @property string|null $locale
  * @property array<string, bool|int|string>|null $display_preferences
  * @property int $display_revision
@@ -39,11 +42,14 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['locale', 'display_preferences', 'display_revision', 'google_id_hash', 'mobile', 'session_version', 'suspended_at', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['category', 'access_version', 'locale', 'display_preferences', 'display_revision', 'google_id_hash', 'mobile', 'session_version', 'suspended_at', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['category' => 'member', 'access_version' => 0, 'session_version' => 0];
 
     /**
      * Get the attributes that should be cast.
@@ -53,6 +59,8 @@ class User extends Authenticatable implements PasskeyUser
     protected function casts(): array
     {
         return [
+            'category' => AccountCategory::class,
+            'access_version' => 'integer',
             'display_preferences' => 'encrypted:array',
             'display_revision' => 'integer',
             'email_verified_at' => 'datetime',
@@ -71,6 +79,29 @@ class User extends Authenticatable implements PasskeyUser
     public function isEligible(): bool
     {
         return $this->hasVerifiedMobile() && $this->suspended_at === null;
+    }
+
+    public function isPrivileged(): bool
+    {
+        return $this->category !== AccountCategory::Member;
+    }
+
+    public function privilegedReady(): bool
+    {
+        return $this->isPrivileged() && $this->isEligible() && $this->two_factor_confirmed_at !== null
+            && filled($this->two_factor_secret);
+    }
+
+    public function staffStatus(): string
+    {
+        return match (true) {
+            $this->category !== AccountCategory::Staff => throw new \LogicException('Expected a staff account.'),
+            $this->mobile === null => 'cancelled',
+            $this->suspended_at !== null => 'suspended',
+            $this->mobile_verified_at === null => 'pending',
+            ! $this->privilegedReady() => 'enrolling',
+            default => 'active',
+        };
     }
 
     public function lockForAccountChange(): self

@@ -22,7 +22,7 @@ final readonly class ProveLegacyIdentity
             $matches = User::whereRaw('lower(email) = ?', [mb_strtolower($credentials->email)])->limit(2)->get();
             $user = $matches->count() === 1 ? $matches->first() : null;
         }
-        if ($user && ! $user->mobile && ! $user->suspended_at && Hash::check($credentials->password, $user->password)) {
+        if ($user && ! $user->isPrivileged() && ! $user->mobile && ! $user->suspended_at && Hash::check($credentials->password, $user->password)) {
             $current = User::whereKey($user->id)->whereNull('mobile')->whereNull('suspended_at')->lockForUpdate()->first();
             if ($current && $current->session_version === $user->session_version
                 && $current->email === $user->email && hash_equals($current->password, $user->password)

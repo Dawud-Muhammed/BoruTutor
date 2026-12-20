@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\AccountCategory;
 use App\Enums\ChallengePurpose;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -86,10 +87,12 @@ final class AuthChallenge extends Model
             && $this->invalidated_at === null
             && $user->suspended_at === null
             && match ($this->purpose) {
-                ChallengePurpose::Registration => ! $user->hasVerifiedMobile() && $user->mobile === $this->destination,
-                ChallengePurpose::Legacy => $user->mobile === null && $user->email !== null,
-                ChallengePurpose::Recovery => $user->isEligible() && $user->mobile === $this->destination,
-                ChallengePurpose::Change => $user->isEligible() && $user->mobile !== $this->destination,
+                ChallengePurpose::Invitation => $user->category === AccountCategory::Staff && $user->staffStatus() === 'pending'
+                    && $user->mobile === $this->destination,
+                ChallengePurpose::Registration => ! $user->isPrivileged() && ! $user->hasVerifiedMobile() && $user->mobile === $this->destination,
+                ChallengePurpose::Legacy => ! $user->isPrivileged() && $user->mobile === null && $user->email !== null,
+                ChallengePurpose::Recovery => ($user->isPrivileged() ? $user->privilegedReady() : $user->isEligible()) && $user->mobile === $this->destination,
+                ChallengePurpose::Change => ! $user->isPrivileged() && $user->isEligible() && $user->mobile !== $this->destination,
             };
     }
 

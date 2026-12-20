@@ -44,6 +44,7 @@ final readonly class AssistantResponder
                 $payload['tool_choice'] = 'none';
             }
             $heartbeat?->__invoke();
+            $authorizeTool?->__invoke();
             $chunks = [];
             $response = $this->gateway->generate('assistant', $owner, $requestId.':'.$round, $payload, static function (string $delta) use (&$chunks): void {
                 $chunks[] = $delta;

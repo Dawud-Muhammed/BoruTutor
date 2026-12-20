@@ -9,5 +9,6 @@ enum ChallengePurpose: string
     case Registration = 'registration';
     case Legacy = 'legacy';
     case Recovery = 'recovery';
+    case Invitation = 'invitation';
     case Change = 'change';
 }

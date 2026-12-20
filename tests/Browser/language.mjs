@@ -17,7 +17,7 @@ export const copy = JSON.parse(
         [
             '-r',
             `foreach (array_slice($argv, 1) as $locale) {
-            foreach (['common','access','account','ai','auth','validation','google','mobile','sms','errors'] as $group) {
+            foreach (['common','access','account','ai','workspace','privilege','governance','auth','validation','google','mobile','sms','errors'] as $group) {
                 $messages[$locale][$group] = require "lang/$locale/$group.php";
             }
         }
@@ -170,6 +170,9 @@ export async function selectLanguage(
                 ...copy[locale].access,
                 ...copy[locale].account,
                 ...copy[locale].ai,
+                ...copy[locale].workspace,
+                ...copy[locale].governance,
+                ...copy[locale].privilege,
             });
             const announcement = copy[locale].common.languageSaved.replace(
                 ':language',

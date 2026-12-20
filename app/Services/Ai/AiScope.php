@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace App\Services\Ai;
 
 use App\Models\User;
+use App\Services\Access\MemberActivities;
 use Illuminate\Http\Request;
 
 final class AiScope
 {
     public static function owner(Request $request): string
     {
-        $actor = $request->user();
-        $identity = $actor ? "member:{$actor->id}:{$actor->session_version}" : 'guest:'.$request->session()->getId();
+        return self::forActor($request->user(), $request->session()->getId());
+    }
+
+    public static function forActor(?User $actor, string $sessionId = ''): string
+    {
+        $identity = $actor ? "member:{$actor->id}:{$actor->session_version}".app(MemberActivities::class)->context($actor) : 'guest:'.$sessionId;
 
         return ($actor ? '1' : '0').substr(hash_hmac('sha256', $identity, config('app.key')), 1);
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Http\Resources\MemberResource;
+use App\Services\Access\Workspace;
 use App\Services\Ai\AiAccess;
 use App\Services\Ai\AiScope;
 use App\Support\Localization\FieldMessages;
@@ -34,9 +35,13 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $access = app(AiAccess::class);
+        if ($request->user()?->isPrivileged() || ! $request->user()) {
+            Inertia::clearHistory();
+        }
 
         return [
             ...parent::share($request),
+            'workspace' => Inertia::always(fn () => app(Workspace::class)->share($request)),
             'errorTranslations' => Inertia::always(FieldMessages::render($request->session()->get('field_messages', []))),
             'name' => config('app.name'),
             'auth' => [
@@ -45,7 +50,7 @@ class HandleInertiaRequests extends Middleware
             'locale' => app()->getLocale(),
             'ai' => Inertia::always([
                 'scope' => config('ai.assistant') || $request->routeIs('translations.demo') ? AiScope::owner($request) : '',
-                'assistant' => $access->available('assistant'),
+                'assistant' => $access->available('assistant') && (! $request->user()?->isPrivileged() || $request->user()->privilegedReady()),
                 'translation' => config('ai.demo') === true && $access->available('translation'),
                 'mode' => $access->mode(),
                 'canActivate' => $access->canActivate($request),

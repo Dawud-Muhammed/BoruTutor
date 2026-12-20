@@ -22,12 +22,13 @@ final class MobileMigrationTest extends TestCase
         $files[] = database_path('migrations/2026_12_19_000001_add_google_identity_to_users.php');
         $files[] = database_path('migrations/2026_12_19_000002_add_locale_to_users.php');
         $files[] = database_path('migrations/2026_12_19_000003_add_display_preferences_to_users.php');
+        $files = [...$files, ...glob(database_path('migrations/2026_12_21_*'))];
         foreach (array_reverse($files) as $file) {
             (require $file)->down();
         }
         $this->assertFalse(Schema::hasColumn('users', 'mobile'));
         $record = User::factory()->withTwoFactor()->make()->getAttributes();
-        unset($record['mobile'],$record['mobile_verified_at'],$record['session_version']);
+        unset($record['mobile'],$record['mobile_verified_at'],$record['session_version'],$record['category'],$record['access_version']);
         $id = DB::table('users')->insertGetId($record);
         $credential = Str::random();
         DB::table('passkeys')->insert(['user_id' => $id, 'name' => 'Demo', 'credential_id' => $credential, 'credential' => '{}']);
@@ -38,6 +39,8 @@ final class MobileMigrationTest extends TestCase
         foreach (['email', 'name', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'] as $field) {
             $this->assertTrue($record[$field] === $user->getRawOriginal($field), $field);
         }
+        $this->assertSame('member', $user->category->value);
+        $this->assertSame(0, $user->access_version);
         $this->assertNull($user->locale);
         $this->assertNull($user->display_preferences);
         $this->assertSame(0, $user->display_revision);

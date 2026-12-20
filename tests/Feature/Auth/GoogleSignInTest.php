@@ -133,6 +133,7 @@ final class GoogleSignInTest extends TestCase
         $member = User::where('mobile', '+251912345678')->sole();
         $this->assertAuthenticatedAs($member);
         $this->assertTrue($member->isEligible());
+        $this->assertSame('member', $member->category->value);
         $this->assertTrue(hash_equals(hash('sha256', $this->subject), $member->google_id_hash));
         $this->assertNull(User::where('email', 'existing@example.test')->sole()->google_id_hash);
     }

@@ -26,7 +26,24 @@ type Props = {
 
 export default function Security(props: Props) {
     const { t } = useLanguage();
-    const { errors } = usePage().props;
+    const { errors, workspace } = usePage().props;
+    const privileged =
+        workspace?.category === 'staff' || workspace?.category === 'owner';
+    const factor = props.canManageTwoFactor && (
+        <ManageTwoFactor
+            mandatory={privileged}
+            enabled={!!props.twoFactorEnabled}
+            requiresConfirmation={!!props.requiresConfirmation}
+        />
+    );
+    if (privileged && !props.twoFactorEnabled) {
+        return (
+            <>
+                <Head title={t('security')} />
+                {factor}
+            </>
+        );
+    }
     return (
         <>
             <Head title={t('security')} />
@@ -56,40 +73,36 @@ export default function Security(props: Props) {
                     </SubmitButton>
                 </Form>
             </section>
-            {(props.googleEnabled ||
-                props.googleLinked ||
-                import.meta.env.DEV) && (
-                <section className="section">
-                    <Heading
-                        title={t('googleTitle')}
-                        description={t(
-                            props.googleLinked
-                                ? 'googleConnected'
-                                : 'googleHint',
-                        )}
-                    />
-                    {props.googleLinked ? (
-                        <ConfirmAction
-                            action={disconnect()}
-                            label={t('googleDisconnect')}
-                            hint={t('disconnectHint')}
+            {!privileged &&
+                (props.googleEnabled ||
+                    props.googleLinked ||
+                    import.meta.env.DEV) && (
+                    <section className="section">
+                        <Heading
+                            title={t('googleTitle')}
+                            description={t(
+                                props.googleLinked
+                                    ? 'googleConnected'
+                                    : 'googleHint',
+                            )}
                         />
-                    ) : (
-                        <div className="max-w-sm">
-                            <GoogleSignIn
-                                mode="connect"
-                                enabled={props.googleEnabled}
+                        {props.googleLinked ? (
+                            <ConfirmAction
+                                action={disconnect()}
+                                label={t('googleDisconnect')}
+                                hint={t('disconnectHint')}
                             />
-                        </div>
-                    )}
-                </section>
-            )}
-            {props.canManageTwoFactor && (
-                <ManageTwoFactor
-                    enabled={!!props.twoFactorEnabled}
-                    requiresConfirmation={!!props.requiresConfirmation}
-                />
-            )}
+                        ) : (
+                            <div className="max-w-sm">
+                                <GoogleSignIn
+                                    mode="connect"
+                                    enabled={props.googleEnabled}
+                                />
+                            </div>
+                        )}
+                    </section>
+                )}
+            {factor}
             {props.canManagePasskeys && (
                 <ManagePasskeys passkeys={props.passkeys} />
             )}

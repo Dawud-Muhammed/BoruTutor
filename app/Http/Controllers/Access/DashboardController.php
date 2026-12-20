@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Access;
+
+use App\Enums\AccountCategory;
+use App\Queries\Access\AuditHistory;
+use App\Queries\Access\StaffDirectory;
+use App\Queries\Access\StaffReviews;
+use App\Services\Access\MemberActivities;
+use App\Services\Ai\AiScope;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+final class DashboardController
+{
+    public function show(Request $request, StaffDirectory $staff, StaffReviews $reviews, AuditHistory $history): Response
+    {
+        $actor = $request->user();
+
+        return match ($actor->category) {
+            AccountCategory::Member => Inertia::render('dashboard', ['security' => [
+                'twoFactor' => $actor->hasEnabledTwoFactorAuthentication(),
+                'passkeys' => $actor->passkeys()->count(), 'google' => $actor->google_id_hash !== null,
+            ]]),
+            AccountCategory::Staff => Inertia::render('staff/dashboard', $reviews->listing($actor)),
+            AccountCategory::Owner => Inertia::render('owner/dashboard', ['counts' => $staff->counts($actor), 'events' => $history->latest($actor)]),
+        };
+    }
+
+    public function version(Request $request): JsonResponse
+    {
+        return response()->json(['version' => AiScope::owner($request)]);
+    }
+
+    public function activity(Request $request, MemberActivities $activities): RedirectResponse
+    {
+        abort_unless(is_string($request->input('activity')) && ! $request->except('activity', '_token'), 422);
+        $activities->select($request->user(), $request->input('activity'));
+
+        return to_route('dashboard');
+    }
+}

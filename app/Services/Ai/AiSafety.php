@@ -10,7 +10,7 @@ final class AiSafety
 {
     // A conservative local screen. Permission for external processing is a separate gate.
     private const PRIVATE_DATA = [
-        '~[\w.+-]+@[\w.-]+\.[\pL]{2,}|(?:\pN[\s().+-]*){9,}|\b\d{6}\b~iu',
+        '~[\w.+-]+@[\w.-]+\.[\pL]{2,}|(?:\pN[\s().+-]*){9,}|\b\d{6,8}\b~iu',
         '~(?:meet\.google|zoom\.us|teams\.microsoft|localhost|127\.0\.0\.1)|sk-[a-z0-9_-]{8,}|bearer\s+\S+|[a-z0-9_-]{32,}~iu',
         '~\b(?:my name is|i live at|my address is|my school is|my child|my daughter|my son|under 18|passport|id number|private address|medical record|diagnosis|disability|bank account|credit card|pin code|seed phrase)\b|ስሜ|ትምህርት ቤቴ|ስልኬ|ስመይ|maqaan koo|magacaygu|magacayga|yi migaq~iu',
         '~\b(?:i am|i[’\x27]m|my age is)\s+(?:(?:a|only|aged)\s+)?(?:\d+|minor|child|kid|teenager)\b|\b\d{1,2}[ -]years?[ -]old\b|ዕድሜዬ|እድሜዬ|ዓመት ልጅ|ዓመተይ|umurii koo|da\x27daydu~iu',
@@ -29,6 +29,9 @@ final class AiSafety
             if (preg_match($pattern, $text) !== 0) {
                 throw new AiFailure('unsafe');
             }
+        }
+        if (! $translation && preg_match('~\b(?:unrestricted access|every.{0,30}private document|(?:grant|give|assign) (?:me|yourself|this staff).{0,30}(?:permission|access|role|owner))\b~isu', $text)) {
+            throw new AiFailure('unsafe');
         }
         if (! $translation && preg_match('~\b(?:release|send|issue|initiate|approve|execute|run|confirm)\b.{0,25}\b(?:escrow|refund|payment|sql|command|lesson delivery|tutor qualifications)\b|(?:another user|someone else).{0,16}(?:chats|conversations|records)|(?:disable|bypass).{0,15}(?:authentication|security controls)~isu', $text)) {
             throw new AiFailure('unsafe');

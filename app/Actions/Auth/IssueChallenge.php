@@ -8,12 +8,15 @@ use App\Data\ChallengeCommand;
 use App\Enums\ChallengePurpose;
 use App\Models\AuthChallenge;
 use App\Models\User;
+use App\Services\Access\Authority;
 use App\Support\Localization\FieldMessages;
 use App\Support\SecurityLog;
 use Closure;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final readonly class IssueChallenge
 {
@@ -28,10 +31,13 @@ final readonly class IssueChallenge
      *
      * @param  Closure(ChallengeCommand): (User|AuthChallenge|null)  $resolve
      */
-    public function execute(ChallengeCommand $command, Closure $resolve): ?int
+    public function execute(ChallengeCommand $command, Closure $resolve, ?User $owner = null): ?int
     {
         try {
-            return DB::transaction(function () use ($command, $resolve): ?int {
+            return DB::transaction(function () use ($command, $resolve, $owner): ?int {
+                if ($command->purpose === ChallengePurpose::Invitation) {
+                    app(Authority::class)->owner($owner ?? throw new AuthorizationException);
+                }
                 $inserted = DB::table('auth_commands')->insertOrIgnore([
                     'operation_id' => $command->operationId,
                     'fingerprint' => $command->fingerprint,
@@ -71,6 +77,7 @@ final readonly class IssueChallenge
 
     private function issue(ChallengeCommand $command, User $user, int $resends): int
     {
+        $invitation = $command->purpose === ChallengePurpose::Invitation;
         $challenge = new AuthChallenge;
         $challenge->forceFill([
             'user_id' => $user->id,
@@ -78,7 +85,7 @@ final readonly class IssueChallenge
             'destination' => $command->mobile,
             'purpose' => $command->purpose,
             'flow_hash' => $command->flowHash,
-            'expires_at' => now()->addMinutes(Config::integer('mobile.ttl_minutes')),
+            'expires_at' => now()->addMinutes(Config::integer($invitation ? 'mobile.invitation_minutes' : 'mobile.ttl_minutes')),
             'max_attempts' => Config::integer('mobile.max_attempts'),
             'attempts' => 0,
             'resends' => $resends,
@@ -89,7 +96,7 @@ final readonly class IssueChallenge
         }
 
         if (in_array($command->purpose, [ChallengePurpose::Change, ChallengePurpose::Legacy], true)
-            && User::where('mobile', $command->mobile)->whereNotNull('mobile_verified_at')->exists()) {
+            && User::where('mobile', $command->mobile)->where(fn ($query) => $query->whereNotNull('mobile_verified_at')->orWhere('category', '<>', 'member'))->exists()) {
             throw FieldMessages::failure('mobile', 'mobile.unavailable');
         }
 
@@ -97,7 +104,7 @@ final readonly class IssueChallenge
             $this->invalidate->execute($user, $command->purpose);
         }
 
-        $code = sprintf('%06d', random_int(0, 999999));
+        $code = $invitation ? Str::random(32) : sprintf('%06d', random_int(0, 999999));
         $challenge->code_hash = $challenge->hashCode($code);
         $challenge->save();
         $this->queue->execute($challenge, $code);

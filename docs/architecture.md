@@ -1,10 +1,12 @@
 # BoruTutor account architecture
 
-Phase 1 keeps one Laravel application, one PostgreSQL database and one session guard. A member keeps the same `users.id` across mobile changes, password resets and legacy enrolment. A verified mobile number and an unsuspended account are required for member access.
+BoruTutor keeps one Laravel application, one PostgreSQL database and one session guard. A member keeps the same `users.id` across mobile changes, password resets and legacy enrolment. A verified mobile number and an unsuspended account are required for member access.
 
 The [setup guide](../README.md) covers installation, startup, builds and test commands. The [SMS guide](sms.md) covers local capture, cleanup and worker recovery. The [decision register](decisions.md) maps the business rules to acceptance checks.
 
 ## Responsibility boundaries
+
+[Workspace routing and Member eligibility](workspaces.md) build on these controls. [Staff authorization](access-control.md) and [privileged enrollment](privileged-identities.md) cover the additional middleware, administrative operations and review jobs. The account flows below describe Member capabilities. Privileged accounts have narrower settings.
 
 | Component                                                                                      | Responsibility                                                                                                                                                                                                                                                                                             |
 | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -39,7 +41,7 @@ Page names below are relative to `resources/js/pages` with the `.tsx` suffix omi
 | `auth/forgot-password`      | `GET POST /forgot-password`                                                                                     | Guest recovery request through `RecoveryController`.                                                                                                 |
 | `auth/verify-mobile`        | `GET POST /verify-mobile`, `POST /verify-mobile/resend`, `POST /cancel-verification`                            | `VerificationController` selects the active session flow. Only a replacement requires a signed-in owner. Cancellation can restart the original form. |
 | `auth/reset-password`       | `GET POST /reset-password`                                                                                      | Guest with a restricted reset grant.                                                                                                                 |
-| `dashboard`                 | `GET /dashboard`, `POST /logout`                                                                                | Verified member entry and Fortify sign-out.                                                                                                          |
+| `dashboard`                 | `GET /dashboard`, `POST /logout`                                                                                | Category-specific dashboard and Fortify sign-out.                                                                                                    |
 | `auth/confirm-password`     | `GET POST /user/confirm-password`, `GET /user/confirmed-password-status`                                        | Member confirmation by password or passkey.                                                                                                          |
 | `settings/profile`          | `GET /settings` redirects to `/settings/profile`. `GET PATCH DELETE /settings/profile`, `POST /settings/mobile` | Owner profile, contact email, deletion and mobile change. Deletion and replacement require the current password.                                     |
 | `settings/security`         | `GET /settings/security`, `PUT /settings/password`, `DELETE /settings/sessions`                                 | Recent confirmation protects the page and session revocation. Password changes require the current password.                                         |
@@ -75,9 +77,9 @@ Fortify and the SMS package supply additional endpoints used by these screens.
 
 ### Enrolment and replacement
 
-- **Interrupted signup.** After the cooldown, a fresh registration can reclaim an unsuspended, unverified signup with no email. It replaces the pending credentials, removes stale authenticators and requires new proof. A verified account cannot enter this path.
+- **Interrupted signup.** After the cooldown, a fresh registration can reclaim an unsuspended, unverified Member signup with no email. It replaces the pending credentials, removes stale authenticators and requires new proof. A verified account cannot enter this path.
 - **Legacy enrolment.** `EnrollLegacyMember` and `ProveLegacyIdentity` require the original email and password for an unsuspended account without a mobile number. Exact email spelling takes precedence. A case-insensitive match must be unique. If two-factor authentication is active, the member supplies an authenticator code or a backup code. A backup code replacement commits with issuance. Only successful mobile verification signs the member in. The existing ID, password and passkeys survive. The enrolment path closes when the mobile is set.
-- **Mobile change.** `RequestMobileChange` binds the proposed number to the owner and session version. The current identity stays active. `ConfirmMobileChange` rechecks the actor and proof, then `AssignVerifiedMobile` attempts the unique update. A proven owner may displace an abandoned signup. Its unverified record loses the pending number and outstanding proofs. A uniqueness conflict rolls back the change.
+- **Mobile change.** `RequestMobileChange` binds the proposed number to the owner and session version. The current identity stays active. `ConfirmMobileChange` rechecks the actor and proof, then `AssignVerifiedMobile` attempts the unique update. A proven owner may displace an abandoned Member signup. Its unverified record loses the pending number and outstanding proofs. A uniqueness conflict rolls back the change.
 
 ### Login and account management
 

@@ -37,7 +37,7 @@ final class ConsumeChallenge
             $refusal = $challenge ? $this->check($challenge, $purposes, $actor, $code) : 'mobile.restart';
             if ($refusal !== null) {
                 SecurityLog::record('verification.refused', $challenge?->user_id);
-                $message = in_array(ChallengePurpose::Recovery, $purposes, true) ? 'mobile.recovery' : $refusal;
+                $message = (in_array(ChallengePurpose::Recovery, $purposes, true) || in_array(ChallengePurpose::Invitation, $purposes, true)) ? 'mobile.recovery' : $refusal;
 
                 return FieldMessages::failure('code', $message);
             }

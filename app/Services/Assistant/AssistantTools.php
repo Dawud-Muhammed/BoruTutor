@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\Assistant;
 
+use App\Enums\AccountCategory;
 use App\Exceptions\AiFailure;
 use App\Models\User;
+use App\Services\Access\Authority;
 use JsonException;
 use stdClass;
 
@@ -63,7 +65,7 @@ final readonly class AssistantTools
         return match ($name) {
             'navigation' => $fields === [] ? ['links' => $this->links()] : throw new AiFailure('invalid'),
             'help' => array_keys($fields) === ['topic'] && is_string($fields['topic']) && isset(AssistantKnowledge::TOPICS[$fields['topic']])
-                ? ['guide' => AssistantKnowledge::TOPICS[$fields['topic']]] : throw new AiFailure('invalid'),
+                ? ['guide' => AssistantKnowledge::guide($this->actor, $fields['topic'])] : throw new AiFailure('invalid'),
             'prepare_appearance' => $this->proposal($fields),
             default => throw new AiFailure('unsafe'),
         };
@@ -97,6 +99,16 @@ final readonly class AssistantTools
         ];
         if ($this->actor && ! $this->actor->can('manage', $this->actor)) {
             throw new AiFailure('unsafe');
+        }
+        if ($this->actor?->privilegedReady()) {
+            $authority = app(Authority::class);
+            if ($this->actor->category === AccountCategory::Owner) {
+                $authority->owner($this->actor);
+                $pages += ['owner.roles' => 'workspace.roles', 'owner.staff' => 'workspace.staffAccounts', 'owner.permissions' => 'workspace.permissions',
+                    'owner.queues' => 'workspace.queues', 'owner.audit' => 'workspace.audit'];
+            } elseif ($authority->canReview($this->actor)) {
+                $pages['staff.reviews'] = 'workspace.reviews';
+            }
         }
         $links = [];
         foreach ($pages as $route => $key) {

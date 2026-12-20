@@ -16,16 +16,26 @@ import {
 import { useLanguage } from '@/hooks/use-language';
 import { disable } from '@/routes/two-factor';
 
-type Props = { enabled: boolean; requiresConfirmation: boolean };
+type Props = {
+    mandatory?: boolean;
+    enabled: boolean;
+    requiresConfirmation: boolean;
+};
 
 export default function ManageTwoFactor({
+    mandatory = false,
     enabled,
     requiresConfirmation,
 }: Props) {
     const { t } = useLanguage();
     return (
         <section className="section">
-            <Heading title={t('twoFactor')} description={t('twoFactorHint')} />
+            <Heading
+                title={t('twoFactor')}
+                description={t(
+                    mandatory ? 'privilegedEnrollment' : 'twoFactorHint',
+                )}
+            />
             {enabled ? (
                 <>
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -35,38 +45,40 @@ export default function ManageTwoFactor({
                         >
                             {t('enabled')}
                         </span>
-                        <Dialog>
-                            <DialogTrigger asChild>
-                                <Button variant="outline">
-                                    {t('disable')}
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogTitle>{t('disable')}</DialogTitle>
-                                <DialogDescription>
-                                    {t('disableHint')}
-                                </DialogDescription>
-                                <Form
-                                    action={disable()}
-                                    options={{ preserveScroll: true }}
-                                    disableWhileProcessing
-                                >
-                                    <DialogFooter>
-                                        <DialogClose asChild>
-                                            <Button
-                                                type="button"
-                                                variant="secondary"
-                                            >
-                                                {t('cancel')}
-                                            </Button>
-                                        </DialogClose>
-                                        <SubmitButton variant="destructive">
-                                            {t('disable')}
-                                        </SubmitButton>
-                                    </DialogFooter>
-                                </Form>
-                            </DialogContent>
-                        </Dialog>
+                        {!mandatory && (
+                            <Dialog>
+                                <DialogTrigger asChild>
+                                    <Button variant="outline">
+                                        {t('disable')}
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogTitle>{t('disable')}</DialogTitle>
+                                    <DialogDescription>
+                                        {t('disableHint')}
+                                    </DialogDescription>
+                                    <Form
+                                        action={disable()}
+                                        options={{ preserveScroll: true }}
+                                        disableWhileProcessing
+                                    >
+                                        <DialogFooter>
+                                            <DialogClose asChild>
+                                                <Button
+                                                    type="button"
+                                                    variant="secondary"
+                                                >
+                                                    {t('cancel')}
+                                                </Button>
+                                            </DialogClose>
+                                            <SubmitButton variant="destructive">
+                                                {t('disable')}
+                                            </SubmitButton>
+                                        </DialogFooter>
+                                    </Form>
+                                </DialogContent>
+                            </Dialog>
+                        )}
                     </div>
                     <TwoFactorRecoveryCodes />
                 </>

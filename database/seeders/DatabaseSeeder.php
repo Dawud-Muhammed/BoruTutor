@@ -10,6 +10,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Phase 1 has no shared accounts or mandatory lookup data.
+        $this->call(PermissionSeeder::class);
     }
 }

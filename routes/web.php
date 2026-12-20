@@ -15,7 +15,8 @@ Route::post('local-ai', AiConsentController::class)->middleware('throttle:12,1,l
 Route::post('language', LanguageController::class)->block(5, 5)->name('language.update');
 Route::patch('preferences', DisplayPreferenceController::class)->middleware('throttle:120,1,preferences:')->block(5, 5)->name('preferences.update');
 Route::inertia('/', 'welcome')->name('home');
-Route::inertia('dashboard', 'dashboard')->middleware('auth')->name('dashboard');
+require __DIR__.'/identity.php';
+require __DIR__.'/access.php';
 
 Route::get('auth/google/callback', [GoogleController::class, 'callback'])->middleware('throttle:20,1')->block(20, 10)->name('google.callback');
 

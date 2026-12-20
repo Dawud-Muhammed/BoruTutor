@@ -39,9 +39,14 @@ final class FortifyServiceProvider extends ServiceProvider
                 ));
             }
 
-            return $request->attributes->get('login_candidate');
+            $candidate = $request->attributes->get('login_candidate');
+            if ($candidate?->isPrivileged()) {
+                $request->merge(['remember' => false]);
+            }
+
+            return $candidate;
         });
-        Passkeys::authorizeLoginUsing(static fn (Request $request, PasskeyUser $user): bool => $user instanceof User && $user->isEligible());
+        Passkeys::authorizeLoginUsing(static fn (Request $request, PasskeyUser $user): bool => $user instanceof User && ! $user->isPrivileged() && $user->isEligible());
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'googleEnabled' => GoogleOAuth::enabled(),
             'canResetPassword' => true, 'status' => $request->session()->get('status'),

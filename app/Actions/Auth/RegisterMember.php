@@ -47,7 +47,7 @@ final readonly class RegisterMember
 
     private function reclaimPendingAccount(User $user): void
     {
-        if ($user->hasVerifiedMobile() || $user->suspended_at || $user->email !== null) {
+        if ($user->isPrivileged() || $user->hasVerifiedMobile() || $user->suspended_at || $user->email !== null) {
             throw FieldMessages::failure('mobile', 'mobile.unavailable');
         }
 

@@ -67,8 +67,11 @@ final class AppServiceProvider extends ServiceProvider
                 throw new \LogicException('Expected a member.');
             }
             app(UpdateLanguagePreference::class)->onLogin($event->user);
-            session()->forget(['mobile_flow', 'flow_key', 'reset_grant', 'reset_until', 'login', 'google', 'auth.password_confirmed_at']);
+            session()->forget(['mobile_flow', 'flow_key', 'reset_grant', 'reset_until', 'login', 'google', 'privilege.setup', 'auth.password_confirmed_at']);
             session()->put('member_version', $event->user->session_version);
+            if ($event->user->isPrivileged() && request()->routeIs('login.store', 'two-factor.login.store')) {
+                session()->put('auth.password_confirmed_at', now()->timestamp);
+            }
             SecurityLog::record('login.succeeded', $event->user->id);
         });
         Event::listen(TwoFactorAuthenticationChallenged::class, static function (TwoFactorAuthenticationChallenged $event): void {

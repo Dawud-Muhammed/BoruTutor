@@ -25,7 +25,7 @@ final class ProtectMemberSession
         }
         $session = $request->session();
         $user = $request->user();
-        if ($user && (! $user->isEligible() || $session->get('member_version', 0) !== $user->session_version)) {
+        if ($user && (! $user->isEligible() || ($user->isPrivileged() && Auth::viaRemember()) || $session->get('member_version', 0) !== $user->session_version)) {
             Auth::guard('web')->logoutCurrentDevice();
             $session->invalidate();
             $session->regenerateToken();
@@ -50,7 +50,7 @@ final class ProtectMemberSession
 
         if (! $request->isMethodSafe()) {
             abort_if((int) $request->header('Content-Length') > 65536, 413);
-            if ($request->hasAny(['id', 'user_id', 'google_id', 'google_id_hash', 'role', 'roles', 'staff', 'is_admin', 'category', 'account_type', 'permissions', 'mobile_verified_at', 'verified', 'suspended_at', 'session_version', 'email_verified_at', 'two_factor_secret'])) {
+            if ($request->hasAny(['id', 'user_id', 'google_id', 'google_id_hash', 'role', 'roles', 'staff', 'is_admin', 'category', 'account_type', 'account_category', 'access_version', 'permissions', 'mobile_verified_at', 'verified', 'suspended_at', 'session_version', 'email_verified_at', 'two_factor_secret'])) {
                 throw FieldMessages::failure('mobile', 'auth.invalid_request');
             }
         }

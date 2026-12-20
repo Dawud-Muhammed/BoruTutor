@@ -11,7 +11,11 @@ import { update } from '@/routes/profile';
 
 export default function Profile() {
     const { t } = useLanguage();
-    const { user } = usePage().props.auth;
+    const {
+        auth: { user },
+        workspace,
+    } = usePage().props;
+    const member = workspace?.category === 'member';
     if (!user) return null;
     return (
         <>
@@ -51,7 +55,10 @@ export default function Profile() {
                 </Form>
             </section>
             <section className="section">
-                <Heading title={t('mobile')} description={t('changeHint')} />
+                <Heading
+                    title={t('mobile')}
+                    description={member ? t('changeHint') : undefined}
+                />
                 <p className="flex flex-wrap items-center gap-3">
                     <bdi className="font-semibold">{user.mobile}</bdi>
                     {user.mobile_verified && (
@@ -61,20 +68,22 @@ export default function Profile() {
                         </span>
                     )}
                 </p>
-                <CodeRequest action={store()}>
-                    <MobileField label={t('newMobile')} />
-                    <FormField
-                        name="current_password"
-                        type="password"
-                        label={t('currentPassword')}
-                        autoComplete="current-password"
-                    />
-                    <SubmitButton className="justify-self-start">
-                        {t('sendCode')}
-                    </SubmitButton>
-                </CodeRequest>
+                {member && (
+                    <CodeRequest action={store()}>
+                        <MobileField label={t('newMobile')} />
+                        <FormField
+                            name="current_password"
+                            type="password"
+                            label={t('currentPassword')}
+                            autoComplete="current-password"
+                        />
+                        <SubmitButton className="justify-self-start">
+                            {t('sendCode')}
+                        </SubmitButton>
+                    </CodeRequest>
+                )}
             </section>
-            <DeleteUser />
+            {member && <DeleteUser />}
         </>
     );
 }

@@ -9,6 +9,7 @@ use App\Models\AssistantConversation;
 use App\Models\AssistantExecution;
 use App\Models\AssistantMessage;
 use App\Models\User;
+use App\Services\Ai\AiScope;
 use App\Services\Assistant\DisplayProposal;
 use Illuminate\Support\Facades\DB;
 
@@ -44,6 +45,7 @@ final readonly class ConfirmAppearance
 
     private static function pending(User $member, string $owner, string $proposal): AssistantExecution
     {
+        abort_unless(hash_equals(AiScope::forActor($member), $owner), 409);
         $messages = AssistantMessage::whereIn('conversation_id', AssistantConversation::owned($owner, $member)->select('id'));
         $execution = AssistantExecution::whereIn('message_id', $messages->select('id'))
             ->where('tool', 'prepare_appearance')->lockForUpdate()->findOrFail($proposal);

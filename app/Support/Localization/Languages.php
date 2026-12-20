@@ -23,7 +23,7 @@ final class Languages
         'aa' => ['name' => 'Afar', 'native' => 'Qafar af', 'region' => 'aa-ET', 'dir' => 'ltr'],
     ];
 
-    public const UI = ['common', 'access', 'account', 'ai'];
+    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege'];
 
     public const GROUPS = [...self::UI, 'auth', 'mobile', 'google', 'validation', 'sms', 'errors'];
 
@@ -63,10 +63,15 @@ final class Languages
         $messages = [];
         $groups = match (true) {
             $page === null => self::UI,
-            $page->is('settings/*') => ['common', 'access', 'account'],
+            $page->is('owner/*', 'staff/*', 'dashboard') => ['common', 'access', 'account', 'workspace', 'governance'],
+            $page->is('settings/*') => ['common', 'access', 'account', 'workspace', 'privilege'],
+            $page->routeIs('invitation.*') => ['common', 'access', 'privilege'],
             $page->routeIs('home', 'dashboard') => ['common'],
             default => ['common', 'access'],
         };
+        if ($page?->user() && ! in_array('workspace', $groups, true)) {
+            $groups[] = 'workspace';
+        }
         if ($page && (config('ai.assistant') || config('ai.translation') || $page->routeIs('translations.demo'))) {
             $groups[] = 'ai';
         }

@@ -6,6 +6,7 @@ import LanguageSwitcher from '@/components/shared/language-switcher';
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronDown, LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
+import WorkspaceNavigation from '@/components/workspace/navigation';
 import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,10 +25,11 @@ import {
 import { useInitials } from '@/hooks/use-initials';
 import { useLanguage } from '@/hooks/use-language';
 import { useSettingsLinks } from '@/hooks/use-settings-links';
+import { cn } from '@/lib/utils';
 import { dashboard, login, logout, register } from '@/routes';
 export default function AppHeader() {
     const {
-        props: { auth },
+        props: { auth, workspace },
         component,
     } = usePage();
     const { t } = useLanguage();
@@ -39,13 +41,21 @@ export default function AppHeader() {
         { title: t('start'), href: register(), page: 'auth/register' },
     ].filter((item) => item.page !== component);
     const links = auth.user
-        ? [{ title: t('account'), href: dashboard() }, ...settings]
+        ? [
+              ...(workspace?.ready
+                  ? [{ title: t('account'), href: dashboard() }]
+                  : []),
+              ...settings,
+          ]
         : guestLinks;
     return (
         <header className="border-b bg-card">
             <nav
                 aria-label={t('mainNavigation')}
-                className="page-width main-navigation flex min-h-16 flex-wrap items-center gap-1 sm:min-h-20"
+                className={cn(
+                    'page-width main-navigation flex min-h-16 flex-wrap items-center gap-1 sm:min-h-20',
+                    workspace && 'max-w-none',
+                )}
             >
                 <AppLogo />
                 <LanguageSwitcher className="ml-auto min-w-0 gap-1.5 px-1.5 has-[>svg]:px-1.5" />
@@ -57,7 +67,7 @@ export default function AppHeader() {
                         <DropdownMenuTrigger asChild>
                             <Button
                                 variant="ghost"
-                                className="hidden sm:inline-flex"
+                                className="hidden lg:inline-flex"
                                 aria-label={t('menu')}
                                 aria-description={auth.user.name}
                             >
@@ -115,7 +125,11 @@ export default function AppHeader() {
                             variant="ghost"
                             size="icon"
                             aria-label={t('menu')}
-                            className="display-trigger sm:hidden"
+                            className={
+                                workspace
+                                    ? 'display-trigger lg:hidden'
+                                    : 'display-trigger sm:hidden'
+                            }
                         >
                             <Menu className="size-6" />
                         </Button>
@@ -125,29 +139,36 @@ export default function AppHeader() {
                         aria-describedby={undefined}
                     >
                         <SheetTitle className="pr-10">{t('menu')}</SheetTitle>
+                        {workspace && (
+                            <WorkspaceNavigation
+                                onNavigate={() => setOpen(false)}
+                            />
+                        )}
                         <LanguageSwitcher className="w-full justify-start" />
                         <ThemeSwitcher expanded />
                         <AccessibilityButton expanded />
                         <div className="grid gap-1">
-                            {links.map((item) => (
-                                <Button
-                                    variant="ghost"
-                                    className="justify-start"
-                                    asChild
-                                    key={item.href.url}
-                                >
-                                    <Link
-                                        href={item.href}
-                                        onClick={() => setOpen(false)}
+                            {!workspace &&
+                                links.map((item) => (
+                                    <Button
+                                        variant="ghost"
+                                        className="justify-start"
+                                        asChild
+                                        key={item.href.url}
                                     >
-                                        {item.title}
-                                    </Link>
-                                </Button>
-                            ))}
+                                        <Link
+                                            href={item.href}
+                                            onClick={() => setOpen(false)}
+                                        >
+                                            {item.title}
+                                        </Link>
+                                    </Button>
+                                ))}
                             {auth.user && (
                                 <Button variant="secondary" asChild>
                                     <Link
                                         href={logout()}
+                                        data-test="logout-button"
                                         as="button"
                                         onClick={() => setOpen(false)}
                                     >

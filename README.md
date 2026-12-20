@@ -1,5 +1,11 @@
 # BoruTutor
 
+## Phase 2 workspaces
+
+[Try the isolated four-account demonstration](docs/demo.md) on port 8015. It uses fictional data and a simulated assistant. **Preparing the demo resets only the test database.** Finish tests first. Keep the development site on port 8013 in a separate browser profile.
+
+For persistent setup, follow the [Platform Owner and Staff instructions](docs/privileged-identities.md). See [Staff permissions](docs/access-control.md), [Member activities and future policies](docs/workspaces.md), and the [Phase 2 engineering report](docs/phase-2.md).
+
 BoruTutor uses the [official Laravel 13 React starter kit](https://laravel.com/docs/13.x/starter-kits) with Inertia, TypeScript, Tailwind CSS, shadcn/ui, Fortify and PHPUnit.
 
 The first release covers Member identity, mobile verification, password recovery, profile and security settings in [English, Amharic, Afaan Oromo, Tigrinya, Somali and Afar](docs/localization.md). The same account will support multiple marketplace activities. See the [system design and route map](docs/architecture.md), [product decisions and future acceptance checks](docs/decisions.md) and [local SMS guide](docs/sms.md).
@@ -150,7 +156,7 @@ Read [the localization guide and terminology reference](docs/localization.md) be
 
 ## Assistant and dynamic translation
 
-Use the [local OpenAI walkthrough](docs/ai.md#run-openai-locally) for adult development with fictional data. On [localhost:8013](http://localhost:8013), choose **Enable OpenAI locally** and check the provider label. Questions and requested translations can cost money. Only a signed-in member can confirm a proposed change to the theme, text size, contrast or motion. [Translation examples](http://localhost:8013/translation-demo) work with the assistant closed. Start the dedicated developer worker for new translations.
+Use the [local OpenAI walkthrough](docs/ai.md#run-openai-locally) for adult development with fictional data. On [localhost:8013](http://localhost:8013), choose **Enable OpenAI locally** and check the provider label. Questions and requested translations can cost money. Only an eligible signed-in user can confirm a proposed change to the theme, text size, contrast or motion. [Translation examples](http://localhost:8013/translation-demo) work with the assistant closed. Start the dedicated developer worker for new translations.
 
 Both features default to off. [The simulated demonstration](docs/ai.md#run-a-local-demonstration-without-credits) uses four examples and no credits. Read the [assistant design](docs/assistant.md), [translation policy](docs/localization.md#dynamic-content-translation) and [usage instructions](docs/ai.md#controlled-verification-and-usage). Controlled verification has one persistent cap for web, CLI and workers. Developer traffic uses separate daily limits. Public external processing stays disabled.
 

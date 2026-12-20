@@ -30,6 +30,12 @@ final readonly class SendAssistantMessage
     public function execute(?User $actor, string $owner, ?AssistantConversation $conversation, array $turn, Closure $heartbeat): array
     {
         AiSafety::check($turn['message']);
+        $fresh = $actor?->fresh();
+        if (($actor && (! $fresh?->isEligible() || $fresh->session_version !== $actor->session_version || $fresh->access_version !== $actor->access_version || $fresh->category !== $actor->category))
+            || ! hash_equals(AiScope::forActor($fresh, $this->session->getId()), $owner)
+            || ($conversation && ! AssistantConversation::owned($owner, $actor)->whereKey($conversation->id)->exists())) {
+            throw new AiFailure('expired');
+        }
         $sessionId = $this->session->getId();
         $usage = AiScope::usage($actor, $owner);
         $provider = config('ai.fake') ? 'simulated' : 'live';
@@ -54,7 +60,7 @@ final readonly class SendAssistantMessage
             $authorizeTool = function () use ($sessionId, $actor, $owner, $conversation): void {
                 $member = $actor ? User::find($actor->id) : null;
                 if (! $this->session->getHandler()->read($sessionId)
-                    || ($actor && (! $member?->isEligible() || $member->session_version !== $actor->session_version))
+                    || ($actor && (! $member?->isEligible() || ! hash_equals(AiScope::forActor($member), $owner)))
                     || ! AssistantConversation::owned($owner, $member)->whereKey($conversation->id)->exists()) {
                     throw new AiFailure('expired');
                 }
@@ -67,6 +73,9 @@ final readonly class SendAssistantMessage
             }
             $message = DB::transaction(static function () use ($actor, $owner, $conversation, $turn, $response, $provider): array {
                 $member = $actor?->lockForAccountChange();
+                if ($member && ! hash_equals(AiScope::forActor($member), $owner)) {
+                    throw new AiFailure('expired');
+                }
                 $thread = AssistantConversation::owned($owner, $member)->lockForUpdate()->findOrFail($conversation->id);
                 $base = ['conversation_id' => $thread->id, 'provider' => $provider];
                 AssistantMessage::forceCreate($base + ['role' => 'user', 'content' => $turn['message'], 'locale' => $turn['locale']]);

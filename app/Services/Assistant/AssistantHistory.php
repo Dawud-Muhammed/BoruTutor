@@ -7,15 +7,20 @@ namespace App\Services\Assistant;
 use App\Models\AssistantConversation;
 use App\Models\AssistantMessage;
 use App\Models\User;
+use App\Services\Ai\AiScope;
 
 final readonly class AssistantHistory
 {
     /** @return list<array<string,mixed>> */
     public static function messages(AssistantConversation $conversation, ?User $actor, string $locale): array
     {
+        $current = $actor?->fresh();
+        abort_if($actor && (! $current?->isEligible() || $current->session_version !== $actor->session_version), 403);
+        abort_unless(AssistantConversation::owned(AiScope::forActor($current, session()->getId()), $current)->whereKey($conversation->id)->exists(), 404);
         $rows = AssistantMessage::where('conversation_id', $conversation->id)->with('executions')->latest('id')->limit(100)->get();
         $messages = [];
         $tools = new AssistantTools($actor, $locale);
+        $links = null;
         foreach ($rows->reverse() as $row) {
             $message = ['role' => $row->role, 'text' => self::text($row), 'locale' => $row->locale];
             if ($row->role === 'assistant') {
@@ -23,7 +28,7 @@ final readonly class AssistantHistory
             }
             foreach ($row->executions as $execution) {
                 if ($execution->tool === 'navigation') {
-                    $message['links'] = $tools->links();
+                    $message['links'] = $links ??= $tools->links();
                 }
                 if ($execution->confirmable($actor)) {
                     $message['proposal'] = ['id' => $execution->id, 'appearance' => $execution->appearance];

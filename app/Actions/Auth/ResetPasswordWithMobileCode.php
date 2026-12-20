@@ -19,11 +19,11 @@ final readonly class ResetPasswordWithMobileCode
         private RevokeOtherSessions $revoke,
     ) {}
 
-    public function execute(int $challengeId, #[SensitiveParameter] string $flow, #[SensitiveParameter] string $grant, #[SensitiveParameter] string $password): void
+    public function execute(int $challengeId, #[SensitiveParameter] string $flow, #[SensitiveParameter] string $grant, #[SensitiveParameter] string $password, #[SensitiveParameter] ?string $backup = null): void
     {
         $hash = Hash::make($password);
 
-        DB::transaction(function () use ($challengeId, $flow, $grant, $hash): void {
+        DB::transaction(function () use ($challengeId, $flow, $grant, $hash, $backup): void {
             $challenge = AuthChallenge::lockForFlow($challengeId, hash('sha256', $flow));
             if (! $challenge || $challenge->purpose !== ChallengePurpose::Recovery
                 || ! $challenge->consumed_at || ! $challenge->grant_expires_at?->isFuture()
@@ -33,6 +33,12 @@ final readonly class ResetPasswordWithMobileCode
             }
 
             $user = $challenge->user;
+            if ($user->isPrivileged()) {
+                if (! $backup || ! in_array($backup, $user->recoveryCodes(), true)) {
+                    throw FieldMessages::failure('recovery_code', 'The provided two factor recovery code was invalid.');
+                }
+                $user->replaceRecoveryCode($backup);
+            }
             $user->password = $hash;
             $user->save();
             $this->invalidate->execute($user);

@@ -22,7 +22,7 @@ final readonly class AssignVerifiedMobile
     public function execute(AuthChallenge $challenge, #[SensitiveParameter] ?string $sessionId = null, ?string $googleIdentity = null): User
     {
         $user = $challenge->user;
-        if (! $challenge->consumed_at || ! $challenge->isCurrentFor($user) || $challenge->purpose === ChallengePurpose::Recovery) {
+        if ($user->isPrivileged() || ! $challenge->consumed_at || ! $challenge->isCurrentFor($user) || $challenge->purpose === ChallengePurpose::Recovery) {
             throw FieldMessages::failure('code', 'mobile.restart');
         }
 
@@ -56,7 +56,7 @@ final readonly class AssignVerifiedMobile
     {
         // A never-verified signup cannot indefinitely reserve a number owned by another member.
         $pending = User::query()->where('mobile', $destination)->whereNull('mobile_verified_at')
-            ->whereNull('email')->whereNull('suspended_at')->lockForUpdate()->first();
+            ->where('category', 'member')->whereNull('email')->whereNull('suspended_at')->lockForUpdate()->first();
 
         if ($pending) {
             $pending->mobile = null;

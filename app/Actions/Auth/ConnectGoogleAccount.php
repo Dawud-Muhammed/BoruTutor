@@ -7,6 +7,7 @@ namespace App\Actions\Auth;
 use App\Models\User;
 use App\Support\Localization\FieldMessages;
 use App\Support\SecurityLog;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +18,9 @@ final class ConnectGoogleAccount
         try {
             DB::transaction(static function () use ($actor, $identity): void {
                 $user = $actor->lockForAccountChange();
+                if ($user->isPrivileged()) {
+                    throw new AuthorizationException;
+                }
                 if ($user->google_id_hash !== null) {
                     if (hash_equals($user->google_id_hash, $identity)) {
                         return;
