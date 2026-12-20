@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { copy, currentLanguage, selectLanguage } from './language.mjs';
+import {
+    copy,
+    currentLanguage,
+    selectLanguage as changeLanguage,
+} from './language.mjs';
 import { checkReflow, inspectLocalized, layoutChecks } from './layout.mjs';
 
 export async function checkTranslations({ page, artisan, dir }) {
@@ -72,6 +76,12 @@ export async function checkTranslations({ page, artisan, dir }) {
             .reduce((n, r) => n + Number(r.calls), 0);
     await page.goto('/translation-demo');
     await currentLanguage(page, 'en');
+    const translationSources = await page
+        .locator('script[data-page=app]')
+        .evaluate((el) => JSON.parse(el.textContent).props.items);
+    assert.equal(translationSources.length, 4);
+    const selectLanguage = (target, locale) =>
+        changeLanguage(target, locale, { translationSources });
     await ready('en');
     await inspectLocalized(page, 'en', 'translation', dir);
     await page.setViewportSize({ width: 320, height: 812 });

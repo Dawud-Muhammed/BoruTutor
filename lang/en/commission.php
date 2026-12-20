@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'commission' => 'Tutoring commission',
+    'eventCommissionCreated' => 'Tutoring policy version created',
+    'eventCommissionPublished' => 'Tutoring policy published',
+    'eventCommissionDenied' => 'Tutoring policy change rejected',
+    'feeHint' => 'Test a rate before publishing it. This calculator never collects or pays money.',
+    'feeUnavailable' => 'No policy is active. Paid tutoring agreements are blocked.',
+    'feePolicy' => 'Policy version',
+    'feeNew' => 'New version',
+    'feeHistory' => 'Published versions',
+    'feeEffective' => 'Active from',
+    'feeCalculator' => 'Commission calculator',
+    'feeFormat' => 'Use a decimal point and up to two decimal places.',
+    'feeRate' => 'Commission rate (%)',
+    'feeRounding' => 'Rounding to santim',
+    'feeHalfUp' => 'Nearest, halves round up',
+    'feeFloor' => 'Round down',
+    'feeCeiling' => 'Round up',
+    'feeChoose' => 'Choose a rounding rule',
+    'feeSample' => 'Sample booking total (ETB)',
+    'feePreview' => 'Calculate preview',
+    'feeBreakdown' => 'Sample calculation',
+    'feePayer' => 'Payer total',
+    'feePlatform' => 'Platform commission',
+    'feeTutor' => 'Tutor net',
+    'feeBasis' => 'Apply the percentage once to the full booking amount. Subtract the rounded commission to get the tutor’s net.',
+    'feeRoute' => 'Planned M-PESA route. The payer pays the platform via C2B. The tutor receives the net via B2C after approval.',
+    'feeFree' => 'Voluntary tutoring stays free. No commission or payout applies.',
+    'feePublish' => 'Publish policy',
+    'feeConfirm' => 'Activate this version immediately for future quotes. Previous versions and accepted amounts stay unchanged.',
+    'feeInvalidAmount' => 'Enter a positive ETB amount with up to 13 whole digits and two decimal places.',
+    'feeInvalidRate' => 'Enter a rate between 0 and 100 with up to two decimal places.',
+    'feeStale' => 'The policy changed or this preview expired. Reload and calculate again.',
+];

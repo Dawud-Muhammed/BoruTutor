@@ -212,7 +212,28 @@ export async function photos(p, other, id, dir) {
     work();
     for (const path of ['/', '/dashboard', '/settings/profile']) {
         await p.goto(path);
+        // On the public page the second identity is inside the account menu.
+        // Verify both locations and make sure no private avatar becomes a listing.
+        if (path === '/') {
+            await p.setViewportSize({ width: 1440, height: 920 });
+            await p.locator('header ' + avatar).waitFor();
+            await p.locator('header .site-account').press('Enter');
+            await p.locator('[role=menu] ' + avatar).waitFor();
+            assert.equal(await p.locator('main ' + avatar).count(), 0);
+        }
         await checkAvatars(p, url);
+        if (path === '/') {
+            await p.keyboard.press('Escape');
+            await p.locator('.site-account:focus').waitFor();
+            await p.setViewportSize({ width: 390, height: 844 });
+            await p.locator('.site-mobile').press('Enter');
+            const photo = p.locator('[role=dialog] ' + avatar);
+            await photo.waitFor();
+            assert.equal(await photo.getAttribute('src'), url);
+            await p.keyboard.press('Escape');
+            await p.locator('.site-mobile:focus').waitFor();
+            await p.setViewportSize({ width: 1440, height: 920 });
+        }
     }
     assert.equal((await other.request.get(url)).status(), 404);
     assert.equal(

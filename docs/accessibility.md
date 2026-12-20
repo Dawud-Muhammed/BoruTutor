@@ -29,6 +29,13 @@ These checks come from source review. Use fictional accounts. Record browser and
 | Display proposals                                  | Ask to enlarge text. Cancel first, then request the change again and confirm.   | A setting can change before a reader understands the effect. | Name the proposed value, require confirmation and announce the saved result.                                           |
 | Translation examples                               | Switch languages. Compare **View original** and **Show translation**.           | Readers can mistake old results for current text.            | Label each article's status. Expose the displayed text's language. Preserve the original on failure.                   |
 
+## Public pages and publishing
+
+- On the homepage, skip to the main region. Type a subject, move with the arrow keys, select with Enter and change the service area. Check that the status announces availability and that a popular subject leaves the chosen area in place. Escape closes suggestions and menus.
+- At 320 CSS pixels, repeat with text enlargement, increased spacing and reduced motion. Check that long labels wrap, the form precedes the decorative artwork and the FAQ summaries toggle from the keyboard.
+- With an isolated Owner, save a draft, check its preview language, compare it with the live text and cancel a publication. Verify focus returns to the trigger. Open the same draft twice and check the older tab keeps its text when the server refuses a stale save.
+- In the commission calculator, check that the result receives focus and states the total, rate, version, rounding, commission and net in text. Confirm an invalid rate hides the publication action.
+
 ## Shared behavior
 
 [AppLayout](../resources/js/layouts/app-layout.tsx) owns the main landmark. [Navigation focus](../resources/js/hooks/use-navigation-focus.ts) follows path changes. Keep focus in place for filters and other updates on the same path. Use links for destinations and buttons for actions. Support Enter on links and Enter or Space on buttons. Keep focus visible above panels and the on-screen keyboard. Aim for 44 by 44 CSS pixel targets. Provide a single-pointer alternative to gestures.

@@ -2,6 +2,8 @@ import ProfileAvatar from '@/components/photo/profile-avatar';
 import owner from '@/routes/owner';
 import { Link, usePage } from '@inertiajs/react';
 import {
+    FilePenLine,
+    Calculator,
     ClipboardList,
     Folders,
     History,
@@ -21,6 +23,8 @@ import { reviews } from '@/routes/staff';
 import { dashboard } from '@/routes';
 
 const ownerLinks = [
+    { title: 'publicContent', url: '/owner/content', icon: FilePenLine },
+    { title: 'commission', url: '/owner/commission', icon: Calculator },
     { title: 'staffAccounts', url: owner.staff.url(), icon: Users },
     { title: 'roles', url: owner.roles.url(), icon: ShieldCheck },
     { title: 'permissions', url: owner.permissions.url(), icon: ListChecks },

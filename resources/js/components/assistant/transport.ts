@@ -22,8 +22,8 @@ export type Message = {
     role: 'user' | 'assistant';
     text: string;
     locale: Locale;
-    provider?: 'live' | 'simulated' | 'unknown';
-    links?: { url: string; label: string }[];
+    provider?: 'live' | 'simulated' | 'site' | 'unknown';
+    links?: { url: string; label: string; locale?: Locale }[];
     proposal?: Proposal | null;
 };
 export type Resume = { conversation: string | null; draft: string };
@@ -32,6 +32,7 @@ const reasons = {
     limit: 'aiLimit',
     unsafe: 'aiUnsafe',
     private: 'aiPrivate',
+    restricted: 'aiRestricted',
     busy: 'aiBusy',
     duplicate: 'aiInterrupted',
     expired: 'expired',
@@ -122,7 +123,8 @@ function message(row: Message) {
             !row.links.every(
                 (link) =>
                     typeof link.url === 'string' &&
-                    typeof link.label === 'string',
+                    typeof link.label === 'string' &&
+                    (link.locale === undefined || isLocale(link.locale)),
             ))
     )
         throw new Error();

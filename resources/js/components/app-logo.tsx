@@ -1,10 +1,18 @@
 import { Link } from '@inertiajs/react';
 import { home } from '@/routes';
 
-export default function AppLogo() {
+export default function AppLogo({
+    name,
+    lang,
+    href,
+}: {
+    name?: string;
+    lang?: string;
+    href?: string;
+}) {
     return (
         <Link
-            href={home()}
+            href={href ?? home()}
             className="brand inline-flex items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl"
         >
             <img
@@ -14,8 +22,12 @@ export default function AppLogo() {
                 alt=""
                 src="/favicon.svg"
             />
-            <span>
-                Boru<span className="text-link">Tutor</span>
+            <span lang={lang}>
+                {name ?? (
+                    <>
+                        Boru<span className="text-link">Tutor</span>
+                    </>
+                )}
             </span>
         </Link>
     );

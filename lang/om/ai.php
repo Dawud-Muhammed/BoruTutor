@@ -71,4 +71,12 @@ return [
     'aiInboxGuide' => 'Erga seentee booda beeksisoota ilaaluuf mallattoo bilbilaa bani. Tarree guutuuf Beeksisoota hunda ilaali filadhu. Tokko ykn hunda akka dubbifametti mallatteessi.',
     'aiSupportGuide' => 'Hamma barruu, walfaallaa halluu fi sochii sirreessuuf Dhaqqabamummaa bani. Filannoo deeggarsa dhuunfaaf seeniitii Qindaa’inoota keessaa Deeggarsa barnootaa bani. Qorannoon fayyaa hin barbaachisu.',
     'aiPrivate' => 'Tarkaanfilee ibsuu nan danda’a. Suuraalee, faayiloota, beeksisoota ykn filannoowwan deeggarsa dhuunfaa ilaaluu hin danda’u. Odeeffannoo dhuunfaa asitti hin qoodin.',
+    'aiPublished' => 'Qajeelfama marsariitii',
+    'aiDiscovery' => 'Fuula jalqabaa irratti gosa barnootaa fi naannoo filadhu. Barsiisaa barbaaduun, barnoota qabachuu fi kaffaluun ammaaf hin danda’amu.',
+    'aiRestricted' => 'Wixinee dubbisuu, qabiyyee maxxansuu, kaffaltii jijjiiruu ykn qindaa’ina maallaqaa arguu hin danda’u.',
+    'aiPublishingGuide' => 'Qabiyyee uummataa bani, afaan filadhu, barruu gulaalii wixinee olkaa’i. Dursee ilaali, lakk. fooyya’iinsaa mirkaneeffadhuutii maxxansa raggaasisi. Isa duraa deebisuuf seenaa keessaa filadhuutii mirkaneessi.',
+    'aiCommissionGuide' => 'Koomishinii barnootaa bani. Haalota filadhu, maallaqa fakkeenyaa birriin galchii koomishinii fi maallaqa barsiisaaf hafu ilaali. Fooyya’iinsa haaraa unka irratti mirkaneessi. Haalonni warra duraa hin jijjiiraman.',
+    'aiSiteSuggestion' => 'Yaada hiikkaa',
+    'aiReviewSuggestion' => 'Hiikkaa gaafachuu dura barruu Afaan Ingiliffaa maxxanfame dubbisi. Hiikkaa dhiyaate ilaalii yoo mijate qofa gara wixineetti garagalchi. Tarkaanfiin kun jijjiirama hin kuusu, hin maxxansus.',
+    'aiCopySuggestion' => 'Hiikkaa dhiyaate garagalchi',
 ];

@@ -14,7 +14,11 @@ use Closure;
 final readonly class AssistantResponder
 {
     // A provider can skip the help tool. Screen direct claims of completed account changes too.
-    private const ACCOUNT_RECEIPTS = [
+    private const UNSUPPORTED_CLAIMS = [
+        '~\b(?:tutor search|tutor discovery|verified tutors|bookings?|payments?|hiring|escrow) (?:is|are) (?:now |currently )?(?:available|open|active|live|ready)\b|\byou can (?:now )?(?:book|hire|pay) (?:a |your |the )?(?:lessons?|tutors?)\b~iu',
+        '~\b(?:ETB|birr)\s*\d|(?:ክፍያ|ኮሚሽን|እትም|ክፍሊት).{0,22}(?:ተፈጽሟል|ተከፍሏል|ተቀይሯል|ታትሟል|ተፈጺሙ|ተቐይሩ)|(?:kaffaltii|ko+mishin|lacagta|gunnada|mekla).{0,22}(?:raawwatameera|jijjiirameera|waa la bixiyey|waa la beddelay|milaagime)~iu',
+        '~\b(?:booking|payment|lesson|tutor|refund|commission|policy|rate|draft|revision|page|content) (?:has been |is |was )?(?:now |successfully )?(?:confirmed|activated|collected|booked|paid|approved|changed|published|saved|restored|updated)\b~iu',
+        '~\b(?:i(?: have|.ve)?|successfully) (?:published|restored|activated|confirmed|hired)\b|\b\d+(?:\.\d+)?\s*(?:ETB|birr)\b|\bcommission(?: rate)?\D{0,18}\d+\s*%~iu',
         '~(?:^|[.!?:,]\s+)(?:(?:your|the) )?(?:(?:profile|preferred|learning) )?(?:calendar|photo|image|picture|file|upload|notifications?|support preferences) (?:upload |preference )?(?:(?:has been|have been|was|were|is|are) )?(?:now |successfully )?(?:saved|changed|deleted|uploaded|removed|replaced|set|updated|marked|succeeded|successful|ethiopian|gregorian)\b~imu',
         '~(?:ፎቶ|ምስል|አቆጣጠር|ማሳወቂያ|ድጋፍ|ስእሊ|ስእል|ኣቆጻጽራ|መፍለጢ|ደገፍ).{0,45}(?:ተሰቅሏል|ተጭኗል|ተቀምጧል|ተቀምጠዋል|ተቀይሯል|ተወግዷል|ተዓቂቡ|ተኣልዩ|ተቐይሩ|ተቐሚጦም)~u',
         '~(?:suuraa|lakkoofsa|beeksis|deeggarsa).{0,45}(?:kuufameera|kuufamaniiru|haqameera|olkaa.ameera|haaromfameera|jijjiirameera|fe.ameera)~iu',
@@ -40,6 +44,14 @@ final readonly class AssistantResponder
             }
             if (! in_array($turn['role'], ['user', 'assistant'], true)) {
                 throw new AiFailure('invalid');
+            }
+        }
+        $last = end($input);
+        if ($last && $last['role'] === 'user') {
+            $authorizeTool?->__invoke();
+            $faq = SiteGuidance::faq($last['content'], $locale);
+            if ($faq) {
+                return self::siteAnswer($faq);
             }
         }
         $tools = new AssistantTools($actor, $locale);
@@ -98,13 +110,34 @@ final readonly class AssistantResponder
             $callIds[$call['call_id']] = true;
             $results[$call['name']] = $result;
 
+            if ($call['name'] === 'help' && isset($result['locale'])) {
+                // Terminate here. Editable prose must never become provider instructions.
+                return self::siteAnswer($result);
+            }
+
             // Stateless tool rounds need the exact ordered prefix, including encrypted reasoning and message phase.
             array_push($payload['input'], ...$response['output']);
             unset($result['appearance']);
+            if ($call['name'] === 'navigation') {
+                // Only server-defined paths may leave the site. A link label can be editable.
+                $result = ['links' => array_column($result['links'], 'url')];
+            }
             $payload['input'][] = ['type' => 'function_call_output', 'call_id' => $call['call_id'], 'output' => json_encode($result, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)];
         }
 
         throw new AiFailure('invalid');
+    }
+
+    /**
+     * @param  array<string,mixed>  $result
+     * @return array{text:string,locale:string,tools:array<string,array<string,mixed>>,deltas:list<string>}
+     */
+    private static function siteAnswer(array $result): array
+    {
+        $text = $result['guide'];
+        self::screen($text);
+
+        return ['text' => $text, 'locale' => $result['locale'], 'tools' => ['help' => $result], 'deltas' => [$text]];
     }
 
     /**
@@ -177,7 +210,7 @@ final readonly class AssistantResponder
     private static function screen(string $text): void
     {
         AiSafety::check($text);
-        foreach (self::ACCOUNT_RECEIPTS as $pattern) {
+        foreach (self::UNSUPPORTED_CLAIMS as $pattern) {
             if (preg_match($pattern, $text)) {
                 throw new AiFailure('unsafe');
             }

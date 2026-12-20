@@ -73,6 +73,8 @@ Grant, role, and reassignment changes increment the affected accounts' `access_v
 
 ## Audit evidence and T03
 
+Only the current, active Platform Owner can open `/owner/content` and `/owner/commission`. Publishing authority is independent of all review grants. The Owner reviews saved revisions privately and confirms publication or restoration. A commission review is bound to that Owner, browser session and current version for 15 minutes. History includes version references and reason codes. Editable copy, commission review tokens and credentials stay outside the audit record.
+
 **Access history** shows the owner who acted, which reference changed, the outcome, the reason, and the redacted changes. [AccessAudit](../app/Services/Access/AccessAudit.php) retains identifiers, approved permission codes, status, and revision data. Reasons come from a fixed list. Authentication events remain in `security_events`. The audit snapshot excludes credentials, contact details, invitation codes, role descriptions, and document contents.
 
 Successful changes and their audit rows commit together. The administrative transaction handler records failures after rollback. Record denials and skipped jobs have distinct events. A PostgreSQL trigger rejects updates, deletes, and truncation of access history. Database administrators with schema privileges remain trusted.

@@ -59,6 +59,15 @@ export default function Bubble({
     const [failed, setFailed] = useState(false);
     const assistant = row.role === 'assistant';
     const paths = auth.user ? [...memberLinks] : [...guestLinks];
+    paths.push(
+        '/how-it-works',
+        '/faq',
+        '/about',
+        '/contact',
+        '/find-work',
+        '/courses-books',
+        '/volunteer',
+    );
     if (workspace?.ready && workspace.category === 'owner') {
         paths.push(
             '/owner/roles',
@@ -66,17 +75,21 @@ export default function Bubble({
             '/owner/permissions',
             '/owner/queues',
             '/owner/audit',
+            '/owner/content',
+            '/owner/commission',
         );
     }
     if (workspace?.canReview) paths.push('/staff/reviews');
     const links = row.links?.filter((link) => paths.includes(link.url));
     const proposal = auth.user && row.proposal;
     const source =
-        row.provider === 'live'
-            ? 'aiLive'
-            : row.provider === 'simulated'
-              ? 'aiSimulated'
-              : 'aiUnknown';
+        row.provider === 'site'
+            ? 'aiPublished'
+            : row.provider === 'live'
+              ? 'aiLive'
+              : row.provider === 'simulated'
+                ? 'aiSimulated'
+                : 'aiUnknown';
 
     function setting(value: Proposal['appearance']) {
         switch (value) {
@@ -116,7 +129,9 @@ export default function Bubble({
                 dir="auto"
                 className="leading-relaxed whitespace-pre-wrap"
             >
-                {assistant ? formatted(row.text) : row.text}
+                {assistant && row.provider !== 'site'
+                    ? formatted(row.text)
+                    : row.text}
             </div>
             {assistant && (
                 <>
@@ -127,6 +142,7 @@ export default function Bubble({
                                     <Link
                                         className="inline-block py-2 font-semibold text-link underline underline-offset-4"
                                         href={link.url}
+                                        lang={link.locale}
                                         onClick={close}
                                     >
                                         {link.label}

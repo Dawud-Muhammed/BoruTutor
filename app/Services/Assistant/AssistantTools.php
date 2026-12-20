@@ -7,6 +7,7 @@ namespace App\Services\Assistant;
 use App\Enums\AccountCategory;
 use App\Exceptions\AiFailure;
 use App\Models\User;
+use App\Queries\PublishedContent;
 use App\Services\Access\Authority;
 use JsonException;
 use stdClass;
@@ -20,8 +21,8 @@ final readonly class AssistantTools
     {
         $tools = [
             self::schema('navigation', 'Read only. Return links to pages available to this viewer.'),
-            self::schema('help', 'Read only. Retrieve approved guidance on one account feature.', [
-                'topic' => ['type' => 'string', 'enum' => array_keys(AssistantKnowledge::TOPICS)],
+            self::schema('help', 'Read only. Retrieve guidance or quote published information on one topic.', [
+                'topic' => ['type' => 'string', 'enum' => [...array_keys(AssistantKnowledge::TOPICS), ...SiteGuidance::topics($this->actor)]],
             ]),
         ];
         if ($this->actor?->can('manage', $this->actor)) {
@@ -64,11 +65,21 @@ final readonly class AssistantTools
 
         return match ($name) {
             'navigation' => $fields === [] ? ['links' => $this->links()] : throw new AiFailure('invalid'),
-            'help' => array_keys($fields) === ['topic'] && is_string($fields['topic']) && isset(AssistantKnowledge::TOPICS[$fields['topic']])
-                ? ['topic' => $fields['topic'], 'guide' => AssistantKnowledge::guide($this->actor, $fields['topic'], $this->locale)] : throw new AiFailure('invalid'),
+            'help' => array_keys($fields) === ['topic'] && is_string($fields['topic'])
+                ? $this->guide($fields['topic']) : throw new AiFailure('invalid'),
             'prepare_appearance' => $this->proposal($fields),
             default => throw new AiFailure('unsafe'),
         };
+    }
+
+    /** @return array{topic:string,guide:string,locale?:string} */
+    private function guide(string $topic): array
+    {
+        if (isset(AssistantKnowledge::TOPICS[$topic])) {
+            return ['topic' => $topic, 'guide' => AssistantKnowledge::guide($this->actor, $topic, $this->locale)];
+        }
+
+        return SiteGuidance::resolve($this->actor, $topic, $this->locale);
     }
 
     /** @param array<array-key,mixed> $fields
@@ -88,7 +99,7 @@ final readonly class AssistantTools
         return ['appearance' => $target, 'requires_confirmation' => $target !== null];
     }
 
-    /** @return list<array{url:string,label:string}> */
+    /** @return list<array{url:string,label:string,locale?:string}> */
     public function links(): array
     {
         $pages = $this->actor ? [
@@ -106,14 +117,28 @@ final readonly class AssistantTools
             if ($this->actor->category === AccountCategory::Owner) {
                 $authority->owner($this->actor);
                 $pages += ['owner.roles' => 'workspace.roles', 'owner.staff' => 'workspace.staffAccounts', 'owner.permissions' => 'workspace.permissions',
-                    'owner.queues' => 'workspace.queues', 'owner.audit' => 'workspace.audit'];
+                    'owner.queues' => 'workspace.queues', 'owner.audit' => 'workspace.audit',
+                    'owner.content' => 'publishing.publicContent', 'owner.commission' => 'commission.commission'];
             } elseif ($authority->canReview($this->actor)) {
                 $pages['staff.reviews'] = 'workspace.reviews';
             }
         }
+        $pages += [
+            'home' => 'site.siteHome', 'site.how' => 'site.siteHow', 'site.faq' => 'site.siteFaq',
+            'site.about' => 'site.siteAbout', 'site.contact' => 'site.siteContact',
+        ];
         $links = [];
         foreach ($pages as $route => $key) {
             $links[] = ['url' => route($route, absolute: false), 'label' => __($key, [], $this->locale)];
+        }
+
+        $published = app(PublishedContent::class)->forLocale($this->locale);
+        foreach (['site.work' => 'findWork', 'site.courses' => 'courses', 'site.volunteer' => 'volunteer'] as $route => $field) {
+            $links[] = [
+                'url' => route($route, absolute: false),
+                'label' => __('site.siteUpcoming', [], $published['locale']).' · '.$published['fields'][$field],
+                'locale' => $published['locale'],
+            ];
         }
 
         return $links;

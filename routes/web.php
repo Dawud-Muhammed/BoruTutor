@@ -9,12 +9,17 @@ use App\Http\Controllers\Auth\RecoveryController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\DisplayPreferenceController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\PublicSiteController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('local-ai', AiConsentController::class)->middleware('throttle:12,1,local-ai:')->block(5, 5)->name('ai.consent');
 Route::post('language', LanguageController::class)->block(5, 5)->name('language.update');
 Route::patch('preferences', DisplayPreferenceController::class)->middleware('throttle:120,1,preferences:')->block(5, 5)->name('preferences.update');
-Route::inertia('/', 'welcome')->name('home');
+foreach (PublicSiteController::PAGES as $path => $name) {
+    Route::get($path === 'home' ? '/' : $path, [PublicSiteController::class, 'show'])->name($name);
+}
+require __DIR__.'/commission.php';
+require __DIR__.'/content.php';
 require __DIR__.'/identity.php';
 require __DIR__.'/access.php';
 

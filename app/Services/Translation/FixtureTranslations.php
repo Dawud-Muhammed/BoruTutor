@@ -6,6 +6,7 @@ namespace App\Services\Translation;
 
 use App\Exceptions\AiFailure;
 use App\Models\TranslationSource;
+use App\Queries\PublishedContent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -130,7 +131,14 @@ final class FixtureTranslations
     public static function respond(array $payload): array
     {
         $input = json_decode($payload['input'], true, flags: JSON_THROW_ON_ERROR);
-        foreach (self::SAMPLES as [, $language, $variants]) {
+        $samples = self::SAMPLES;
+        $english = PublishedContent::initial('en');
+        foreach (PublishedPassage::FIELDS as $field) {
+            if ($input['text'] === $english[$field]) {
+                $samples[] = [$field, 'en', [$input['target'] => PublishedContent::initial($input['target'])[$field], 'en' => $english[$field]]];
+            }
+        }
+        foreach ($samples as [, $language, $variants]) {
             if ($input['text'] === $variants[$language] && isset($variants[$input['target']])) {
                 $output = json_encode(['source' => $language, 'target' => $input['target'], 'translation' => $variants[$input['target']]], JSON_THROW_ON_ERROR);
 

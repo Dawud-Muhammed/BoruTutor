@@ -1,3 +1,5 @@
+import { SiteFooter, SiteStatus } from '@/components/site/chrome';
+import { useSite } from '@/components/site/site';
 import LocalAi from '@/components/local-ai';
 import Assistant from '@/components/assistant/assistant';
 import type { PropsWithChildren } from 'react';
@@ -13,24 +15,28 @@ import { useWorkspace } from '@/hooks/use-workspace';
 
 function Shell({ children }: PropsWithChildren) {
     const { workspace } = usePage().props;
+    const { site, preview } = useSite();
     useWorkspace();
     const { t } = useLanguage();
     return (
         <div
             className={
-                workspace
-                    ? 'flex min-h-svh flex-col bg-muted'
-                    : 'flex min-h-svh flex-col'
+                site
+                    ? 'site-shell flex min-h-svh flex-col'
+                    : workspace
+                      ? 'flex min-h-svh flex-col bg-muted'
+                      : 'flex min-h-svh flex-col'
             }
         >
             <a className="sr-only focus:not-sr-only focus:p-4" href="#main">
                 {t('skip')}
             </a>
             <AppHeader />
-            <LocalAi />
+            {site && <SiteStatus />}
+            {!preview && <LocalAi />}
             <RequestFeedback />
             <div className="flex flex-1">
-                {workspace && <WorkspaceNavigation />}
+                {workspace && !site && <WorkspaceNavigation />}
                 <main
                     id="main"
                     tabIndex={-1}
@@ -47,7 +53,8 @@ function Shell({ children }: PropsWithChildren) {
                     {children}
                 </main>
             </div>
-            <Assistant />
+            {site && <SiteFooter />}
+            {!preview && <Assistant />}
         </div>
     );
 }

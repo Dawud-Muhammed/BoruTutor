@@ -8,6 +8,14 @@ BoruTutor uses the [official Laravel 13 React starter kit](https://laravel.com/d
 
 The first release covers Member identity, mobile verification, password recovery, profile and security settings in [English, Amharic, Afaan Oromo, Tigrinya, Somali and Afar](docs/localization.md). The same account will support multiple marketplace activities. See the [system design and route map](docs/architecture.md), [product decisions and future acceptance checks](docs/decisions.md) and [local SMS guide](docs/sms.md).
 
+## Public site and Owner settings
+
+The [homepage](http://localhost:8013) accepts a subject and service area. Choosing a popular subject uses the same form. Discovery, hiring and payments are unavailable. The navigation opens information about each service. The footer links to help, FAQs, About and Contact.
+
+After [Owner enrolment](docs/privileged-identities.md), open **Public content** in the dashboard. Choose a language, edit the structured fields, save and preview. Publishing requires confirmation. Restore a previous release from history to create a new release. Finish the current draft before restoring. Contact details are optional. The public content seeder initializes missing languages and preserves existing edits.
+
+**Tutoring commission** lets the Owner calculate a sample in ETB, review the rate and rounding, then explicitly confirm a new policy. There is no initial rate. Previewing has no financial effect. Leave policies unpublished until the business terms are approved.
+
 ## Start on the configured Omarchy machine
 
 Reuse the running site and worker when available. The current foreground PostgreSQL cluster uses port 55433. Set `export DB_PORT=55433` for each command shell that connects to it.
@@ -34,6 +42,7 @@ php artisan config:clear
 php artisan migrate:status
 php artisan migrate
 php artisan db:seed --class=ReferenceSeeder
+php artisan db:seed --class=PublicContentSeeder
 npm ci
 npm run build
 ```
@@ -141,6 +150,7 @@ php artisan key:generate --env=testing
 php artisan config:clear
 php artisan migrate
 php artisan db:seed --class=ReferenceSeeder
+php artisan db:seed --class=PublicContentSeeder
 php artisan migrate --env=testing
 npm ci
 npm run build
@@ -207,7 +217,7 @@ npm run build
 PLAYWRIGHT_PATH=/absolute/path/to/node_modules/playwright bash tests/Browser/run.sh
 ```
 
-Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. The runner removes temporary media, inbox captures and screenshots on exit. Set `EVIDENCE_DIR` to a private output directory to keep selected evidence. Use the `localization` argument for account journeys in six languages, `features` for the AI-disabled photo, calendar, notification and support journeys, `guidance` for simulated help or `access` for the four workspace identities. The suite checks all six languages, seven viewport widths, Light, Dark and System, zoom, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. It verifies the four SMS purposes in the local inbox, including enrolment of an email-only test member. It intercepts Google authorization and simulates cancellation. A real external Google sign-in needs a separate manual check. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
+Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. The runner removes temporary media, inbox captures and screenshots on exit. Set `EVIDENCE_DIR` to a private output directory to keep selected evidence. Use `member` to run the account workflow separately from the `accessibility` and `localization` groups. The `translation` group repeats the translation portion of `ai` independently. The `public` group substitutes illustrative tutor cards only in a Playwright tab. The `publication` and `publication-disabled` groups exercise publishing and commission with simulated AI and disabled AI respectively. Use the `localization` argument for account journeys in six languages, `features` for the AI-disabled photo, calendar, notification and support journeys, `guidance` for simulated help or `access` for the four workspace identities. The suite checks all six languages, seven viewport widths, Light, Dark and System, zoom, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. It verifies the four SMS purposes in the local inbox, including enrolment of an email-only test member. It intercepts Google authorization and simulates cancellation. A real external Google sign-in needs a separate manual check. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
 
 ## Release limits
 

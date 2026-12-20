@@ -19,6 +19,7 @@ declare module '@inertiajs/core' {
                 scope: string;
                 assistant: boolean;
                 translation: boolean;
+                siteTranslation: boolean;
                 fake: boolean;
                 mode:
                     | 'disabled'

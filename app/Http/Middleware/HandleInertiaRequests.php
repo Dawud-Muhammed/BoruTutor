@@ -40,6 +40,8 @@ class HandleInertiaRequests extends Middleware
             Inertia::clearHistory();
         }
 
+        $suggest = $request->routeIs('owner.content') && $access->siteTranslation($request);
+
         return [
             ...parent::share($request),
             'unreadCount' => Inertia::always(fn () => NotificationInbox::unread($request->user())),
@@ -51,8 +53,9 @@ class HandleInertiaRequests extends Middleware
             ],
             'locale' => app()->getLocale(),
             'ai' => Inertia::always([
-                'scope' => config('ai.assistant') || $request->routeIs('translations.demo') ? AiScope::owner($request) : '',
+                'scope' => config('ai.assistant') || $suggest || $request->routeIs('translations.demo') ? AiScope::owner($request) : '',
                 'assistant' => $access->available('assistant') && (! $request->user()?->isPrivileged() || $request->user()->privilegedReady()),
+                'siteTranslation' => $suggest,
                 'translation' => config('ai.demo') === true && $access->available('translation'),
                 'mode' => $access->mode(),
                 'canActivate' => $access->canActivate($request),

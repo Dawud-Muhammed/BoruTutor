@@ -1,0 +1,334 @@
+@import './tutors.css';
+
+@font-face {
+    font-family: Outfit;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/outfit.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Noto Sans Ethiopic';
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+1200-139F, U+2D80-2DDF, U+AB00-AB2F;
+    src: url('/fonts/ethiopic.woff2') format('woff2');
+}
+.site-shell {
+    color: var(--foreground);
+    font-family: Outfit, 'Noto Sans Ethiopic', var(--font-sans);
+    --unit: min(1vw, 15.36px);
+    --gutter: clamp(1rem, 2.8vw, 2.75rem);
+}
+:root:not(.dark):not([data-contrast='true']) .site-shell {
+    --foreground: #0b0c12;
+}
+.site-shell :is(.site-width, .main-navigation) {
+    width: 100%;
+    max-width: 1536px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+}
+.site-shell .main-navigation {
+    min-height: clamp(4rem, 5.22vw, 5rem);
+    padding-inline-start: clamp(1rem, 3.9vw, 3.75rem);
+    column-gap: 0.25rem;
+}
+.site-header .brand {
+    font-weight: 850;
+    font-size: clamp(1.5rem, 2.55vw, 2.45rem);
+    letter-spacing: -0.027em;
+    line-height: 1.25;
+    max-width: 26%;
+    gap: 0.75rem;
+}
+.site-header .brand > span,
+.site-nav > * {
+    min-width: 0;
+}
+.site-header .brand img {
+    width: clamp(2.35rem, 4.38vw, 4.25rem);
+    height: auto;
+}
+.site-action {
+    border-radius: 0.72em;
+    font-size: clamp(1rem, 1.4vw, 1.35rem);
+    padding: 0.55em 1em;
+    line-height: 1.25;
+}
+.site-header .site-action:first-of-type {
+    padding-inline: 0.65em;
+}
+.site-header [data-testid='language-switcher'] {
+    font-size: 1rem;
+}
+.site-nav,
+:root:is([data-spacing='true'], :not([data-text-size='100'])) .site-account {
+    display: none;
+}
+.site-drawer {
+    display: grid;
+    gap: 0.25rem;
+}
+.site-drawer a {
+    padding: 0.65rem;
+    font-weight: 600;
+}
+.site-nav [aria-current],
+.site-drawer [aria-current] {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
+}
+@media (min-width: 1280px) {
+    .site-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        column-gap: clamp(0.85rem, 1.6vw, 1.6rem);
+        flex: 1 1 0;
+        min-width: 0;
+        margin-inline: clamp(1.25rem, 3.25vw, 3.2rem) clamp(0.6rem, 2vw, 2rem);
+        font-size: clamp(1.04rem, 1.38vw, 1.34rem);
+        line-height: 1.2;
+        font-weight: 650;
+        letter-spacing: -0.015em;
+    }
+    .site-nav > * {
+        padding-block: 0.72em;
+    }
+    .site-nav > *:hover {
+        color: var(--link);
+    }
+    .site-shell .site-mobile {
+        display: none;
+    }
+}
+.site-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 51.6fr) minmax(0, 48.4fr);
+    align-items: center;
+    padding-inline: 1.05%;
+    padding-top: calc(2.35 * var(--unit));
+}
+.hero-content {
+    align-self: start;
+    padding-top: calc(0.95 * var(--unit));
+    min-width: 0;
+}
+.site-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.62em;
+    font-size: clamp(1rem, 1.46vw, 1.4rem);
+    font-weight: 750;
+    line-height: 1.25;
+    color: var(--warning);
+    text-transform: uppercase;
+}
+.site-eyebrow::before {
+    content: '';
+    height: 0.2em;
+    width: 3.1em;
+    border-radius: 4px;
+    background: currentColor;
+    flex: none;
+}
+.site-hero h1 {
+    font-size: clamp(2.5rem, 5.1vw, 4.95rem);
+    font-weight: 850;
+    line-height: 1.13;
+    letter-spacing: -0.018em;
+    /* Reserve room for the descenders of the display typeface. */
+    padding-bottom: 0.18em;
+    margin: 0.12em 0 0;
+    text-wrap: pretty;
+}
+.site-hero h1:lang(en) {
+    font-size: clamp(2.5rem, 6.53vw, 6.28rem);
+    line-height: 0.94;
+    margin-bottom: -0.065em;
+    letter-spacing: -0.013em;
+    font-weight: 815;
+}
+.site-hero h1:is(:lang(am), :lang(ti)) {
+    line-height: 1.26;
+    letter-spacing: normal;
+}
+.site-hero h1 span {
+    display: block;
+}
+.site-description {
+    font-size: clamp(1.22rem, 1.94vw, 1.875rem);
+    line-height: 1.16;
+    letter-spacing: -0.015em;
+    max-width: 96%;
+}
+.site-description:is(:lang(am), :lang(ti)) {
+    line-height: 1.55;
+}
+.student {
+    width: 99%;
+    justify-self: end;
+    align-self: center;
+    position: relative;
+    pointer-events: none;
+}
+.student img {
+    width: 100%;
+    height: auto;
+    mask-image: linear-gradient(black 95%, transparent);
+}
+.student::before {
+    content: '';
+    position: absolute;
+    inset: 91% 2% 0;
+    background: radial-gradient(ellipse, rgb(37 32 24 / 0.24), transparent 68%);
+}
+:root[data-simplified='true'] .student {
+    display: none;
+}
+.site-hero:not(:has(.student)),
+:root[data-simplified='true'] .site-hero {
+    display: block;
+    max-width: 52rem;
+    padding-bottom: 3rem;
+}
+.site-shell .site-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.5rem;
+    color: var(--link);
+    font-size: clamp(1rem, 1.49vw, 1.42rem);
+    font-weight: 650;
+    line-height: 1.25;
+}
+.site-link svg,
+.tutor-profile svg {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+    stroke-width: 2.6;
+}
+.site-link:hover,
+.tutor-profile:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+}
+.featured,
+.site-services,
+.site-questions {
+    margin-block-end: clamp(2.5rem, 5vw, 5rem);
+}
+.featured {
+    margin-top: 0.25rem;
+}
+:is(.featured, .site-questions) h2 {
+    font-size: clamp(1.85rem, 3vw, 2.9rem);
+    line-height: 1.2;
+    font-weight: 790;
+    letter-spacing: -0.018em;
+}
+.site-services,
+.site-questions {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    font-size: 1.18rem;
+}
+.site-services h2 {
+    font-size: 1.44rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+.site-services p {
+    color: var(--muted-foreground);
+}
+.site-questions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+@media (max-width: 1100px) {
+    .site-hero {
+        padding-bottom: 2.5rem;
+    }
+    .site-shell .main-navigation {
+        padding-inline: var(--gutter);
+    }
+}
+@media (max-width: 799px) {
+    .site-hero {
+        display: flex;
+        flex-direction: column;
+        padding: 2rem 0 0;
+    }
+    .hero-content {
+        width: 100%;
+        padding: 0;
+    }
+    .student {
+        max-width: 29rem;
+        margin: 1.25rem auto 0.5rem;
+    }
+    .site-hero h1:lang(en) {
+        font-size: clamp(2.3rem, 11.82vw, 5.4rem);
+        margin-block: 0.25em;
+    }
+    .site-hero h1:not(:lang(en)) {
+        font-size: clamp(2rem, 8vw, 3.5rem);
+        margin-block: 0.25em;
+    }
+    .site-description {
+        max-width: 100%;
+        line-height: 1.35;
+        font-size: 1.125rem;
+    }
+    .site-eyebrow {
+        font-size: 0.93rem;
+    }
+    .site-services,
+    .site-questions {
+        grid-template-columns: minmax(0, 1fr);
+        font-size: 1.06rem;
+    }
+    .site-questions {
+        gap: 0;
+    }
+    .site-header .brand {
+        max-width: 42%;
+    }
+    .site-hero h1:lang(en) {
+        line-height: 1.01;
+        margin-bottom: 0.055em;
+    }
+    .site-shell .main-navigation {
+        column-gap: 0;
+        padding-inline: 10px;
+    }
+    .site-shell .brand img {
+        width: 36px;
+    }
+}
+:root:is([data-spacing='true'], :not([data-text-size='100'])) .site-nav,
+:root:is([data-spacing='true'], :not([data-text-size='100'])) .site-account {
+    display: none;
+}
+:root:is([data-spacing='true'], :not([data-text-size='100']))
+    .site-shell
+    .site-mobile {
+    display: inline-flex;
+}
+:root:is([data-spacing='true'], :not([data-text-size='100'])) .site-hero {
+    grid-template-columns: minmax(0, 1fr);
+}
+:root:is([data-spacing='true'], :not([data-text-size='100'])) .student {
+    max-width: 34rem;
+    margin-inline: auto;
+    margin-top: 2rem;
+}
+:root:not([data-text-size='100']) .site-hero h1 {
+    font-size: clamp(2rem, 6vw, 5rem);
+}
+:root:is([data-spacing='true'], :not([data-text-size='100']))
+    :is(.site-services, .site-questions) {
+    grid-template-columns: minmax(0, 1fr);
+}

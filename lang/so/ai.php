@@ -71,4 +71,12 @@ return [
     'aiInboxGuide' => 'Markaad gasho, fur astaanta gambaleelka si aad u aragto ogeysiisyada. Dooro Arag dhammaan ogeysiisyada si aad u hesho liiska oo dhan. Mid ama dhammaan u calaamadee in la akhriyey.',
     'aiSupportGuide' => 'Fur Helitaanka si aad u hagaajiso cabbirka qoraalka, kala duwanaanta midabbada iyo dhaqdhaqaaqa. Si aad u doorato taageeradaada gaarka ah, gal oo Dejimaha ka fur Taageerada waxbarashada. Looma baahna baaritaan caafimaad.',
     'aiPrivate' => 'Waxaan sharxi karaa tallaabooyinka. Ma arki karo sawirro, faylal, ogeysiisyo ama xulashooyin taageero oo gaar ah. Halkan ha ku wadaagin xogtaada gaarka ah.',
+    'aiPublished' => 'Hagaha bogga',
+    'aiDiscovery' => 'Bogga hore ka dooro maaddo iyo degaan. Raadinta macallin, qabsashada casharro iyo lacag bixintu weli ma furna.',
+    'aiRestricted' => 'Ma akhrin karo qabyo, ma daabici karo qoraal, mana beddeli karo khidmadaha ama ma arki karo dejimaha maaliyadda.',
+    'aiPublishingGuide' => 'Fur qoraalka dadweynaha, dooro luqad, tafatir qoraalka oo kaydi qabyada. Horay u eeg, hubi nuqulka oo xaqiiji daabacaadda. Si aad u soo celiso nuqul hore, taariikhda ka dooro oo xaqiiji.',
+    'aiCommissionGuide' => 'Fur ujrada waxbaridda. Dooro shuruudaha, geli tusaale lacag ah oo birr ah, eeg ujrada iyo lacagta macallinka u hadhay. Foomka ku xaqiiji nuqulka cusub. Shuruudihii hore isma beddelaan.',
+    'aiSiteSuggestion' => 'Talo turjumaad',
+    'aiReviewSuggestion' => 'Akhriso qoraalka Ingiriisiga ah ee la daabacay ka hor intaadan dalban turjumaad. Hubi turjumaadda oo keliya haddii ay ku habboon tahay u guuri qabyada. Tallaabadani ma kaydiso mana daabacdo wax ka beddel.',
+    'aiCopySuggestion' => 'Nuqul ka qaado talada',
 ];

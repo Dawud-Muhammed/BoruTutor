@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Localization;
 
+use App\Enums\AccountCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Lang;
 use Symfony\Component\HttpFoundation\AcceptHeader;
@@ -23,7 +24,7 @@ final class Languages
         'aa' => ['name' => 'Afar', 'native' => 'Qafar af', 'region' => 'aa-ET', 'dir' => 'ltr'],
     ];
 
-    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo'];
+    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission'];
 
     public const GROUPS = [...self::UI, 'auth', 'mobile', 'google', 'validation', 'sms', 'errors'];
 
@@ -63,10 +64,10 @@ final class Languages
         $messages = [];
         $groups = match (true) {
             $page === null => self::UI,
+            $page->routeIs('home', 'site.*', 'owner.content.preview') => ['common', 'site', 'support'],
             $page->is('owner/*', 'staff/*', 'dashboard') => ['common', 'access', 'account', 'workspace', 'governance'],
             $page->is('settings/*') => ['common', 'access', 'account', 'workspace', 'privilege'],
             $page->routeIs('invitation.*') => ['common', 'access', 'privilege'],
-            $page->routeIs('home', 'dashboard') => ['common'],
             default => ['common', 'access'],
         };
         if ($page) {
@@ -81,11 +82,16 @@ final class Languages
         if ($page?->is('settings/profile')) {
             $groups[] = 'photo';
         }
-        if ($page?->is('settings/support')) {
+        if ($page?->is('settings/support', 'owner/content')) {
             $groups[] = 'support';
         }
         if ($page && (config('ai.assistant') || config('ai.translation') || $page->routeIs('translations.demo'))) {
             $groups[] = 'ai';
+        }
+        if ($page?->user()?->category === AccountCategory::Owner) {
+            $groups[] = 'publishing';
+            $groups[] = 'commission';
+            $messages['aiSiteSuggestion'] = self::group('ai', $locale)['aiSiteSuggestion'];
         }
         foreach ($groups as $group) {
             $messages += self::group($group, $locale);

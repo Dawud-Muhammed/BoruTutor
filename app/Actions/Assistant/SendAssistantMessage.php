@@ -71,6 +71,10 @@ final readonly class SendAssistantMessage
             if (! $this->session->getHandler()->read($sessionId)) {
                 throw new AiFailure('expired');
             }
+            if (isset($response['tools']['help']['locale'])) {
+                // AssistantHistory only replays turns from the current AI provider.
+                $provider = 'site';
+            }
             $message = DB::transaction(static function () use ($actor, $owner, $conversation, $turn, $response, $provider): array {
                 $member = $actor?->lockForAccountChange();
                 if ($member && ! hash_equals(AiScope::forActor($member), $owner)) {

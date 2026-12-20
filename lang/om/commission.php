@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'commission' => 'Komishinii barnoota dabalataa',
+    'eventCommissionCreated' => 'Fooyya’iinsi imaammata komishinii uumame',
+    'eventCommissionPublished' => 'Imaammanni komishinii maxxanfame',
+    'eventCommissionDenied' => 'Jijjiiramni imaammata komishinii didame',
+    'feeHint' => 'Dhibbeentaa osoo hin maxxansin yaali. Herregaan kun maallaqa hin funaanu, hin kaffalus.',
+    'feeUnavailable' => 'Imaammanni hojiirra jiru hin jiru. Waliigalteen barnoota kaffaltii qabu cufameera.',
+    'feePolicy' => 'Fooyya’iinsa imaammataa',
+    'feeNew' => 'Fooyya’iinsa haaraa',
+    'feeHistory' => 'Fooyya’iinsota maxxanfaman',
+    'feeEffective' => 'Yeroo hojii irra oole',
+    'feeCalculator' => 'Herregaa komishinii',
+    'feeFormat' => 'Tuqaa deesimaalii fi tuqaadhaan booda hanga dijiitii lamaa fayyadami.',
+    'feeRate' => 'Dhibbeentaa komishinii (%)',
+    'feeRounding' => 'Gara saantimaatti siqsiisuu',
+    'feeHalfUp' => 'Gara dhihootti, walakkaa olitti',
+    'feeFloor' => 'Gara gadiitti',
+    'feeCeiling' => 'Gara oliitti',
+    'feeChoose' => 'Seera siqsiisuu filadhu',
+    'feeSample' => 'Fakkeenya ida’ama qabannoo (ETB)',
+    'feePreview' => 'Bu’aa dursee shallagi',
+    'feeBreakdown' => 'Fakkeenya shallaggii',
+    'feePayer' => 'Waliigala kaffaltii',
+    'feePlatform' => 'Komishinii waltajjii',
+    'feeTutor' => 'Galii qulqulluu barsiisaa',
+    'feeBasis' => 'Dhibbeentaan ida’ama qabannoo guutuu irratti yeroo tokko shallagama. Komishinii siqsiifame irraa hir’isuun galii qulqulluu barsiisaa arganna.',
+    'feeRoute' => 'Karaa M-PESA karoorfame. Kaffalaan C2B fayyadamee waltajjiif kaffala. Erga ragga’ee booda barsiisaan B2C’n galii qulqulluu fudhata.',
+    'feeFree' => 'Barnoonni tola ooltummaa bilisa. Komishiniinis kaffaltiinis hin jiru.',
+    'feePublish' => 'Imaammata maxxansi',
+    'feeConfirm' => 'Fooyya’iinsa kana tilmaama gatii gara fuulduraatiif amma hojii irra oolchi. Fooyya’iinsonni duraanii fi maallaqni irratti waliigalame hin jijjiiraman.',
+    'feeInvalidAmount' => 'Hamma ETB zeeroo ol ta’e galchi. Tuqaadhaan dura hanga dijiitii 13 fi booda hanga lama fayyadami.',
+    'feeInvalidRate' => 'Dhibbeentaa 0 hanga 100 gidduu jiru tuqaadhaan booda hanga dijiitii lamaatiin galchi.',
+    'feeStale' => 'Imaammanni jijjiirame ykn yeroon itti bu’aa ilaaltu darbeera. Irra deebi’ii baniitii shallagi.',
+];

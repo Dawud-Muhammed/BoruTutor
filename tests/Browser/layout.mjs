@@ -185,10 +185,39 @@ export async function inspectLocalized(page, locale, screen, dir) {
             }
             if (screen === 'welcome') await checkMenu(page, locale);
             if (width === 1536) {
-                layoutChecks.contrast += await checkContrast(
-                    page,
-                    screen + ' ' + colorScheme,
+                // Chromium retains the old palette on unpainted, collapsed
+                // answers. Expand them so every answer is actually sampled.
+                const answers = page.locator('main .site-questions details');
+                const previous = await answers.evaluateAll((items) =>
+                    items.map((item) => {
+                        const open = item.open;
+                        item.open = true;
+                        return open;
+                    }),
                 );
+                // A details element reports open one frame before the new
+                // palette paints. Wait for the visible answer, as in layout().
+                if (previous.length)
+                    await page.evaluate(
+                        () =>
+                            new Promise((resolve) =>
+                                requestAnimationFrame(() =>
+                                    requestAnimationFrame(resolve),
+                                ),
+                            ),
+                    );
+                try {
+                    layoutChecks.contrast += await checkContrast(
+                        page,
+                        screen + ' ' + colorScheme,
+                    );
+                } finally {
+                    await answers.evaluateAll(
+                        (items, states) =>
+                            items.forEach((item, i) => (item.open = states[i])),
+                        previous,
+                    );
+                }
             }
             if (width === 320 && colorScheme === 'light') {
                 await checkTextSpacing(page, locale, screen);

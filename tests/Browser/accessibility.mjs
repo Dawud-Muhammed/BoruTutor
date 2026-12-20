@@ -89,7 +89,7 @@ async function resolved(page, dark) {
     );
 }
 
-async function setTheme(page, locale, previous, next) {
+export async function setTheme(page, locale, previous, next) {
     await themeMenu(page, locale, previous);
     const choices = page.locator('[role=menuitemradio][data-theme]');
     const order = await choices.evaluateAll((items) =>

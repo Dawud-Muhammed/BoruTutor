@@ -12,7 +12,9 @@ import { isLocale, languages } from '@/lib/translations';
 
 export default function LanguageSwitcher({
     className,
+    compact = false,
 }: {
+    compact?: boolean;
     className?: string;
 }) {
     const { locale, changeLanguage, t } = useLanguage();
@@ -25,11 +27,24 @@ export default function LanguageSwitcher({
                     className={className}
                     type="button"
                     data-testid="language-switcher"
-                    aria-label={t('language') + ', ' + current.native}
+                    aria-label={
+                        t('language') +
+                        ', ' +
+                        current.native +
+                        (compact ? ' · ' + locale.toUpperCase() : '')
+                    }
                     title={t('chooseLanguage')}
                 >
                     <Globe2 className="size-[18px]" aria-hidden="true" />
-                    <span lang={locale}>{current.native}</span>
+                    <span
+                        lang={locale}
+                        className={compact ? 'sr-only' : undefined}
+                    >
+                        {current.native}
+                    </span>
+                    {compact && (
+                        <span aria-hidden="true">{locale.toUpperCase()}</span>
+                    )}
                     <ChevronDown
                         aria-hidden="true"
                         className="size-3.5 max-[400px]:hidden"

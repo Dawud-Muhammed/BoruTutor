@@ -1,4 +1,4 @@
-# BoruTutor account architecture
+# BoruTutor application architecture
 
 BoruTutor keeps one Laravel application, one PostgreSQL database and one session guard. A member keeps the same `users.id` across mobile changes, password resets and legacy enrolment. A verified mobile number and an unsuspended account are required for member access.
 
@@ -50,7 +50,7 @@ Page names below are relative to `resources/js/pages` with the `.tsx` suffix omi
 | `settings/support`          | `GET` or `PATCH /settings/support`                                                                                          | Choose optional practical accommodations.                                                                                                            |
 | `notifications`             | `GET /notifications`, `GET /notifications/preview`, `PATCH /notifications/{notification}/read`, `PATCH /notifications/read` | Read the current recipient's history and preview, mark one or all read.                                                                              |
 
-The future public navigation order is **Find a tutor**, **Find work**, **Courses & books**, then **Volunteer**. Publish each link only when the destination works.
+The public navigation order is **Find a tutor**, **Find work**, **Courses & books**, then **Volunteer**. The [public pages](../app/Http/Controllers/PublicSiteController.php) at `/how-it-works`, `/faq`, `/about`, `/contact`, `/find-work`, `/courses-books` and `/volunteer` explain current availability. The homepage retains the chosen subject and area. Tutor matching and public profiles remain future work.
 
 Fortify and the SMS package supply additional endpoints used by these screens.
 
@@ -61,6 +61,16 @@ Fortify and the SMS package supply additional endpoints used by these screens.
 | Passkey login and confirmation  | `GET /passkeys/login/options`, `POST /passkeys/login`, `GET /passkeys/confirm/options`, `POST /passkeys/confirm` | Guests log in. Members confirm their own session.                                                     |
 | Passkey management              | `GET /user/passkeys/options`, `POST /user/passkeys`, `DELETE /user/passkeys/{passkey}`                           | Recently confirmed owner. Public `GET /.well-known/passkey-endpoints` advertises the settings URL.    |
 | SMS Catcher                     | `GET DELETE /sms-catcher`, `GET /sms-catcher/api/messages`, `GET DELETE /sms-catcher/messages/{id}`              | Opt-in local environment, loopback and separate developer authentication through `ProtectSmsCatcher`. |
+
+## Public content and tutoring commission
+
+Only an active, verified Platform Owner with two-factor authentication and recent password confirmation may open [content settings](../routes/content.php) or [commission settings](../routes/commission.php). Both use encrypted Inertia history. [Authority](../app/Services/Access/Authority.php) serializes changes, rechecks the actor and commits each change together with its redacted administrative audit record.
+
+- `GET /owner/content?locale=am` opens Amharic content independently of the interface language. [ManagePublicContent](../app/Actions/Content/ManagePublicContent.php) checks the expected locale version on each draft save, publication and restoration. The `public_content_revisions` table allows one draft per language. Each save advances its version. Publishing checks the complete field set and up to three active subject codes. Restoring an older publication creates a new release when no draft is open. The protected `/owner/content/{revision}/preview` route uses the public layout.
+- [PublicContentSeeder](../database/seeders/PublicContentSeeder.php) initializes only languages with no revisions. [PublishedContent](../app/Queries/PublishedContent.php) reads the latest published version on each request, falling back to published English and finally the bundled English copy. [Assistant guidance](../app/Services/Assistant/SiteGuidance.php) uses this same query. [Translation suggestions](../app/Services/Translation/PublishedPassage.php) use selected published English passages and require separate Owner review and publication.
+- `GET /owner/commission` shows the newest policy and its history. [PublishTutoringCommission](../app/Actions/Tutoring/PublishTutoringCommission.php) returns an encrypted review for a proposed policy from `POST /owner/commission/preview`. It expires after 15 minutes and is bound to the Owner, session, quote and next version. `POST /owner/commission/publish` verifies the review and recomputes the amounts before inserting a policy. The highest published version in `tutoring_commission_policies` is active immediately. [Pricing rules](decisions.md#pricing-and-escrow-design) describe historical calculations.
+
+PostgreSQL triggers protect both publication histories. The Phase 4 migrations refuse rollback after an Owner creates content or publishes a policy. Use forward corrections on populated databases.
 
 ## Private photos and notifications
 

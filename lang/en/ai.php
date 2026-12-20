@@ -71,4 +71,12 @@ return [
     'aiInboxGuide' => 'After signing in, open the bell to preview notifications. Choose View all notifications for the full list. Mark one or all as read.',
     'aiSupportGuide' => 'Open Accessibility for text size, contrast and motion. For private support choices, sign in and open Learning support in Settings. No medical details are needed.',
     'aiPrivate' => 'I can explain the steps, but I cannot access private photos, files, notifications or support choices. Keep personal details out of the chat.',
+    'aiPublished' => 'Site guidance',
+    'aiDiscovery' => 'Choose a subject and an area on the home page. Tutor search, bookings and payments are unavailable.',
+    'aiRestricted' => 'I cannot read drafts, publish content, change fees or access financial settings.',
+    'aiPublishingGuide' => 'Open Public content, choose a language, edit the text and save a draft. Preview it, check the revision and confirm publication. To bring back an earlier version, select it in the history and confirm restoration.',
+    'aiCommissionGuide' => 'Open Tutoring commission. Choose the terms, enter a sample amount in ETB and review the commission and tutor net. Confirm the new version in the form. Earlier versions keep their terms.',
+    'aiSiteSuggestion' => 'Translation suggestion',
+    'aiReviewSuggestion' => 'Review the published English text before requesting a translation. Check the suggestion and copy it into the draft only if suitable. This step does not save or publish changes.',
+    'aiCopySuggestion' => 'Copy suggestion',
 ];

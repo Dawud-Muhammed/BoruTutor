@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'commission' => 'Gunnada madasha ee waxbaridda',
+    'eventCommissionCreated' => 'Nuqulka xeerka gunnada waa la sameeyay',
+    'eventCommissionPublished' => 'Xeerka gunnada waa la daabacay',
+    'eventCommissionDenied' => 'Beddelka xeerka gunnada waa la diiday',
+    'feeHint' => 'Tijaabi heerka ka hor daabacaadda. Xisaabiyuhu lacag ma qaado mana bixiyo.',
+    'feeUnavailable' => 'Xeer shaqaynaya ma jiro. Heshiisyada waxbaridda lacagta ah way xiran yihiin.',
+    'feePolicy' => 'Nuqulka xeerka',
+    'feeNew' => 'Nuqul cusub',
+    'feeHistory' => 'Nuqullada la daabacay',
+    'feeEffective' => 'Xilliga uu dhaqan galay',
+    'feeCalculator' => 'Xisaabiyaha gunnada',
+    'feeFormat' => 'Isticmaal dhibic iyo ugu badnaan laba god oo ka dambeeya.',
+    'feeRate' => 'Heerka gunnada (%)',
+    'feeRounding' => 'U soo dhoweynta sentiinka',
+    'feeHalfUp' => 'Kan ugu dhow, barkana kor',
+    'feeFloor' => 'Hoos u soo dhowee',
+    'feeCeiling' => 'Kor u soo dhowee',
+    'feeChoose' => 'Dooro habka soo dhoweynta',
+    'feeSample' => 'Wadarta tusaalaha qabsashada (ETB)',
+    'feePreview' => 'Xisaabi tusaalaha',
+    'feeBreakdown' => 'Tusaalaha xisaabta',
+    'feePayer' => 'Wadarta uu bixiyo bixiyuhu',
+    'feePlatform' => 'Gunnada madasha',
+    'feeTutor' => 'Lacagta saafiga ah ee macallinka',
+    'feeBasis' => 'Boqolleyda waxaa hal mar lagu dhuftaa wadarta qabsashada. Ka jar gunnada la soo dhoweeyay si aad u hesho lacagta saafiga ah ee macallinka.',
+    'feeRoute' => 'Marinka M-PESA ee la qorsheeyay. Bixiyuhu wuxuu madasha ku siiyaa C2B. Ansixinta ka dib macallinku wuxuu lacagtiisa ku helaa B2C.',
+    'feeFree' => 'Waxbaridda tabaruca ah waa bilaash. Gunno iyo lacag bixin midna ma jiro.',
+    'feePublish' => 'Daabac xeerka',
+    'feeConfirm' => 'Hadda dhaqan geli nuqulkan si loogu isticmaalo qiyaasaha dambe. Nuqulladii hore iyo qiimihii lagu heshiiyay isma beddelaan.',
+    'feeInvalidAmount' => 'Geli ETB ka badan eber, ilaa 13 god oo buuxa iyo laba god dhibicda ka dib.',
+    'feeInvalidRate' => 'Geli heer u dhexeeya 0 iyo 100 oo ugu badnaan laba god ku leh dhibicda ka dib.',
+    'feeStale' => 'Xeerku wuu is beddelay ama wakhtigii tusaalaha ayaa dhammaaday. Dib u fur oo xisaabi.',
+];

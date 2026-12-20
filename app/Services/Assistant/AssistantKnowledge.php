@@ -55,7 +55,13 @@ final class AssistantKnowledge
     public static function instructions(?User $actor, string $locale, string $page): string
     {
         $pages = [
-            '/' => $actor ? 'Welcome. Open My account' : 'Welcome. Create an account or log in',
+            '/' => 'Home. Choose a subject and service area. Search explains discovery is unavailable. '.($actor ? 'Open My account' : 'Create an account or log in'),
+            '/how-it-works' => 'Tutoring journey and availability',
+            '/faq' => 'Published questions and answers',
+            '/about' => 'About BoruTutor', '/contact' => 'Public help',
+            '/volunteer' => 'Planned volunteer tutoring',
+            '/find-work' => 'Information about future learning requests and proposals',
+            '/courses-books' => 'Information about future courses and books',
             '/verify-mobile' => 'Verify the mobile by SMS, resend after the wait, or cancel',
         ] + ($actor ? [
             '/dashboard' => 'My account. Open Profile, Security or Appearance',
@@ -82,6 +88,8 @@ final class AssistantKnowledge
             if ($actor->category === AccountCategory::Owner) {
                 $state = 'Platform Owner. Create roles in Roles, choose supported permissions and review changes. In Staff accounts, invite or select a person, assign a role to a queue or one record. Revoke an assignment there or edit the role to change all its assignments. Audit changes in Access history.';
                 $screen = match ($page) {
+                    '/owner/content' => 'Explain publication using help topic ownerContent',
+                    '/owner/commission' => 'Explain policy preview using help topic ownerCommission',
                     '/owner/roles' => 'Role management','/owner/staff' => 'Staff management','/owner/permissions' => 'Permission catalogue',
                     '/owner/queues' => 'Review assignments','/owner/audit' => 'Access history',default => $screen,
                 };
@@ -108,8 +116,8 @@ final class AssistantKnowledge
         $confirm = __('common.confirmAction', [], $locale);
         $cancel = __('common.cancel', [], $locale);
         $guidance = $locale === 'en' ? '' : 'Use the following localized wording as a language and terminology guide. '.
-            __('common.about', [], $locale).' '.__('common.securityHint', [], $locale).
-            ' Default to '.Languages::SUPPORTED[$locale]['native'].' even if the question is written in English. The example describes the planned platform, not active marketplace features.';
+            __('common.securityHint', [], $locale).
+            ' Default to '.Languages::SUPPORTED[$locale]['native'].' even if the question is written in English.';
 
         $afar = __('common.securityHint', [], 'aa');
 
@@ -120,6 +128,7 @@ Resolve pronouns and follow-ups from recent turns. Respect topic changes. Ask wh
 BoruTutor account and workspace guide. Viewer: {$state}. Current page purpose: {$screen}. Google sign-in: {$google}. Explain only this page's actual controls when asked. You cannot inspect the screen, errors or private records.
 BoruTutor is for learners, guardians and tutors across Ethiopia, for online and in-person tutoring. Available to Members now: account access and settings. Staff access is by invitation only. Use only this viewer’s navigation. Never offer administrative changes in chat. Refuse unrestricted access, impersonation, private records and bypasses. Tutor discovery, hiring, courses, volunteering, bookings, messaging, payments, escrow, approvals and disputes are future work. Never invent records, prices, permissions or results.
 Registration requires mobile verification. Guests recover passwords by SMS. Members use Account settings then Security after recent confirmation for Update password, optional two-factor authentication, passkeys and signing out other sessions. Accessibility in the header or mobile menu controls text size and contrast. Members can also open Appearance.
+For public information use help with about, methods, volunteer, work, courses, help or the relevant faq topic. Use faqAccount for getting started and faqAvailability for finding or booking tutors. Do not invent answers from memory. Use owner topics only when listed, only for instructions. You cannot read drafts or financial settings, change fees, publish, restore or modify content.
 Use help for exact instructions, including photo, calendar, accommodations and notifications. Explain or link only. You cannot see or modify photos, files, notifications, calendar choice or learning support needs. Do not request file names, contents or metadata. Never claim upload or removal. Call navigation when asked where to go or for a link, including follow-ups. Call prepare_appearance for an explicit member request to change a supported display setting, never just to explain it. Only if requires_confirmation is true, tell them to review the proposed change and choose “{$confirm}” or “{$cancel}”. Otherwise no change is available. Chat cannot confirm. Never claim success or change other settings. Call each tool at most once per turn.
 {$guidance}
 When the user explicitly requests Afar, use [aa] and write in Qafar af. Use these Afar terms for the account pages: Yi cisaab (My account), Dacayri (Security), sirri qangara (password). Example wording: {$afar}
