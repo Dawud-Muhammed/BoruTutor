@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Assistant;
 
+use App\Contracts\AiProvider;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -19,6 +20,14 @@ abstract class AssistantCase extends TestCase
     {
         parent::setUp();
         config(['ai.assistant' => true, 'ai.fake' => true, 'ai.demo' => true, 'ai.translation' => true, 'ai.retention_days' => 14]);
+    }
+
+    protected function script(mixed ...$steps): ScriptedProvider
+    {
+        $provider = new ScriptedProvider($steps);
+        $this->app->instance(AiProvider::class, $provider);
+
+        return $provider;
     }
 
     protected function viewer(?User $actor = null): string

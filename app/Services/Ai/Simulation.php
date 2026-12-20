@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Cache;
 
 final class Simulation implements AiProvider
 {
-    public function respond(array $payload, ?Closure $onDelta = null): array
+    public function respond(array $payload, ?Closure $onDelta = null, ?ProviderTrace $trace = null): array
     {
         if (! config('ai.fake') || ! (app()->environment('testing') || (app()->isLocal() && config('ai.demo')))) {
             throw new AiFailure('unavailable');
@@ -27,15 +27,22 @@ final class Simulation implements AiProvider
             throw new AiFailure('unavailable');
         }
         $usage = ['input_tokens' => 12, 'output_tokens' => 9];
+        $appearance = match ($message) {
+            'simulate larger text' => 'larger',
+            'simulate high contrast' => 'contrast',
+            'simulate reduced motion' => 'reducedMotion',
+            'simulate defaults' => 'resetPreferences',
+            default => str_contains($message, 'dark mode') ? 'dark' : null,
+        };
         $name = match (true) {
-            str_contains($message, 'dark mode') => 'prepare_appearance',
+            $appearance !== null => 'prepare_appearance',
             str_contains($message, 'navigation') => 'navigation',
             default => null,
         };
         if ($name) {
             return ['usage' => $usage, 'output' => [[
                 'type' => 'function_call', 'call_id' => 'call_fixture', 'name' => $name,
-                'arguments' => $name === 'navigation' ? '{}' : '{"appearance":"dark"}',
+                'arguments' => $name === 'navigation' ? '{}' : json_encode(['appearance' => $appearance], JSON_THROW_ON_ERROR),
             ]]];
         }
         $locale = substr($payload['instructions'], 8, 2);

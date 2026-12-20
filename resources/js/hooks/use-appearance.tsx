@@ -42,7 +42,7 @@ type Display = {
     resolvedAppearance: 'light' | 'dark';
     change: (changes: Partial<Preferences>) => void;
     updateAppearance: (mode: Appearance) => void;
-    acceptSaved: (preferences: Preferences) => void;
+    saveConfirmed: (save: () => Promise<Preferences>) => Promise<void>;
     saving: boolean;
     saved: boolean;
     failed: boolean;
@@ -57,7 +57,9 @@ function subscribe(cb: () => void) {
     os?.addEventListener('change', cb);
     return () => os?.removeEventListener('change', cb);
 }
-function valid(value: Preferences | undefined): value is Preferences {
+export function validPreferences(
+    value: Preferences | undefined,
+): value is Preferences {
     return (
         !!value &&
         ['light', 'dark', 'system'].includes(value.appearance) &&
@@ -102,7 +104,7 @@ export function AppearanceProvider({ children }: PropsWithChildren) {
         const channel = new BroadcastChannel('borututor.display.' + scope);
         connection.current = channel;
         channel.onmessage = ({ data }: { data: Preferences }) => {
-            if (valid(data) && !running.current) {
+            if (validPreferences(data) && !running.current) {
                 committed.current = data;
                 setPreferences({ ...data, ...pending.current });
             }
@@ -114,21 +116,25 @@ export function AppearanceProvider({ children }: PropsWithChildren) {
     }, [scope]);
 
     function acceptSaved(saved: Preferences) {
-        if (!valid(saved)) return;
+        if (!validPreferences(saved)) return;
         committed.current = saved;
         setPreferences({ ...saved, ...pending.current });
         connection.current?.postMessage(saved);
         if (!pending.current) setState('saved');
     }
 
-    async function persist() {
+    async function locked(work: () => Promise<void>) {
         // Serialize saves across tabs where Web Locks are available, including
         // the response and broadcast, to avoid publishing an older snapshot.
         if (navigator.locks) {
-            await navigator.locks.request('borututor.display.' + scope, flush);
+            await navigator.locks.request('borututor.display.' + scope, work);
         } else {
-            await flush();
+            await work();
         }
+    }
+
+    function saveConfirmed(save: () => Promise<Preferences>) {
+        return locked(async () => acceptSaved(await save()));
     }
 
     async function flush() {
@@ -152,7 +158,8 @@ export function AppearanceProvider({ children }: PropsWithChildren) {
                     if (!response.ok) throw new Error();
                     const result: { preferences: Preferences } =
                         await response.json();
-                    if (!valid(result.preferences)) throw new Error();
+                    if (!validPreferences(result.preferences))
+                        throw new Error();
                     acceptSaved(result.preferences);
                 } catch {
                     setPreferences({
@@ -170,7 +177,7 @@ export function AppearanceProvider({ children }: PropsWithChildren) {
         setPreferences((current) => ({ ...current, ...changes }));
         pending.current = { ...pending.current, ...changes };
         setState('saving');
-        void persist();
+        void locked(flush);
     }
     const { appearance } = preferences;
     return (
@@ -181,7 +188,7 @@ export function AppearanceProvider({ children }: PropsWithChildren) {
                 resolvedAppearance: dark ? 'dark' : 'light',
                 change,
                 updateAppearance: (mode) => change({ appearance: mode }),
-                acceptSaved,
+                saveConfirmed,
                 saving: state === 'saving',
                 saved: state === 'saved',
                 failed: state === 'failed',

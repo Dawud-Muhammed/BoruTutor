@@ -1,3 +1,4 @@
+import LocalAi from '@/components/local-ai';
 import Assistant from '@/components/assistant/assistant';
 import type { PropsWithChildren } from 'react';
 import { usePage } from '@inertiajs/react';
@@ -25,6 +26,7 @@ function Shell({ children }: PropsWithChildren) {
                 {t('skip')}
             </a>
             <AppHeader />
+            <LocalAi />
             <RequestFeedback />
             <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
                 {children}

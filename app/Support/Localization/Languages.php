@@ -67,7 +67,7 @@ final class Languages
             $page->routeIs('home', 'dashboard') => ['common'],
             default => ['common', 'access'],
         };
-        if ($page && (config('ai.assistant') || $page->routeIs('translations.demo'))) {
+        if ($page && (config('ai.assistant') || config('ai.translation') || $page->routeIs('translations.demo'))) {
             $groups[] = 'ai';
         }
         foreach ($groups as $group) {

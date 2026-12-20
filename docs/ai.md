@@ -1,6 +1,6 @@
 # AI operations
 
-BoruTutor has two independent features. The [assistant](assistant.md) explains the implemented account screens and proposes theme changes. The [translation workflow](localization.md#dynamic-content-translation) translates eligible descriptions in the background. The six interface catalogues, authentication and display settings work with both features disabled.
+BoruTutor has two independent features. The [assistant](assistant.md) explains the implemented account screens and proposes display changes. The [translation workflow](localization.md#dynamic-content-translation) translates eligible descriptions in the background. The six interface catalogues, authentication and display settings work with both features disabled.
 
 ## Run a local demonstration without credits
 
@@ -25,62 +25,109 @@ Use these environment variables for a fresh development session. An existing ser
 - Open [translation examples](http://localhost:8013/translation-demo). Switch through English, Amharic, Afaan Oromoo, Tigrinya, Somali and Afar. Open the original, restore the translation and refresh. Compare `php artisan ai:usage` before and after. Four fictional passages across six languages require at most 20 successful generations for a fresh simulation cache. The remaining four views show originals.
 - Close the demonstration processes and shell to discard the temporary flags. Simulation is unavailable in production. Keep live and simulated traffic separate. The demo adapter recognizes only the provided samples and uses fictional token counts.
 
-## Server configuration and disclosure
+## Run OpenAI locally
 
-[Configuration](../config/ai.php) reads the private environment. Keep secrets out of Vite, client properties, screenshots, traces and source control. Use [the empty example](../.env.example) for variable names. Restart workers and refresh cached configuration after changes. Never dump the AI configuration.
+Use this mode only on a private development machine controlled by an adult developer. Use fictional messages. Do not expose port 8013 through a proxy or tunnel. An adult declaration on localhost cannot establish the ages of public users.
 
-| Value                                                              | Purpose                                                                                                                                                                                                                                                |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `OPENAI_API_KEY`                                                   | Server-only credential for the intended project.                                                                                                                                                                                                       |
-| `OPENAI_MODEL`, `OPENAI_TRANSLATION_MODEL`                         | Choose account-supported Responses models. The translation model defaults to the assistant model. Verify support for the corresponding schemas, tools and streaming.                                                                                   |
-| `AI_FAKE`, `AI_DEMO_ENABLED`                                       | Both default to false. Local simulation needs both. The fictional web demo requires loopback and local or testing mode.                                                                                                                                |
-| `AI_ASSISTANT_ENABLED`, `AI_TRANSLATION_ENABLED`                   | Independent feature switches, both off by default.                                                                                                                                                                                                     |
-| `AI_ASSISTANT_PRIVACY_APPROVED`, `AI_TRANSLATION_PRIVACY_APPROVED` | Separate release gates. Leave each false until the operator has verified the relevant data, age, access and consent requirements.                                                                                                                      |
-| `AI_INPUT_USD_PER_MILLION`, `AI_OUTPUT_USD_PER_MILLION`            | Supply conservative positive upper rates covering **both** models in US dollars per million tokens. The zero defaults block external calls. Check [current pricing](https://openai.com/api/pricing/) and any model-specific tiers before setting them. |
-| `AI_LIVE_TESTS_ENABLED`, `AI_LIVE_TEST_CENTS`                      | Explicit opt-in for one fictional CLI probe. The default ceiling is 10 US cents. The web features can stay disabled.                                                                                                                                   |
+Use the dedicated BoruTutor key in the private `.env` only. Leave `OPENAI_TRANSLATION_MODEL` empty to use the assistant model. The local provider rejects an inherited key that differs from this file. [AiPricing](../app/Services/Ai/AiPricing.php) accepts only the reviewed model and standard short-context rates in the following example. Check [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) and [current prices](https://developers.openai.com/api/docs/pricing) before changing them. Review model capabilities, limits and rates together. A different translation model needs a separate reviewed price schedule.
 
-Before external processing, review [OpenAI’s guidance for under-18 users](https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance). Resolve age-appropriate safeguards, consent, moderation, reporting and any required retention arrangements first. Do not submit children's identifying data. Leave external processing off for unresolved audiences. A switch cannot establish consent or compliance. [Local screening](../app/Services/Ai/AiSafety.php) blocks common sensitive patterns and directs users with safety concerns toward a trusted adult or teacher. Pattern matching has false positives and false negatives, especially across languages. It cannot establish a person's age or reliably identify all sensitive information.
-
-The [provider](../app/Services/Ai/OpenAiResponses.php) uses Laravel HTTP with TLS verification, a fixed Responses endpoint and no redirects. It sends `store: false` and no provider conversation ID. BoruTutor keeps encrypted conversation data locally. OpenAI may retain data for other purposes described in its [data controls](https://developers.openai.com/api/docs/guides/your-data). Disabling response storage does not guarantee zero retention. Deleting a local chat removes its messages and tool records. Backups and provider records follow separate retention processes.
-
-## Optional live verification
-
-Use a private local shell with the credential, selected model and pricing configured. Keep web features and demo routes off. The following command **spends credits** if enabled.
-
-```bash
-DB_PORT=55433 AI_FAKE=false AI_LIVE_TESTS_ENABLED=true php artisan ai:verify
+```dotenv
+APP_ENV=local
+APP_DEBUG=false
+APP_URL=http://localhost:8013
+CACHE_STORE=database
+SESSION_DRIVER=database
+QUEUE_CONNECTION=database
+AI_LOCAL_DEVELOPER=true
+AI_FAKE=false
+AI_ASSISTANT_ENABLED=true
+AI_TRANSLATION_ENABLED=true
+AI_DEMO_ENABLED=true
+AI_LIVE_TESTS_ENABLED=false
+AI_LIVE_TEST_CENTS=10
+OPENAI_MODEL=gpt-6-luna
+AI_INPUT_USD_PER_MILLION=0.10
+AI_CACHED_USD_PER_MILLION=0.01
+AI_CACHE_WRITE_USD_PER_MILLION=0.125
+AI_OUTPUT_USD_PER_MILLION=0.50
+AI_MAX_INPUT_TOKENS=16000
+AI_MAX_OUTPUT_TOKENS=500
+AI_ASSISTANT_DAILY_CENTS=5
+AI_TRANSLATION_DAILY_CENTS=2
 ```
 
-The [probe](../app/Console/Commands/VerifyAi.php) uses a fresh fictional guest in the CLI process. It checks a local denial, real navigation tool selection and a registration link, a contextual Amharic reply, then a structured translation and a second cache read. It removes its fictional source on exit. A script and keyword check only confirms the presence of expected writing and terms. It cannot certify linguistic quality. Review aggregate usage rather than logging provider bodies. Keep live testing off in CI.
-
-## Cost control and failure recovery
-
-[The gateway](../app/Services/Ai/AiGateway.php) bounds the serialized input with UTF-8 byte length and an allowance for framing. This is conservative and can reject long non-Latin conversations earlier than exact tokenization. Default limits are 16,000 input units, 700 output tokens and three tool calls. Tool continuation rounds each count as a provider request. The response stream is screened against the final text before approved chunks are delivered. This trades first-visible-text latency for the ability to withhold unsafe partial output.
-
-[Usage accounting](../app/Services/Ai/UsageLedger.php) holds a PostgreSQL transaction lock only while checking and reserving capacity. The member accounting key is independent of rotating session permissions. Guest budgets are per session. Route throttles and the application cap also constrain new sessions.
-
-| Default daily cap  | Assistant   | Translation |
-| ------------------ | ----------- | ----------- |
-| Guest requests     | 12          | 36          |
-| Member requests    | 50          | 80          |
-| Estimated spending | 50 US cents | 50 US cents |
-
-The shared daily ceiling is 500 requests. Days follow the application time zone. Each reservation uses the maximum input and output sizes at the supplied rates. Reported usage replaces the estimate on completion. Unknown usage retains the maximum reservation. A stalled reservation blocks concurrent use for up to two minutes. The ledger estimates cost and cannot enforce actual provider billing if rates change or are set incorrectly. Set a provider project budget and monitor the account independently.
+After verifying the database and applying the forward migration, use these commands in the project directory. Skip starting a service that is already running. The compiled assets work without a Vite development server. When developing with Vite, run `npm run dev` in a separate shell instead of serving an old build. Do not put secrets in `VITE_*`.
 
 ```bash
+export DB_PORT=55433
+unset OPENAI_API_KEY
+php artisan config:clear
+php artisan migrate:status
+php artisan translations:demo
+npm run build
+php artisan serve --host=127.0.0.1 --port=8013
+```
+
+Run the translation worker in another terminal. This queue processes only explicit developer requests. Leave the default job queue separate.
+
+```bash
+env -u OPENAI_API_KEY DB_PORT=55433 php artisan queue:work database --queue=ai-developer --sleep=1 --timeout=65
+```
+
+1. Open [localhost:8013](http://localhost:8013). Sign in with a fictional member to test writes. Guests can ask questions.
+2. Choose **Enable OpenAI locally**, read the disclosure and accept only if eligible. Check **Live · OpenAI**. This label identifies the selected provider. A reply with its own live label and a new usage entry demonstrates a successful call.
+3. Open the chat bubble. Ask “How can I change my password?” then “Where can I find that?” Select **Security** to follow the verified link. Check the account’s password confirmation requirements.
+4. Ask “Please switch my website to dark mode.” Check the proposal before choosing **Continue**. Reload and check the theme. Ask for high contrast and choose **Cancel**. Typing “yes” cannot save a setting.
+5. Close the panel, select Amharic, reopen **Past chats** and choose the password discussion. Ask “Do I need my current one?” You can also ask for another supported language for one response.
+6. Open [Translation examples](http://localhost:8013/translation-demo) with the chat closed. Choose a language other than English. A missing result offers **Translate with OpenAI**. A cache hit shows **Saved translation**. Compare **View original** and **Show translation**. Switch to a language without a saved result to try a new generation. See [the translation workflow](localization.md#try-the-live-example).
+7. Open **Accessibility**, select **200%**, enable high contrast and inspect text and controls. Use Tab, Shift+Tab, arrows, Space, Enter and Escape. Check focus when closing dialogs. Follow the [screen-reader procedure](accessibility.md#test-with-a-screen-reader-and-keyboard).
+8. Use **Turn off AI** to revoke this session. For all sessions, set `AI_LOCAL_DEVELOPER=false`, `AI_ASSISTANT_ENABLED=false`, `AI_TRANSLATION_ENABLED=false`, `AI_DEMO_ENABLED=false` and `AI_LIVE_TESTS_ENABLED=false`. Stop the dedicated worker and restart the web service after `php artisan config:clear`. A request already sent can still be billed.
+
+## Modes and access
+
+| Mode         | Dispatch rule                                                                                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Disabled     | Fresh installs have both features off. A missing key, price mismatch, debug output or cached local configuration blocks live activation.                                      |
+| Test         | PHPUnit clears the key. Only an explicit fake can run in testing. HTTP fixtures exercise the transport without network access.                                                |
+| Demo         | Local `AI_FAKE=true`, `AI_DEMO_ENABLED=true` and verification off select a labelled simulation. The browser suite supplies an empty key and uses the test database.           |
+| Verification | Set `AI_LOCAL_DEVELOPER=true` and `AI_LIVE_TESTS_ENABLED=true` for the web process, CLI probe and `ai-verification` worker. One persistent spending limit covers all of them. |
+| Developer    | Turn verification off. Use the separate `ai-developer` queue and configurable daily limits.                                                                                   |
+| Production   | External calls remain closed. `AI_ASSISTANT_PRIVACY_APPROVED` and `AI_TRANSLATION_PRIVACY_APPROVED` alone cannot authorize users.                                             |
+
+[Local consent](../app/Services/Ai/AiAccess.php) requires the configured origin, loopback client, no forwarding headers, a database session, a database cache and a CSRF-protected POST. Consent lasts one hour and is specific to the mode, session and viewer. Sign-in and session rotation require a new decision. A queued translation carries an encrypted job with a signed grant valid for at most three minutes. The worker checks the session, grant, model, key, revision and visibility before calling the provider and again before saving. An old worker cannot apply a job from a different mode. Restart workers whenever configuration changes.
+
+Use a [restricted project key](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform) with permission to create responses on `POST /v1/responses` and access to the selected model. No model enumeration, file management, stored-response reads, administrative key, billing or organization-management permission is required. Account access does not establish the exact scope of a key. Keep usage alerts and project spending controls separate.
+
+Laravel sends text, permitted function schemas and selected context over verified TLS. The endpoint is fixed. The client refuses redirects and never falls back to simulation. [Streaming](https://developers.openai.com/api/docs/guides/streaming-responses) delivers provider events to Laravel. The app checks the full answer and tool sequence before emitting approved chunks and a completion event. The UI shows progress while waiting. The browser can receive many chunks in one paint. It announces the completed response once.
+
+[Function calls](https://developers.openai.com/api/docs/guides/function-calling) use strict schemas, ordered response items and matching call IDs. [Structured translations](https://developers.openai.com/api/docs/guides/structured-outputs) undergo separate local checks. Conversation context comes from recent encrypted turns in the same provider mode. The app sends `store:false` and uses no provider conversation ID. App history expires after `AI_RETENTION_DAYS`, 14 by default. Schedule `php artisan ai:prune` daily to delete expired chats and ordinary usage records older than 30 days. Verification records remain to prevent budget resets.
+
+OpenAI’s [data controls](https://developers.openai.com/api/docs/guides/your-data) describe default abuse-monitoring retention of up to 30 days and exceptions. Prompt caching has separate [retention rules](https://developers.openai.com/api/docs/guides/prompt-caching). Keep children’s details, real records, credentials and private links out of these tools. Local filters are incomplete. Review [under-18 safeguards](https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance), consent, age assurance, reporting, moderation and applicable zero-data-retention requirements before considering public use.
+
+## Controlled verification and usage
+
+Run the probe only for deliberate paid verification. It sends one fictional question through the real assistant. Tool rounds may add requests. It refuses simulation and missing or mismatched configuration. A normal developer session does not require the probe.
+
+```bash
+export DB_PORT=55433
+env -u OPENAI_API_KEY AI_LIVE_TESTS_ENABLED=true php artisan ai:verify --live
 php artisan ai:usage
-php artisan ai:usage --json
-php artisan queue:failed
+php artisan ai:usage --verification --json
 ```
 
-- Grouped counts include feature, configured model, result, tokens and cost in millionths of a US dollar. No message bodies or keys are included. A successful provider call may still fail application validation.
-- Check feature flags, prices and caps on refusal. The HTTP client retries a short rate-limit rejection once with backoff. It avoids automatic retries after an ambiguous disconnect. Stopping a reply cannot undo costs already incurred.
-- Check worker configuration and failed jobs when translations stall. Recheck source access before retrying. The original remains readable on generation failure. See [translation recovery](localization.md#dynamic-content-translation).
-- Schedule `php artisan ai:prune` daily. It permanently deletes expired conversations and ledger rows older than 30 days. The default conversation lifetime is 14 days. Limit retention, protect database backups and preserve encryption keys.
-- To disable external processing, turn off the applicable feature and privacy switches and restart its workers. Existing sessions, account settings and language choices still work.
+The first usage command groups today's records by mode. The verification report includes all dates. Check changes in counts before and after repeating a translation. Each ledger row represents a provider attempt. Provider success can still be followed by a rejected answer or translation. For failures check the sanitized reason, settings, eligibility and queue state before retrying. A stopped response or an ambiguous disconnect can incur cost. Check history before resending.
 
-## Verification and future features
+[UsageLedger](../app/Services/Ai/UsageLedger.php) serializes reservations with a PostgreSQL transaction lock, releases it before network I/O, and counts outstanding reservations. Each request reserves the entire configured input and output limits. In the example, 16,000 input tokens at the maximum 30-minute write price plus 500 output tokens reserve 2,250 microdollars. A serialized byte bound includes 1,024 units of framing allowance. The app disables paid hosted tools and automatic HTTP retries. A failed attempt without usable token metadata retains its reservation.
 
-Run `composer ci:check` with the guarded test database. Build and run the [browser suite](../README.md#browser-regression) separately. Use `bash tests/Browser/run.sh ai` with the existing Playwright path to run the isolated AI checks. The runner supplies empty credentials, simulation and fictional fixtures. The provider tests use Laravel HTTP fakes for Responses envelopes, SSE, incomplete streams, redirects and rate limits.
+Input rates are mutually exclusive for ordinary tokens, cached reads and cache writes. Reasoning tokens already count in output. Each attempt rounds up to one millionth of a US dollar. These figures estimate spending from response usage. Verify invoices separately. A missing cache-write count uses the higher rate for remaining input.
 
-For every new feature, add six controlled interface catalogues, reuse the [accessibility and theme primitives](accessibility.md), define which content can be translated and which tools can see it, and enforce authenticated ownership in the business Action. Use the media component with caption tracks, transcript and visual descriptions when appropriate. Extend permission, revocation, failure, keyboard and browser tests. Financial and authorization decisions remain outside provider control.
+The verification ceiling is the lower of `AI_LIVE_TEST_CENTS` and 10 US cents. It spans actors, features, days, retries and processes on the same development database. Personal developer use has separate limits. Defaults allow 12 assistant and 36 translation attempts per guest, 50 and 80 per member, and 500 across the app per day. The example lowers the daily money limits to 5 and 2 cents. Each tool round consumes another attempt.
+
+| Reason                                             | Recovery                                                                       |
+| -------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `credentials`, `permission`, `model`               | Check the dedicated key, Responses permission and model access respectively.   |
+| `credits`, `rate`, `limit`                         | Check account credits, provider throttling or local caps respectively.         |
+| `parameters`, `invalid`, `unsafe`                  | Review the request schema or rejection checks without logging the raw message. |
+| `timeout`, `network`, `interrupted`, `unavailable` | Check the connection and history. Retry deliberately after recovery.           |
+
+Keep [database tests and browser rebuilds](../README.md#browser-regression) sequential. The regression suite uses fake providers. Recheck display preferences, authentication, eligibility, revocation and the [six catalogues](localization.md) when extending a tool.

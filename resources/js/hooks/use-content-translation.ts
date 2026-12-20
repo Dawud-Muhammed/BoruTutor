@@ -12,6 +12,10 @@ export type TextSource = {
 };
 type Result = TextSource & {
     target: Locale;
+    canGenerate?: boolean;
+    provider?: 'simulation' | 'openai';
+    cached?: boolean;
+    readFailed?: boolean;
     retryable?: boolean;
     status:
         | 'original'
@@ -31,9 +35,11 @@ export function useContentTranslation(source: TextSource) {
     const ref = useRef<HTMLElement>(null);
     const [result, setResult] = useState<Result | null>(null);
     const [attempt, setAttempt] = useState(0);
-    const retryRequested = useRef(false);
+    const intent = useRef<'generate' | 'retry' | null>(null);
     const [active, setActive] = useState(false);
-    const [hidden, setHidden] = useState(false);
+    const [hidden, setHidden] = useState(
+        () => typeof document !== 'undefined' && document.hidden,
+    );
 
     useEffect(() => {
         const node = ref.current;
@@ -50,7 +56,11 @@ export function useContentTranslation(source: TextSource) {
         observer.observe(node);
         const visibility = () => {
             setHidden(document.hidden);
-            if (document.hidden) setResult(null);
+            if (document.hidden) {
+                intent.current = null;
+                setAttempt(0);
+                setResult(null);
+            }
         };
         document.addEventListener('visibilitychange', visibility);
         return () => {
@@ -74,18 +84,22 @@ export function useContentTranslation(source: TextSource) {
                     target: locale,
                     original: '',
                     status,
+                    readFailed: true,
                     origin: null,
                     text: null,
                 });
         };
         async function load(count = 0): Promise<void> {
             try {
-                const retry = !count && retryRequested.current;
-                retryRequested.current = false;
+                const action = intent.current;
+                intent.current = null;
+                const submit = count === 0 && (ai.fake || action !== null);
                 const response = await fetch(
-                    count ? url + '?locale=' + locale : url,
+                    submit
+                        ? url
+                        : url + '?' + new URLSearchParams({ locale, revision }),
                     {
-                        method: count ? 'GET' : 'POST',
+                        method: submit ? 'POST' : 'GET',
                         signal,
                         redirect: 'error',
                         cache: 'no-store',
@@ -93,12 +107,15 @@ export function useContentTranslation(source: TextSource) {
                             ...requestHeaders(),
                             'X-AI-Scope': ai.scope,
                         },
-                        body: count
-                            ? undefined
-                            : JSON.stringify({
+                        body: submit
+                            ? JSON.stringify({
                                   locale,
-                                  ...(retry ? { retry: true } : {}),
-                              }),
+                                  revision,
+                                  ...(action === 'retry'
+                                      ? { retry: true }
+                                      : {}),
+                              })
+                            : undefined,
                     },
                 );
                 if ([401, 403, 404, 409, 419].includes(response.status))
@@ -116,10 +133,16 @@ export function useContentTranslation(source: TextSource) {
                     next.status === 'ready' &&
                     (typeof next.text !== 'string' ||
                         !next.text ||
-                        !next.origin)
+                        !next.origin ||
+                        (next.origin === 'ai' &&
+                            next.provider !==
+                                (ai.fake ? 'simulation' : 'openai')))
                 )
                     return fallback('failed');
-                setResult(next);
+                setResult({
+                    ...next,
+                    cached: next.status === 'ready' && count === 0,
+                });
                 if (next.status === 'pending') {
                     if (count >= 15) return fallback('failed');
                     timer = window.setTimeout(
@@ -137,20 +160,35 @@ export function useContentTranslation(source: TextSource) {
             controller.abort();
             window.clearTimeout(timer);
         };
-    }, [active, hidden, ai.scope, attempt, id, language, locale, revision]);
+    }, [
+        active,
+        hidden,
+        ai.fake,
+        ai.scope,
+        attempt,
+        id,
+        language,
+        locale,
+        revision,
+    ]);
 
     return {
         ref,
         hidden,
+        checking: !ai.fake && attempt === 0 && !result,
         result:
             result?.target === locale &&
             result.revision === revision &&
             result.id === id
                 ? result
                 : null,
-        retry: () => {
+        request: () => {
+            intent.current = result?.readFailed
+                ? null
+                : result?.status === 'failed'
+                  ? 'retry'
+                  : 'generate';
             setResult(null);
-            retryRequested.current = true;
             setAttempt((n) => n + 1);
         },
     };

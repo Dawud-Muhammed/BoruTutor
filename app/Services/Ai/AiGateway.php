@@ -12,20 +12,11 @@ use Throwable;
 
 final readonly class AiGateway
 {
-    public function __construct(private AiProvider $provider, private UsageLedger $ledger) {}
+    public function __construct(private AiProvider $provider, private UsageLedger $ledger, private AiAccess $access) {}
 
     public function available(string $feature): bool
     {
-        if (! in_array($feature, ['assistant', 'translation'], true) || config("ai.$feature") !== true) {
-            return false;
-        }
-        if (config('ai.fake')) {
-            return app()->environment('testing') || (app()->isLocal() && config('ai.demo') === true);
-        }
-
-        return ! app()->environment('testing') && config("ai.privacy.$feature") === true
-            && self::patched() && filled(config('ai.key')) && preg_match('/^[a-zA-Z0-9_.:-]{1,120}$/D', $this->model($feature)) === 1
-            && config('ai.input_rate') > 0 && config('ai.output_rate') > 0;
+        return $this->access->available($feature);
     }
 
     public static function patched(): bool
@@ -58,10 +49,16 @@ final readonly class AiGateway
         }
         // A byte bound is conservative for UTF-8 BPE. Reserve framing overhead too.
         $bytes = strlen(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        if ($bytes + 512 > config('ai.max_input_tokens') || config('ai.max_output_tokens') < 1) {
+        if ($bytes + 1024 > config('ai.max_input_tokens') || config('ai.max_output_tokens') < 1) {
             throw new AiFailure('limit');
         }
+        foreach ($payload['tools'] ?? [] as $tool) {
+            if (($tool['type'] ?? null) !== 'function') {
+                throw new AiFailure('invalid');
+            }
+        }
         $id = $this->ledger->reserve($feature, $owner, $requestId, $model);
+        $trace = new ProviderTrace;
         $usage = [];
         $status = 'unavailable';
         try {
@@ -73,7 +70,9 @@ final readonly class AiGateway
             $response = $this->provider->respond($payload + [
                 'model' => $model, 'store' => false, 'max_output_tokens' => config('ai.max_output_tokens'),
                 'stream' => $onDelta !== null,
-            ], $buffer);
+                'service_tier' => 'default',
+                'reasoning' => ['effort' => 'none'],
+            ], $buffer, $trace);
             $usage = is_array($response['usage'] ?? null) ? $response['usage'] : [];
             if (($response['status'] ?? 'completed') !== 'completed' || ! is_array($response['output'] ?? null) || ! $response['output']) {
                 throw new AiFailure('invalid');
@@ -90,7 +89,7 @@ final readonly class AiGateway
         } catch (Throwable) {
             throw new AiFailure('unavailable');
         } finally {
-            $this->ledger->finish($id, $status, $usage);
+            $this->ledger->finish($id, $status, $usage, $trace);
         }
     }
 

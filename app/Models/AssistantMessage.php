@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property string $role
  * @property string $locale
+ * @property string|null $provider
  * @property string $content
  */
 #[Hidden(['content'])]

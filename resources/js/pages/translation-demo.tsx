@@ -9,14 +9,25 @@ export default function TranslationDemo({ items }: { items: TextSource[] }) {
     return (
         <div className="page-width my-10 space-y-6">
             <Head title={t('translationDemo')} />
-            <h1 className="text-3xl font-bold">{t('translationDemo')}</h1>
+            <h1 className="text-xl font-bold sm:text-3xl">
+                {t('translationDemo')}
+            </h1>
             <p>{t('translationHint')}</p>
             {ai.fake && (
                 <p className="text-sm font-medium text-muted-foreground">
                     {t('aiMock')}
                 </p>
             )}
-            <div className="grid gap-5 md:grid-cols-2">
+            {items.length === 0 && (
+                <p role="status">{t('contentUnavailable')}</p>
+            )}
+            <div
+                className={
+                    items.length > 1
+                        ? 'grid gap-5 md:grid-cols-2'
+                        : 'max-w-prose'
+                }
+            >
                 {items.map((source) => (
                     <TranslatableContent key={source.id} source={source} />
                 ))}

@@ -9,6 +9,7 @@ use App\Models\AssistantConversation;
 use App\Models\AssistantExecution;
 use App\Models\AssistantMessage;
 use App\Models\User;
+use App\Services\Assistant\DisplayProposal;
 use Illuminate\Support\Facades\DB;
 
 final readonly class ConfirmAppearance
@@ -26,7 +27,7 @@ final readonly class ConfirmAppearance
             $execution->executed_at = now();
             $execution->save();
 
-            return $this->preferences->execute($actor, ['appearance' => $execution->appearance]);
+            return $this->preferences->execute($actor, DisplayProposal::changes($execution->appearance));
         });
     }
 

@@ -11,6 +11,12 @@ use Illuminate\Support\Str;
 
 final class FixtureTranslations
 {
+    public const LIVE_REFERENCE = 'math-14';
+
+    private const LIVE_TEXT = 'I have taught Grade 9 and Grade 10 mathematics in Bahir Dar for 5 years. An individual lesson costs 350 ETB per hour. We practise equations such as 2x + 3 = 9.';
+
+    private const LIVE_TERMS = ['Bahir Dar', '350 ETB', '2x + 3 = 9'];
+
     private const SAMPLES = [
         'A' => ['bio', 'en', [
             'en' => 'Hana teaches mathematics. A lesson costs 250 ETB.',
@@ -64,24 +70,53 @@ final class FixtureTranslations
         });
     }
 
-    public static function createLiveSample(): TranslationSource
+    public static function seedLive(): TranslationSource
     {
-        abort_unless(app()->runningInConsole() && app()->environment('local', 'testing') && config('ai.live_tests') === true, 404);
+        abort_unless(app()->runningInConsole() && app()->environment('local', 'testing')
+            && config('ai.demo') === true && config('ai.fake') === false, 404);
 
-        return self::create('A', true);
+        return DB::transaction(static function () {
+            DB::select("SELECT pg_advisory_xact_lock(hashtext('borututor.translation.demo'))");
+            $source = TranslationSource::query()->where('kind', 'live_sample')
+                ->where('reference', self::LIVE_REFERENCE)->where('field', 'bio')->first();
+            if ($source) {
+                if (! self::matchesLiveSample($source)) {
+                    throw new AiFailure('unsafe');
+                }
+
+                return $source;
+            }
+
+            return self::store('live_sample', self::LIVE_REFERENCE, 'bio', 'en', self::LIVE_TEXT, self::LIVE_TERMS);
+        });
     }
 
-    private static function create(string $key, bool $live = false): TranslationSource
+    public static function matchesLiveSample(TranslationSource $source): bool
+    {
+        return $source->kind === 'live_sample' && $source->reference === self::LIVE_REFERENCE
+            && $source->field === 'bio' && $source->language === 'en'
+            && $source->owner_id === null && $source->published && $source->public && $source->allow_external
+            && $source->original === self::LIVE_TEXT && $source->protected_terms === self::LIVE_TERMS;
+    }
+
+    private static function create(string $key): TranslationSource
     {
         [$field,$language,$variants] = self::SAMPLES[$key];
+
+        return self::store('demo', $key, $field, $language, $variants[$language], $key === 'A' ? ['Hana'] : []);
+    }
+
+    /** @param list<string> $terms */
+    private static function store(string $kind, string $reference, string $field, string $language, string $text, array $terms): TranslationSource
+    {
         $source = new TranslationSource;
-        $source->kind = $live ? 'live_sample' : 'demo';
+        $source->kind = $kind;
         $source->revision = (string) Str::uuid();
-        $source->reference = $live ? (string) Str::uuid() : $key;
+        $source->reference = $reference;
         $source->field = $field;
-        $source->original = $variants[$language];
+        $source->original = $text;
         $source->language = $language;
-        $source->protected_terms = $key === 'A' ? ['Hana'] : [];
+        $source->protected_terms = $terms;
         $source->public = $source->published = $source->allow_external = true;
         $source->save();
 

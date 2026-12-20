@@ -9,17 +9,20 @@ use Illuminate\Support\Facades\DB;
 
 final class UsageLedger
 {
-    private function estimate(int $input, int $output): int
+    public function __construct(private readonly AiAccess $access) {}
+
+    public static function verificationCap(): int
     {
-        return config('ai.fake') ? 0 : (int) ceil($input * config('ai.input_rate') + $output * config('ai.output_rate'));
+        return min(10, max(0, config('ai.live_test_cents'))) * 10000;
     }
 
     public function reserve(string $feature, string $owner, string $requestId, string $model): int
     {
         $operation = hash('sha256', $feature."\0".$owner."\0".$requestId);
-        $reserve = $this->estimate(config('ai.max_input_tokens'), config('ai.max_output_tokens'));
+        $reserve = AiPricing::reserve();
+        $mode = $this->access->mode();
 
-        return DB::transaction(function () use ($feature, $owner, $model, $operation, $reserve): int {
+        return DB::transaction(function () use ($feature, $owner, $model, $operation, $reserve, $mode): int {
             // Only the short accounting section is serialized. Never hold this lock during I/O.
             DB::select("SELECT pg_advisory_xact_lock(hashtext('borututor.ai.usage'))");
             if (DB::table('ai_usage')->where('operation', $operation)->exists()) {
@@ -29,12 +32,16 @@ final class UsageLedger
             if ((clone $actor)->where('status', 'reserved')->where('created_at', '>', now()->subMinutes(2))->exists()) {
                 throw new AiFailure('busy');
             }
-            if ($owner === config('ai.probe_owner')
-                && DB::table('ai_usage')->where('owner', $owner)->sum('cost_micros') + $reserve > config('ai.live_test_cents') * 10000) {
+            if ($mode === 'verification'
+                && DB::table('ai_usage')->where('mode', $mode)->sum('cost_micros') + $reserve > self::verificationCap()) {
                 throw new AiFailure('limit');
             }
             $day = now()->startOfDay();
             $daily = DB::table('ai_usage')->where('created_at', '>=', $day);
+            if (in_array($mode, ['verification', 'developer'], true)) {
+                $actor->where('mode', $mode);
+                $daily->where('mode', $mode);
+            }
             $limit = config("ai.limits.$feature");
             if (str_starts_with($owner, '0')) {
                 $limit = min($limit, config("ai.guest_limit.$feature"));
@@ -46,21 +53,21 @@ final class UsageLedger
             }
 
             return DB::table('ai_usage')->insertGetId([
-                ...compact('feature', 'owner', 'operation', 'model'), 'created_at' => now(), 'status' => 'reserved', 'cost_micros' => $reserve,
+                ...compact('feature', 'owner', 'operation', 'model', 'mode'), 'created_at' => now(), 'status' => 'reserved', 'cost_micros' => $reserve,
             ]);
         });
     }
 
     /** @param array<string,mixed> $usage */
-    public function finish(int $id, string $status, array $usage): void
+    public function finish(int $id, string $status, array $usage, ?ProviderTrace $trace = null): void
     {
-        $values = ['status' => $status];
-        $input = $usage['input_tokens'] ?? null;
-        $output = $usage['output_tokens'] ?? null;
-        // Keep the full reservation when the provider did not report the cost.
-        if (is_int($input) && is_int($output) && min($input, $output) >= 0 && max($input, $output) < 10000000) {
-            $values += ['input_tokens' => $input, 'output_tokens' => $output, 'cost_micros' => $this->estimate($input, $output)];
-        }
-        DB::table('ai_usage')->where('id', $id)->update($values);
+        $known = ['succeeded', 'unavailable', 'invalid', 'unsafe', 'stopped', 'limit', 'busy', 'duplicate'];
+        $values = [
+            'status' => in_array($status, $known, true) ? $status : 'unavailable',
+            'failure' => $status === 'succeeded' ? null : $status,
+        ];
+        // Unknown usage keeps the original reservation, including on disconnect.
+        $values += AiPricing::charge($usage) + ($trace?->metrics() ?? []);
+        DB::table('ai_usage')->where('id', $id)->where('status', 'reserved')->update($values);
     }
 }

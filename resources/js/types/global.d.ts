@@ -12,7 +12,21 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
-            ai: { scope: string; assistant: boolean; fake: boolean };
+            ai: {
+                scope: string;
+                assistant: boolean;
+                translation: boolean;
+                fake: boolean;
+                mode:
+                    | 'disabled'
+                    | 'test'
+                    | 'demo'
+                    | 'developer'
+                    | 'verification'
+                    | 'production';
+                canActivate: boolean;
+                active: boolean;
+            };
             preferences: Preferences;
             auth: Auth;
             locale: Locale;

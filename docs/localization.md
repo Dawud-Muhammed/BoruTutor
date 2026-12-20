@@ -61,18 +61,33 @@ Keep the brand, Google, protocol identifiers, route names, database values, audi
 
 Keep interface text, security messages, financial terms and legal instructions in the six versioned catalogs. Add assistant and translation controls to every `lang/<code>/ai.php`. [Languages](../app/Support/Localization/Languages.php) includes that group when the assistant is enabled, on the demo page and in the full dictionary returned after a language change. All six interface languages work with AI disabled.
 
-### Try the fictional samples
+[ProtectedText](../app/Services/Translation/ProtectedText.php) replaces each live protected term and number with a distinct marker. The result must contain each marker once. Laravel restores the original values and checks names, amounts, mathematical operators and line breaks before storage. The first rejection leaves the original readable and requires an explicit retry. Interface catalogues stay local.
 
-After [local setup](../README.md), run these commands in the same shell. The simulation uses fixed translations and requires no OpenAI key.
+### Try the live example
+
+Use [local developer mode](ai.md) with the database queue and an adult developer session. Keep `AI_LIVE_TESTS_ENABLED=false` for personal use. A new translation can spend API credits. Use the supplied fictional text.
+
+1. Run `php artisan translations:demo` in the same environment as the website. The command creates one English sample if missing. It preserves existing rows and makes no provider requests.
+2. If the developer worker is stopped, start `php artisan queue:work database --queue=ai-developer --sleep=1` in a separate terminal. Controlled verification uses `ai-verification` and its shared spending limit.
+3. Open [the translation demo](http://localhost:8013/translation-demo) and activate local AI. Keep the assistant closed. Check the source in English, then select **አማርኛ**. The page checks for a saved translation.
+4. On a cache miss, choose **Translate with OpenAI** in the selected language. Read the original while the job runs. Check the result for Bahir Dar, grades 9 and 10, 5 years, 350 ETB per hour and `2x + 3 = 9`.
+5. Choose **View original**, then **Show translation**. Each passage carries its own language. The labels distinguish OpenAI, simulated, author and reviewed text.
+6. Compare `php artisan ai:usage` before and after a reload. A cache hit shows **Saved translation** and adds no provider call. If the Amharic version already exists, choose another supported language for a new example. Keep existing variants intact.
+
+The [fixture](../app/Services/Translation/FixtureTranslations.php) has its own source identity. The [policy](../app/Policies/TranslationSourcePolicy.php) checks the exact original, protected terms, language, field and publication permissions. An edited or withdrawn live example stays unavailable. The seed command leaves the changed record in place. The application never sends a member record or arbitrary demo text to OpenAI through this route.
+
+### Try four simulated examples
+
+After [local setup](../README.md), start a separate simulation session with these flags. The simulation uses fixed translations.
 
 ```bash
-export AI_DEMO_ENABLED=true AI_TRANSLATION_ENABLED=true AI_FAKE=true
+export AI_DEMO_ENABLED=true AI_TRANSLATION_ENABLED=true AI_FAKE=true AI_LIVE_TESTS_ENABLED=false
 php artisan config:clear
 php artisan translations:demo
 composer dev
 ```
 
-Open [the translation demo](http://localhost:8013/translation-demo). The seed command creates missing [samples](../app/Services/Translation/FixtureTranslations.php) and preserves existing rows. The page itself only reads them. The demo requires a local or testing environment, an enabled demo flag and a loopback request.
+Open [the translation demo](http://localhost:8013/translation-demo). The demo requires a local or testing environment, an enabled demo flag and a loopback request.
 
 | Sample | Original                 | Select   | Check                                 |
 | ------ | ------------------------ | -------- | ------------------------------------- |
@@ -81,19 +96,21 @@ Open [the translation demo](http://localhost:8013/translation-demo). The seed co
 | C      | Afaan Oromoo description | Tigrinya | The group practises reading together  |
 | D      | Somali description       | Afar     | The lesson has 3 examples             |
 
-`composer dev` starts a queue listener. For a separate worker, use `php artisan queue:work database --sleep=1` with the same flags. Restart workers after configuration changes. If a passage stays pending, check the worker first. Switch through all six languages, toggle the original and reload. Compare the translation rows in `php artisan ai:usage` before and after reloading. Reusing a completed translation should add no calls.
+`composer dev` starts a queue listener. A separate worker can use `php artisan queue:work database --sleep=1` with the same flags. Restart workers after configuration changes. Simulated translations start automatically when visible passages differ from the selected language. Switch through all six languages and reload. The simulation has a separate set of sources. Neither provider can read the other provider's samples or silently replace its cached results.
 
 ### Request, permissions and expiry
 
-1. [TranslatableContent](../resources/js/components/shared/translatable-content.tsx) receives an authorized source with `id`, `original`, `language` and `revision`. [The hook](../resources/js/hooks/use-content-translation.ts) requests visible or nearby passages when languages differ. It posts the selected locale to `/translations/{source}` and polls with GET. The server checks the UUID, session scope, active locale and [source policy](../app/Policies/TranslationSourcePolicy.php) on every lookup. Clients cannot supply source text.
-2. [ResolveTranslation](../app/Actions/Translation/ResolveTranslation.php) returns matching originals and prefers author or approved text over AI. Only published public sources with explicit external processing permission qualify for generation. A row lock and unique source and target pair prevent duplicate work. The encrypted job goes to the database queue after commit.
-3. [TranslateContent](../app/Jobs/TranslateContent.php) checks publication, consent, revision and provider configuration before generation and before saving. The provider call runs outside the transaction. [TranslateText](../app/Services/Translation/TranslateText.php) treats embedded instructions as quoted text, supplies no tools and checks structured output, protected terms, numbers and formatting. A missing source language can resolve to a supported code, `mixed` or `unknown` in the same call. The original stays unchanged.
-4. The component labels the translation origin and retains the original during delays or failures. A failed or stalled attempt can be retried explicitly. Pending work becomes stale after three minutes. After three failed attempts, reload after ten minutes to retry. Budget and busy errors have separate per-viewer limits so one reader cannot block another. A change of viewer, language or revision invalidates the displayed result. Access errors hide the passage.
-5. Completed variants have no time-based expiry. [The database trigger](../database/migrations/2026_12_19_000009_create_content_translations.php) changes the revision and deletes variants when content, ownership, visibility or consent changes. Source deletion cascades. Assistant conversation retention applies separately.
+1. [TranslatableContent](../resources/js/components/shared/translatable-content.tsx) receives an authorized source with its ID, original, language and revision. [The hook](../resources/js/hooks/use-content-translation.ts) checks visible or nearby passages. Live reads and polling use GET. A deliberate request posts the locale and revision to `/translations/{source}`. The server checks the session scope, active language and source policy. Clients cannot supply text.
+2. [ResolveTranslation](../app/Actions/Translation/ResolveTranslation.php) returns matching originals and prefers author or approved text. Row locks and a unique source and target pair prevent duplicate jobs. The encrypted job enters the database queue after commit.
+3. [TranslateContent](../app/Jobs/TranslateContent.php) checks publication, consent, revision, provider and model before generation and before saving. It verifies a short-lived [session grant](../app/Services/Ai/AiAccess.php) for live work. The provider call runs outside the transaction.
+4. [TranslateText](../app/Services/Translation/TranslateText.php) treats commands in the text as quoted data and offers no tools. It checks the structured result, language code, writing system, protected terms, numbers and line breaks. The original stays unchanged. These checks cannot certify fluency or factual equivalence.
+5. The component keeps the original readable during delays and failures. An access error hides the passage. A new viewer, language, provider mode or revision discards the previous result. The browser aborts stale requests and refuses a mismatched response.
+6. If a passage stays pending, check the worker first. A pending job becomes stale after three minutes. Retry an interrupted attempt explicitly. After three failures, reload after ten minutes to retry. Budget and busy failures have separate per-viewer limits.
+7. Completed variants have no time-based expiry. [The database trigger](../database/migrations/2026_12_19_000009_create_content_translations.php) replaces the revision and deletes variants on edits, ownership changes, moderation or consent changes. Source deletion cascades. Assistant conversation retention applies separately.
 
 ### Integrate a new field
 
-Only fictional demo and console verification sources are registered. Add a reviewed content type and field, a database reference, authorization rules and a retention policy before integrating a marketplace feature. Record the author's actual language when known. Update the source in the same transaction as edits or moderation. Keep private messages, protected materials and payment decisions outside automatic translation. Render plain text with its language and reuse the [accessibility patterns](accessibility.md).
+Only fictional simulation and live demonstration sources are registered. Add a reviewed content type and field, a database reference, authorization rules and a retention policy before integrating a marketplace feature. Record the author's actual language when known. Update the source in the same transaction as edits or moderation. Keep private messages, protected materials and payment decisions outside automatic translation. Render plain text with its language and reuse the [accessibility patterns](accessibility.md).
 
 Extend [the feature tests](../tests/Feature/Translations) and [browser journey](../tests/Browser/translation.mjs) for each integration. Cover simultaneous viewers, edits, revoked access, hostile input, failures and late responses after a language switch.
 

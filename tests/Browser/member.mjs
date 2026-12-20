@@ -17,6 +17,7 @@ import {
 } from './language.mjs';
 import { widths } from './layout.mjs';
 import { checkLocalization } from './localization.mjs';
+import { checkTree, recordTrees } from './semantics.mjs';
 
 const { chromium } = createRequire(import.meta.url)(
     process.env.PLAYWRIGHT_PATH || 'playwright',
@@ -499,6 +500,8 @@ async function runSuite() {
     await security(updated);
     await inspect('security');
     await button('Add passkey').click();
+    await page.locator('#passkey-name:focus').waitFor();
+    await checkTree(page, 'en', 'passkey-registration', cdp);
     await page.locator('#passkey-name').fill('Virtual device');
     await button('Register passkey').click();
     await button('Remove passkey Virtual device').waitFor();
@@ -532,6 +535,7 @@ async function runSuite() {
     await logout();
     await login(second, updated, '/two-factor-challenge');
     await inspect('two-factor');
+    await checkTree(page, 'en', 'two-factor', cdp);
     // Fortify rejects a second use of the setup time step.
     const wait = (setupStep + 1) * 30000 + 250 - Date.now();
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
@@ -585,6 +589,8 @@ async function runSuite() {
         .waitFor();
     await go('/settings/profile');
     await page.locator('[data-test=delete-user-button]').click();
+    await page.getByRole('dialog').waitFor();
+    await checkTree(page, 'en', 'account-deletion', cdp);
     await page.keyboard.press('Escape');
     await page.getByRole('dialog').waitFor({ state: 'hidden' });
     await page.locator('[data-test=delete-user-button]').click();
@@ -612,6 +618,7 @@ async function runSuite() {
 
 try {
     await runSuite();
+    recordTrees(dir, process.argv[2]);
 } catch (e) {
     console.error(
         'Browser failure',

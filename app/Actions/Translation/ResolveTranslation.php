@@ -9,6 +9,7 @@ use App\Models\ContentTranslation;
 use App\Models\TranslationSource;
 use App\Models\User;
 use App\Policies\TranslationSourcePolicy;
+use App\Services\Ai\AiAccess;
 use App\Services\Ai\AiGateway;
 use App\Support\Localization\Languages;
 use Illuminate\Support\Facades\DB;
@@ -20,15 +21,16 @@ final readonly class ResolveTranslation
 
     private const COOLDOWN_SECONDS = 600;
 
-    public function __construct(private TranslationSourcePolicy $policy, private AiGateway $gateway) {}
+    public function __construct(private TranslationSourcePolicy $policy, private AiGateway $gateway, private AiAccess $access) {}
 
     /** @return array<string,string|bool|null> */
-    public function execute(string $id, string $target, ?User $viewer, string $scope, bool $request = true, bool $retry = false, bool $inline = false): array
+    public function execute(string $id, string $target, ?User $viewer, string $scope, bool $request = true, bool $retry = false, bool $inline = false, ?string $revision = null): array
     {
         abort_unless(Languages::valid($target) !== null, 422);
-        $result = DB::transaction(function () use ($id, $target, $viewer, $scope, $request, $retry, $inline) {
+        $result = DB::transaction(function () use ($id, $target, $viewer, $scope, $request, $retry, $inline, $revision) {
             $source = TranslationSource::query()->lockForUpdate()->findOrFail($id);
             abort_unless($this->policy->view($viewer, $source), 404);
+            abort_if($revision !== null && $revision !== $source->revision, 409);
             $content = $source->content() + ['target' => $target];
             $original = $content + ['text' => null, 'origin' => null];
             if ($target === $source->language || ! preg_match('/\pL/u', str_replace($source->protected_terms ?? [], '', $content['original']))) {
@@ -43,12 +45,8 @@ final readonly class ResolveTranslation
             }
 
             $provider = config('ai.fake') ? 'simulation' : 'openai';
-            if ($entry && $entry->provider !== $provider) {
-                if (! $request) {
-                    return $original + ['status' => 'original'];
-                }
-                $entry->delete();
-                $entry = null;
+            if ($entry && ($entry->provider !== $provider || ($entry->model === 'simulation') !== ($provider === 'simulation'))) {
+                return $original + ['status' => 'disabled'];
             }
 
             $limitKey = "translation:$scope:{$source->id}:{$source->revision}:$target";
@@ -58,7 +56,7 @@ final readonly class ResolveTranslation
                         return $original + ['status' => 'original'];
                     }
 
-                    return $content + ['status' => 'ready', 'text' => $entry->text, 'origin' => 'ai'];
+                    return $content + ['status' => 'ready', 'text' => $entry->text, 'origin' => 'ai', 'provider' => $provider];
                 }
                 if ($entry->status !== 'failed' && $entry->updated_at->gt(now()->subMinutes(3))) {
                     return $original + ['status' => 'pending'];
@@ -77,7 +75,11 @@ final readonly class ResolveTranslation
                     $entry = null;
                 }
             } elseif (! $request) {
-                return $original + ['status' => 'original'];
+                return $original + ['status' => 'original', 'canGenerate' => $provider === 'openai'];
+            }
+            $grant = $this->access->jobGrant();
+            if ($provider === 'openai' && $grant === null) {
+                return $original + ['status' => 'disabled'];
             }
             $entry ??= new ContentTranslation;
             $entry->source_id = $id;
@@ -91,7 +93,10 @@ final readonly class ResolveTranslation
             $entry->attempts = ($entry->attempts ?? 0) + 1;
             $entry->save();
             RateLimiter::hit($limitKey, self::COOLDOWN_SECONDS);
-            $job = new TranslateContent($id, $entry->id, $entry->attempts, $scope);
+            $job = new TranslateContent($id, $entry->id, $entry->attempts, $scope, $grant);
+            if ($provider === 'openai') {
+                $job->onQueue('ai-'.$this->access->mode());
+            }
             if ($inline) {
                 return $job;
             }
@@ -102,7 +107,7 @@ final readonly class ResolveTranslation
         if ($result instanceof TranslateContent) {
             app()->call([$result, 'handle']);
 
-            return $this->execute($id, $target, $viewer, $scope, request: false);
+            return $this->execute($id, $target, $viewer, $scope, request: false, revision: $revision);
         }
 
         return $result;

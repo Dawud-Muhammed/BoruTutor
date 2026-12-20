@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Http\Resources\MemberResource;
+use App\Services\Ai\AiAccess;
 use App\Services\Ai\AiScope;
 use App\Support\Localization\FieldMessages;
 use App\Support\Localization\Languages;
@@ -32,6 +33,8 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $access = app(AiAccess::class);
+
         return [
             ...parent::share($request),
             'errorTranslations' => Inertia::always(FieldMessages::render($request->session()->get('field_messages', []))),
@@ -42,7 +45,11 @@ class HandleInertiaRequests extends Middleware
             'locale' => app()->getLocale(),
             'ai' => Inertia::always([
                 'scope' => config('ai.assistant') || $request->routeIs('translations.demo') ? AiScope::owner($request) : '',
-                'assistant' => config('ai.assistant') === true,
+                'assistant' => $access->available('assistant'),
+                'translation' => config('ai.demo') === true && $access->available('translation'),
+                'mode' => $access->mode(),
+                'canActivate' => $access->canActivate($request),
+                'active' => $access->consented($request),
                 'fake' => config('ai.fake') === true,
             ]),
             'preferences' => Inertia::always($request->attributes->get('preferences')),

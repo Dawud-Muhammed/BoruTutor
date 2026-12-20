@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Assistant;
 
 use App\Contracts\AiProvider;
+use App\Services\Ai\ProviderTrace;
 use Closure;
 use RuntimeException;
 
@@ -14,7 +15,7 @@ final class ScriptedProvider implements AiProvider
 
     public function __construct(private array $steps) {}
 
-    public function respond(array $payload, ?Closure $onDelta = null): array
+    public function respond(array $payload, ?Closure $onDelta = null, ?ProviderTrace $trace = null): array
     {
         $this->requests[] = $payload;
         $step = array_shift($this->steps);
@@ -31,7 +32,7 @@ final class ScriptedProvider implements AiProvider
             $step = ['type' => 'message', 'content' => [['type' => 'output_text', 'text' => $step]]];
         }
 
-        return ['output' => [$step], 'usage' => ['input_tokens' => 12, 'output_tokens' => 8]];
+        return ['output' => array_is_list($step) ? $step : [$step], 'usage' => ['input_tokens' => 12, 'output_tokens' => 8]];
     }
 
     public static function call(string $name, string $arguments = '{}'): array

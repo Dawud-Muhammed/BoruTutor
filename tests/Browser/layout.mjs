@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { checkContrast } from './contrast.mjs';
 import { checkMenu } from './language.mjs';
+import { checkTree } from './semantics.mjs';
 
 export const widths = [320, 375, 390, 768, 1024, 1440, 1536];
 export const layoutChecks = { widths: 0, zoom: 0, spacing: 0, contrast: 0 };
@@ -136,6 +137,7 @@ async function checkEthiopic(page) {
 }
 
 export async function inspectLocalized(page, locale, screen, dir) {
+    await checkTree(page, locale, screen);
     assert.equal(await page.getByRole('main').count(), 1);
     assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
     if (screen !== '404') {

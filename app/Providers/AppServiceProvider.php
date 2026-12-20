@@ -8,6 +8,7 @@ use App\Actions\Preferences\UpdateLanguagePreference;
 use App\Concerns\PasswordPolicy;
 use App\Contracts\AiProvider;
 use App\Models\User;
+use App\Services\Ai\AiAccess;
 use App\Services\Ai\OpenAiResponses;
 use App\Services\Ai\Simulation;
 use App\Support\Localization\FieldMessages;
@@ -37,6 +38,7 @@ final class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(AiAccess::class);
         $this->app->bind(AiProvider::class, static fn (): AiProvider => config('ai.fake') ? new Simulation : new OpenAiResponses);
         config(['inertia.devtools.enabled' => false, 'inertia.history.encrypt' => true]);
     }

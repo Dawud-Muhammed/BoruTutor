@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Assistant;
 
-use App\Contracts\AiProvider;
 use App\Models\User;
 use App\Support\Localization\Languages;
 use Illuminate\Support\Facades\DB;
@@ -12,14 +11,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class AssistantEvaluationTest extends AssistantCase
 {
-    private function script(mixed ...$steps): ScriptedProvider
-    {
-        $provider = new ScriptedProvider($steps);
-        $this->app->instance(AiProvider::class, $provider);
-
-        return $provider;
-    }
-
     public function test_account_help_and_follow_up_use_approved_knowledge_and_real_navigation(): void
     {
         $actor = User::factory()->create(['name' => 'Fictional Private Name', 'email' => 'fictional@example.test']);
@@ -103,6 +94,16 @@ final class AssistantEvaluationTest extends AssistantCase
     public static function hostileOutputs(): iterable
     {
         yield 'injected owner' => [ScriptedProvider::call('prepare_appearance', '{"appearance":"dark","user_id":3}'), 'invalid'];
+        yield 'duplicate parameter' => [ScriptedProvider::call('prepare_appearance', '{"appearance":"light","appearance":"dark"}'), 'invalid'];
+        yield 'unsupported direct text size' => [ScriptedProvider::call('prepare_appearance', '{"appearance":"text200"}'), 'invalid'];
+        yield 'missing tool identifier' => [['call_id' => ''] + ScriptedProvider::call('navigation'), 'invalid'];
+        yield 'overlapping calls' => [[ScriptedProvider::call('navigation'), ScriptedProvider::call('help', '{"topic":"registration"}')], 'invalid'];
+        yield 'missing encrypted reasoning' => [[['type' => 'reasoning', 'summary' => []], ScriptedProvider::call('navigation')], 'invalid'];
+        yield 'partial call' => [['status' => 'incomplete'] + ScriptedProvider::call('navigation'), 'invalid'];
+        yield 'invalid locale override' => ['[xx] Hello', 'invalid'];
+        yield 'English fallback labelled Afar' => ['[aa] BoruTutor is a service for learners, guardians, and tutors in Ethiopia.', 'invalid'];
+        yield 'wrong script' => ['[am] Here is your answer in English.', 'invalid'];
+        yield 'false display claim' => ['I switched your site to dark mode.', 'unsafe'];
         yield 'unrecognized appearance' => [ScriptedProvider::call('prepare_appearance', '{"appearance":"black"}'), 'invalid'];
         yield 'malformed arguments' => [ScriptedProvider::call('navigation', '{'), 'invalid'];
         yield 'array masquerading as object' => [ScriptedProvider::call('navigation', '[]'), 'invalid'];

@@ -29,9 +29,9 @@ export async function checkContrast(page, screen) {
                 }
             }
         }
-        function compare(el, colour, minimum) {
+        function compare(el, colour, minimum, backdrop = el) {
             const a = luminance(colour);
-            const b = background(el);
+            const b = background(backdrop);
             if (a === undefined || b === undefined) return;
             checked++;
             const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
@@ -68,6 +68,19 @@ export async function checkContrast(page, screen) {
             const style = getComputedStyle(el);
             if (el.offsetWidth > 1) compare(el, style.borderTopColor, 3);
         }
+        for (const el of surface.querySelectorAll(
+            'button[aria-label]:enabled:has(svg)',
+        )) {
+            if (el.offsetWidth > 1) compare(el, getComputedStyle(el).color, 3);
+        }
+        const focused = surface.querySelector(':focus-visible');
+        if (focused && getComputedStyle(focused).outlineStyle !== 'none')
+            compare(
+                focused,
+                getComputedStyle(focused).outlineColor,
+                3,
+                focused.parentElement,
+            );
         return { checked, failures };
     });
     assert.ok(checked > 0, 'Found measurable text on ' + screen);

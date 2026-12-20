@@ -19,7 +19,7 @@ import { useLanguage } from '@/hooks/use-language';
 import type { Resume } from './transport';
 
 const Panel = lazy(() => import('./panel'));
-let previousScope: string | undefined;
+let previousAccess: string | undefined;
 
 class AssistantBoundary extends Component<{
     fallback: ReactNode;
@@ -37,11 +37,19 @@ class AssistantBoundary extends Component<{
 function Launcher() {
     const { t } = useLanguage();
     const {
-        ai: { scope },
+        ai: { mode },
     } = usePage().props;
     const [open, setOpen] = useState(false);
     const [resume, setResume] = useState<Resume>();
     const trigger = useRef<HTMLButtonElement>(null);
+    const modeLabel =
+        mode === 'test' || mode === 'demo'
+            ? 'aiSimulated'
+            : mode === 'developer' ||
+                mode === 'verification' ||
+                mode === 'production'
+              ? 'aiLive'
+              : 'aiUnavailable';
 
     useEffect(() => {
         const button = trigger.current;
@@ -55,7 +63,7 @@ function Launcher() {
                 if (!button || document.querySelector('[role=dialog]')) return;
                 const boxes = Array.from(
                     document.querySelectorAll(
-                        'a,button,input,select,textarea,[tabindex="0"]',
+                        'a,button,input,select,textarea,summary,[tabindex="0"],:focus,main :is(p,h1,h2,h3,label)',
                     ),
                 )
                     .filter((item) => item !== button)
@@ -71,7 +79,9 @@ function Launcher() {
                             rect.top >= bottom,
                     ),
                 );
-                button.style.position = left === undefined ? 'static' : 'fixed';
+                button.style.position =
+                    left === undefined ? 'relative' : 'fixed';
+                button.style.bottom = left === undefined ? 'auto' : '16px';
                 button.style.left = left === undefined ? '' : left + 'px';
             });
         }
@@ -80,10 +90,12 @@ function Launcher() {
         position();
         window.addEventListener('scroll', position, { passive: true });
         window.addEventListener('resize', position);
+        document.addEventListener('focusin', position);
         return () => {
             observer.disconnect();
             window.removeEventListener('scroll', position);
             window.removeEventListener('resize', position);
+            document.removeEventListener('focusin', position);
             cancelAnimationFrame(frame);
         };
     }, []);
@@ -96,17 +108,11 @@ function Launcher() {
         function visibility() {
             if (document.hidden) clear();
         }
-        // A fresh document or a different session invalidates any open copy
-        // in another window. Never broadcast identity, messages or tokens.
         const channel =
             typeof BroadcastChannel === 'undefined'
                 ? null
                 : new BroadcastChannel('borututor.assistant.reset');
-        if (channel) {
-            channel.onmessage = clear;
-            if (previousScope !== scope) channel.postMessage(null);
-        }
-        previousScope = scope;
+        if (channel) channel.onmessage = clear;
         document.addEventListener('visibilitychange', visibility);
         window.addEventListener('pagehide', clear);
         window.addEventListener('popstate', clear);
@@ -116,7 +122,7 @@ function Launcher() {
             window.removeEventListener('pagehide', clear);
             window.removeEventListener('popstate', clear);
         };
-    }, [scope]);
+    }, []);
 
     useEffect(() => {
         const viewport = window.visualViewport;
@@ -188,16 +194,26 @@ function Launcher() {
                         document.getElementById('assistant-title')?.focus();
                     }}
                 >
-                    <DialogTitle className="flex items-center gap-2 pe-10 text-lg">
+                    <div className="assistant-heading flex items-center gap-2">
                         <img
                             alt=""
                             src="/favicon.svg"
-                            className="size-8 shrink-0"
+                            className="size-9 shrink-0"
                         />
-                        <span id="assistant-title" tabIndex={-1}>
-                            {t('aiTitle')}
-                        </span>
-                    </DialogTitle>
+                        <div className="min-w-0">
+                            <DialogTitle>
+                                <span id="assistant-title" tabIndex={-1}>
+                                    {t('aiTitle')}
+                                </span>
+                            </DialogTitle>
+                            <p
+                                data-testid="assistant-mode"
+                                className="text-sm font-semibold text-link"
+                            >
+                                {t(modeLabel)}
+                            </p>
+                        </div>
+                    </div>
                     <DialogDescription className="sr-only">
                         {t('aiPrivacy')}
                     </DialogDescription>
@@ -231,5 +247,15 @@ export default function Assistant() {
         props: { ai },
         component,
     } = usePage();
+    // Invalidate other tabs even when logout or revocation hides this launcher.
+    useEffect(() => {
+        if (!ai.scope || typeof BroadcastChannel === 'undefined') return;
+        const access = ai.scope + '/' + String(ai.assistant);
+        if (previousAccess === access) return;
+        previousAccess = access;
+        const channel = new BroadcastChannel('borututor.assistant.reset');
+        channel.postMessage(null);
+        channel.close();
+    }, [ai.scope, ai.assistant]);
     return ai.assistant ? <Launcher key={ai.scope + component} /> : null;
 }

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { copy, currentLanguage, selectLanguage } from './language.mjs';
+import { checkReflow, inspectLocalized, layoutChecks } from './layout.mjs';
 
 export async function checkTranslations({ page, artisan, dir }) {
     artisan('translations:demo');
+    const initialChecks = { ...layoutChecks };
     await page.setViewportSize({ width: 1440, height: 1024 });
     const articles = page.locator('main article');
     const article = (i) => articles.nth(i);
@@ -43,6 +45,20 @@ export async function checkTranslations({ page, artisan, dir }) {
             await page.waitForTimeout(350);
         }
         assert.equal(await translated.count(), needed);
+        assert.equal(await page.getByRole('dialog').count(), 0);
+        assert.equal(
+            await page
+                .locator('main article[data-provider=simulation]')
+                .count(),
+            needed,
+        );
+        for (const item of await translated.all()) {
+            assert.ok(
+                (await item.getByRole('status').innerText()).includes(
+                    copy[locale].ai.translationSimulated,
+                ),
+            );
+        }
         for (let i = 0; i < 4; i++) {
             assert.equal(
                 await article(i).locator('p[lang]').getAttribute('lang'),
@@ -57,12 +73,33 @@ export async function checkTranslations({ page, artisan, dir }) {
     await page.goto('/translation-demo');
     await currentLanguage(page, 'en');
     await ready('en');
+    await inspectLocalized(page, 'en', 'translation', dir);
+    await page.setViewportSize({ width: 320, height: 812 });
+    await page.evaluate(() => {
+        const root = document.documentElement;
+        root.style.fontSize = '200%';
+        root.dataset.textSize = '200';
+        root.dataset.contrast = 'true';
+    });
+    await checkReflow(page, 'en', 'enlarged translation');
+    await page.screenshot({
+        path: join(dir, 'enlarged-translation.png'),
+        animations: 'disabled',
+    });
+    await page.evaluate(() => {
+        const root = document.documentElement;
+        root.style.fontSize = '100%';
+        root.dataset.textSize = '100';
+        root.dataset.contrast = 'false';
+    });
+    await page.setViewportSize({ width: 1440, height: 1024 });
     const original = await article(0).locator('p[lang]').innerText();
     assert.match(original, /Hana.*250 ETB/);
     assert.match(await article(1).locator('p[lang]').innerText(), /[a-z]/i);
     for (const locale of ['am', 'om', 'ti', 'so', 'aa']) {
         await selectLanguage(page, locale);
         await ready(locale);
+        await inspectLocalized(page, locale, 'translation', dir);
         if (locale === 'am') {
             const translated = await article(0).locator('p[lang]').innerText();
             assert.match(translated, /\p{Script=Ethiopic}/u);
@@ -72,6 +109,10 @@ export async function checkTranslations({ page, artisan, dir }) {
             await article(0)
                 .getByRole('button', { name: copy.am.ai.showOriginal })
                 .press('Enter');
+            assert.equal(
+                await article(0).locator('p[lang]').getAttribute('lang'),
+                'en',
+            );
             assert.equal(
                 await article(0).locator('p[lang]').innerText(),
                 original,
@@ -93,6 +134,12 @@ export async function checkTranslations({ page, artisan, dir }) {
     assert.equal(before, 20);
     await page.reload();
     await ready('aa');
+    assert.equal(await page.locator('article[data-cached=true]').count(), 4);
+    assert.ok(
+        (await article(0).getByRole('status').innerText()).includes(
+            copy.aa.ai.translationCached,
+        ),
+    );
     assert.equal(usage(), before);
     // Hold an older response across a real language switch.
     const late = Promise.withResolvers();
@@ -112,6 +159,10 @@ export async function checkTranslations({ page, artisan, dir }) {
     await selectLanguage(page, 'om');
     late.resolve();
     await ready('om');
+    assert.equal(
+        await page.locator('article[data-status=ready] p[lang=am]').count(),
+        0,
+    );
     assert.equal(usage(), before);
     await page.unroute('**/translations/*');
     await page.route(
@@ -147,5 +198,11 @@ export async function checkTranslations({ page, artisan, dir }) {
     );
     console.log(
         'Translation demo passed across six languages, 20 generations, cache, stale response, failure and retry',
+        Object.fromEntries(
+            Object.entries(layoutChecks).map(([key, value]) => [
+                key,
+                value - initialChecks[key],
+            ]),
+        ),
     );
 }

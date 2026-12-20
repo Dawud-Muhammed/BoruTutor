@@ -21,6 +21,8 @@ The [setup guide](../README.md) covers installation, startup, builds and test co
 
 The [AI provider and accounting](ai.md) are separate from sign-in and validation. Authentication never depends on a model or a queue-based translation. [Dynamic translation](localization.md#dynamic-content-translation) accepts authorized content references only. Its current web demonstration is local and uses fictional examples.
 
+[AiAccess](../app/Services/Ai/AiAccess.php) resolves disabled, test, simulated, verification, developer and future production modes. A CSRF-protected `POST /local-ai` records or revokes the local adult developer decision. The granted session can send questions and explicitly request a missing translation. Queue workers require a matching short-lived grant. The web and CLI paths share the same gateway, prices and atomic reservations. Each provider attempt has its own record. Dispatch never grants permission to write a preference.
+
 ## Screen and route map
 
 Page names below are relative to `resources/js/pages` with the `.tsx` suffix omitted. The route sources are [web.php](../routes/web.php), [settings.php](../routes/settings.php) and Fortify with [these enabled features](../config/fortify.php). `php artisan route:list -v` shows the routes and middleware for the active environment.
@@ -153,20 +155,22 @@ The starter tables `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches` and
 
 The next forward migrations after the locale column add the following structures. Table definitions and named checks live in [the migrations](../database/migrations).
 
-| Structure                                             | Data and invariants                                                                                                                                                                                                         |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `users.display_preferences`, `users.display_revision` | Encrypted nullable display values and a nonnegative revision. Defaults work without a backfill.                                                                                                                             |
-| `ai_usage`                                            | Unique hashed operation ID, feature, pseudonymous budget owner, model, result, token counts, estimated cost in millionths of a US dollar and creation time. Indexes support the day and owner windows.                      |
-| `assistant_conversations`                             | UUID, permission scope, optional member foreign key, encrypted title and expiry. Guest history stays session-bound.                                                                                                         |
-| `assistant_messages`, `assistant_executions`          | Indexed conversation messages with role, locale and encrypted text. Tool records identify the proposed theme, member display revision, expiry and execution time. Deletion cascades from the conversation.                  |
-| `translation_sources`                                 | UUID, kind, reference, field, nullable actual language, protected terms, original, revision, owner and publication permissions. Original and terms are encrypted.                                                           |
-| `content_translations`                                | A source and revision foreign key, unique source and target, origin, state, encrypted result, provider, model, attempt and failure metadata. An update trigger invalidates cached variants on edits and permission changes. |
+| Structure                                             | Data and invariants                                                                                                                                                                                                                   |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users.display_preferences`, `users.display_revision` | Encrypted nullable display values and a nonnegative revision. Defaults work without a backfill.                                                                                                                                       |
+| `ai_usage`                                            | Unique hashed operation ID, feature, pseudonymous budget owner, model, result, token counts, estimated cost in millionths of a US dollar and creation time. Indexes support the day and owner windows.                                |
+| `assistant_conversations`                             | UUID, permission scope, optional member foreign key, encrypted title and expiry. Guest history stays session-bound.                                                                                                                   |
+| `assistant_messages`, `assistant_executions`          | Indexed conversation messages with role, locale, provider origin and encrypted text. Tool records identify the proposed display setting, member display revision, expiry and execution time. Deletion cascades from the conversation. |
+| `translation_sources`                                 | UUID, kind, reference, field, nullable actual language, protected terms, original, revision, owner and publication permissions. Original and terms are encrypted.                                                                     |
+| `content_translations`                                | A source and revision foreign key, unique source and target, origin, state, encrypted result, provider, model, attempt and failure metadata. An update trigger invalidates cached variants on edits and permission changes.           |
 
 Migrations 000003 through 000009 refuse rollback when the fields or tables they would discard contain saved state. Preserve application keys and use a forward correction for populated databases. Test reversal only on the guarded test database.
 
 ### Migration and rollback boundaries
 
 The [migrations](../database/migrations) retain the starter user, cache, queue, passkey and two-factor migrations. The `2026_12_16` series alters `users` first, then creates `auth_challenges`, `auth_commands`, `sms_outbox_messages` and `security_events` in that order. Existing users keep their IDs and credentials. Their mobile fields remain null until proof. No identity backfill runs. The `2026_12_19` migration adds the nullable, unique `users.google_id_hash` with a database check requiring mobile verification. It refuses rollback while any account is linked. The next migration adds a nullable two-character `users.locale` and the named `users_locale_allowed` check. It refuses rollback while saved preferences exist.
+
+The `2026_12_20` migration extends `ai_usage` with mode, redacted request fingerprint, failure category, timing, delta count and cache and reasoning token breakdowns. It adds nullable provider origin to `assistant_messages`. Legacy replies remain readable with an unknown origin and cannot enter a live request. The migration protects populated evidence on rollback.
 
 Before applying migrations, confirm the target database and role, preserve a recoverable backup and inspect `php artisan migrate:status`. Review the forward SQL with `php artisan migrate --pretend`. Apply pending migrations with `php artisan migrate`. Never refresh a populated development database.
 

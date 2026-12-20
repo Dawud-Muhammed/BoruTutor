@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useLanguage } from '@/hooks/use-language';
 import {
-    cancelTheme,
-    confirmTheme,
+    cancelPreference,
+    confirmPreference,
     history,
     loadMessages,
     problem,
@@ -22,7 +22,7 @@ export function useConversation(resume?: Resume) {
         ai: { scope },
     } = usePage().props;
     const { locale } = useLanguage();
-    const { acceptSaved } = useAppearance();
+    const { saveConfirmed } = useAppearance();
     const [conversation, setConversation] = useState<string | null>(null);
     const [draft, setDraft] = useState(resume?.draft ?? '');
     const [threads, setThreads] = useState<Thread[] | null>(null);
@@ -57,13 +57,16 @@ export function useConversation(resume?: Resume) {
             await work(controller.signal);
         } catch (error) {
             if (controller.signal.aborted) return;
-            const key = problem(error);
+            const key = problem(error, operation === 'send');
             if (key === 'expired') reset();
             if (key === 'aiUnsafe') setDraft('');
             setFailure({
                 key,
                 retry:
-                    key === 'offline' || key === 'aiProblem' || key === 'aiBusy'
+                    key === 'offline' ||
+                    key === 'aiProblem' ||
+                    key === 'aiBusy' ||
+                    key === 'aiUnavailable'
                         ? retry
                         : undefined,
             });
@@ -165,7 +168,7 @@ export function useConversation(resume?: Resume) {
     }
     function dismiss(proposal: Proposal) {
         void run('cancel', async (signal) => {
-            await cancelTheme(scope, signal, proposal);
+            await cancelPreference(scope, signal, proposal);
             signal.throwIfAborted();
             clearProposal(proposal);
             setNotice('aiCancelled');
@@ -173,9 +176,13 @@ export function useConversation(resume?: Resume) {
     }
     function confirm(proposal: Proposal) {
         void run('confirm', async (signal) => {
-            const preferences = await confirmTheme(scope, signal, proposal);
+            await saveConfirmed(async () => {
+                signal.throwIfAborted();
+                const saved = await confirmPreference(scope, signal, proposal);
+                signal.throwIfAborted();
+                return saved;
+            });
             signal.throwIfAborted();
-            acceptSaved(preferences);
             clearProposal(proposal);
             setNotice('aiApplied');
         });

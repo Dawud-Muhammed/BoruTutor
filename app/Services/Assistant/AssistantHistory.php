@@ -18,6 +18,9 @@ final readonly class AssistantHistory
         $tools = new AssistantTools($actor, $locale);
         foreach ($rows->reverse() as $row) {
             $message = ['role' => $row->role, 'text' => self::text($row), 'locale' => $row->locale];
+            if ($row->role === 'assistant') {
+                $message['provider'] = $row->provider ?? 'unknown';
+            }
             foreach ($row->executions as $execution) {
                 if ($execution->tool === 'navigation') {
                     $message['links'] = $tools->links();
@@ -33,30 +36,42 @@ final readonly class AssistantHistory
     }
 
     /** @return list<array{role:string,content:string}> */
-    public static function input(AssistantConversation $conversation, string $message): array
+    public static function input(AssistantConversation $conversation, string $message, string $provider): array
     {
         $input = [['role' => 'user', 'content' => $message]];
         $remaining = 6000 - strlen($message);
         $rows = AssistantMessage::where('conversation_id', $conversation->id)->with('executions')->latest('id')->limit(8)->get();
-        foreach ($rows as $row) {
-            $content = self::text($row);
-            $remaining -= strlen($content);
+        foreach ($rows->chunk(2) as $pair) {
+            if ($pair->count() !== 2) {
+                break;
+            }
+            [$answer, $question] = $pair->values()->all();
+            if ($answer->role !== 'assistant' || $question->role !== 'user'
+                || $answer->provider !== $provider || $question->provider !== $provider) {
+                break;
+            }
+            $content = self::text($answer, includeSettings: false);
+            $prompt = $question->content;
+            $remaining -= strlen($content) + strlen($prompt);
             if ($remaining < 0) {
                 break;
             }
-            $input[] = ['role' => $row->role, 'content' => $content];
+            $input[] = ['role' => 'assistant', 'content' => $content];
+            $input[] = ['role' => 'user', 'content' => $prompt];
         }
 
         return array_reverse($input);
     }
 
-    private static function text(AssistantMessage $row): string
+    private static function text(AssistantMessage $row, bool $includeSettings = true): string
     {
         $text = $row->content;
         foreach ($row->executions as $execution) {
-            if ($execution->tool === 'prepare_appearance' && $execution->executed_at) {
-                $theme = __('common.'.$execution->appearance, [], $row->locale);
-                $text .= "\n".__('common.themeChanged', ['theme' => $theme], $row->locale);
+            if ($execution->tool === 'prepare_appearance' && $execution->executed_at && $execution->appearance !== null) {
+                $receipt = $includeSettings
+                    ? DisplayProposal::receipt($execution->appearance, $row->locale)
+                    : __('common.preferencesSaved', [], $row->locale);
+                $text .= "\n".$receipt;
             }
         }
 

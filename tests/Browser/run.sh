@@ -16,7 +16,7 @@ fi
 # RefreshDatabase checks the live connection in Tests\TestCase before this rebuild.
 export DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT="${DB_PORT:-55432}"
 export DB_DATABASE=borututor_test DB_USERNAME=borututor_test DB_URL=''
-export OPENAI_API_KEY='' AI_LIVE_TESTS_ENABLED=false AI_FAKE=true
+export OPENAI_API_KEY='' AI_LIVE_TESTS_ENABLED=false AI_LOCAL_DEVELOPER=false AI_FAKE=true APP_DEBUG=false
 export AI_ASSISTANT_ENABLED=false AI_TRANSLATION_ENABLED=false AI_DEMO_ENABLED=false
 DB_PASSWORD="$(php -r 'require "vendor/autoload.php";echo Dotenv\Dotenv::createArrayBacked(getcwd(),".env.testing")->load()["DB_PASSWORD"];')"
 export DB_PASSWORD

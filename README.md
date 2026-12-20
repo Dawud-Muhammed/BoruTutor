@@ -150,7 +150,9 @@ Read [the localization guide and terminology reference](docs/localization.md) be
 
 ## Assistant and dynamic translation
 
-[Run the isolated demonstration](docs/ai.md#run-a-local-demonstration-without-credits) with simulated provider responses and a database queue. The assistant can explain existing account features and propose a theme change. Only a signed-in member using the confirmation button can apply it. Read [the tool and history design](docs/assistant.md) and [the translation walkthrough](docs/localization.md#dynamic-content-translation) for the four fictional examples. Both AI features are disabled by default. Enable external processing only after reviewing the separate privacy and cost controls.
+Use the [local OpenAI walkthrough](docs/ai.md#run-openai-locally) for adult development with fictional data. On [localhost:8013](http://localhost:8013), choose **Enable OpenAI locally** and check the provider label. Questions and requested translations can cost money. Only a signed-in member can confirm a proposed change to the theme, text size, contrast or motion. [Translation examples](http://localhost:8013/translation-demo) work with the assistant closed. Start the dedicated developer worker for new translations.
+
+Both features default to off. [The simulated demonstration](docs/ai.md#run-a-local-demonstration-without-credits) uses four examples and no credits. Read the [assistant design](docs/assistant.md), [translation policy](docs/localization.md#dynamic-content-translation) and [usage instructions](docs/ai.md#controlled-verification-and-usage). Controlled verification has one persistent cap for web, CLI and workers. Developer traffic uses separate daily limits. Public external processing stays disabled.
 
 ## Verify the environment
 

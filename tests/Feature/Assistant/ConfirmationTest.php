@@ -47,6 +47,19 @@ final class ConfirmationTest extends AssistantCase
             ->assertJsonPath('messages.1.text', $reply['message']['text']."\n".__('common.themeChanged', ['theme' => __('common.dark')]));
     }
 
+    public function test_deactivation_blocks_stale_confirmation_and_still_allows_cancellation(): void
+    {
+        $member = User::factory()->create();
+        $this->viewer($member);
+        $reply = $this->completed('dark mode');
+        $path = '/assistant/confirm/'.$reply['message']['proposal']['id'];
+        config(['ai.fake' => false]);
+        $this->postJson($path, [])->assertConflict();
+        $this->deleteJson($path)->assertNoContent();
+        $this->assertSame(0, $member->refresh()->display_revision);
+        $this->assertDatabaseCount('ai_usage', 2);
+    }
+
     public function test_stale_expired_deleted_and_superseded_proposals_cannot_run(): void
     {
         $actor = User::factory()->create();

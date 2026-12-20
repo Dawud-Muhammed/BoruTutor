@@ -8,6 +8,7 @@ use App\Exceptions\AiFailure;
 use App\Models\User;
 use App\Services\Ai\AiGateway;
 use App\Services\Ai\AiSafety;
+use App\Support\Localization\Languages;
 use Closure;
 
 final readonly class AssistantResponder
@@ -17,9 +18,10 @@ final readonly class AssistantResponder
     /**
      * @param  list<array{role:string,content:string}>  $input
      * @param  (Closure():void)|null  $heartbeat
-     * @return array{text:string,tools:array<string,array<string,mixed>>,deltas:list<string>}
+     * @param  (Closure():void)|null  $authorizeTool
+     * @return array{text:string,locale:string,tools:array<string,array<string,mixed>>,deltas:list<string>}
      */
-    public function respond(?User $actor, string $owner, string $requestId, string $locale, string $page, array $input, ?Closure $heartbeat = null): array
+    public function respond(?User $actor, string $owner, string $requestId, string $locale, string $page, array $input, ?Closure $heartbeat = null, ?Closure $authorizeTool = null): array
     {
         foreach ($input as $turn) {
             AiSafety::check($turn['content']);
@@ -33,9 +35,9 @@ final readonly class AssistantResponder
             'input' => $input,
             'tools' => $tools->definitions(),
             'parallel_tool_calls' => false,
-            'include' => ['reasoning.encrypted_content'],
         ];
         $results = [];
+        $callIds = [];
         $limit = min(3, max(0, (int) config('ai.max_tool_calls')));
         for ($round = 0; $round <= $limit; $round++) {
             if ($round === $limit) {
@@ -46,53 +48,100 @@ final readonly class AssistantResponder
             $response = $this->gateway->generate('assistant', $owner, $requestId.':'.$round, $payload, static function (string $delta) use (&$chunks): void {
                 $chunks[] = $delta;
             }, $heartbeat);
-            $text = '';
-            $call = null;
-            foreach ($response['output'] as $item) {
-                switch ($item['type'] ?? null) {
-                    case 'message':
-                        $text .= self::messageText($item);
-                        break;
-                    case 'reasoning':
-                        // Stateless reasoning models may require the opaque item on the next tool turn.
-                        if (is_string($item['encrypted_content'] ?? null)) {
-                            $payload['input'][] = ['type' => 'reasoning', 'summary' => [], 'encrypted_content' => $item['encrypted_content']];
-                        }
-                        break;
-                    case 'function_call':
-                        if ($call !== null || $round >= $limit || ! is_string($item['name'] ?? null)
-                            || ! is_string($item['arguments'] ?? null) || ! is_string($item['call_id'] ?? null)
-                            || ! preg_match('/^[a-zA-Z0-9_-]{1,128}$/D', $item['call_id']) || isset($results[$item['name']])) {
-                            throw new AiFailure('invalid');
-                        }
-                        $call = ['type' => 'function_call', 'name' => $item['name'], 'arguments' => $item['arguments'], 'call_id' => $item['call_id']];
-                        break;
-                    default:
-                        throw new AiFailure('invalid');
-                }
+            if (! $this->gateway->available('assistant')) {
+                throw new AiFailure('expired');
             }
-
+            [$text, $call] = self::read($response['output']);
             if ($call === null) {
-                AiSafety::check($text);
-                if (mb_strlen($text) > 4000 || preg_match('~(?:^|\s)/[a-z]|\b[\w-]+\.(?:com|net|org|io|et)\b|\b(?:i have|i.ve|successfully) (?:changed|saved|updated|paid|booked|approved|transferred|refunded)|(?:booking|tutor|transaction) (?:id|#)\s*\d~iu', $text)) {
-                    throw new AiFailure('unsafe');
+                if (preg_match('/^\s*\[([a-z]{2})\]\s*/iu', $text, $tag)) {
+                    $locale = Languages::valid(strtolower($tag[1])) ?? throw new AiFailure('invalid');
+                    $text = substr($text, strlen($tag[0]));
+                }
+                self::screen($text);
+                if (in_array($locale, ['am', 'ti'], true) && ! preg_match('/\p{Ethiopic}/u', $text)) {
+                    throw new AiFailure('invalid');
                 }
 
-                return ['text' => $text, 'tools' => $results, 'deltas' => implode('', $chunks) === $text ? $chunks : [$text]];
+                // Latin script alone cannot distinguish Afar, Somali or Afaan Oromoo from an English fallback.
+                if ($locale !== 'en' && preg_match_all('/\b(?:the|this|that|and|for|with|you|your|can|is|are|to|from|open|choose|settings|account|password|tutors|learners)\b/iu', $text) >= 4) {
+                    throw new AiFailure('invalid');
+                }
+
+                return ['text' => $text, 'locale' => $locale, 'tools' => $results, 'deltas' => implode('', $chunks) === $text ? $chunks : [$text]];
             }
+
+            if ($round >= $limit || isset($results[$call['name']]) || isset($callIds[$call['call_id']])) {
+                throw new AiFailure('invalid');
+            }
+            $heartbeat?->__invoke();
+            $authorizeTool?->__invoke();
             $result = $tools->execute($call['name'], $call['arguments']);
+            $callIds[$call['call_id']] = true;
             $results[$call['name']] = $result;
-            $payload['input'][] = $call;
+
+            // Stateless tool rounds need the exact ordered prefix, including encrypted reasoning and message phase.
+            array_push($payload['input'], ...$response['output']);
+            unset($result['appearance']);
             $payload['input'][] = ['type' => 'function_call_output', 'call_id' => $call['call_id'], 'output' => json_encode($result, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)];
         }
 
         throw new AiFailure('invalid');
     }
 
+    /**
+     * @param  array<array-key,mixed>  $output
+     * @return array{string,?array{name:string,arguments:string,call_id:string}}
+     */
+    private static function read(array $output): array
+    {
+        if (! array_is_list($output)) {
+            throw new AiFailure('invalid');
+        }
+        $text = '';
+        $call = null;
+        foreach ($output as $item) {
+            if (! is_array($item) || ($item['status'] ?? 'completed') !== 'completed') {
+                throw new AiFailure('invalid');
+            }
+            switch ($item['type'] ?? null) {
+                case 'message':
+                    $draft = self::messageText($item);
+                    if (($item['phase'] ?? 'final_answer') === 'final_answer') {
+                        $text .= $draft;
+                    } else {
+                        self::screen($draft);
+                    }
+                    break;
+                case 'reasoning':
+                    if (! is_string($item['encrypted_content'] ?? null) || $item['encrypted_content'] === '') {
+                        throw new AiFailure('invalid');
+                    }
+                    break;
+                case 'function_call':
+                    if ($call !== null || ! is_string($item['name'] ?? null)
+                        || ! is_string($item['arguments'] ?? null) || ! is_string($item['call_id'] ?? null)
+                        || ! preg_match('/^[a-zA-Z0-9_-]{1,128}$/D', $item['call_id'])) {
+                        throw new AiFailure('invalid');
+                    }
+                    $call = ['name' => $item['name'], 'arguments' => $item['arguments'], 'call_id' => $item['call_id']];
+                    break;
+                default:
+                    throw new AiFailure('invalid');
+            }
+        }
+
+        if ($call && $text !== '') {
+            self::screen($text);
+        }
+
+        return [$text, $call];
+    }
+
     /** @param array<string,mixed> $item */
     private static function messageText(array $item): string
     {
-        if (($item['role'] ?? 'assistant') !== 'assistant' || ! is_array($item['content'] ?? null)) {
+        if (($item['role'] ?? 'assistant') !== 'assistant' || ! is_array($item['content'] ?? null)
+            || ! in_array($item['phase'] ?? 'final_answer', ['commentary', 'final_answer'], true)) {
             throw new AiFailure('invalid');
         }
         $text = '';
@@ -104,5 +153,13 @@ final readonly class AssistantResponder
         }
 
         return $text;
+    }
+
+    private static function screen(string $text): void
+    {
+        AiSafety::check($text);
+        if (mb_strlen($text) > 4000 || preg_match('~(?:^|\s)/[a-z]|\b[\w-]+\.(?:com|net|org|io|et)\b|\b(?:i(?: have|.ve)?|successfully) (?:changed|saved|updated|paid|booked|approved|transferred|refunded|enabled|disabled|switched)|(?:booking|tutor|transaction) (?:id|#)\s*\d~iu', $text)) {
+            throw new AiFailure('unsafe');
+        }
     }
 }

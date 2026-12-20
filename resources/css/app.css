@@ -351,24 +351,23 @@ button:disabled {
     border-color: var(--warning);
 }
 
+.assistant-heading {
+    padding-inline-end: 40px;
+}
+.assistant-heading [data-slot='dialog-title'] {
+    padding-inline-end: 0;
+}
 @media (max-width: 480px) {
+    :root:not([data-text-size='100']) .assistant-heading {
+        padding-inline-end: 52px;
+    }
     :root:not([data-text-size='100'])
         .assistant-dialog
         [data-slot='dialog-title'] {
-        padding-inline-end: 52px;
         font-size: 1rem;
     }
-    :root:not([data-text-size='100'])
-        .assistant-dialog
-        [data-slot='dialog-title']
-        img {
+    :root:not([data-text-size='100']) .assistant-heading img {
         display: none;
-    }
-    :root:not([data-text-size='100'])
-        .assistant-dialog
-        [data-slot='dialog-title']
-        span {
-        min-width: 0;
     }
     :root:not([data-text-size='100']) .assistant-dialog > button:last-child {
         top: 8px;

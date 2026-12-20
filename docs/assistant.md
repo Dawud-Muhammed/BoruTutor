@@ -1,6 +1,8 @@
 # BoruTutor assistant
 
-The assistant explains account features in the active interface language. It can suggest authorized screens. A signed-in member can also ask for a theme change and confirm it with a separate button.
+The assistant explains available account features and links to authorized screens. A signed-in member can request one display change and confirm it with a separate button. Only an adult developer using fictional information should enable local OpenAI access.
+
+A reply uses the current interface language by default. A request such as "Answer in Somali" applies to that turn. It leaves the account language unchanged. The model marks a language override with a two-letter code. The server strips the marker, checks the code against the six supported languages, and stores the reply language. It requires Ethiopic text for Amharic and Tigrinya. This check cannot establish fluency or identify every wrong-language answer.
 
 See the [AI operations guide](ai.md) for provider configuration, privacy controls, budgets, monitoring, and live verification. The [account architecture](architecture.md) describes the application operations that the assistant can explain.
 
@@ -12,11 +14,13 @@ The server selects the viewer type, language, Google availability, and page purp
 
 The model can request only three tools. [AssistantTools](../app/Services/Assistant/AssistantTools.php) defines their schemas and checks every call again in PHP.
 
-| Tool                 | Who can use it                                      | Accepted input                                     | Result and effect                                                                                                                                                                                                                                |
-| -------------------- | --------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `help`               | Guests and members                                  | One `topic` from `AssistantKnowledge::TOPICS`      | Returns a short approved guide. No account changes.                                                                                                                                                                                              |
-| `navigation`         | Guests and members with access to their own account | Empty object                                       | Returns relative links with translated labels. Guest links cover sign-in, registration, recovery, and legacy enrollment. Member links cover the dashboard, profile, security, and appearance. Destination routes still enforce their own checks. |
-| `prepare_appearance` | Members allowed to manage their own account         | One `appearance` from `light`, `dark`, or `system` | Proposes a theme for confirmation. Only the member control can save it.                                                                                                                                                                          |
+| Tool                 | Who can use it     | Accepted input                                                                                  | Result                                                                        |
+| -------------------- | ------------------ | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `help`               | Guests and members | One `topic` from `AssistantKnowledge::TOPICS`                                                   | A short account guide.                                                        |
+| `navigation`         | Guests and members | Empty object                                                                                    | Authorized links with translated labels. The destination still checks access. |
+| `prepare_appearance` | Eligible members   | One `appearance` from [DisplayProposal::OPTIONS](../app/Services/Assistant/DisplayProposal.php) | A display proposal for separate confirmation.                                 |
+
+Guest links cover sign-in, registration, password recovery, and mobile enrollment. Member links cover the dashboard, profile, security, and appearance.
 
 There are no tools for identity recovery, security changes, private record lookup, financial decisions, or arbitrary network, file, or database access. The model has no authority to assign roles or approve business operations.
 
@@ -24,15 +28,15 @@ There are no tools for identity recovery, security changes, private record looku
 
 All [assistant routes](../routes/assistant.php) use Laravel web sessions. Send `X-AI-Scope` from `page.props.ai.scope` on every request. Mutations also require CSRF protection. The endpoints use private, non-cacheable responses.
 
-| Request                                | Successful response                                                                                                                             |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /assistant`                       | Up to 50 recent conversations with IDs and titles.                                                                                              |
-| `GET /assistant/{conversation}`        | Up to 100 recent messages in chronological order. Each has a role, text, and locale. Assistant replies may include links or a pending proposal. |
-| `POST /assistant/messages`             | A stream of newline-delimited JSON events.                                                                                                      |
-| `POST /assistant/confirm/{proposal}`   | The member's saved display preferences. Send an empty object.                                                                                   |
-| `DELETE /assistant/confirm/{proposal}` | HTTP 204. Cancels an unexecuted proposal for the member.                                                                                        |
-| `DELETE /assistant/{conversation}`     | HTTP 204. Deletes that conversation and its messages and tool records.                                                                          |
-| `DELETE /assistant`                    | HTTP 204. Clears the viewer's accessible conversations.                                                                                         |
+| Request                                | Successful response                                                                                                                                               |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /assistant`                       | Up to 50 recent conversations with IDs and titles.                                                                                                                |
+| `GET /assistant/{conversation}`        | Up to 100 recent messages in chronological order. Each has a role, text, and locale. Replies include provider origin and may include links or a pending proposal. |
+| `POST /assistant/messages`             | A stream of newline-delimited JSON events.                                                                                                                        |
+| `POST /assistant/confirm/{proposal}`   | The member's saved display preferences. Send an empty object.                                                                                                     |
+| `DELETE /assistant/confirm/{proposal}` | HTTP 204. Cancels an unexecuted proposal for the member.                                                                                                          |
+| `DELETE /assistant/{conversation}`     | HTTP 204. Deletes that conversation and its messages and tool records.                                                                                            |
+| `DELETE /assistant`                    | HTTP 204. Clears the viewer's accessible conversations.                                                                                                           |
 
 A request to start a conversation uses a fresh UUID for the send operation. For a follow-up, replace `null` with the conversation UUID from the previous `done` event.
 
@@ -46,9 +50,13 @@ A request to start a conversation uses a fresh UUID for the send operation. For 
 }
 ```
 
+The server marks each reply as `live`, `simulated`, or `unknown` for older records. A historical label describes that reply even if the current provider has changed. An OpenAI failure never switches to a sample reply.
+
 The message limit is 1,200 characters. The locale must match the server's current language. Use the pathname alone. Extra fields fail validation.
 
 [AssistantResponder](../app/Services/Assistant/AssistantResponder.php) collects streamed text while the provider responds. It discards tool drafts and screens the complete reply. [SendAssistantMessage](../app/Actions/Assistant/SendAssistantMessage.php) rechecks the session and conversation before saving the turn. The browser then receives screened text chunks as `delta` events. A final `done` event includes the conversation ID and the complete message. Ignore blank lines used to detect disconnects.
+
+While the provider streams, the browser shows a processing state. Text stays buffered until the server verifies the complete reply, session, and conversation. The first visible words can therefore arrive close to completion. If the server strips a language marker or commentary, it emits the safe answer as one chunk. Stop aborts the browser request. A disconnect can race a completed turn. Reopen **Past chats** before resending. Each provider round can incur a charge even if the reply never appears.
 
 Before streaming starts, malformed input returns HTTP 422. A stale scope or locale returns HTTP 409. Inaccessible conversations return HTTP 404. During streaming, an `error` event carries a reason such as `unsafe`, `busy`, `limit`, or `unavailable`. No provider diagnostics appear in the stream.
 
@@ -56,13 +64,23 @@ Before streaming starts, malformed input returns HTTP 422. A stale scope or loca
 
 The server sends the viewer's available function definitions with the Responses API request. A `function_call` must include a name, a call ID, and a JSON object encoded as a string. The argument limit is 256 bytes. PHP validates the exact keys and values before dispatch.
 
-The next request includes the validated call and a `function_call_output` with the same call ID. Stateless reasoning models can also return an encrypted reasoning item for this exchange. The application discards the item after the turn.
+The server rechecks the active session, member eligibility, and conversation before running a web tool. With `store: false`, each follow-up round replays the [ordered response items](https://developers.openai.com/api/docs/guides/conversation-state), including assistant phase, encrypted reasoning when present, and the function call. A [function call output](https://developers.openai.com/api/docs/guides/function-calling) carries the same call ID. The server discards intermediate items after that turn. The model selects tools in live mode. Fixed test commands apply only to simulation.
 
 Parallel calls are disabled. The server permits each tool once per turn and enforces `AI_MAX_TOOL_CALLS` up to three calls. The final round allows a text answer only. A malformed, repeated, or unknown call ends the turn without saving a proposal.
 
 ## Confirmation and replay protection
 
-A theme proposal belongs to one assistant reply in one member conversation. The server stores the exact encrypted theme, the account's display revision, and a five-minute expiry. The browser shows the proposed value for the signed-in account. Typing “yes” cannot execute it.
+A display proposal belongs to one assistant reply in one member conversation. The server stores the exact encrypted target, the account's display revision, and a five-minute expiry. It gives the model only the confirmation requirement.
+
+| Requested option          | Effect after confirmation                                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `light`, `dark`, `system` | Set only the theme.                                                                                               |
+| `larger`                  | Advance one 25-point step. The server computes the exact target locally, up to 200%. At 200% it offers no change. |
+| `contrast`                | Enable high contrast.                                                                                             |
+| `reducedMotion`           | Enable reduced motion.                                                                                            |
+| `resetPreferences`        | Restore all display defaults, including the system theme. The language stays the same.                            |
+
+The browser shows the proposed value for the signed-in account. Typing "yes" cannot execute it. The confirmation endpoint checks that assistant access is still active. It never contacts OpenAI. A member can dismiss a proposal after local deactivation.
 
 [ConfirmAppearance](../app/Actions/Assistant/ConfirmAppearance.php) locks the member and proposal in a database transaction. It checks account eligibility, session version, ownership, expiration, prior execution, and the display revision. A changed setting invalidates the proposal even if the member later restores the original value.
 
@@ -72,9 +90,9 @@ The confirmation calls [UpdateDisplayPreferences](../app/Actions/Preferences/Upd
 
 - [AiScope](../app/Services/Ai/AiScope.php) derives a guest scope from the session ID. A member scope uses the account ID and session version. The header detects stale pages. The server obtains the actor from the session.
 - Guest conversations never transfer on sign-in. A member with the same session version can resume their own conversations after signing in again. Revoking access changes the available scope.
-- The assistant stores encrypted conversation titles, message bodies, and proposed themes. Ownership keys, timestamps, message roles, locales, and tool names remain queryable. A deleted account cascades to its conversations.
-- [AssistantHistory](../app/Services/Assistant/AssistantHistory.php) includes at most eight previous messages. The current message and prior message text share a 6,000-byte context budget. The provider request limit also counts instructions, tool schemas, and tool results.
-- Conversations expire a fixed number of days after creation. `AI_RETENTION_DAYS` defaults to 14. Reads exclude expired records immediately. The [daily cleanup](../routes/console.php) runs `php artisan ai:prune` through the Laravel scheduler. Usage entries have a separate 30-day cleanup window.
+- The assistant stores encrypted conversation titles, message bodies, and proposed display settings. Ownership keys, timestamps, message roles, locales, and tool names remain queryable. A deleted account cascades to its conversations.
+- [AssistantHistory](../app/Services/Assistant/AssistantHistory.php) includes at most four complete prior turns from the same provider. It stops at legacy records and provider changes. The model receives a generic save notice in place of the exact saved setting. The current message and prior message text share a 6,000-byte context budget. The provider request limit also counts instructions, tool schemas, and tool results.
+- Conversations expire a fixed number of days after creation. `AI_RETENTION_DAYS` defaults to 14. Reads exclude expired records immediately. The [daily cleanup](../routes/console.php) runs `php artisan ai:prune` through the Laravel scheduler. The [usage ledger](ai.md) keeps verification costs separately from routine usage.
 - A per-viewer lock prevents overlapping sends. The usage ledger rejects duplicate operations. No provider call holds a database transaction open. Deleting a conversation during generation prevents the late reply from recreating it.
 
 These controls govern application history. Provider retention is separate. Local safety filters can miss sensitive content or inaccurate claims. Keep external processing disabled unless the required safeguards are in place.
@@ -101,3 +119,5 @@ These controls govern application history. Provider retention is separate. Local
 8. Add [deterministic evaluation fixtures](../tests/Feature/Assistant/AssistantEvaluationTest.php) for authorized use, refusal, malformed calls, hostile content, and provider failure. For changes, test stale revisions, replay, cancellation, and account switching.
 
 Use the [test database safeguards](../README.md) before running `php artisan test tests/Feature/Assistant`. Run `bash tests/Browser/run.sh ai` separately with the browser prerequisites from the README. Both suites use simulated provider responses. They check application behavior and cannot establish live model accuracy.
+
+[Context tests](../tests/Feature/Assistant/ContextTest.php) exercise page changes, follow-ups, language switching, tool replay, and revoked access. [Display proposal tests](../tests/Feature/Assistant/DisplayProposalTest.php) cover each preset. In simulation, send `simulate larger text`, `simulate high contrast`, `simulate reduced motion`, or `simulate defaults` to preview the corresponding controls. Confirming a simulated proposal changes the signed-in account's real display preferences.

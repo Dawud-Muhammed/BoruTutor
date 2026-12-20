@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Assistant;
 
-use App\Data\DisplayPreferences;
 use App\Exceptions\AiFailure;
 use App\Models\User;
 use JsonException;
@@ -24,8 +23,8 @@ final readonly class AssistantTools
             ]),
         ];
         if ($this->actor?->can('manage', $this->actor)) {
-            $tools[] = self::schema('prepare_appearance', 'Propose a theme on the signed-in member’s account for separate explicit confirmation. Never applies a change.', [
-                'appearance' => ['type' => 'string', 'enum' => DisplayPreferences::APPEARANCES],
+            $tools[] = self::schema('prepare_appearance', 'For explicit change requests only. Propose one display setting. larger increases text by one step. resetPreferences resets all display settings. Only the confirmation button can save.', [
+                'appearance' => ['type' => 'string', 'enum' => DisplayProposal::OPTIONS],
             ]);
         }
 
@@ -55,7 +54,7 @@ final readonly class AssistantTools
         } catch (JsonException) {
             throw new AiFailure('invalid');
         }
-        if (! $parameters instanceof stdClass) {
+        if (! $parameters instanceof stdClass || substr_count($arguments, ':') !== count((array) $parameters)) {
             throw new AiFailure('invalid');
         }
 
@@ -71,18 +70,20 @@ final readonly class AssistantTools
     }
 
     /** @param array<array-key,mixed> $fields
-     * @return array{appearance:string,requires_confirmation:true}
+     * @return array{appearance:?string,requires_confirmation:bool}
      */
     private function proposal(array $fields): array
     {
         if (! $this->actor?->can('manage', $this->actor)) {
             throw new AiFailure('unsafe');
         }
-        if (array_keys($fields) !== ['appearance'] || ! in_array($fields['appearance'], DisplayPreferences::APPEARANCES, true)) {
+        if (array_keys($fields) !== ['appearance'] || ! in_array($fields['appearance'], DisplayProposal::OPTIONS, true)) {
             throw new AiFailure('invalid');
         }
 
-        return ['appearance' => $fields['appearance'], 'requires_confirmation' => true];
+        $target = DisplayProposal::resolve($this->actor, $fields['appearance']);
+
+        return ['appearance' => $target, 'requires_confirmation' => $target !== null];
     }
 
     /** @return list<array{url:string,label:string}> */

@@ -50,7 +50,7 @@ export default function Bubble({
     dismiss,
     close,
 }: Props) {
-    const { t } = useLanguage();
+    const { t, format } = useLanguage();
     const { auth } = usePage().props;
     const { saving } = useAppearance();
     const [copied, copy] = useClipboard();
@@ -59,6 +59,28 @@ export default function Bubble({
     const paths = auth.user ? memberLinks : guestLinks;
     const links = row.links?.filter((link) => paths.includes(link.url));
     const proposal = auth.user && row.proposal;
+    const source =
+        row.provider === 'live'
+            ? 'aiLive'
+            : row.provider === 'simulated'
+              ? 'aiSimulated'
+              : 'aiUnknown';
+
+    function setting(value: Proposal['appearance']) {
+        switch (value) {
+            case 'text125':
+            case 'text150':
+            case 'text175':
+            case 'text200':
+                return (
+                    t('textSize') +
+                    ' ' +
+                    format.percent(Number(value.slice(4)) / 100)
+                );
+            default:
+                return t(value);
+        }
+    }
 
     return (
         <li
@@ -69,8 +91,13 @@ export default function Bubble({
                     : 'ms-5 space-y-1 rounded-xl rounded-br-sm bg-secondary p-3'
             }
         >
-            <p className="text-sm font-bold text-link">
+            <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-bold text-link">
                 {assistant ? t('aiTitle') : t('aiYou')}
+                {assistant && (
+                    <span className="font-medium text-muted-foreground">
+                        {t(source)}
+                    </span>
+                )}
             </p>
             <div
                 lang={row.locale}
@@ -97,11 +124,17 @@ export default function Bubble({
                         </ul>
                     )}
                     {proposal && (
-                        <div className="grid gap-3 rounded-lg border border-input p-3">
-                            <p id={'theme-' + proposal.id}>
-                                {t('aiConfirmTheme', {
-                                    theme: t(proposal.appearance),
-                                })}
+                        <div
+                            role="group"
+                            aria-labelledby={'change-' + proposal.id}
+                            className="grid gap-3 rounded-lg border border-input p-3"
+                        >
+                            <p id={'change-' + proposal.id}>
+                                {proposal.appearance === 'resetPreferences'
+                                    ? t('aiConfirmReset')
+                                    : t('aiConfirmTheme', {
+                                          theme: setting(proposal.appearance),
+                                      })}
                             </p>
                             <div className="flex flex-wrap gap-2">
                                 <Button
@@ -114,7 +147,7 @@ export default function Bubble({
                                 </Button>
                                 <Button
                                     data-testid="assistant-confirm"
-                                    aria-describedby={'theme-' + proposal.id}
+                                    aria-describedby={'change-' + proposal.id}
                                     disabled={blocked || saving}
                                     onClick={() => confirm(proposal)}
                                 >

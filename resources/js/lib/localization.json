@@ -294,6 +294,21 @@
         "translationFailed": null,
         "translationDisabled": null,
         "contentUnavailable": null,
-        "aiCancelled": null
+        "aiCancelled": null,
+        "aiLive": null,
+        "aiSimulated": null,
+        "aiUnknown": null,
+        "aiInterrupted": null,
+        "aiProviderSetup": null,
+        "aiUnavailable": null,
+        "aiEnable": null,
+        "aiDisable": null,
+        "aiTerms": null,
+        "aiAdult": null,
+        "translationGenerate": null,
+        "translationCached": null,
+        "translationSimulated": null,
+        "translationLive": null,
+        "aiConfirmReset": null
     }
 }

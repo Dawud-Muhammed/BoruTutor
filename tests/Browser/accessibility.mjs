@@ -7,6 +7,7 @@ import {
     selectLanguage,
 } from './language.mjs';
 import { checkReflow } from './layout.mjs';
+import { checkTree, tabTo } from './semantics.mjs';
 
 const switches = [
     'contrast',
@@ -218,7 +219,7 @@ async function checkKeyboard(page, locale) {
     await page.keyboard.press('Enter');
     await page.locator('main:focus').waitFor();
     const register = page.getByRole('main').locator('a[href$="/register"]');
-    await register.focus();
+    await tabTo(page, register);
     await page.keyboard.press('Enter');
     await page.waitForURL('/register');
     await page.locator('main:focus, main h1:focus').waitFor();
@@ -260,6 +261,7 @@ async function checkDisplay(page, locale, dir) {
         )
         .waitFor();
     await checkReflow(page, locale, 'enlarged dialog');
+    await checkTree(page, locale, 'display-preferences');
     await closePopup(page, 'accessibility');
     await page.reload();
     await currentLanguage(page, locale);

@@ -23,21 +23,21 @@ if (SmsCatcherSender::enabled()) {
     })->purpose('Clear captured messages from the configured local SMS inbox');
 }
 
-Artisan::command('ai:usage {--json}', function (): void {
+Artisan::command('ai:usage {--json} {--verification : Include all controlled verification dates only}', function (): void {
     $report = DB::table('ai_usage')
-        ->where('created_at', '>=', now()->startOfDay())
-        ->selectRaw('feature, model, status, count(*) as calls, sum(input_tokens) as input, sum(output_tokens) as output, sum(cost_micros) as usd_micros')
-        ->groupBy('feature', 'model', 'status')->orderBy('feature')->orderBy('model')->orderBy('status')->get();
+        ->when($this->option('verification'), fn ($q) => $q->where('mode', 'verification'), fn ($q) => $q->where('created_at', '>=', now()->startOfDay()))
+        ->selectRaw('mode, feature, model, status, failure, count(*) as calls, sum(input_tokens) as input, sum(cached_tokens) as cached, sum(write_tokens) as writes, sum(output_tokens) as output, sum(reasoning_tokens) as reasoning, sum(cost_micros) as usd_micros')
+        ->groupBy('mode', 'feature', 'model', 'status', 'failure')->orderBy('feature')->orderBy('model')->orderBy('status')->get();
     if ($this->option('json')) {
         $this->line($report->toJson());
     } else {
-        $this->table(['Feature', 'Model', 'Result', 'Calls', 'Input', 'Output', 'USD millionths'], $report->map(fn (object $row): array => (array) $row)->all());
+        $this->table(['Mode', 'Feature', 'Model', 'Result', 'Failure', 'Calls', 'Input', 'Cached', 'Writes', 'Output', 'Reasoning', 'USD millionths'], $report->map(fn (object $row): array => (array) $row)->all());
     }
 })->purpose('Show today’s AI usage and estimated cost including unresolved reservations');
 
 Artisan::command('ai:prune', function (): void {
     $count = DB::table('assistant_conversations')->where('expires_at', '<=', now())->delete();
-    $expired = DB::table('ai_usage')->where('created_at', '<', now()->subDays(30))->delete();
+    $expired = DB::table('ai_usage')->where('mode', '!=', 'verification')->where('created_at', '<', now()->subDays(30))->delete();
     $this->info("Removed {$count} expired conversations and {$expired} old usage entries.");
 })->purpose('Delete expired conversations and usage older than 30 days');
 

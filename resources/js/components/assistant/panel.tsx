@@ -1,5 +1,13 @@
 import { usePage } from '@inertiajs/react';
-import { History, Minus, Plus, Send, Square, Trash2 } from 'lucide-react';
+import {
+    History,
+    LoaderCircle,
+    Minus,
+    Plus,
+    Send,
+    Square,
+    Trash2,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
@@ -25,8 +33,10 @@ export default function Panel({ resume, minimize, close }: Props) {
     const [deleting, setDeleting] = useState(false);
     const input = useRef<HTMLTextAreaElement>(null);
     const transcript = useRef<HTMLDivElement>(null);
+    const stop = useRef<HTMLButtonElement>(null);
     const blocked = !!busy;
     const sending = busy === 'send';
+    const completed = notice === 'aiDone' && messages.at(-1);
     const questions = [
         auth.user ? 'aiSettingsQuestion' : 'aiStartQuestion',
         component.startsWith('auth/') || component === 'settings/security'
@@ -43,8 +53,9 @@ export default function Panel({ resume, minimize, close }: Props) {
     }, [messages, threads, chat.partial]);
     useEffect(() => {
         if (threads) transcript.current?.focus();
-        else if (notice) input.current?.focus({ preventScroll: true });
-    }, [threads, notice]);
+        else if (document.activeElement === document.body)
+            (sending ? stop : input).current?.focus();
+    }, [threads, sending, blocked, deleting]);
 
     const button = 'size-[44px] shrink-0';
     return (
@@ -139,7 +150,7 @@ export default function Panel({ resume, minimize, close }: Props) {
                         role="region"
                         aria-label={t(threads ? 'aiHistory' : 'aiReply')}
                         tabIndex={0}
-                        className="min-h-[6rem] flex-1 space-y-4 overflow-y-auto overscroll-contain px-1 py-2"
+                        className="min-h-[6rem] flex-1 space-y-4 overflow-y-auto px-1 py-2"
                     >
                         {ai.fake && (
                             <p className="rounded-md bg-secondary px-3 py-2 text-sm font-semibold text-link">
@@ -233,15 +244,26 @@ export default function Panel({ resume, minimize, close }: Props) {
                         aria-atomic="true"
                         className={
                             blocked || notice
-                                ? 'text-sm font-semibold text-link'
+                                ? 'flex items-center gap-2 text-sm font-semibold text-link'
                                 : 'sr-only'
                         }
                     >
+                        {blocked && (
+                            <LoaderCircle
+                                aria-hidden
+                                className="size-4 shrink-0 motion-safe:animate-spin"
+                            />
+                        )}
                         {blocked
                             ? t(sending ? 'aiThinking' : 'loading')
                             : notice
                               ? t(notice)
                               : ''}
+                        {completed && (
+                            <span className="sr-only" lang={completed.locale}>
+                                {completed.text}
+                            </span>
+                        )}
                     </p>
                     {failure && (
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -258,6 +280,14 @@ export default function Panel({ resume, minimize, close }: Props) {
                                     onClick={failure.retry}
                                 >
                                     {t('retry')}
+                                </Button>
+                            )}
+                            {failure.key === 'aiInterrupted' && (
+                                <Button
+                                    variant="outline"
+                                    onClick={chat.showHistory}
+                                >
+                                    {t('aiHistory')}
                                 </Button>
                             )}
                         </div>
@@ -300,6 +330,7 @@ export default function Panel({ resume, minimize, close }: Props) {
                             />
                             {sending ? (
                                 <Button
+                                    ref={stop}
                                     data-testid="assistant-stop"
                                     variant="outline"
                                     onClick={chat.stop}

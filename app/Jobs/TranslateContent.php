@@ -8,6 +8,7 @@ use App\Exceptions\AiFailure;
 use App\Models\ContentTranslation;
 use App\Models\TranslationSource;
 use App\Policies\TranslationSourcePolicy;
+use App\Services\Ai\AiAccess;
 use App\Services\Ai\AiGateway;
 use App\Services\Translation\TranslateText;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -30,18 +31,19 @@ final class TranslateContent implements ShouldBeEncrypted, ShouldQueue
         public readonly string $translationId,
         public readonly int $attempt,
         public readonly string $scope,
+        private readonly ?string $grant = null,
     ) {
         $this->onConnection('database');
     }
 
-    public function handle(TranslateText $translator, TranslationSourcePolicy $policy, AiGateway $gateway): void
+    public function handle(TranslateText $translator, TranslationSourcePolicy $policy, AiGateway $gateway, AiAccess $access): void
     {
-        $claim = DB::transaction(function () use ($policy, $gateway) {
+        $claim = DB::transaction(function () use ($policy, $gateway, $access) {
             [$source,$entry] = $this->lock();
             if (! $source || ! $entry || $entry->status !== 'pending') {
                 return null;
             }
-            if (! $this->eligible($source, $entry, $policy, $gateway)) {
+            if (! $this->eligible($source, $entry, $policy, $gateway, $access)) {
                 $entry->delete();
 
                 return null;
@@ -63,12 +65,12 @@ final class TranslateContent implements ShouldBeEncrypted, ShouldQueue
             $failure = $e->reason;
         }
         $busy = $failure === 'busy' && $this->attempts() < $this->tries && $this->job;
-        DB::transaction(function () use ($policy, $gateway, $result, $failure, $busy): void {
+        DB::transaction(function () use ($policy, $gateway, $access, $result, $failure, $busy): void {
             [$source,$entry] = $this->lock();
             if (! $source || ! $entry || $entry->status !== 'working') {
                 return;
             }
-            if (! $this->eligible($source, $entry, $policy, $gateway)) {
+            if (! $this->eligible($source, $entry, $policy, $gateway, $access)) {
                 $entry->delete();
 
                 return;
@@ -107,10 +109,10 @@ final class TranslateContent implements ShouldBeEncrypted, ShouldQueue
         return [$source, $entry];
     }
 
-    private function eligible(TranslationSource $source, ContentTranslation $entry, TranslationSourcePolicy $policy, AiGateway $gateway): bool
+    private function eligible(TranslationSource $source, ContentTranslation $entry, TranslationSourcePolicy $policy, AiGateway $gateway, AiAccess $access): bool
     {
         return $source->revision === $entry->revision && $entry->target !== $source->language
-            && $policy->external($source) && $gateway->available('translation')
+            && $policy->external($source) && $access->acceptsGrant($this->grant ?? null) && $gateway->available('translation')
             && $entry->provider === (config('ai.fake') ? 'simulation' : 'openai')
             && $entry->model === $gateway->model('translation');
     }

@@ -32,6 +32,7 @@ final readonly class SendAssistantMessage
         AiSafety::check($turn['message']);
         $sessionId = $this->session->getId();
         $usage = AiScope::usage($actor, $owner);
+        $provider = config('ai.fake') ? 'simulated' : 'live';
         $lock = Cache::lock('assistant:'.$usage, 300);
         if (! $lock->get()) {
             throw new AiFailure('busy');
@@ -39,7 +40,7 @@ final readonly class SendAssistantMessage
         $pending = null;
         try {
             if ($conversation) {
-                $input = AssistantHistory::input($conversation, $turn['message']);
+                $input = AssistantHistory::input($conversation, $turn['message'], $provider);
             } else {
                 // A concurrent clear must invalidate even an in-flight first turn.
                 $conversation = AssistantConversation::forceCreate([
@@ -50,22 +51,33 @@ final readonly class SendAssistantMessage
                 $input = [['role' => 'user', 'content' => $turn['message']]];
             }
 
-            $response = $this->responder->respond($actor, $usage, $turn['requestId'], $turn['locale'], $turn['page'], $input, $heartbeat);
+            $authorizeTool = function () use ($sessionId, $actor, $owner, $conversation): void {
+                $member = $actor ? User::find($actor->id) : null;
+                if (! $this->session->getHandler()->read($sessionId)
+                    || ($actor && (! $member?->isEligible() || $member->session_version !== $actor->session_version))
+                    || ! AssistantConversation::owned($owner, $member)->whereKey($conversation->id)->exists()) {
+                    throw new AiFailure('expired');
+                }
+            };
+            $response = $this->responder->respond($actor, $usage, $turn['requestId'], $turn['locale'], $turn['page'], $input, $heartbeat, $authorizeTool);
             $heartbeat();
             // Sign-out in a second tab can destroy just this session during model I/O.
             if (! $this->session->getHandler()->read($sessionId)) {
                 throw new AiFailure('expired');
             }
-            $message = DB::transaction(static function () use ($actor, $owner, $conversation, $turn, $response): array {
+            $message = DB::transaction(static function () use ($actor, $owner, $conversation, $turn, $response, $provider): array {
                 $member = $actor?->lockForAccountChange();
                 $thread = AssistantConversation::owned($owner, $member)->lockForUpdate()->findOrFail($conversation->id);
-                $base = ['conversation_id' => $thread->id, 'locale' => $turn['locale']];
-                AssistantMessage::forceCreate($base + ['role' => 'user', 'content' => $turn['message']]);
-                $answer = AssistantMessage::forceCreate($base + ['role' => 'assistant', 'content' => $response['text']]);
-                $message = ['role' => 'assistant', 'text' => $answer->content, 'locale' => $answer->locale];
+                $base = ['conversation_id' => $thread->id, 'provider' => $provider];
+                AssistantMessage::forceCreate($base + ['role' => 'user', 'content' => $turn['message'], 'locale' => $turn['locale']]);
+                $answer = AssistantMessage::forceCreate($base + ['role' => 'assistant', 'content' => $response['text'], 'locale' => $response['locale']]);
+                $message = ['role' => 'assistant', 'text' => $answer->content, 'locale' => $answer->locale, 'provider' => $provider];
                 foreach ($response['tools'] as $tool => $result) {
                     $record = ['message_id' => $answer->id, 'tool' => $tool];
                     if ($tool === 'prepare_appearance') {
+                        if (! $result['requires_confirmation']) {
+                            continue;
+                        }
                         if (! $member || $member->display_revision !== $actor->display_revision) {
                             throw new AiFailure('invalid');
                         }

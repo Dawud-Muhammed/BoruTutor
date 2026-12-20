@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AiConsentController;
 use App\Http\Controllers\Auth\EnrollmentController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\RecoveryController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\DisplayPreferenceController;
 use App\Http\Controllers\LanguageController;
 use Illuminate\Support\Facades\Route;
 
+Route::post('local-ai', AiConsentController::class)->middleware('throttle:12,1,local-ai:')->block(5, 5)->name('ai.consent');
 Route::post('language', LanguageController::class)->block(5, 5)->name('language.update');
 Route::patch('preferences', DisplayPreferenceController::class)->middleware('throttle:120,1,preferences:')->block(5, 5)->name('preferences.update');
 Route::inertia('/', 'welcome')->name('home');

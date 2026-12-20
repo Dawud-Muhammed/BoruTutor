@@ -76,12 +76,14 @@ final class AiInfrastructureTest extends TestCase
             && $request->hasHeader('Authorization', 'Bearer fixture-only') && $request['stream'] && $request['store'] === false);
     }
 
-    public function test_rate_rejection_retries_once_but_redirect_and_incomplete_stream_fail_closed(): void
+    public function test_rate_rejection_never_auto_retries_and_redirect_and_incomplete_stream_fail_closed(): void
     {
         $reply = $this->answer('Demo');
         Http::fakeSequence()->push('', 429)->push($reply)->push('sensitive response', 302, ['Location' => 'https://example.test'])
             ->push("data: {\"type\":\"response.failed\"}\n\n");
         $provider = app(OpenAiResponses::class);
+        $this->rejected('rate', fn () => $provider->respond(['input' => 'fiction']));
+        Http::assertSentCount(1);
         self::assertSame($reply, $provider->respond(['input' => 'fiction']));
         $this->rejected('unavailable', fn () => $provider->respond(['input' => 'fiction']));
         $this->rejected('unavailable', fn () => $provider->respond(['input' => 'fiction'], static function (): void {}));

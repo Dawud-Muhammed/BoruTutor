@@ -61,6 +61,7 @@ final readonly class AssistantController
     {
         $owner = $this->scope($request);
         abort_unless($request->all() === [], 422);
+        abort_unless($this->gateway->available('assistant'), 409);
 
         return response()->json(['preferences' => $confirm->execute($request->user(), $owner, $proposal)]);
     }
