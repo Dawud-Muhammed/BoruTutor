@@ -6,8 +6,8 @@ namespace App\Actions\Auth;
 
 use App\Data\LegacyCredentials;
 use App\Models\User;
+use App\Support\Localization\FieldMessages;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 use Laravel\Fortify\Fortify;
 
@@ -30,7 +30,7 @@ final readonly class ProveLegacyIdentity
                 return $current;
             }
         }
-        throw ValidationException::withMessages(['email' => __('auth.legacy')]);
+        throw FieldMessages::failure('email', 'auth.legacy');
     }
 
     private function hasSecondFactor(User $user, #[\SensitiveParameter] LegacyCredentials $credentials): bool

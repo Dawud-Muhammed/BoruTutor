@@ -1,3 +1,4 @@
+import { minimum, byteLimit } from '@/lib/localization.json';
 import { Circle, CircleCheck } from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
 import { cn } from '@/lib/utils';
@@ -14,14 +15,14 @@ export function passwordFeedback(password: string, confirmation: string) {
     // Count Unicode code points like Laravel's mb_strlen, independently of the bcrypt byte limit.
     const length = Array.from(password).length;
     const checks = [
-        ['passwordMinimum', length >= 8],
+        ['passwordMinimum', length >= minimum],
         ['passwordUpper', /\p{Lu}/u.test(password)],
         ['passwordLower', /\p{Ll}/u.test(password)],
         ['passwordNumber', /\p{N}/u.test(password)],
         ['passwordSymbol', /[\p{P}\p{S}]/u.test(password)],
     ] as const;
     const invalidSize =
-        new TextEncoder().encode(password).length > 72 ||
+        new TextEncoder().encode(password).length > byteLimit ||
         password.includes('\0');
     let level = length ? 1 : 0;
     if (!invalidSize && checks.every(([, met]) => met)) {
@@ -85,7 +86,9 @@ export default function PasswordStrength({
                             )}
                         >
                             <Icon aria-hidden="true" className="size-3.5" />
-                            {t(label)}
+                            {label === 'passwordMinimum'
+                                ? t(label, { min: minimum })
+                                : t(label)}
                             <span className="sr-only">
                                 {' '}
                                 {t(

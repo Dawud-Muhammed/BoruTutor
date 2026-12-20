@@ -9,6 +9,7 @@ use App\Actions\Auth\RevokeOtherSessions;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
 use App\Services\Auth\GoogleOAuth;
+use App\Support\Localization\FieldMessages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
@@ -38,8 +39,8 @@ final class SecurityController
                         'id' => $passkey->id,
                         'name' => $passkey->name,
                         'authenticator' => $passkey->authenticator,
-                        'created_at_diff' => $passkey->created_at->diffForHumans(),
-                        'last_used_at_diff' => $passkey->last_used_at?->diffForHumans(),
+                        'created_at' => $passkey->created_at->toISOString(),
+                        'last_used_at' => $passkey->last_used_at?->toISOString(),
                     ])
                     ->values()
                     ->all()
@@ -62,7 +63,7 @@ final class SecurityController
         $user = $change->execute($request->user(), $request->validated('password'), $request->session()->getId());
         $request->session()->put('member_version', $user->session_version);
         $request->session()->regenerate(true);
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('auth.password_updated')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => FieldMessages::variants('auth.password_updated')]);
 
         return to_route('security.edit');
     }
@@ -73,7 +74,7 @@ final class SecurityController
         $revoke->execute($user, $request->session()->getId());
         $request->session()->put('member_version', $user->session_version);
         $request->session()->regenerate(true);
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('auth.revoked')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => FieldMessages::variants('auth.revoked')]);
 
         return to_route('security.edit');
     }

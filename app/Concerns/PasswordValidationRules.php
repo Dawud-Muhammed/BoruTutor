@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Concerns;
 
+use App\Support\Localization\FieldMessages;
 use Closure;
 use Illuminate\Validation\Rules\Password;
 
@@ -13,8 +14,8 @@ trait PasswordValidationRules
     protected function passwordRules(): array
     {
         return ['bail', 'required', 'string', 'confirmed', static function (string $attribute, string $value, Closure $fail): void {
-            if (strlen($value) > 72 || str_contains($value, "\0")) {
-                $fail(__('auth.password_length'));
+            if (strlen($value) > PasswordPolicy::BYTE_LIMIT || str_contains($value, "\0")) {
+                $fail(FieldMessages::text($attribute, 'auth.password_length'));
             }
         }, Password::default()];
     }

@@ -1,4 +1,5 @@
-import type { Locale } from '@/lib/translations';
+import type { Catalog, Locale, Variants } from '@/lib/translations';
+import type { Preferences } from '@/hooks/use-appearance';
 import type { Auth } from '@/types/auth';
 
 declare module 'react' {
@@ -11,9 +12,12 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            ai: { scope: string; assistant: boolean; fake: boolean };
+            preferences: Preferences;
             auth: Auth;
             locale: Locale;
-            errorTranslations: Record<Locale, string>[];
+            messages: Catalog['messages'];
+            errorTranslations: Record<string, Variants>;
             [key: string]: unknown;
         };
     }

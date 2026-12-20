@@ -115,7 +115,7 @@
     padding-inline-end: 1.5rem;
     line-height: 1.35;
 }
-:lang(am) {
+:is(:lang(am), :lang(ti)) {
     letter-spacing: normal;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -126,5 +126,257 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+}
+
+@theme inline {
+    --color-success: var(--success);
+    --color-overlay: var(--overlay);
+    --color-disabled: var(--disabled);
+    --color-navigation: var(--card);
+    --color-elevated: var(--card);
+    --color-tooltip: var(--foreground);
+    --color-assistant: var(--card);
+    --color-translation: var(--tint);
+    --color-preferences: var(--tint);
+}
+
+:root {
+    --success: #12603f;
+    --disabled: #596576;
+    --overlay: rgb(8 18 35 / 72%);
+    --provider-ink: #1f1f1f;
+    --provider-outline: #747775;
+}
+.dark {
+    --success: #85e6ae;
+    --disabled: #b5bfd0;
+}
+@media (prefers-contrast: more) {
+    :root {
+        --muted-foreground: var(--foreground);
+        --border: var(--foreground);
+        --input: var(--foreground);
+    }
+}
+:root[data-contrast='true'] {
+    --background: white;
+    --foreground: black;
+    --card: white;
+    --muted: white;
+    --muted-foreground: black;
+    --input: black;
+    --border: black;
+    --blue: #002891;
+    --link: #002891;
+    --warning: #842100;
+    --clay: #842100;
+}
+:root.dark[data-contrast='true'] {
+    --background: black;
+    --foreground: white;
+    --card: black;
+    --muted: black;
+    --muted-foreground: white;
+    --border: white;
+    --input: white;
+    --link: #cce5ff;
+    --blue: #124aff;
+    --warning: #ffbd97;
+    --tint: #152440;
+    --clay: #b83e1b;
+}
+.google-control {
+    border-color: var(--provider-outline);
+    background: var(--paper);
+    color: var(--provider-ink);
+}
+.google-control:hover {
+    background: var(--paper);
+    color: var(--provider-ink);
+    border-color: var(--blue);
+}
+:is(a, button, summary, select, textarea, input, [tabindex]):focus-visible,
+.otp-active {
+    outline: 3px solid var(--link);
+    outline-offset: 3px;
+}
+:is(input, select, textarea, summary, a, button, [tabindex]) {
+    scroll-margin-block: 5rem;
+}
+button:disabled {
+    cursor: not-allowed;
+}
+[data-slot='dropdown-menu-content'] {
+    max-height: var(--radix-dropdown-menu-content-available-height);
+    min-width: min(8rem, 80vw);
+    max-width: calc(100vw - 20px);
+    overflow-y: auto;
+}
+[data-slot='dialog-content'] {
+    padding: min(1.5rem, 5vw);
+    max-height: calc(100dvh - 24px);
+}
+[data-slot='dialog-footer'] {
+    flex-wrap: wrap;
+}
+:where(button, a, fieldset, section, form, [role='menuitemradio'], label, li) {
+    min-width: 0;
+    max-width: 100%;
+}
+.main-navigation {
+    padding-inline: clamp(10px, 3vw, 3.5rem);
+    padding-block: 6px;
+}
+.main-navigation .display-trigger {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    padding: 0;
+}
+:root[data-emphasize-links='true'] a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: max(0.1em, 2px);
+}
+:root[data-simplified='true'] [data-landscape] {
+    display: none;
+}
+:root[data-simplified='true'] .page-width:has(> [data-landscape]) {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 42rem;
+}
+:root[data-simplified='true'] :is(section, button, input) {
+    box-shadow: none;
+}
+:root[data-spacing='true']
+    :is(
+        p,
+        span,
+        li,
+        label,
+        button,
+        a,
+        h1,
+        h2,
+        h3,
+        select,
+        input,
+        textarea,
+        summary
+    ) {
+    line-height: 1.6;
+    word-spacing: 0.16em;
+    letter-spacing: 0.12em;
+}
+:root[data-spacing='true'] p + p {
+    margin-block-start: 2em;
+}
+:root[data-reduced-motion='true'] *,
+:root[data-reduced-motion='true'] *::before,
+:root[data-reduced-motion='true'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+@media (forced-colors: active) {
+    :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible,
+    .otp-active {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+    }
+    button,
+    [role='menuitemradio'][aria-checked='true'] {
+        border: 1px solid ButtonText;
+    }
+    :disabled {
+        color: GrayText;
+        opacity: 1;
+    }
+}
+@media (max-width: 530px) {
+    .brand > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .brand img {
+        width: 36px;
+        height: 36px;
+    }
+    .brand {
+        min-width: 36px;
+        min-height: 44px;
+    }
+    .main-navigation {
+        gap: 0;
+    }
+    .main-navigation [data-testid='language-switcher'] {
+        max-width: calc(100% - 170px);
+    }
+    .page-width:not(.main-navigation) {
+        padding-inline: min(5vw, 20px);
+    }
+    .section {
+        padding: min(1.25rem, 4vw);
+    }
+    .page-title {
+        font-size: clamp(1.5rem, 8vw, 2rem);
+    }
+    [data-slot='dialog-content'] {
+        max-width: calc(100vw - 24px);
+    }
+}
+@media (max-width: 900px) {
+    :root:not([data-text-size='100']) .page-width {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    :root:not([data-text-size='100'])
+        .main-navigation
+        [data-testid='language-switcher'] {
+        max-width: 100%;
+    }
+    :root:not([data-text-size='100']) .page-width .section {
+        padding: min(1rem, 4vw);
+    }
+    :root:not([data-text-size='100']) [data-slot='input'] {
+        padding-inline-start: 0.45rem;
+    }
+}
+[data-slot='input'][aria-invalid='true'],
+[aria-invalid='true'] ~ [aria-hidden='true'] > div {
+    border-color: var(--warning);
+}
+
+@media (max-width: 480px) {
+    :root:not([data-text-size='100'])
+        .assistant-dialog
+        [data-slot='dialog-title'] {
+        padding-inline-end: 52px;
+        font-size: 1rem;
+    }
+    :root:not([data-text-size='100'])
+        .assistant-dialog
+        [data-slot='dialog-title']
+        img {
+        display: none;
+    }
+    :root:not([data-text-size='100'])
+        .assistant-dialog
+        [data-slot='dialog-title']
+        span {
+        min-width: 0;
+    }
+    :root:not([data-text-size='100']) .assistant-dialog > button:last-child {
+        top: 8px;
+        right: 8px;
+        padding: 8px;
+    }
+    :root:not([data-text-size='100']) .assistant-dialog button:has(svg) {
+        gap: 6px;
+        padding-inline: 8px;
     }
 }

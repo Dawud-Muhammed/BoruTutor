@@ -1,3 +1,4 @@
+import { useLanguage } from '@/hooks/use-language';
 import { router } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
@@ -13,7 +14,12 @@ export function useFlashToast(): void {
                 return;
             }
 
-            toast[data.type](data.message);
+            toast[data.type](<Notice message={data.message} />);
         });
     }, []);
+}
+
+function Notice({ message }: Pick<FlashToast, 'message'>) {
+    const { locale } = useLanguage();
+    return message[locale];
 }

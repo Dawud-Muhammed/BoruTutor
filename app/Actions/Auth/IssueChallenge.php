@@ -8,12 +8,12 @@ use App\Data\ChallengeCommand;
 use App\Enums\ChallengePurpose;
 use App\Models\AuthChallenge;
 use App\Models\User;
+use App\Support\Localization\FieldMessages;
 use App\Support\SecurityLog;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 final readonly class IssueChallenge
 {
@@ -41,7 +41,7 @@ final readonly class IssueChallenge
                 if (! $inserted) {
                     $previous = DB::table('auth_commands')->where('operation_id', $command->operationId)->first();
                     if (! $previous || ! hash_equals($previous->fingerprint, $command->fingerprint)) {
-                        throw ValidationException::withMessages(['operation_id' => __('mobile.conflict')]);
+                        throw FieldMessages::failure('operation_id', 'mobile.conflict');
                     }
 
                     return $previous->challenge_id;
@@ -65,7 +65,7 @@ final readonly class IssueChallenge
             if (! str_contains($error->getMessage(), 'users_mobile_unique')) {
                 throw $error;
             }
-            throw ValidationException::withMessages(['mobile' => __('mobile.unavailable')]);
+            throw FieldMessages::failure('mobile', 'mobile.unavailable');
         }
     }
 
@@ -85,12 +85,12 @@ final readonly class IssueChallenge
         ]);
 
         if (! $challenge->isCurrentFor($user)) {
-            throw ValidationException::withMessages(['mobile' => __('mobile.unavailable')]);
+            throw FieldMessages::failure('mobile', 'mobile.unavailable');
         }
 
         if (in_array($command->purpose, [ChallengePurpose::Change, ChallengePurpose::Legacy], true)
             && User::where('mobile', $command->mobile)->whereNotNull('mobile_verified_at')->exists()) {
-            throw ValidationException::withMessages(['mobile' => __('mobile.unavailable')]);
+            throw FieldMessages::failure('mobile', 'mobile.unavailable');
         }
 
         if (! $user->wasRecentlyCreated) {

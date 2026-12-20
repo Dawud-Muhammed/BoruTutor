@@ -19,6 +19,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property int $id
+ * @property string|null $locale
+ * @property array<string, bool|int|string>|null $display_preferences
+ * @property int $display_revision
  * @property string $name
  * @property string|null $email
  * @property string|null $google_id_hash
@@ -36,7 +39,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['google_id_hash', 'mobile', 'session_version', 'suspended_at', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['locale', 'display_preferences', 'display_revision', 'google_id_hash', 'mobile', 'session_version', 'suspended_at', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -50,6 +53,8 @@ class User extends Authenticatable implements PasskeyUser
     protected function casts(): array
     {
         return [
+            'display_preferences' => 'encrypted:array',
+            'display_revision' => 'integer',
             'email_verified_at' => 'datetime',
             'mobile_verified_at' => 'datetime',
             'suspended_at' => 'datetime',

@@ -17,8 +17,12 @@ return [
     'unique' => 'ይህን ኢሜይል መጠቀም አይቻልም።',
     'regex' => 'እባክዎ ትክክለኛ ስም ያስገቡ።',
     'prohibits' => 'አንድ ዓይነት ኮድ ብቻ ያስገቡ።',
-    'max' => ['string' => ':attribute ከ:max ቁምፊዎች መብለጥ የለበትም።'],
-    'min' => ['string' => ':attribute ቢያንስ :min ቁምፊዎች ሊኖሩት ይገባል።'],
+    'max' => [
+        'string' => ':attribute ከ:max ቁምፊዎች መብለጥ የለበትም።',
+    ],
+    'min' => [
+        'string' => ':attribute ቢያንስ :min ቁምፊዎች ሊኖሩት ይገባል።',
+    ],
     'password' => [
         'mixed' => 'አቢይ እና ንዑስ ፊደላትን ይጠቀሙ።',
         'letters' => 'ቢያንስ አንድ ፊደል ያክሉ።',
@@ -43,5 +47,16 @@ return [
         'credential.rawId' => 'የመግቢያ ቁልፍ መለያ',
         'credential.type' => 'የመግቢያ ቁልፍ ዓይነት',
         'credential.response' => 'የመግቢያ ቁልፍ ማረጋገጫ',
+        'locale' => 'ቋንቋ',
+        'new_password' => 'አዲስ የይለፍ ቃል',
+        'mobile_number' => 'የሞባይል ቁጥር',
+        'verification_code' => 'የማረጋገጫ ኮድ',
     ],
+    'locale' => 'የሚደገፍ ቋንቋ ይምረጡ።',
+    'accepted' => 'እባክዎ :attribute ይቀበሉ።',
+    'numeric' => 'ለ:attribute ቁጥር ያስገቡ።',
+    'exists' => 'ይህ ምርጫ አልተገኘም።',
+    'required_if' => ':other :value ከሆነ :attribute ያስገቡ።',
+    'same' => ':attribute ከ:other ጋር መዛመድ አለበት።',
+    'invalid' => 'ይህን መስክ አረጋግጠው እንደገና ይሞክሩ።',
 ];

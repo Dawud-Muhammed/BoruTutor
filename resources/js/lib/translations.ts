@@ -1,277 +1,143 @@
-export type Locale = 'en' | 'am';
+import { languages, timeZone, keys } from './localization.json';
 
-export const messages = {
-    skip: ['Skip to content', 'ወደ ይዘቱ ይሂዱ'],
-    menu: ['Menu', 'ምናሌ'],
-    googleContinue: ['Continue with Google', 'በGoogle ይቀጥሉ'],
-    googleUnavailable: [
-        'Google sign-in isn’t configured on this server.',
-        'በዚህ አገልጋይ ላይ በGoogle የመግባት አማራጭ ገና አልተዘጋጀም።',
-    ],
-    googlePending: [
-        'We’ll connect your Google account after you verify your mobile number.',
-        'የሞባይል ቁጥርዎን ካረጋገጡ በኋላ የGoogle መለያዎን እናገናኛለን።',
-    ],
-    googleExisting: [
-        'Already a member? Log in as usual, then connect Google in Security.',
-        'አባል ነዎት? እንደተለመደው ይግቡና በደህንነት ቅንብሮች ውስጥ የGoogle መለያዎን ያገናኙ።',
-    ],
-    googleCancel: ['Continue without Google', 'ያለ Google ይቀጥሉ'],
-    googleTitle: ['Google sign-in', 'በGoogle መግባት'],
-    googleConnect: ['Connect Google', 'Googleን ያገናኙ'],
-    googleDisconnect: ['Disconnect Google', 'Googleን ያላቅቁ'],
-    googleHint: [
-        'Connect your Google account to use it to log in to BoruTutor.',
-        'ወደ ቦሩቱተር በGoogle ለመግባት የGoogle መለያዎን ያገናኙ።',
-    ],
-    googleConnected: [
-        'Your Google account is connected. If you disconnect it, you can still log in with your mobile number and password.',
-        'የGoogle መለያዎ ተገናኝቷል። ቢያላቅቁትም በሞባይል ቁጥርዎና በይለፍ ቃልዎ መግባት ይችላሉ።',
-    ],
-    close: ['Close', 'ዝጋ'],
-    cancel: ['Cancel', 'ይቅር'],
-    retry: ['Try again', 'እንደገና ይሞክሩ'],
-    signIn: ['Log in', 'ይግቡ'],
-    signOut: ['Log out', 'ይውጡ'],
-    start: ['Get started', 'ይጀምሩ'],
-    account: ['My account', 'መለያዬ'],
-    settings: ['Account settings', 'የመለያ ቅንብሮች'],
-    profile: ['Profile', 'መገለጫ'],
-    security: ['Security', 'ደህንነት'],
-    appearance: ['Appearance', 'ገጽታ'],
-    light: ['Light', 'ብሩህ'],
-    dark: ['Dark', 'ጨለማ'],
-    system: ['System', 'የመሣሪያው'],
-    themeHint: [
-        'Choose a theme for this browser. System follows your device settings.',
-        'ለዚህ አሳሽ ገጽታ ይምረጡ። የመሣሪያውን ከመረጡ ገጽታው የመሣሪያዎን ቅንብር ይከተላል።',
-    ],
-    offline: [
-        'Connection lost. Check your network and try again.',
-        'ግንኙነት ተቋርጧል። አውታረ መረብዎን ያረጋግጡና እንደገና ይሞክሩ።',
-    ],
-    expired: [
-        'Your session expired. Reload this page to continue.',
-        'የመግቢያ ጊዜዎ አልቋል። ለመቀጠል ገጹን እንደገና ይክፈቱ።',
-    ],
-    wait: [
-        'Too many requests. Please wait a minute and try again.',
-        'ብዙ ጥያቄዎች ተልከዋል። አንድ ደቂቃ ይጠብቁና እንደገና ይሞክሩ።',
-    ],
-    failed: [
-        'We couldn’t complete your request. Please try again.',
-        'ጥያቄዎን ማጠናቀቅ አልቻልንም። እባክዎ እንደገና ይሞክሩ።',
-    ],
-    intro: ['Learn and teach', 'ይማሩ እና ያስተምሩ'],
-    ethiopia: ['across Ethiopia.', 'በመላ ኢትዮጵያ።'],
-    about: [
-        'BoruTutor connects learners, guardians and tutors. Use one account for online and in-person tutoring.',
-        'ቦሩቱተር ተማሪዎችን፣ አሳዳጊዎችን እና አስጠኚዎችን ያገናኛል። ለመስመር ላይ እና ለፊት ለፊት ጥናት አንድ መለያ ይጠቀሙ።',
-    ],
-    welcome: ['Welcome back', 'እንኳን ደህና መጡ'],
-    loginHint: [
-        'Log in with your mobile number and password.',
-        'በሞባይል ቁጥርዎና በይለፍ ቃልዎ ይግቡ።',
-    ],
-    newHere: ['New to BoruTutor?', 'ለቦሩቱተር አዲስ ነዎት?'],
-    create: ['Create account', 'መለያ ይፍጠሩ'],
-    join: ['Create your account', 'መለያዎን ይፍጠሩ'],
-    joinHint: [
-        'We’ll send a code to verify your mobile number.',
-        'የሞባይል ቁጥርዎን ለማረጋገጥ ኮድ እንልካለን።',
-    ],
-    existing: ['Already have an account?', 'መለያ አለዎት?'],
-    legacyLink: ['Have an email-only account?', 'በኢሜይል ብቻ የተከፈተ መለያ አለዎት?'],
-    legacy: ['Add your mobile number', 'የሞባይል ቁጥርዎን ያክሉ'],
-    legacyHint: [
-        'Confirm your original email and password to link a mobile number. If you enabled two-factor authentication, enter your authenticator or backup code too.',
-        'የሞባይል ቁጥር ለማገናኘት የቀድሞ ኢሜይልና የይለፍ ቃልዎን ያረጋግጡ። ባለሁለት ደረጃ ማረጋገጫ ካበሩ የመተግበሪያውን ወይም መጠባበቂያ ኮድዎን ያስገቡ።',
-    ],
-    name: ['Full name', 'ሙሉ ስም'],
-    email: ['Email address', 'የኢሜይል አድራሻ'],
-    mobile: ['Mobile number', 'የሞባይል ቁጥር'],
-    mobileHint: [
-        'Use an Ethiopian number starting with 09, 07 or +251.',
-        'በ09፣ በ07 ወይም በ+251 የሚጀምር የኢትዮጵያ ቁጥር ይጠቀሙ።',
-    ],
-    password: ['Password', 'የይለፍ ቃል'],
-    confirmPassword: ['Confirm password', 'የይለፍ ቃል ያረጋግጡ'],
-    showPassword: ['Show password', 'የይለፍ ቃል አሳይ'],
-    hidePassword: ['Hide password', 'የይለፍ ቃል ደብቅ'],
-    passwordStrength: ['Password strength', 'የይለፍ ቃል ጥንካሬ'],
-    passwordWeak: ['Weak', 'ደካማ'],
-    passwordGood: ['Good', 'ጥሩ'],
-    passwordStrong: ['Strong', 'ጠንካራ'],
-    passwordVeryStrong: ['Very strong', 'በጣም ጠንካራ'],
-    passwordMinimum: ['8+ characters', 'ቢያንስ 8 ቁምፊዎች'],
-    passwordUpper: ['Uppercase', 'ትልቅ ፊደል'],
-    passwordLower: ['Lowercase', 'ትንሽ ፊደል'],
-    passwordNumber: ['Number', 'ቁጥር'],
-    passwordSymbol: ['Symbol', 'ምልክት'],
-    passwordLimit: [
-        'Use up to 72 bytes and avoid null characters.',
-        'እስከ 72 ባይት ይጠቀሙ። ባዶ ቁምፊ አያስገቡ።',
-    ],
-    requirementMet: ['Met', 'ተሟልቷል'],
-    requirementMissing: ['Needed', 'ያስፈልጋል'],
-    passwordMatch: ['Passwords match.', 'የይለፍ ቃሎቹ ይዛመዳሉ።'],
-    passwordMismatch: ['Passwords don’t match.', 'የይለፍ ቃሎቹ አይዛመዱም።'],
-    remember: ['Remember me', 'አስታውሰኝ'],
-    forgot: ['Forgot password?', 'የይለፍ ቃል ረስተዋል?'],
-    recoverHint: [
-        'Enter the mobile number you use to log in.',
-        'ለመግባት የሚጠቀሙበትን የሞባይል ቁጥር ያስገቡ።',
-    ],
-    sendCode: ['Send code', 'ኮድ ላክ'],
-    backLogin: ['Back to log in', 'ወደ መግቢያ ይመለሱ'],
-    reset: ['Reset password', 'የይለፍ ቃል ዳግም ያዘጋጁ'],
-    resetHint: [
-        'Mobile number confirmed. Choose a new password, then log in again.',
-        'የሞባይል ቁጥርዎ ተረጋግጧል። አዲስ የይለፍ ቃል ይምረጡና እንደገና ይግቡ።',
-    ],
-    newPassword: ['New password', 'አዲስ የይለፍ ቃል'],
-    currentPassword: ['Current password', 'የአሁኑ የይለፍ ቃል'],
-    verifyMobile: ['Verify your mobile number', 'የሞባይል ቁጥርዎን ያረጋግጡ'],
-    verifyRecovery: ['Check your messages', 'መልዕክቶችዎን ይመልከቱ'],
-    recoveryHint: [
-        'If an eligible account exists, we’ll send a six-digit code to',
-        'መለያው ለመመለስ ብቁ ከሆነ ስድስት አሃዝ ያለው ኮድ ወደዚህ ቁጥር እንልካለን',
-    ],
-    verifyHint: [
-        'Enter the six-digit code sent to',
-        'ወደዚህ ቁጥር የተላከውን ባለስድስት አሃዝ ኮድ ያስገቡ',
-    ],
-    deliveryFailed: [
-        'We couldn’t deliver this code. Request another code or check the number.',
-        'ኮዱ አልደረሰም። ሌላ ኮድ ይጠይቁ ወይም ቁጥሩን ያረጋግጡ።',
-    ],
-    smsCode: ['SMS code', 'የአጭር መልዕክት ኮድ'],
-    verify: ['Verify code', 'ኮድ ያረጋግጡ'],
-    resend: ['Resend code', 'ኮድ እንደገና ላክ'],
-    resendWait: ['Resend available in', 'ኮድ እንደገና ለመላክ የቀረው ጊዜ'],
-    correct: ['Change number', 'ቁጥር ይቀይሩ'],
-    restart: ['Start over', 'እንደገና ይጀምሩ'],
-    confirmIdentity: ['Confirm it’s you', 'እርስዎ መሆንዎን ያረጋግጡ'],
-    confirmHint: [
-        'Confirm your identity before changing sensitive account settings.',
-        'አስፈላጊ የመለያ ቅንብሮችን ከመቀየርዎ በፊት ማንነትዎን ያረጋግጡ።',
-    ],
-    continue: ['Continue', 'ይቀጥሉ'],
-    twoFactor: ['Two-factor authentication', 'ባለሁለት ደረጃ ማረጋገጫ'],
-    totpHint: [
-        'Enter the six-digit code from your authenticator app.',
-        'ከማረጋገጫ መተግበሪያዎ የተገኘውን ባለስድስት አሃዝ ኮድ ያስገቡ።',
-    ],
-    twoFactorLoginHint: [
-        'Enter a six-digit code from your authenticator app or an unused backup code.',
-        'ከማረጋገጫ መተግበሪያዎ የተገኘውን ባለስድስት አሃዝ ኮድ ወይም ያልተጠቀሙበትን መጠባበቂያ ኮድ ያስገቡ።',
-    ],
-    totpCode: ['Authenticator code', 'የማረጋገጫ መተግበሪያ ኮድ'],
-    useBackup: ['Use a backup code', 'መጠባበቂያ ኮድ ይጠቀሙ'],
-    useAuthenticator: ['Use authenticator app', 'የማረጋገጫ መተግበሪያ ይጠቀሙ'],
-    backupCode: ['Backup code', 'መጠባበቂያ ኮድ'],
-    ifEnabled: ['If enabled', 'ከነቃ'],
-    or: ['or', 'ወይም'],
-    passkeyLogin: ['Log in with a passkey', 'በይለፍ ቁልፍ ይግቡ'],
-    passkeyConfirm: ['Confirm with a passkey', 'በይለፍ ቁልፍ ያረጋግጡ'],
-    passkeyError: [
-        'Passkey check unsuccessful. Try again or enter your password.',
-        'የይለፍ ቁልፉ አልተረጋገጠም። እንደገና ይሞክሩ ወይም የይለፍ ቃልዎን ያስገቡ።',
-    ],
-    personal: ['Personal information', 'የግል መረጃ'],
-    profileHint: [
-        'Update your name, contact email and mobile number.',
-        'ስምዎን፣ የመገኛ ኢሜይልዎን እና የሞባይል ቁጥርዎን ያዘምኑ።',
-    ],
-    securityHint: [
-        'Manage your password, passkeys, two-factor authentication and sessions.',
-        'የይለፍ ቃልዎን፣ የይለፍ ቁልፎችዎን፣ ባለሁለት ደረጃ ማረጋገጫዎን እና የገቡባቸውን መሣሪያዎች ያስተዳድሩ።',
-    ],
-    verified: ['Verified', 'ተረጋግጧል'],
-    optionalEmail: ['Contact email (optional)', 'የመገኛ ኢሜይል (አማራጭ)'],
-    emailHint: [
-        'You’ll keep using your mobile number to log in and recover your account.',
-        'ለመግባትና መለያዎን ለመመለስ የሞባይል ቁጥርዎን መጠቀም ይቀጥላሉ።',
-    ],
-    save: ['Save changes', 'ለውጦችን አስቀምጥ'],
-    newMobile: ['New mobile number', 'አዲስ የሞባይል ቁጥር'],
-    changeHint: [
-        'Your current number stays active until you verify the new one.',
-        'አዲሱን ቁጥር እስኪያረጋግጡ የአሁኑ ቁጥርዎ መሥራቱን ይቀጥላል።',
-    ],
-    delete: ['Delete account', 'መለያ ሰርዝ'],
-    deleteHint: [
-        'This permanently deletes your account and sign-in methods.',
-        'ይህ መለያዎን እና የመግቢያ ዘዴዎችዎን በቋሚነት ይሰርዛል።',
-    ],
-    deleteTitle: ['Delete your account?', 'መለያዎ ይሰረዝ?'],
-    deleteConfirm: [
-        'Enter your password to confirm. This cannot be undone.',
-        'ለማረጋገጥ የይለፍ ቃልዎን ያስገቡ። አንዴ ከተሰረዘ አይመለስም።',
-    ],
-    updatePassword: ['Update password', 'የይለፍ ቃል ያዘምኑ'],
-    sessions: ['Other sessions', 'ሌሎች መግቢያዎች'],
-    sessionsHint: [
-        'Keep this session and log out of other browsers and devices.',
-        'ይህንን መግቢያ ጠብቀው ከሌሎች አሳሾችና መሣሪያዎች ይውጡ።',
-    ],
-    revoke: ['Log out other sessions', 'ከሌሎች መግቢያዎች ይውጡ'],
-    twoFactorHint: [
-        'Require an authenticator app code when signing in with your password.',
-        'በይለፍ ቃልዎ ሲገቡ የማረጋገጫ መተግበሪያ ኮድ እንዲጠየቅ ያድርጉ።',
-    ],
-    enable: ['Enable 2FA', 'ባለሁለት ደረጃ ማረጋገጫ ያብሩ'],
-    disable: ['Disable 2FA', 'ባለሁለት ደረጃ ማረጋገጫ ያጥፉ'],
-    disableHint: [
-        'Your password alone will be enough to log in. Your backup codes will stop working.',
-        'ለመግባት የይለፍ ቃልዎ ብቻ ይበቃል። የመጠባበቂያ ኮዶችዎ መሥራታቸውን ያቆማሉ።',
-    ],
-    enabled: ['Enabled', 'በርቷል'],
-    setupHint: [
-        'Scan this QR code with your authenticator app or enter the setup key manually.',
-        'በማረጋገጫ መተግበሪያዎ ይህንን የQR ኮድ ይቃኙ ወይም የማዋቀሪያ ቁልፉን ያስገቡ።',
-    ],
-    setupKey: ['Setup key', 'የማዋቀሪያ ቁልፍ'],
-    copy: ['Copy setup key', 'የማዋቀሪያ ቁልፍ ቅዳ'],
-    copied: ['Copied', 'ተቀድቷል'],
-    confirm: ['Confirm', 'አረጋግጥ'],
-    invalidCode: [
-        'That code didn’t work. Enter the current code from your app.',
-        'ኮዱ ትክክል አይደለም። በመተግበሪያዎ ላይ ያለውን የአሁኑን ኮድ ያስገቡ።',
-    ],
-    backupCodes: ['Backup codes', 'መጠባበቂያ ኮዶች'],
-    backupStore: [
-        'Save these one-time codes in a secure place in case you lose your authenticator. Regenerating codes replaces the old set.',
-        'ማረጋገጫ መተግበሪያዎ ቢጠፋ እንዲጠቀሙባቸው እነዚህን የአንድ ጊዜ ኮዶች ደህንነቱ በተጠበቀ ቦታ ያስቀምጡ። አዲሶቹ ኮዶች የድሮዎቹን ይተካሉ።',
-    ],
-    viewCodes: ['View backup codes', 'መጠባበቂያ ኮዶችን አሳይ'],
-    hideCodes: ['Hide backup codes', 'መጠባበቂያ ኮዶችን ደብቅ'],
-    regenerate: ['Regenerate codes', 'አዲስ ኮዶች ፍጠር'],
-    passkeys: ['Passkeys', 'የይለፍ ቁልፎች'],
-    passkeyHint: [
-        'Use your device’s screen lock, fingerprint or security key to sign in.',
-        'ለመግባት የመሣሪያዎን የማያ ገጽ መቆለፊያ፣ የጣት አሻራ ወይም የደህንነት ቁልፍ ይጠቀሙ።',
-    ],
-    passkeyUnsupported: [
-        'This browser does not support passkeys.',
-        'ይህ አሳሽ የይለፍ ቁልፎችን አይደግፍም።',
-    ],
-    passkeyName: ['Passkey name', 'የይለፍ ቁልፍ ስም'],
-    passkeyNameHint: [
-        'Choose a name to recognise this device later.',
-        'ይህንን መሣሪያ በኋላ ለመለየት ስም ይምረጡ።',
-    ],
-    passkeyRegisterError: [
-        'Couldn’t add this passkey. Confirm your identity and try again.',
-        'ይህንን የይለፍ ቁልፍ ማከል አልተቻለም። ማንነትዎን ያረጋግጡና እንደገና ይሞክሩ።',
-    ],
-    addPasskey: ['Add passkey', 'የይለፍ ቁልፍ ያክሉ'],
-    registerPasskey: ['Register passkey', 'የይለፍ ቁልፍ ይመዝግቡ'],
-    removePasskey: ['Remove passkey', 'የይለፍ ቁልፍ አስወግድ'],
-    removeHint: [
-        'This passkey will no longer work for your account.',
-        'ይህ የይለፍ ቁልፍ ለመለያዎ አያገለግልም።',
-    ],
-    added: ['Added', 'የታከለው'],
-    lastUsed: ['Last used', 'ለመጨረሻ ጊዜ የተጠቀሙት'],
-} satisfies Record<string, [string, string]>;
+export { languages };
+export type Locale = keyof typeof languages;
+export type Variants = Record<Locale, string>;
+type Schema = typeof keys;
+export type MessageKey = keyof Schema;
+export type Catalog = {
+    locale: Locale;
+    messages: Partial<Record<MessageKey, string>>;
+};
+export type Translate = <K extends MessageKey>(
+    key: K,
+    ...args: Schema[K] extends null ? [] : [Schema[K]]
+) => string;
+
+export function isLocale(value: unknown): value is Locale {
+    return typeof value === 'string' && Object.hasOwn(languages, value);
+}
+
+const interfaceKeys = Object.keys(keys) as MessageKey[];
+
+export function isCompleteCatalog(value: Catalog | null): value is Catalog {
+    const messages = value?.messages;
+    return (
+        isLocale(value?.locale) &&
+        !!messages &&
+        interfaceKeys.every((key) => {
+            const line = messages[key];
+            return typeof line === 'string' && line.trim().length > 0;
+        })
+    );
+}
+
+const formats = new Map<Locale, ReturnType<typeof createFormatters>>();
+export function regional(locale: Locale) {
+    const cached = formats.get(locale);
+    if (cached) return cached;
+    const result = createFormatters(locale);
+    formats.set(locale, result);
+    return result;
+}
+
+function createFormatters(locale: Locale) {
+    const region = languages[locale].region;
+    const supported = Intl.DateTimeFormat.supportedLocalesOf(region).length > 0;
+    const dateLocale = supported ? region : 'en-GB';
+    const numeric = Intl.NumberFormat.supportedLocalesOf(region).length
+        ? region
+        : 'en-GB';
+    const numbers = new Intl.NumberFormat(numeric);
+    const plurals = new Intl.PluralRules(
+        Intl.PluralRules.supportedLocalesOf(region).length ? region : 'en-GB',
+    );
+    const dates = new Intl.DateTimeFormat(dateLocale, {
+        timeZone,
+        calendar: 'gregory',
+        dateStyle: supported ? 'medium' : 'short',
+    });
+    const times = new Intl.DateTimeFormat(dateLocale, {
+        timeZone,
+        timeStyle: 'short',
+        hourCycle: 'h23',
+    });
+    const percent = new Intl.NumberFormat(numeric, {
+        style: 'percent',
+        maximumFractionDigits: 2,
+    });
+    const etb = new Intl.NumberFormat(numeric, {
+        style: 'currency',
+        currency: 'ETB',
+        currencyDisplay: 'code',
+    });
+    const relative = Intl.RelativeTimeFormat.supportedLocalesOf(region).length
+        ? new Intl.RelativeTimeFormat(region, { numeric: 'auto' })
+        : null;
+    return {
+        number: (value: number) => numbers.format(value),
+        percent: (value: number) => percent.format(value),
+        etb: (minorUnits: number) => {
+            if (!Number.isSafeInteger(minorUnits))
+                throw new RangeError('Expected integer santim');
+            // Supply the exact decimal string to Intl, including the last santim.
+            const digits = Math.abs(minorUnits).toString().padStart(3, '0');
+            const amount =
+                (minorUnits < 0 ? '-' : '') +
+                digits.slice(0, -2) +
+                '.' +
+                digits.slice(-2);
+            return etb.format(amount as Intl.StringNumericLiteral);
+        },
+        date: (value: string | Date) => dates.format(new Date(value)),
+        time: (value: string | Date) => times.format(new Date(value)),
+        relative: (when: Date, now = new Date()) => {
+            if (!relative) return dates.format(when);
+            const seconds = (when.getTime() - now.getTime()) / 1000;
+            const [size, unit] =
+                Math.abs(seconds) >= 86400
+                    ? ([86400, 'day'] as const)
+                    : Math.abs(seconds) >= 3600
+                      ? ([3600, 'hour'] as const)
+                      : Math.abs(seconds) >= 60
+                        ? ([60, 'minute'] as const)
+                        : ([1, 'second'] as const);
+            return relative.format(Math.round(seconds / size), unit);
+        },
+        plural: (count: number) => plurals.select(count),
+    };
+}
+
+export function translator(
+    catalog: Catalog,
+    format: ReturnType<typeof regional>,
+): Translate {
+    return (
+        key: MessageKey,
+        values?: Record<string, string | number> | null,
+    ) => {
+        const template = catalog.messages[key];
+        if (!template) {
+            if (import.meta.env.DEV)
+                console.warn(
+                    'Missing interface translation',
+                    catalog.locale,
+                    key,
+                );
+            return catalog.messages.failed ?? 'BoruTutor';
+        }
+        if (!values) return template;
+        const [one, other] = template.split('|');
+        const selected =
+            typeof values.count === 'number' &&
+            format.plural(values.count) !== 'one'
+                ? (other ?? one)
+                : one;
+        return selected.replace(/:(\w+)/g, (_, name: string) => {
+            const value = values[name];
+            return typeof value === 'number'
+                ? format.number(value)
+                : (value ?? '');
+        });
+    };
+}

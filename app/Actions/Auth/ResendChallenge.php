@@ -7,8 +7,8 @@ namespace App\Actions\Auth;
 use App\Data\ChallengeCommand;
 use App\Enums\ChallengePurpose;
 use App\Models\AuthChallenge;
+use App\Support\Localization\FieldMessages;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
 
 final readonly class ResendChallenge
@@ -27,16 +27,16 @@ final readonly class ResendChallenge
                     return null;
                 }
 
-                throw ValidationException::withMessages(['code' => __('mobile.restart')]);
+                throw FieldMessages::failure('code', 'mobile.restart');
             }
 
             if ($previous->resends >= Config::integer('mobile.resend_limit')) {
-                throw ValidationException::withMessages(['code' => __('mobile.limit')]);
+                throw FieldMessages::failure('code', 'mobile.limit');
             }
 
             $availableAt = $previous->created_at->addSeconds(Config::integer('mobile.resend_seconds'));
             if ($availableAt->isFuture()) {
-                throw ValidationException::withMessages(['code' => __('mobile.cooldown', ['seconds' => ceil(now()->diffInSeconds($availableAt))])]);
+                throw FieldMessages::failure('code', 'mobile.cooldown', ['seconds' => ceil(now()->diffInSeconds($availableAt))]);
             }
 
             return $previous;

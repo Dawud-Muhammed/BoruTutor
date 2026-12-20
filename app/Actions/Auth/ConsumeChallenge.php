@@ -8,6 +8,7 @@ use App\Enums\ChallengePurpose;
 use App\Models\AuthChallenge;
 use App\Models\SmsOutbox;
 use App\Models\User;
+use App\Support\Localization\FieldMessages;
 use App\Support\SecurityLog;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +39,7 @@ final class ConsumeChallenge
                 SecurityLog::record('verification.refused', $challenge?->user_id);
                 $message = in_array(ChallengePurpose::Recovery, $purposes, true) ? 'mobile.recovery' : $refusal;
 
-                return ValidationException::withMessages(['code' => __($message)]);
+                return FieldMessages::failure('code', $message);
             }
 
             $challenge->consumed_at = now();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Auth;
 
 use App\Models\User;
+use App\Support\Localization\FieldMessages;
 use GuzzleHttp\Exception\ConnectException;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Http\Client\ConnectionException;
@@ -12,7 +13,6 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
 use Throwable;
 
@@ -66,13 +66,13 @@ final readonly class GoogleOAuth
             || ! is_string($query['state'] ?? null) || ! hash_equals($attempt['state'], hash('sha256', $query['state']))
             || $attempt['member'] !== $actor?->id || $attempt['version'] !== $actor?->session_version
             || ($actor && now()->timestamp - $this->session->get('auth.password_confirmed_at', 0) >= config('auth.password_timeout'))) {
-            throw ValidationException::withMessages(['google' => __('google.expired')]);
+            throw FieldMessages::failure('google', 'google.expired');
         }
 
         $this->session->forget('google.oauth');
         if (isset($query['error']) || ! is_string($query['code'] ?? null) || ! filled($query['code']) || strlen($query['code']) > 4096) {
             $message = ($query['error'] ?? null) === 'access_denied' ? 'google.cancelled' : 'google.failed';
-            throw ValidationException::withMessages(['google' => __($message)]);
+            throw FieldMessages::failure('google', $message);
         }
 
         try {
@@ -86,18 +86,18 @@ final readonly class GoogleOAuth
             ]);
             $access = $token->ok() ? $token->json('access_token') : null;
             if (! is_string($access) || ! preg_match('/^[!-~]+$/D', $access)) {
-                throw ValidationException::withMessages(['google' => __('google.failed')]);
+                throw FieldMessages::failure('google', 'google.failed');
             }
 
             // Only the provider's authenticated UserInfo endpoint supplies the identity.
             $profile = $this->client()->withToken($access)->get('https://openidconnect.googleapis.com/v1/userinfo');
         } catch (ConnectionException) {
-            throw ValidationException::withMessages(['google' => __('google.failed')]);
+            throw FieldMessages::failure('google', 'google.failed');
         }
 
         $subject = $profile->ok() ? $profile->json('sub') : null;
         if (! is_string($subject) || ! preg_match('/^[!-~]{1,255}$/D', $subject)) {
-            throw ValidationException::withMessages(['google' => __('google.failed')]);
+            throw FieldMessages::failure('google', 'google.failed');
         }
 
         $name = $profile->json('name');

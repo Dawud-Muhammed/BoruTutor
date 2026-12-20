@@ -8,6 +8,7 @@ use App\Contracts\SmsSender;
 use App\Enums\SmsDelivery;
 use App\Models\AuthChallenge;
 use App\Models\SmsOutbox;
+use App\Support\Localization\Languages;
 use App\Support\SecurityLog;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -29,7 +30,7 @@ final readonly class SendChallengeSms
         }
 
         try {
-            $body = __('sms.'.$challenge->purpose->value, ['code' => $message->code], $message->locale);
+            $body = __('sms.'.$challenge->purpose->value, ['code' => $message->code], Languages::valid($message->locale) ?? Languages::DEFAULT);
             $result = $this->sender->send($id, $challenge->destination, $body);
         } catch (Throwable) {
             // A transport exception can contain the message or occur after capture.

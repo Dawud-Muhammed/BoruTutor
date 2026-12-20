@@ -6,8 +6,12 @@ use App\Http\Controllers\Auth\EnrollmentController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\RecoveryController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\DisplayPreferenceController;
+use App\Http\Controllers\LanguageController;
 use Illuminate\Support\Facades\Route;
 
+Route::post('language', LanguageController::class)->block(5, 5)->name('language.update');
+Route::patch('preferences', DisplayPreferenceController::class)->middleware('throttle:120,1,preferences:')->block(5, 5)->name('preferences.update');
 Route::inertia('/', 'welcome')->name('home');
 Route::inertia('dashboard', 'dashboard')->middleware('auth')->name('dashboard');
 
@@ -34,3 +38,7 @@ Route::post('verify-mobile/resend', [VerificationController::class, 'resend'])->
 Route::post('cancel-verification', [VerificationController::class, 'cancel'])->name('flow.cancel');
 
 require __DIR__.'/settings.php';
+require __DIR__.'/assistant.php';
+require __DIR__.'/translations.php';
+
+Route::any('{missing}', static fn () => abort(404))->where('missing', '.*')->fallback();

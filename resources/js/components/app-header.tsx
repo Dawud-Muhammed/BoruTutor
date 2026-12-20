@@ -1,5 +1,10 @@
+import {
+    ThemeSwitcher,
+    AccessibilityButton,
+} from '@/components/shared/display-controls';
+import LanguageSwitcher from '@/components/shared/language-switcher';
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronDown, Globe2, LogOut, Menu } from 'lucide-react';
+import { ChevronDown, LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
 import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
@@ -25,7 +30,7 @@ export default function AppHeader() {
         props: { auth },
         component,
     } = usePage();
-    const { t, locale, changeLanguage } = useLanguage();
+    const { t } = useLanguage();
     const initials = useInitials();
     const [open, setOpen] = useState(false);
     const settings = useSettingsLinks();
@@ -38,23 +43,14 @@ export default function AppHeader() {
         : guestLinks;
     return (
         <header className="border-b bg-card">
-            <nav className="page-width flex min-h-16 items-center gap-1 sm:min-h-20 sm:gap-4">
+            <nav
+                aria-label={t('mainNavigation')}
+                className="page-width main-navigation flex min-h-16 flex-wrap items-center gap-1 sm:min-h-20"
+            >
                 <AppLogo />
-                <Button
-                    type="button"
-                    variant="ghost"
-                    className="ml-auto px-2 has-[>svg]:px-2"
-                    onClick={() =>
-                        changeLanguage(locale === 'am' ? 'en' : 'am')
-                    }
-                >
-                    <Globe2 className="size-[18px]" aria-hidden="true" />
-                    {locale === 'am' ? (
-                        <span lang="en">English</span>
-                    ) : (
-                        <span lang="am">አማርኛ</span>
-                    )}
-                </Button>
+                <LanguageSwitcher className="ml-auto min-w-0 gap-1.5 px-1.5 has-[>svg]:px-1.5" />
+                <ThemeSwitcher />
+                <AccessibilityButton />
                 <span className="hidden h-6 w-px bg-border sm:block" />
                 {auth.user ? (
                     <DropdownMenu>
@@ -63,13 +59,12 @@ export default function AppHeader() {
                                 variant="ghost"
                                 className="hidden sm:inline-flex"
                                 aria-label={t('menu')}
+                                aria-description={auth.user.name}
                             >
                                 <span className="flex size-9 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
                                     {initials(auth.user.name)}
                                 </span>
-                                <span className="max-w-44 truncate">
-                                    {auth.user.name}
-                                </span>
+                                <span>{t('menu')}</span>
                                 <ChevronDown aria-hidden="true" />
                             </Button>
                         </DropdownMenuTrigger>
@@ -120,16 +115,19 @@ export default function AppHeader() {
                             variant="ghost"
                             size="icon"
                             aria-label={t('menu')}
-                            className="-mr-2 sm:hidden"
+                            className="display-trigger sm:hidden"
                         >
                             <Menu className="size-6" />
                         </Button>
                     </SheetTrigger>
                     <SheetContent
-                        className="overflow-y-auto px-4 py-5"
+                        className="w-[min(92vw,24rem)] overflow-y-auto px-4 py-5"
                         aria-describedby={undefined}
                     >
-                        <SheetTitle>{t('menu')}</SheetTitle>
+                        <SheetTitle className="pr-10">{t('menu')}</SheetTitle>
+                        <LanguageSwitcher className="w-full justify-start" />
+                        <ThemeSwitcher expanded />
+                        <AccessibilityButton expanded />
                         <div className="grid gap-1">
                             {links.map((item) => (
                                 <Button

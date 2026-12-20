@@ -11,6 +11,7 @@ use App\Enums\ChallengePurpose;
 use App\Http\Requests\Auth\MobileRequest;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Support\Localization\FieldMessages;
 use App\Support\VerificationFlow;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -27,7 +28,7 @@ final class ProfileController
     public function update(ProfileUpdateRequest $request, UpdateAccountProfile $update): RedirectResponse
     {
         $update->execute($request->user(), $request->validated('name'), $request->validated('email'));
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('auth.updated')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => FieldMessages::variants('auth.updated')]);
 
         return to_route('profile.edit');
     }

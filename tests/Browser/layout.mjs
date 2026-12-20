@@ -1,0 +1,233 @@
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { checkContrast } from './contrast.mjs';
+import { checkMenu } from './language.mjs';
+
+export const widths = [320, 375, 390, 768, 1024, 1440, 1536];
+export const layoutChecks = { widths: 0, zoom: 0, spacing: 0, contrast: 0 };
+
+const clear = {
+    overflow: false,
+    clipped: [],
+    overlapping: false,
+    unlabelled: 0,
+    untranslated: false,
+};
+
+// Return only anonymous geometry. Some screens contain private member fields.
+async function layout(page) {
+    return page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        );
+        const surface =
+            document.querySelector('[role="dialog"][data-state="open"]') ??
+            document;
+        const visible = (selector) =>
+            [...surface.querySelectorAll(selector)].filter(
+                (el) => el.offsetWidth > 1,
+            );
+        const controls = visible(
+            'button,a[href],[role="alert"],h1,h2,h3,label,#password-hint li',
+        );
+        // Offscreen suggestions inside the scrollable chat can have coordinates
+        // behind the composer. Compare only their painted, interactive areas.
+        const buttons = visible('button,a[href]').map((el) => {
+            const rect = el.getBoundingClientRect();
+            const scroller = el.closest('[role="region"]');
+            if (!scroller || getComputedStyle(scroller).overflowY !== 'auto')
+                return rect;
+            const clip = scroller.getBoundingClientRect();
+            return {
+                top: Math.max(rect.top, clip.top),
+                bottom: Math.min(rect.bottom, clip.bottom),
+                left: Math.max(rect.left, clip.left),
+                right: Math.min(rect.right, clip.right),
+            };
+        });
+        return {
+            overflow:
+                document.documentElement.scrollWidth > window.innerWidth + 1 ||
+                (surface !== document &&
+                    surface.scrollWidth > surface.clientWidth + 1),
+            clipped: controls
+                .filter(
+                    (el) =>
+                        el.clientWidth > 1 &&
+                        (el.scrollWidth > el.clientWidth + 2 ||
+                            el.scrollHeight > el.clientHeight + 2),
+                )
+                .map((el) => el.tagName),
+            overlapping: buttons.some((a, i) =>
+                buttons
+                    .slice(i + 1)
+                    .some(
+                        (b) =>
+                            Math.min(a.right, b.right) -
+                                Math.max(a.left, b.left) >
+                                2 &&
+                            Math.min(a.bottom, b.bottom) -
+                                Math.max(a.top, b.top) >
+                                2,
+                    ),
+            ),
+            unlabelled: visible('input:enabled:not([type=hidden])').filter(
+                (el) =>
+                    el.getAttribute('aria-hidden') !== 'true' &&
+                    !el.labels?.length &&
+                    !el.getAttribute('aria-label') &&
+                    !el.getAttribute('aria-labelledby'),
+            ).length,
+            untranslated:
+                /\b(?:auth|account|mobile|access|google|validation|errors|common)\.[a-z_]+|:(?:mobile|language|time|count|attribute|min)\b/u.test(
+                    document.body.innerText,
+                ),
+        };
+    });
+}
+
+export async function checkReflow(page, locale, screen) {
+    assert.deepEqual(await layout(page), clear, locale + ' ' + screen);
+}
+
+// WCAG 1.4.12 specifies user overrides independently of application settings.
+async function checkTextSpacing(page, locale, screen) {
+    const style = await page.addStyleTag({
+        content: `
+            * {
+                line-height: 1.5 !important;
+                letter-spacing: 0.12em !important;
+                word-spacing: 0.16em !important;
+            }
+            p { margin-block-end: 2em !important; }
+        `,
+    });
+    try {
+        await checkReflow(page, locale, screen + ' text spacing');
+        layoutChecks.spacing++;
+    } finally {
+        await style.evaluate((el) => el.remove());
+    }
+}
+
+// Compare the rendered glyphs against the browser's missing-character box.
+async function checkEthiopic(page) {
+    const supported = await page.evaluate(() => {
+        const letters = new Set(
+            document.body.innerText.match(/\p{Script=Ethiopic}/gu),
+        );
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 48;
+        const ctx = canvas.getContext('2d');
+        ctx.font = '28px ' + getComputedStyle(document.body).fontFamily;
+        const render = (glyph) => {
+            ctx.clearRect(0, 0, 48, 48);
+            ctx.fillText(glyph, 4, 34);
+            return canvas.toDataURL();
+        };
+        const missing = render('\u{10ffff}');
+        return (
+            letters.size > 0 &&
+            [...letters].every((letter) => render(letter) !== missing)
+        );
+    });
+    assert.ok(supported, 'Ethiopic text rendered without missing glyphs');
+}
+
+export async function inspectLocalized(page, locale, screen, dir) {
+    assert.equal(await page.getByRole('main').count(), 1);
+    assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
+    if (screen !== '404') {
+        await page.getByRole('navigation', { name: /\S/ }).first().waitFor();
+        await page.getByTestId('theme-switcher').first().waitFor();
+        await page.getByTestId('accessibility').first().waitFor();
+    }
+    for (const role of ['button', 'link', 'textbox', 'checkbox']) {
+        assert.equal(
+            await page.getByRole(role, { name: '', exact: true }).count(),
+            0,
+            screen + ' has an unnamed ' + role,
+        );
+    }
+    for (const colorScheme of ['dark', 'light']) {
+        await page.emulateMedia({ colorScheme });
+        await page.waitForFunction(
+            (dark) =>
+                document.documentElement.classList.contains('dark') === dark,
+            colorScheme === 'dark',
+        );
+        for (const width of widths) {
+            await page.setViewportSize({
+                width,
+                height: width >= 1024 ? 1024 : 812,
+            });
+            const state = await layout(page);
+            layoutChecks.widths++;
+            if (
+                state.overflow ||
+                state.clipped.length ||
+                state.overlapping ||
+                state.unlabelled ||
+                state.untranslated
+            ) {
+                console.error(
+                    'Layout issue',
+                    locale,
+                    screen,
+                    width,
+                    colorScheme,
+                    state,
+                );
+                assert.deepEqual(state, clear);
+            }
+            if (screen === 'welcome') await checkMenu(page, locale);
+            if (width === 1536) {
+                layoutChecks.contrast += await checkContrast(
+                    page,
+                    screen + ' ' + colorScheme,
+                );
+            }
+            if (width === 320 && colorScheme === 'light') {
+                await checkTextSpacing(page, locale, screen);
+            }
+            // Capture only a blank registration form with required-field errors.
+            if (screen === 'register' && [375, 1536].includes(width)) {
+                assert.ok(
+                    await page
+                        .locator('input')
+                        .evaluateAll((inputs) =>
+                            inputs.every(
+                                (el) => !el.value || el.type === 'hidden',
+                            ),
+                        ),
+                );
+                await page.screenshot({
+                    path: join(
+                        dir,
+                        `${locale}-register-${colorScheme}-${width}.png`,
+                    ),
+                    fullPage: true,
+                    animations: 'disabled',
+                    mask: [page.locator('input:not([type=hidden])')],
+                });
+            }
+        }
+    }
+    if (['am', 'ti'].includes(locale)) await checkEthiopic(page);
+    // Exercise Chromium's visual zoom independently of the reflow widths above.
+    const session = await page.context().newCDPSession(page);
+    try {
+        await session.send('Emulation.setPageScaleFactor', {
+            pageScaleFactor: 2,
+        });
+        assert.equal(await page.evaluate(() => visualViewport.scale), 2);
+        assert.deepEqual(await layout(page), clear);
+        layoutChecks.zoom++;
+        await session.send('Emulation.setPageScaleFactor', {
+            pageScaleFactor: 1,
+        });
+    } finally {
+        await session.detach();
+    }
+}

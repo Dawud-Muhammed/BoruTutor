@@ -1,0 +1,13 @@
+{
+    "The provided two factor authentication code was invalid.": "Koodiin mirkaneessa sadarkaa lamaa galchite sirrii miti.",
+    "The provided two factor recovery code was invalid.": "Koodiin wabii galchite sirrii miti.",
+    "The provided password was incorrect.": "Jechi darbii galchite sirrii miti.",
+    "Unable to sign in with this account.": "Herrega kanaan seenuun hin danda'amu.",
+    "Unable to verify passkey. Please try again.": "Furtuu seensaa mirkaneessuu hin dandeenye. Irra deebi'ii yaali.",
+    "Passkey not recognized. It may have been removed from your account.": "Furtuun seensaa hin beekamne. Herrega kee irraa haqamee ta'uu danda'a.",
+    "Unable to register passkey. Please try again.": "Furtuu seensaa galmeessuu hin dandeenye. Irra deebi'ii yaali.",
+    "Unable to register this passkey.": "Furtuu seensaa kana galmeessuun hin danda'amu.",
+    "Invalid credential format.": "Bifni odeeffannoo seensaa sirrii miti.",
+    "Passkey verification session expired. Please try again.": "Yeroon furtuu seensaa itti mirkaneessan darbeera. Irra deebi'ii yaali.",
+    "Passkey registration session expired. Please try again.": "Yeroon galmee furtuu seensaa darbeera. Irra deebi'ii yaali."
+}

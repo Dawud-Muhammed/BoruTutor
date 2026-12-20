@@ -20,6 +20,8 @@ final class MobileMigrationTest extends TestCase
         $files = glob(database_path('migrations/2026_12_16_*'));
         $this->assertCount(5, $files);
         $files[] = database_path('migrations/2026_12_19_000001_add_google_identity_to_users.php');
+        $files[] = database_path('migrations/2026_12_19_000002_add_locale_to_users.php');
+        $files[] = database_path('migrations/2026_12_19_000003_add_display_preferences_to_users.php');
         foreach (array_reverse($files) as $file) {
             (require $file)->down();
         }
@@ -36,6 +38,9 @@ final class MobileMigrationTest extends TestCase
         foreach (['email', 'name', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'] as $field) {
             $this->assertTrue($record[$field] === $user->getRawOriginal($field), $field);
         }
+        $this->assertNull($user->locale);
+        $this->assertNull($user->display_preferences);
+        $this->assertSame(0, $user->display_revision);
         $this->assertNull($user->google_id_hash);
         $this->assertNull($user->mobile);
         $this->assertNull($user->mobile_verified_at);

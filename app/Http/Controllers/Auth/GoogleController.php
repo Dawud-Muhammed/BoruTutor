@@ -9,6 +9,7 @@ use App\Actions\Auth\ConnectGoogleAccount;
 use App\Actions\Auth\DisconnectGoogleAccount;
 use App\Services\Auth\GoogleOAuth;
 use App\Support\GoogleRegistration;
+use App\Support\Localization\FieldMessages;
 use App\Support\SecurityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,7 +43,7 @@ final readonly class GoogleController
             if ($actor) {
                 $connect->execute($actor, $identity['hash']);
                 $request->session()->regenerate(true);
-                Inertia::flash('toast', ['type' => 'success', 'message' => __('google.connected')]);
+                Inertia::flash('toast', ['type' => 'success', 'message' => FieldMessages::variants('google.connected')]);
 
                 return to_route('security.edit');
             }
@@ -89,7 +90,7 @@ final readonly class GoogleController
         $session->forget('google');
         $session->put('member_version', $user->session_version);
         $session->regenerate(true);
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('google.disconnected')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => FieldMessages::variants('google.disconnected')]);
 
         return to_route('security.edit');
     }

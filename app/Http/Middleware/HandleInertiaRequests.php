@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Http\Resources\MemberResource;
-use App\Support\ErrorTranslations;
+use App\Services\Ai\AiScope;
+use App\Support\Localization\FieldMessages;
+use App\Support\Localization\Languages;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
@@ -32,12 +34,19 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'errorTranslations' => Inertia::always(ErrorTranslations::for($request->session()->get('errors'))),
+            'errorTranslations' => Inertia::always(FieldMessages::render($request->session()->get('field_messages', []))),
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user() ? (new MemberResource($request->user()))->resolve($request) : null,
             ],
             'locale' => app()->getLocale(),
+            'ai' => Inertia::always([
+                'scope' => config('ai.assistant') || $request->routeIs('translations.demo') ? AiScope::owner($request) : '',
+                'assistant' => config('ai.assistant') === true,
+                'fake' => config('ai.fake') === true,
+            ]),
+            'preferences' => Inertia::always($request->attributes->get('preferences')),
+            'messages' => fn () => Languages::messages(app()->getLocale(), $request),
         ];
     }
 }

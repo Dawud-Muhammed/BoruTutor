@@ -13,12 +13,12 @@ use App\Enums\ChallengePurpose;
 use App\Http\Requests\Auth\ChallengeRequest;
 use App\Models\SmsOutbox;
 use App\Support\GoogleRegistration;
+use App\Support\Localization\FieldMessages;
 use App\Support\MobileNumber;
 use App\Support\VerificationFlow;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -77,7 +77,7 @@ final readonly class VerificationController
             $request->session()->put('member_version', $user->session_version);
             $this->flow->clear();
             $request->session()->regenerate(true);
-            Inertia::flash('toast', ['type' => 'success', 'message' => __('auth.changed')]);
+            Inertia::flash('toast', ['type' => 'success', 'message' => FieldMessages::variants('auth.changed')]);
 
             return to_route('profile.edit');
         }
@@ -114,7 +114,7 @@ final readonly class VerificationController
         abort_unless($purpose && ($purpose === ChallengePurpose::Change) === (bool) $request->user()
             && ! $request->session()->has('reset_grant'), 403);
         if ($purpose === ChallengePurpose::Change && ! $this->flow->recentlyConfirmed()) {
-            throw ValidationException::withMessages(['code' => __('mobile.restart')]);
+            throw FieldMessages::failure('code', 'mobile.restart');
         }
 
         return $purpose;

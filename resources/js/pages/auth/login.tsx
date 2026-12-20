@@ -15,7 +15,7 @@ import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
 type Props = {
-    status?: string | null;
+    status?: import('@/lib/translations').Variants | null;
     canResetPassword: boolean;
     googleEnabled: boolean;
 };
@@ -25,18 +25,22 @@ export default function Login({
     canResetPassword,
     googleEnabled,
 }: Props) {
-    const { t } = useLanguage();
+    const { t, locale } = useLanguage();
     const { errors } = usePage().props;
     return (
         <>
             <AuthHeading title={t('welcome')} description={t('loginHint')} />
-            <InputError className="mb-5" message={errors.google} />
+            <InputError
+                field="google"
+                className="mb-5"
+                message={errors.google}
+            />
             {status && (
                 <p
                     role="status"
                     className="mb-5 rounded-lg bg-secondary p-4 text-sm font-semibold text-secondary-foreground"
                 >
-                    {status}
+                    {status[locale]}
                 </p>
             )}
             <Form

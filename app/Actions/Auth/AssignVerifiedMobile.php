@@ -7,9 +7,9 @@ namespace App\Actions\Auth;
 use App\Enums\ChallengePurpose;
 use App\Models\AuthChallenge;
 use App\Models\User;
+use App\Support\Localization\FieldMessages;
 use App\Support\SecurityLog;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
 
 final readonly class AssignVerifiedMobile
@@ -23,7 +23,7 @@ final readonly class AssignVerifiedMobile
     {
         $user = $challenge->user;
         if (! $challenge->consumed_at || ! $challenge->isCurrentFor($user) || $challenge->purpose === ChallengePurpose::Recovery) {
-            throw ValidationException::withMessages(['code' => __('mobile.restart')]);
+            throw FieldMessages::failure('code', 'mobile.restart');
         }
 
         if ($challenge->purpose !== ChallengePurpose::Registration) {
@@ -40,9 +40,9 @@ final readonly class AssignVerifiedMobile
             $user->save();
         } catch (UniqueConstraintViolationException $error) {
             if (str_contains($error->getMessage(), 'users_google_identity_unique')) {
-                throw ValidationException::withMessages(['code' => __('google.conflict')]);
+                throw FieldMessages::failure('code', 'google.conflict');
             }
-            throw ValidationException::withMessages(['code' => __('mobile.unavailable')]);
+            throw FieldMessages::failure('code', 'mobile.unavailable');
         }
 
         $this->invalidate->execute($user);

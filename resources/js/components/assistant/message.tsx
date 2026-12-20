@@ -1,0 +1,142 @@
+import { Link, usePage } from '@inertiajs/react';
+import { Check, Copy } from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { useClipboard } from '@/hooks/use-clipboard';
+import { useLanguage } from '@/hooks/use-language';
+import { useAppearance } from '@/hooks/use-appearance';
+import type { Message, Proposal } from './transport';
+
+const guestLinks = [
+    '/',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/enrol-mobile',
+];
+const memberLinks = [
+    '/',
+    '/dashboard',
+    '/settings/profile',
+    '/settings/security',
+    '/settings/appearance',
+];
+
+function formatted(text: string) {
+    return text
+        .split(/(\*\*[^*\n]+\*\*|\x60[^\x60\n]+\x60)/u)
+        .map((part, index) => {
+            if (index % 2 === 0) return part;
+            return part.startsWith('**') ? (
+                <strong key={index}>{part.slice(2, -2)}</strong>
+            ) : (
+                <code key={index}>{part.slice(1, -1)}</code>
+            );
+        });
+}
+
+type Props = {
+    row: Message;
+    blocked: boolean;
+    confirm: (proposal: Proposal) => void;
+    dismiss: (proposal: Proposal) => void;
+    close: () => void;
+};
+
+export default function Bubble({
+    row,
+    blocked,
+    confirm,
+    dismiss,
+    close,
+}: Props) {
+    const { t } = useLanguage();
+    const { auth } = usePage().props;
+    const { saving } = useAppearance();
+    const [copied, copy] = useClipboard();
+    const [failed, setFailed] = useState(false);
+    const assistant = row.role === 'assistant';
+    const paths = auth.user ? memberLinks : guestLinks;
+    const links = row.links?.filter((link) => paths.includes(link.url));
+    const proposal = auth.user && row.proposal;
+
+    return (
+        <li
+            data-speaker={row.role}
+            className={
+                assistant
+                    ? 'space-y-3'
+                    : 'ms-5 space-y-1 rounded-xl rounded-br-sm bg-secondary p-3'
+            }
+        >
+            <p className="text-sm font-bold text-link">
+                {assistant ? t('aiTitle') : t('aiYou')}
+            </p>
+            <div
+                lang={row.locale}
+                dir="auto"
+                className="leading-relaxed whitespace-pre-wrap"
+            >
+                {assistant ? formatted(row.text) : row.text}
+            </div>
+            {assistant && (
+                <>
+                    {!!links?.length && (
+                        <ul className="space-y-1">
+                            {links.map((link) => (
+                                <li key={link.url}>
+                                    <Link
+                                        className="inline-block py-2 font-semibold text-link underline underline-offset-4"
+                                        href={link.url}
+                                        onClick={close}
+                                    >
+                                        {link.label}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    {proposal && (
+                        <div className="grid gap-3 rounded-lg border border-input p-3">
+                            <p id={'theme-' + proposal.id}>
+                                {t('aiConfirmTheme', {
+                                    theme: t(proposal.appearance),
+                                })}
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                                <Button
+                                    data-testid="assistant-cancel"
+                                    variant="outline"
+                                    disabled={blocked}
+                                    onClick={() => dismiss(proposal)}
+                                >
+                                    {t('cancel')}
+                                </Button>
+                                <Button
+                                    data-testid="assistant-confirm"
+                                    aria-describedby={'theme-' + proposal.id}
+                                    disabled={blocked || saving}
+                                    onClick={() => confirm(proposal)}
+                                >
+                                    {t('confirmAction')}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+                    <Button
+                        data-testid="assistant-copy"
+                        variant="ghost"
+                        className="text-muted-foreground"
+                        onClick={async () => setFailed(!(await copy(row.text)))}
+                    >
+                        {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                        <span aria-live="polite">
+                            {copied ? t('aiCopied') : t('aiCopy')}
+                        </span>
+                    </Button>
+                    {failed && <p role="alert">{t('aiCopyFailed')}</p>}
+                </>
+            )}
+        </li>
+    );
+}

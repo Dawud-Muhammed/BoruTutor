@@ -1,0 +1,13 @@
+{
+    "The provided two factor authentication code was invalid.": "ዘእተኹምዎ ናይ ክልተ ደረጃ መረጋገጺ ኮድ ትኽክል ኣይኮነን።",
+    "The provided two factor recovery code was invalid.": "ዘእተኹምዎ ናይ ክልተ ደረጃ መጠባበቒ ኮድ ትኽክል ኣይኮነን።",
+    "The provided password was incorrect.": "ዘእተኹምዎ መሕለፊ ቃል ትኽክል ኣይኮነን።",
+    "Unable to sign in with this account.": "በዚ መለለዪ ምእታው ኣይከኣልን።",
+    "Unable to verify passkey. Please try again.": "መእተዊ ቁልፊ ኣይተረጋገጸን። እንደገና ይፈትኑ።",
+    "Passkey not recognized. It may have been removed from your account.": "እዚ መእተዊ ቁልፊ ኣይተለለየን። ካብ መለለዪኹም ተኣልዩ ክኸውን ይኽእል።",
+    "Unable to register passkey. Please try again.": "መእተዊ ቁልፊ ኣይተመዝገበን። እንደገና ይፈትኑ።",
+    "Unable to register this passkey.": "ነዚ መእተዊ ቁልፊ ምምዝጋብ ኣይከኣልን።",
+    "Invalid credential format.": "ኣቀራርባ መረጋገጺ መንነት ትኽክል ኣይኮነን።",
+    "Passkey verification session expired. Please try again.": "መእተዊ ቁልፊ ንምርግጋጽ ዝተዋህበ ግዜ ተወዲኡ። እንደገና ይፈትኑ።",
+    "Passkey registration session expired. Please try again.": "መእተዊ ቁልፊ ንምምዝጋብ ዝተዋህበ ግዜ ተወዲኡ። እንደገና ይፈትኑ።"
+}

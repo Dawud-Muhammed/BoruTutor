@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Support\Localization\FieldMessages;
 use App\Support\VerificationFlow;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 final class ProtectMemberSession
@@ -19,7 +19,6 @@ final class ProtectMemberSession
     public function handle(Request $request, Closure $next): Response
     {
         $request->attributes->set('request_id', Str::uuid()->toString());
-        app()->setLocale($request->cookie('locale') === 'am' ? 'am' : 'en');
         if ($request->routeIs('google.callback')) {
             // Laravel remembers the previous GET URL even for an early session rejection.
             $request->server->set('QUERY_STRING', '');
@@ -52,7 +51,7 @@ final class ProtectMemberSession
         if (! $request->isMethodSafe()) {
             abort_if((int) $request->header('Content-Length') > 65536, 413);
             if ($request->hasAny(['id', 'user_id', 'google_id', 'google_id_hash', 'role', 'roles', 'staff', 'is_admin', 'category', 'account_type', 'permissions', 'mobile_verified_at', 'verified', 'suspended_at', 'session_version', 'email_verified_at', 'two_factor_secret'])) {
-                throw ValidationException::withMessages(['mobile' => __('auth.invalid_request')]);
+                throw FieldMessages::failure('mobile', 'auth.invalid_request');
             }
         }
 
@@ -78,7 +77,7 @@ final class ProtectMemberSession
                 || $user->session_version !== $session->get('login.version') || $session->get('login.expires', 0) <= now()->timestamp) {
                 $session->forget('login');
 
-                return to_route('login')->withErrors(['mobile' => __('auth.failed')]);
+                return to_route('login')->withErrors(['mobile' => FieldMessages::text('mobile', 'auth.failed')]);
             }
 
             return $next($request);

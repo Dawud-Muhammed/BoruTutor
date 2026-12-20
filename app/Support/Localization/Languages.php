@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Localization;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Lang;
+use Symfony\Component\HttpFoundation\AcceptHeader;
+
+final class Languages
+{
+    public const DEFAULT = 'en';
+
+    public const ZONE = 'Africa/Addis_Ababa';
+
+    public const SUPPORTED = [
+        'en' => ['name' => 'English', 'native' => 'English', 'region' => 'en-ET', 'dir' => 'ltr'],
+        'am' => ['name' => 'Amharic', 'native' => 'አማርኛ', 'region' => 'am-ET', 'dir' => 'ltr'],
+        'om' => ['name' => 'Afaan Oromo', 'native' => 'Afaan Oromoo', 'region' => 'om-ET', 'dir' => 'ltr'],
+        'ti' => ['name' => 'Tigrinya', 'native' => 'ትግርኛ', 'region' => 'ti-ET', 'dir' => 'ltr'],
+        'so' => ['name' => 'Somali', 'native' => 'Soomaali', 'region' => 'so-ET', 'dir' => 'ltr'],
+        'aa' => ['name' => 'Afar', 'native' => 'Qafar af', 'region' => 'aa-ET', 'dir' => 'ltr'],
+    ];
+
+    public const UI = ['common', 'access', 'account', 'ai'];
+
+    public const GROUPS = [...self::UI, 'auth', 'mobile', 'google', 'validation', 'sms', 'errors'];
+
+    public static function valid(mixed $code): ?string
+    {
+        return is_string($code) && isset(self::SUPPORTED[$code]) ? $code : null;
+    }
+
+    public static function guest(Request $request): string
+    {
+        if ($locale = self::valid($request->cookie('locale'))) {
+            return $locale;
+        }
+        foreach (AcceptHeader::fromString($request->header('Accept-Language'))->all() as $item) {
+            if ($item->getQuality() > 0 && preg_match('/^([a-z]{2})(?:-[a-z0-9]{1,8})*$/iD', $item->getValue(), $parts)
+                && ($locale = self::valid(strtolower($parts[1])))) {
+                return $locale;
+            }
+        }
+
+        return self::DEFAULT;
+    }
+
+    /** @return array<string, string> */
+    public static function group(string $group, string $locale): array
+    {
+        $locale = self::valid($locale) ?? self::DEFAULT;
+        $messages = Lang::get($group, [], $locale);
+        $fallback = $locale === self::DEFAULT ? [] : Lang::get($group, [], self::DEFAULT);
+
+        return (is_array($messages) ? $messages : []) + (is_array($fallback) ? $fallback : []);
+    }
+
+    /** @return array<string, string> */
+    public static function messages(string $locale, ?Request $page = null): array
+    {
+        $messages = [];
+        $groups = match (true) {
+            $page === null => self::UI,
+            $page->is('settings/*') => ['common', 'access', 'account'],
+            $page->routeIs('home', 'dashboard') => ['common'],
+            default => ['common', 'access'],
+        };
+        if ($page && (config('ai.assistant') || $page->routeIs('translations.demo'))) {
+            $groups[] = 'ai';
+        }
+        foreach ($groups as $group) {
+            $messages += self::group($group, $locale);
+        }
+
+        return $messages;
+    }
+}

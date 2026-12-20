@@ -13,7 +13,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             <h1 className="page-title mb-6">{t('settings')}</h1>
             <div className="grid items-start gap-5 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-9">
                 <nav
-                    aria-label={t('settings')}
+                    aria-label={t('settingsNavigation')}
                     className="flex min-w-0 flex-wrap gap-1 md:flex-col"
                 >
                     {links.map(({ title, href }) => (

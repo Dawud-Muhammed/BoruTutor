@@ -2,6 +2,7 @@ export default function BookLandscape({ className }: { className?: string }) {
     return (
         <svg
             className={className}
+            data-landscape=""
             aria-hidden="true"
             viewBox="0 0 540 440"
             fill="none"

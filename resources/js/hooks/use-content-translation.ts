@@ -1,0 +1,157 @@
+import { usePage } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
+import type { Locale } from '@/lib/translations';
+import { useLanguage } from '@/hooks/use-language';
+import { requestHeaders } from '@/lib/http';
+
+export type TextSource = {
+    id: string;
+    language: Locale | null;
+    original: string;
+    revision: string;
+};
+type Result = TextSource & {
+    target: Locale;
+    retryable?: boolean;
+    status:
+        | 'original'
+        | 'pending'
+        | 'failed'
+        | 'ready'
+        | 'disabled'
+        | 'missing';
+    origin: 'author' | 'approved' | 'ai' | null;
+    text: string | null;
+};
+
+export function useContentTranslation(source: TextSource) {
+    const { locale } = useLanguage();
+    const { ai } = usePage().props;
+    const { id, revision, language } = source;
+    const ref = useRef<HTMLElement>(null);
+    const [result, setResult] = useState<Result | null>(null);
+    const [attempt, setAttempt] = useState(0);
+    const retryRequested = useRef(false);
+    const [active, setActive] = useState(false);
+    const [hidden, setHidden] = useState(false);
+
+    useEffect(() => {
+        const node = ref.current;
+        if (!node) return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setActive(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '80px' },
+        );
+        observer.observe(node);
+        const visibility = () => {
+            setHidden(document.hidden);
+            if (document.hidden) setResult(null);
+        };
+        document.addEventListener('visibilitychange', visibility);
+        return () => {
+            observer.disconnect();
+            document.removeEventListener('visibilitychange', visibility);
+        };
+    }, []);
+
+    useEffect(() => {
+        if (hidden || language === locale || !active) return;
+        const controller = new AbortController();
+        const { signal } = controller;
+        let timer: number;
+        const url = '/translations/' + encodeURIComponent(id);
+        const fallback = (status: 'missing' | 'failed') => {
+            if (!signal.aborted)
+                setResult({
+                    id,
+                    revision,
+                    language,
+                    target: locale,
+                    original: '',
+                    status,
+                    origin: null,
+                    text: null,
+                });
+        };
+        async function load(count = 0): Promise<void> {
+            try {
+                const retry = !count && retryRequested.current;
+                retryRequested.current = false;
+                const response = await fetch(
+                    count ? url + '?locale=' + locale : url,
+                    {
+                        method: count ? 'GET' : 'POST',
+                        signal,
+                        redirect: 'error',
+                        cache: 'no-store',
+                        headers: {
+                            ...requestHeaders(),
+                            'X-AI-Scope': ai.scope,
+                        },
+                        body: count
+                            ? undefined
+                            : JSON.stringify({
+                                  locale,
+                                  ...(retry ? { retry: true } : {}),
+                              }),
+                    },
+                );
+                if ([401, 403, 404, 409, 419].includes(response.status))
+                    return fallback('missing');
+                if (!response.ok) return fallback('failed');
+                const next: Result = await response.json();
+                if (signal.aborted) return;
+                if (
+                    next.id !== id ||
+                    next.revision !== revision ||
+                    next.target !== locale
+                )
+                    return fallback('missing');
+                if (
+                    next.status === 'ready' &&
+                    (typeof next.text !== 'string' ||
+                        !next.text ||
+                        !next.origin)
+                )
+                    return fallback('failed');
+                setResult(next);
+                if (next.status === 'pending') {
+                    if (count >= 15) return fallback('failed');
+                    timer = window.setTimeout(
+                        () => void load(count + 1),
+                        Math.min(5000, 800 * 1.55 ** count),
+                    );
+                }
+            } catch {
+                fallback('failed');
+            }
+        }
+        // Coalesce rapid language changes before requesting work for visible items.
+        timer = window.setTimeout(() => void load(), 150);
+        return () => {
+            controller.abort();
+            window.clearTimeout(timer);
+        };
+    }, [active, hidden, ai.scope, attempt, id, language, locale, revision]);
+
+    return {
+        ref,
+        hidden,
+        result:
+            result?.target === locale &&
+            result.revision === revision &&
+            result.id === id
+                ? result
+                : null,
+        retry: () => {
+            setResult(null);
+            retryRequested.current = true;
+            setAttempt((n) => n + 1);
+        },
+    };
+}

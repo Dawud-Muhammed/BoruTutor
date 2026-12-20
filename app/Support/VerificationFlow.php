@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Enums\ChallengePurpose;
+use App\Support\Localization\FieldMessages;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 final readonly class VerificationFlow
 {
@@ -76,17 +76,17 @@ final readonly class VerificationFlow
     public function canResend(string $operationId): bool
     {
         if ($operationId === $this->session->get('mobile_flow.operation')) {
-            throw ValidationException::withMessages(['operation_id' => __('mobile.conflict')]);
+            throw FieldMessages::failure('operation_id', 'mobile.conflict');
         }
         $resends = $this->session->get('mobile_flow.resends');
         if (in_array($operationId, $resends, true)) {
             return false;
         }
         if ($this->delay() > 0) {
-            throw ValidationException::withMessages(['code' => __('mobile.cooldown', ['seconds' => $this->delay()])]);
+            throw FieldMessages::failure('code', 'mobile.cooldown', ['seconds' => $this->delay()]);
         }
         if (count($resends) >= config('mobile.resend_limit')) {
-            throw ValidationException::withMessages(['code' => __('mobile.limit')]);
+            throw FieldMessages::failure('code', 'mobile.limit');
         }
 
         return true;

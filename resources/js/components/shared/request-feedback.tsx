@@ -1,17 +1,32 @@
 import { router } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
+import { FieldError } from '@/components/input-error';
 import { useLanguage } from '@/hooks/use-language';
 
 type Notice = 'offline' | 'expired' | 'wait' | 'failed';
 
-function Feedback({ notice, message }: { notice: Notice; message?: string }) {
-    const { t, translateError } = useLanguage();
-    return message ? translateError(message) : t(notice);
+function Feedback({
+    notice,
+    message,
+    field,
+}: {
+    notice: Notice;
+    message?: string;
+    field?: string;
+}) {
+    const { t } = useLanguage();
+    return message ? <FieldError message={message} field={field} /> : t(notice);
 }
 
 export default function RequestFeedback() {
     useEffect(() => {
+        let activeForm: HTMLFormElement | null = null;
+        const capture = (event: SubmitEvent) => {
+            activeForm =
+                event.target instanceof HTMLFormElement ? event.target : null;
+        };
+        document.addEventListener('submit', capture, true);
         const disconnect = () => {
             toast.error(<Feedback notice="offline" />, { id: 'network' });
         };
@@ -27,17 +42,34 @@ export default function RequestFeedback() {
         });
         const validation = router.on('error', (event) => {
             // Inertia can redirect a refused request to a different form.
-            requestAnimationFrame(() => {
-                const invalid = document.querySelector<HTMLElement>(
+            const submitted = activeForm;
+            let attempts = 0;
+            // Inertia emits error before React applies aria-invalid and removes inert.
+            const focusError = () => {
+                const scope = submitted?.isConnected
+                    ? submitted
+                    : (document.querySelector(
+                          '[role=dialog][data-state=open]',
+                      ) ?? document);
+                const invalid = scope.querySelector<HTMLElement>(
                     'input[aria-invalid="true"]',
                 );
+                if (
+                    (!invalid || invalid.closest('[inert]')) &&
+                    attempts++ < 10
+                ) {
+                    requestAnimationFrame(focusError);
+                    return;
+                }
                 if (invalid) {
                     invalid.focus();
                 } else if (!document.querySelector('[role="alert"]')) {
-                    const [message] = Object.values(event.detail.errors);
+                    const [field, message] =
+                        Object.entries(event.detail.errors)[0] ?? [];
                     toast.error(
                         <Feedback
                             notice="failed"
+                            field={field}
                             message={
                                 typeof message === 'string'
                                     ? message
@@ -46,7 +78,8 @@ export default function RequestFeedback() {
                         />,
                     );
                 }
-            });
+            };
+            requestAnimationFrame(focusError);
         });
         const http = router.on('httpException', (event) => {
             event.preventDefault();
@@ -60,6 +93,7 @@ export default function RequestFeedback() {
             toast.error(<Feedback notice={notice} />);
         });
         return () => {
+            document.removeEventListener('submit', capture, true);
             validation();
             network();
             http();

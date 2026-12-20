@@ -5,7 +5,7 @@ export default function AppLogo() {
     return (
         <Link
             href={home()}
-            className="inline-flex items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl"
+            className="brand inline-flex items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl"
         >
             <img
                 width={40}

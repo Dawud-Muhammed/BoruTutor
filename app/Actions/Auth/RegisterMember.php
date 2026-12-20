@@ -8,10 +8,10 @@ use App\Data\ChallengeCommand;
 use App\Enums\ChallengePurpose;
 use App\Models\AuthChallenge;
 use App\Models\User;
+use App\Support\Localization\FieldMessages;
 use App\Support\SecurityLog;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
 
 final readonly class RegisterMember
@@ -42,19 +42,19 @@ final readonly class RegisterMember
             $user->save();
 
             return $user;
-        }) ?? throw ValidationException::withMessages(['mobile' => __('mobile.restart')]);
+        }) ?? throw FieldMessages::failure('mobile', 'mobile.restart');
     }
 
     private function reclaimPendingAccount(User $user): void
     {
         if ($user->hasVerifiedMobile() || $user->suspended_at || $user->email !== null) {
-            throw ValidationException::withMessages(['mobile' => __('mobile.unavailable')]);
+            throw FieldMessages::failure('mobile', 'mobile.unavailable');
         }
 
         $cooldown = Config::integer('mobile.resend_seconds');
         if (AuthChallenge::query()->where('user_id', $user->id)->where('purpose', ChallengePurpose::Registration)
             ->where('created_at', '>', now()->subSeconds($cooldown))->exists()) {
-            throw ValidationException::withMessages(['mobile' => __('mobile.cooldown', ['seconds' => $cooldown])]);
+            throw FieldMessages::failure('mobile', 'mobile.cooldown', ['seconds' => $cooldown]);
         }
 
         $this->revoke->execute($user);

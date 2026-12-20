@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Actions\Auth;
 
 use App\Models\User;
+use App\Support\Localization\FieldMessages;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 final class AuthenticateMember
 {
@@ -15,7 +15,7 @@ final class AuthenticateMember
     {
         $user = User::where('google_id_hash', $identity)->first();
         if ($user && ! $user->isEligible()) {
-            throw ValidationException::withMessages(['google' => __('google.failed')]);
+            throw FieldMessages::failure('google', 'google.failed');
         }
 
         return $user;

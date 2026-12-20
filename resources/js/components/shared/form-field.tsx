@@ -53,7 +53,7 @@ export function FormField({
                     {hint}
                 </div>
             )}
-            <InputError id={id + '-error'} message={error} />
+            <InputError field={name} id={id + '-error'} message={error} />
         </div>
     );
 }

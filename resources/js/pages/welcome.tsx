@@ -12,7 +12,7 @@ export default function Welcome() {
         <div className="page-width my-auto grid items-center gap-6 py-10 sm:py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-8">
             <Head title="BoruTutor" />
             <div>
-                <h1 className="text-[clamp(2.25rem,5.1vw,4.3rem)] leading-[1.12] font-bold tracking-[-0.045em]">
+                <h1 className="text-[clamp(2.25rem,5.1vw,4.3rem)] leading-[1.4] font-bold tracking-[-0.045em]">
                     {t('intro')}{' '}
                     <span className="block text-link">{t('ethiopia')}</span>
                 </h1>

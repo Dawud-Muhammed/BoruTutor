@@ -41,6 +41,13 @@ export default function CodeRequest({
                 <>
                     {children}
                     <InputError
+                        field={
+                            errors.operation_id
+                                ? 'operation_id'
+                                : errors.mobile
+                                  ? 'mobile'
+                                  : 'code'
+                        }
                         message={
                             errors.operation_id ??
                             (resend

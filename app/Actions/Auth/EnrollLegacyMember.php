@@ -7,6 +7,7 @@ namespace App\Actions\Auth;
 use App\Data\ChallengeCommand;
 use App\Data\LegacyCredentials;
 use App\Enums\ChallengePurpose;
+use App\Support\Localization\FieldMessages;
 use App\Support\SecurityLog;
 use Illuminate\Support\Timebox;
 use Illuminate\Validation\ValidationException;
@@ -25,7 +26,7 @@ final readonly class EnrollLegacyMember
         try {
             // Consume a backup code only if the enrolment challenge also commits.
             return $this->timebox->call(fn () => $this->issue->execute($command, fn () => $this->prove->execute($credentials)), 300000)
-                ?? throw ValidationException::withMessages(['mobile' => __('mobile.restart')]);
+                ?? throw FieldMessages::failure('mobile', 'mobile.restart');
         } catch (ValidationException $error) {
             SecurityLog::record('legacy.refused');
             throw $error;

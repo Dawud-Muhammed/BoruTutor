@@ -24,19 +24,26 @@ function ResendButton({ seconds }: { seconds: number }) {
         return () => clearInterval(timer);
     }, [seconds]);
     return (
-        <SubmitButton
-            className="mt-2 w-full tabular-nums"
-            disabled={remaining > 0}
-            variant="ghost"
-        >
-            {remaining > 0
-                ? t('resendWait') +
-                  ' ' +
-                  Math.floor(remaining / 60) +
-                  ':' +
-                  String(remaining % 60).padStart(2, '0')
-                : t('resend')}
-        </SubmitButton>
+        <>
+            {' '}
+            <span role="status" className="sr-only">
+                {seconds > 0 && remaining === 0 ? t('codeReady') : ''}
+            </span>
+            <SubmitButton
+                className="mt-2 w-full tabular-nums"
+                disabled={remaining > 0}
+                variant="ghost"
+            >
+                {remaining > 0
+                    ? t('resendWait', {
+                          time:
+                              Math.floor(remaining / 60) +
+                              ':' +
+                              String(remaining % 60).padStart(2, '0'),
+                      })
+                    : t('resend')}
+            </SubmitButton>
+        </>
     );
 }
 
@@ -48,20 +55,17 @@ export default function VerifyMobile({
 }: Verification) {
     const { t } = useLanguage();
     const [version, setVersion] = useState(0);
+    useEffect(() => {
+        if (version > 0) document.getElementById('code')?.focus();
+    }, [version]);
     const recovery = purpose === 'recovery';
     return (
         <>
             <AuthHeading
                 title={recovery ? t('verifyRecovery') : t('verifyMobile')}
-                description={
-                    <>
-                        {recovery ? t('recoveryHint') : t('verifyHint')}{' '}
-                        <bdi className="font-semibold whitespace-nowrap text-foreground">
-                            {mobile}
-                        </bdi>
-                        .
-                    </>
-                }
+                description={t(recovery ? 'recoveryHint' : 'verifyHint', {
+                    mobile: '\u2068' + mobile + '\u2069',
+                })}
             />
             {deliveryFailed && (
                 <p role="alert" className="mb-5 text-destructive-foreground">

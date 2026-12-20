@@ -1,0 +1,195 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+
+// These are the approved choices in display order. Read the expected copy from
+// disk independently of the catalog delivered to this browser.
+export const languages = {
+    en: 'English',
+    am: 'አማርኛ',
+    om: 'Afaan Oromoo',
+    ti: 'ትግርኛ',
+    so: 'Soomaali',
+    aa: 'Qafar af',
+};
+export const copy = JSON.parse(
+    execFileSync(
+        'php',
+        [
+            '-r',
+            `foreach (array_slice($argv, 1) as $locale) {
+            foreach (['common','access','account','ai','auth','validation','google','mobile','sms','errors'] as $group) {
+                $messages[$locale][$group] = require "lang/$locale/$group.php";
+            }
+        }
+        echo json_encode($messages, JSON_THROW_ON_ERROR);`,
+            ...Object.keys(languages),
+        ],
+        { encoding: 'utf8' },
+    ),
+);
+
+export const switcher = (page) => page.getByTestId('language-switcher').first();
+const options = (page) => page.getByRole('menuitemradio');
+
+export async function currentLanguage(page, locale) {
+    await page.locator(`html[lang="${locale}"]`).waitFor();
+    await switcher(page).filter({ hasText: languages[locale] }).waitFor();
+    const label = await switcher(page).getAttribute('aria-label');
+    assert.ok(
+        label?.includes(copy[locale].common.language) &&
+            label.includes(languages[locale]),
+        'Language control has a localized accessible name and current choice',
+    );
+}
+
+export async function checkMenu(page, locale) {
+    const button = switcher(page);
+    await button.focus();
+    await button.press('Enter');
+    const items = options(page);
+    await items.first().waitFor();
+    assert.equal(
+        await page.getByRole('menu').getAttribute('aria-label'),
+        copy[locale].common.chooseLanguage,
+    );
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        );
+    });
+    const choices = await items.evaluateAll((elements) =>
+        elements.map((el) => {
+            const box = el.getBoundingClientRect();
+            return {
+                locale: el.dataset.locale,
+                name: el.innerText.trim(),
+                language: el.lang || el.querySelector('[lang]')?.lang,
+                checked: el.getAttribute('aria-checked') === 'true',
+                visible:
+                    box.left >= 0 &&
+                    box.right <= innerWidth &&
+                    box.top >= 0 &&
+                    box.bottom <= innerHeight &&
+                    box.height >= 40 &&
+                    el.scrollWidth <= el.clientWidth + 1,
+            };
+        }),
+    );
+    assert.deepEqual(
+        choices,
+        Object.entries(languages).map(([code, name]) => ({
+            locale: code,
+            name,
+            language: code,
+            checked: code === locale,
+            visible: true,
+        })),
+    );
+    await page.keyboard.press('Escape');
+    await items.first().waitFor({ state: 'hidden' });
+    await page.locator('[data-testid="language-switcher"]:focus').waitFor();
+}
+
+export async function choose(page, locale, keyboard = false) {
+    const button = switcher(page);
+    if (!keyboard) {
+        await button.click();
+        await page
+            .getByRole('menuitemradio', {
+                name: languages[locale],
+                exact: true,
+            })
+            .click();
+        await options(page).first().waitFor({ state: 'detached' });
+        return;
+    }
+    await button.focus();
+    await button.press('Enter');
+    await options(page).first().waitFor();
+    await page.locator('[role=menuitemradio]:focus').waitFor();
+    await page.keyboard.press('Home');
+    await page.locator('[data-locale="en"]:focus').waitFor();
+    const codes = Object.keys(languages);
+    for (const candidate of codes.slice(1, codes.indexOf(locale) + 1)) {
+        await page.keyboard.press('ArrowDown');
+        await page.locator(`[data-locale="${candidate}"]:focus`).waitFor();
+    }
+    await page.keyboard.press('Enter');
+    await options(page).first().waitFor({ state: 'detached' });
+    await page.locator('[data-testid="language-switcher"]:focus').waitFor();
+}
+
+const switches = [];
+
+export function switchTimings() {
+    const times = switches.toSorted((a, b) => a - b);
+    return {
+        samples: times.length,
+        medianMs: times[Math.floor(times.length / 2)],
+        p95Ms: times[Math.ceil(times.length * 0.95) - 1],
+    };
+}
+
+export async function selectLanguage(
+    page,
+    locale,
+    { keyboard = false, offline = false } = {},
+) {
+    const url = page.url();
+    const started = await page.evaluate(() => performance.timeOrigin);
+    const writes = [];
+    let start;
+    const record = (request) => {
+        if (new URL(request.url()).pathname === '/language')
+            start = performance.now();
+        if (request.method() !== 'GET')
+            writes.push(new URL(request.url()).pathname);
+    };
+    page.on('request', record);
+    try {
+        const [response] = await Promise.all([
+            offline
+                ? null
+                : page.waitForResponse(
+                      (r) =>
+                          r.request().method() === 'POST' &&
+                          new URL(r.url()).pathname === '/language',
+                  ),
+            choose(page, locale, keyboard),
+        ]);
+        if (response) {
+            assert.ok(response.ok());
+            assert.deepEqual(response.request().postDataJSON(), { locale });
+            assert.equal(response.headers()['content-language'], locale);
+            assert.ok(response.headers()['cache-control'].includes('no-store'));
+            const catalog = await response.json();
+            assert.equal(catalog.locale, locale);
+            assert.deepEqual(catalog.messages, {
+                ...copy[locale].common,
+                ...copy[locale].access,
+                ...copy[locale].account,
+                ...copy[locale].ai,
+            });
+            const announcement = copy[locale].common.languageSaved.replace(
+                ':language',
+                languages[locale],
+            );
+            await page
+                .locator('[aria-live=polite]')
+                .filter({ hasText: announcement })
+                .first()
+                .waitFor({ state: 'attached' });
+        }
+        await currentLanguage(page, locale);
+        if (start) switches.push(Math.round(performance.now() - start));
+        assert.equal(page.url(), url);
+        assert.equal(
+            await page.evaluate(() => performance.timeOrigin),
+            started,
+        );
+        assert.deepEqual(writes, offline ? [] : ['/language']);
+    } finally {
+        page.off('request', record);
+    }
+}

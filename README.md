@@ -2,7 +2,7 @@
 
 BoruTutor uses the [official Laravel 13 React starter kit](https://laravel.com/docs/13.x/starter-kits) with Inertia, TypeScript, Tailwind CSS, shadcn/ui, Fortify and PHPUnit.
 
-The first release covers Member identity, mobile verification, password recovery, profile and security settings in English and Amharic. The same account will support multiple marketplace activities. See the [system design and route map](docs/architecture.md), [product decisions and future acceptance checks](docs/decisions.md) and [local SMS guide](docs/sms.md).
+The first release covers Member identity, mobile verification, password recovery, profile and security settings in [English, Amharic, Afaan Oromo, Tigrinya, Somali and Afar](docs/localization.md). The same account will support multiple marketplace activities. See the [system design and route map](docs/architecture.md), [product decisions and future acceptance checks](docs/decisions.md) and [local SMS guide](docs/sms.md).
 
 ## Start on the configured Omarchy machine
 
@@ -43,7 +43,7 @@ composer dev
 
 Open [localhost:8013](http://localhost:8013). The development command starts Laravel, Vite, the queue listener and the log viewer. Use [SMS Catcher](http://localhost:8013/sms-catcher) in a separate private window with username `developer` and your inbox password. Register a fictional member, enter the sign-up code from the matching message, then open **Settings**. Existing email-only members can [enrol a mobile](http://localhost:8013/enrol-mobile) with their original credentials and any enabled second factor. Contact email is optional. Mobile login and password recovery use a verified Ethiopian mobile number. Members can also connect Google for sign-in.
 
-New passwords need at least eight characters, including an uppercase letter, a lowercase letter, a number and a special character. The checklist, strength estimate and confirmation update while you type. Switching between English and Amharic also updates visible form errors.
+New passwords need at least eight characters, including an uppercase letter, a lowercase letter, a number and a special character. The checklist, strength estimate and confirmation update while you type. Switching among the six languages also updates visible form errors.
 
 In **Security**, confirm your password to set up an authenticator and store the backup codes privately. Passkeys require a browser and authenticator with user verification. Use the exact `APP_URL` origin, including the port. Restart the worker after configuration changes. Follow the [SMS guide](docs/sms.md) for delivery recovery, scheduled retries, cleanup and Mailpit.
 
@@ -140,6 +140,18 @@ npm run build
 
 Start the local inbox and development processes as above. To use the compiled assets without Vite, run `php artisan serve` after building. If an interrupted Vite session leaves a stale `public/hot` file, confirm Vite has stopped before removing that file.
 
+## Language and accessibility
+
+Choose the globe in the header, mobile menu or **Settings → Appearance**. Try an empty registration in English, then select አማርኛ, Afaan Oromoo, ትግርኛ, Soomaali and Qafar af. Check the open errors, eight-character password guidance and show-password button. A deliberate guest selection carries through sign-in. A signed-in change updates your own account. Refresh, sign out and sign back in to check it.
+
+Use the theme button beside the globe for Light, Dark and System. Open **Accessibility** to change text size, contrast, motion, spacing, underlines or decoration. Check **Settings → Appearance** on a member account. Guest preferences last for the session. See [the screen audit and media conventions](docs/accessibility.md) for keyboard and assistive technology checks.
+
+Read [the localization guide and terminology reference](docs/localization.md) before adding copy. Include all six languages, labels for assistive technology and any validation or SMS messages. Run `php artisan translations:check --write` when the client schema changes and include the generated JSON with the change. Review translation accuracy separately with native speakers.
+
+## Assistant and dynamic translation
+
+[Run the isolated demonstration](docs/ai.md#run-a-local-demonstration-without-credits) with simulated provider responses and a database queue. The assistant can explain existing account features and propose a theme change. Only a signed-in member using the confirmation button can apply it. Read [the tool and history design](docs/assistant.md) and [the translation walkthrough](docs/localization.md#dynamic-content-translation) for the four fictional examples. Both AI features are disabled by default. Enable external processing only after reviewing the separate privacy and cost controls.
+
 ## Verify the environment
 
 Run the checks with PostgreSQL running. Build first to generate the Wayfinder types and asset manifest.
@@ -147,13 +159,14 @@ Run the checks with PostgreSQL running. Build first to generate the Wayfinder ty
 ```sh
 npm run build
 npm run types:check
+php artisan translations:check
 php artisan test
 composer ci:check
 composer audit
 npm audit
 ```
 
-`composer ci:check` also checks formatting, frontend lint, Pint and PHPStan.
+`composer ci:check` also checks translation coverage, formatting, frontend lint, Pint and PHPStan.
 
 | Purpose     | Database and login role | Local file     |
 | ----------- | ----------------------- | -------------- |
@@ -173,7 +186,7 @@ npm run build
 PLAYWRIGHT_PATH=/absolute/path/to/node_modules/playwright bash tests/Browser/run.sh
 ```
 
-Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. Screenshots of fictional flows are stored under the ignored `storage/app/phase1-screens/` directory. The suite checks layouts, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
+Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. Screenshots of fictional flows are stored under the ignored `storage/app/phase1-screens/` directory. The suite checks all six languages, seven viewport widths, both themes, zoom, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. It verifies the four SMS purposes in the local inbox, including enrolment of an email-only test member. It intercepts Google authorization and simulates cancellation. A real external Google sign-in needs a separate manual check. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
 
 ## Release limits
 

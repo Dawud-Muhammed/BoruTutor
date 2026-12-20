@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Actions\Auth;
 
 use App\Models\User;
+use App\Support\Localization\FieldMessages;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 final class UpdateAccountProfile
 {
@@ -23,7 +23,7 @@ final class UpdateAccountProfile
                 $user->save();
             });
         } catch (UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['email' => __('auth.email_taken')]);
+            throw FieldMessages::failure('email', 'auth.email_taken');
         }
     }
 }

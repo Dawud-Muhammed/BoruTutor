@@ -7,6 +7,7 @@ namespace App\Actions\Auth;
 use App\Jobs\DeliverChallengeSms;
 use App\Models\AuthChallenge;
 use App\Models\SmsOutbox;
+use App\Support\Localization\Languages;
 use App\Support\SecurityLog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -20,7 +21,7 @@ final class QueueChallengeSms
         $message = new SmsOutbox;
         $message->challenge_id = $challenge->id;
         $message->code = $code;
-        $message->locale = app()->getLocale();
+        $message->locale = Languages::valid(app()->getLocale()) ?? Languages::DEFAULT;
         $message->request_id = request()->attributes->get('request_id') ?? Str::uuid()->toString();
         $message->save();
 

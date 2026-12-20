@@ -60,6 +60,7 @@
         ],
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",
+            "@php artisan translations:check",
             "npm run check",
             "npm run types:check",
             "@test"

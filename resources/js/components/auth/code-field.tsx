@@ -47,7 +47,7 @@ export default function CodeField({
                     ))}
                 </InputOTPGroup>
             </InputOTP>
-            <InputError id="code-error" message={error} />
+            <InputError field="code" id="code-error" message={error} />
         </div>
     );
 }

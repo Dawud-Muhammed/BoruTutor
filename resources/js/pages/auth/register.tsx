@@ -37,6 +37,7 @@ export default function Register({
                 )}
             />
             <InputError
+                field={errors.google ? 'google' : 'google_ticket'}
                 className="mb-5"
                 message={errors.google ?? errors.google_ticket}
             />

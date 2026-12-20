@@ -1,0 +1,13 @@
+{
+    "The provided two factor authentication code was invalid.": "Koodhka xaqiijinta laba tallaabo ee aad gelisay waa khalad.",
+    "The provided two factor recovery code was invalid.": "Koodhka kaydka ah ee aad gelisay waa khalad.",
+    "The provided password was incorrect.": "Erayga sirta ah ee aad gelisay waa khalad.",
+    "Unable to sign in with this account.": "Laguma geli karo akoonkan.",
+    "Unable to verify passkey. Please try again.": "Furaha gelitaanka lama xaqiijin. Mar kale isku day.",
+    "Passkey not recognized. It may have been removed from your account.": "Furaha gelitaanka lama aqoonsan. Waxa laga yaabaa in laga saaray akoonkaaga.",
+    "Unable to register passkey. Please try again.": "Furaha gelitaanka lama diiwaangelin. Mar kale isku day.",
+    "Unable to register this passkey.": "Furahan gelitaanka lama diiwaangelin karo.",
+    "Invalid credential format.": "Qaabka xogta gelitaanku waa khalad.",
+    "Passkey verification session expired. Please try again.": "Waqtigii xaqiijinta furaha gelitaanka wuu dhammaaday. Mar kale isku day.",
+    "Passkey registration session expired. Please try again.": "Waqtigii diiwaangelinta furaha gelitaanka wuu dhammaaday. Mar kale isku day."
+}

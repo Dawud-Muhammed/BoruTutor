@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Data;
 
 use App\Enums\ChallengePurpose;
+use App\Support\Localization\FieldMessages;
 use App\Support\MobileNumber;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 final readonly class ChallengeCommand
 {
@@ -27,7 +27,7 @@ final readonly class ChallengeCommand
         #[\SensitiveParameter] array $inputs = [],
     ) {
         if (! Str::isUuid($operationId) || strlen($flow) < 32) {
-            throw ValidationException::withMessages(['operation_id' => __('mobile.restart')]);
+            throw FieldMessages::failure('operation_id', 'mobile.restart');
         }
 
         $this->mobile = MobileNumber::requireCanonical($mobile);

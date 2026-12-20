@@ -1,3 +1,4 @@
+import { UserCancelledError } from '@laravel/passkeys';
 import { router } from '@inertiajs/react';
 import { usePasskeyVerify } from '@laravel/passkeys/react';
 import { KeyRound } from 'lucide-react';
@@ -14,7 +15,7 @@ export default function PasskeyVerify({
     confirmation?: boolean;
 }) {
     const { t } = useLanguage();
-    const { verify, isLoading, error, isSupported } = usePasskeyVerify({
+    const { verify, isLoading, errorInstance, isSupported } = usePasskeyVerify({
         routes: confirmation
             ? { options: confirmOptions.url(), submit: confirm.url() }
             : { options: loginOptions.url(), submit: login.url() },
@@ -39,7 +40,15 @@ export default function PasskeyVerify({
             </Button>
             <InputError
                 className="mt-2"
-                message={error ? t('passkeyError') : undefined}
+                message={
+                    errorInstance
+                        ? t(
+                              errorInstance instanceof UserCancelledError
+                                  ? 'passkeyCancelled'
+                                  : 'passkeyError',
+                          )
+                        : undefined
+                }
             />
         </>
     );

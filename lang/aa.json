@@ -1,0 +1,13 @@
+{
+    "The provided two factor authentication code was invalid.": "Culusse namma gurral diggoysa kood mataamitinna.",
+    "The provided two factor recovery code was invalid.": "Culusse namma gurral diggoysa dacayri kood mataamitinna.",
+    "The provided password was incorrect.": "Culusse sirri qangara mataamittinna.",
+    "Unable to sign in with this account.": "A cisaabat cultam madudda.",
+    "Unable to verify passkey. Please try again.": "Culmah miftaac madiggoowinna. Qagitak gibbat.",
+    "Passkey not recognized. It may have been removed from your account.": "Culmah miftaac mabaxsiminná. Ku cisaabak ka kaleenim takkale.",
+    "Unable to register passkey. Please try again.": "Culmah miftaac mamaysiminna. Qagitak gibbat.",
+    "Unable to register this passkey.": "A culmah miftaac maysiisnam maduudinnino.",
+    "Invalid credential format.": "Culmah oyti gurrá massa mali.",
+    "Passkey verification session expired. Please try again.": "Culmah miftaac diggoysu waqdi gaba kaleh. Qagitak gibbat.",
+    "Passkey registration session expired. Please try again.": "Culmah miftaac maysiisu waqdi gaba kaleh. Qagitak gibbat."
+}

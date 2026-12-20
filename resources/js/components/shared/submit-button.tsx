@@ -5,9 +5,10 @@ import { Spinner } from '@/components/ui/spinner';
 
 export default function SubmitButton({
     children,
+    processingLabel,
     disabled,
     ...props
-}: ComponentProps<typeof Button>) {
+}: ComponentProps<typeof Button> & { processingLabel?: string }) {
     const processing = useFormContext()?.processing;
     return (
         <Button
@@ -17,7 +18,7 @@ export default function SubmitButton({
             aria-busy={processing}
         >
             {processing && <Spinner />}
-            {children}
+            {processing && processingLabel ? processingLabel : children}
         </Button>
     );
 }

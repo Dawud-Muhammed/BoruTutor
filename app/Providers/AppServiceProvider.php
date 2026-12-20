@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Actions\Preferences\UpdateLanguagePreference;
+use App\Concerns\PasswordPolicy;
+use App\Contracts\AiProvider;
 use App\Models\User;
+use App\Services\Ai\OpenAiResponses;
+use App\Services\Ai\Simulation;
+use App\Support\Localization\FieldMessages;
+use App\Support\Localization\LocalizedValidator;
 use App\Support\SecurityLog;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -13,6 +20,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Events\RecoveryCodeReplaced;
@@ -29,20 +37,22 @@ final class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        config(['inertia.devtools.enabled' => false]);
+        $this->app->bind(AiProvider::class, static fn (): AiProvider => config('ai.fake') ? new Simulation : new OpenAiResponses);
+        config(['inertia.devtools.enabled' => false, 'inertia.history.encrypt' => true]);
     }
 
     public function boot(): void
     {
+        Validator::resolver(static fn ($translator, $data, $rules, $messages, $attributes) => new LocalizedValidator($translator, $data, $rules, $messages, $attributes));
         Date::use(CarbonImmutable::class);
         DB::prohibitDestructiveCommands(app()->isProduction());
 
         Password::defaults(function (): Password {
-            $rule = Password::min(8)->mixedCase()->numbers()->symbols()->rules(
+            $rule = Password::min(PasswordPolicy::MINIMUM)->mixedCase()->numbers()->symbols()->rules(
                 static function (string $attribute, mixed $value, Closure $fail): void {
                     // Laravel's symbols() also accepts a space. Require punctuation or a symbol.
                     if (is_string($value) && ! preg_match('/[\p{P}\p{S}]/u', $value)) {
-                        $fail(__('validation.password.symbols', ['attribute' => $attribute]));
+                        $fail(FieldMessages::text($attribute, 'validation.password.symbols'));
                     }
                 }
             );
@@ -54,6 +64,7 @@ final class AppServiceProvider extends ServiceProvider
             if (! $event->user instanceof User) {
                 throw new \LogicException('Expected a member.');
             }
+            app(UpdateLanguagePreference::class)->onLogin($event->user);
             session()->forget(['mobile_flow', 'flow_key', 'reset_grant', 'reset_until', 'login', 'google', 'auth.password_confirmed_at']);
             session()->put('member_version', $event->user->session_version);
             SecurityLog::record('login.succeeded', $event->user->id);

@@ -4,6 +4,19 @@ import { createHmac, randomBytes, randomInt } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import {
+    checkAccessibility,
+    checkGuestDefaults,
+    savePreference,
+} from './accessibility.mjs';
+import {
+    copy,
+    currentLanguage,
+    selectLanguage,
+    switchTimings,
+} from './language.mjs';
+import { widths } from './layout.mjs';
+import { checkLocalization } from './localization.mjs';
 
 const { chromium } = createRequire(import.meta.url)(
     process.env.PLAYWRIGHT_PATH || 'playwright',
@@ -85,7 +98,6 @@ const go = async (path) => {
     assert.equal(r.status(), 200);
     await page.locator('h1').first().waitFor();
 };
-const widths = [320, 375, 390, 768, 1024, 1440, 1536];
 let checks = 0;
 async function inspect(name) {
     await page.evaluate(() => document.fonts.ready);
@@ -135,6 +147,7 @@ async function inspect(name) {
                 path: join(dir, name + '-' + width + '.png'),
                 fullPage: true,
                 animations: 'disabled',
+                mask: [secrets],
             });
         }
         checks++;
@@ -149,29 +162,14 @@ async function messages() {
 async function verify(mobile, purpose, expected) {
     await arrived('/verify-mobile');
     await input('code').waitFor();
-    if (purpose === 'sign-up') {
+    if (purpose === 'registration') {
         await inspect('verify');
         assert.ok(
             !(await messages()).some((m) => m.to === '+251' + mobile.slice(1)),
         );
         artisan('sms:recover');
     }
-    artisan(
-        'queue:work',
-        'database',
-        '--stop-when-empty',
-        '--sleep=0',
-        '--tries=3',
-    );
-    const matches = (await messages()).filter(
-        (m) => m.to === '+251' + mobile.slice(1) && m.body.includes(purpose),
-    );
-    assert.equal(matches.length, 1);
-    const otp = matches[0].body.match(/\b\d{6}\b/)?.[0];
-    assert.ok(otp);
-    const r = await inbox.goto('/sms-catcher');
-    assert.equal(r.status(), 200);
-    assert.ok((await inbox.locator('body').innerText()).includes(otp));
+    const otp = await deliverCode(mobile, purpose, 'en');
     await input('code').focus();
     await page.evaluate((text) => navigator.clipboard.writeText(text), otp);
     await page.keyboard.press('Control+v');
@@ -180,6 +178,32 @@ async function verify(mobile, purpose, expected) {
     await submit('code');
     await arrived(expected);
     console.log('Delivered once, verified', purpose);
+}
+async function deliverCode(mobile, purpose, locale) {
+    artisan(
+        'queue:work',
+        'database',
+        '--stop-when-empty',
+        '--sleep=0',
+        '--tries=3',
+    );
+    const sent = (await messages()).filter(
+        (m) => m.to === '+251' + mobile.slice(1),
+    );
+    assert.equal(sent.length, purpose === 'recovery' ? 2 : 1);
+    const matches = sent.filter(
+        (m) => m.body.replace(/\d{6}/, ':code') === copy[locale].sms[purpose],
+    );
+    assert.equal(matches.length, 1);
+    const otp = matches[0].body.match(/\d{6}/)?.[0];
+    assert.ok(otp);
+    const r = await inbox.goto('/sms-catcher');
+    assert.equal(r.status(), 200);
+    // The inbox list truncates long messages. Open the exact delivery.
+    await inbox.locator('a.message[href$="' + matches[0].id + '"]').click();
+    const body = await inbox.locator('.bubble').innerText();
+    assert.ok(body.includes(otp) && body === matches[0].body);
+    return otp;
 }
 async function logout() {
     await button('Menu').click();
@@ -202,10 +226,10 @@ async function security(pw) {
     }
     await arrived('/settings/security');
 }
-async function cancelGoogleSignIn() {
+async function cancelGoogleSignIn(context, locale) {
     // Inertia uses HTTP 409 for external navigation. Keep that response separate
     // from the unexpected errors collected on the main page.
-    const oauth = await ctx.newPage();
+    const oauth = await context.newPage();
     oauth.setDefaultTimeout(10000);
     await oauth.route('https://accounts.google.com/**', async (route) => {
         const url = new URL(route.request().url());
@@ -213,6 +237,7 @@ async function cancelGoogleSignIn() {
         const callback = new URL(url.searchParams.get('redirect_uri'));
         assert.equal(callback.href, base + '/auth/google/callback');
         assert.ok(url.searchParams.has('state'));
+        assert.equal(url.searchParams.get('code_challenge_method'), 'S256');
         callback.searchParams.set('state', url.searchParams.get('state'));
         callback.searchParams.set('error', 'access_denied');
         await route.fulfill({
@@ -221,21 +246,29 @@ async function cancelGoogleSignIn() {
         });
     });
     await oauth.goto('/login');
+    await currentLanguage(oauth, locale);
     const click = (name) =>
         oauth.getByRole('button', { name, exact: true }).click();
-    await click('Continue with Google');
+    await click(copy[locale].access.googleContinue);
     const alert = oauth.getByRole('alert');
     await alert
-        .filter({ hasText: 'Google sign-in was cancelled.' })
+        .filter({ hasText: copy[locale].google.cancelled })
         .first()
         .waitFor();
     assert.equal(oauth.url(), base + '/login');
-    await click('አማርኛ');
-    await alert
-        .filter({ hasText: 'በGoogle የመግባት ሂደቱ ተሰርዟል' })
-        .first()
-        .waitFor();
-    await click('English');
+    await currentLanguage(oauth, locale);
+    if (locale === 'en') {
+        await selectLanguage(oauth, 'am');
+        await alert
+            .filter({ hasText: copy.am.google.cancelled })
+            .first()
+            .waitFor();
+        await selectLanguage(oauth, 'en');
+        await alert
+            .filter({ hasText: copy.en.google.cancelled })
+            .first()
+            .waitFor();
+    }
     await oauth.close();
     console.log('Google redirect, cancellation and translation passed');
 }
@@ -259,7 +292,7 @@ function totp(secret) {
     ).padStart(6, '0');
 }
 
-try {
+async function runSuite() {
     mkdirSync(dir, { recursive: true });
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('WebAuthn.enable');
@@ -282,8 +315,27 @@ try {
     );
     assert.equal((await ctx.request.get('/sms-catcher')).status(), 401);
     assert.equal((await messages()).length, 0);
+    if (process.argv[2] === 'ai') {
+        assert.equal(process.env.AI_FAKE, 'true');
+        assert.equal(process.env.OPENAI_API_KEY, '');
+        const { checkAssistant } = await import('./assistant.mjs');
+        await checkAssistant({
+            browser,
+            base,
+            dir,
+            deliverCode,
+            freshPassword,
+            number,
+        });
+        const { checkTranslations } = await import('./translation.mjs');
+        await checkTranslations({ page, artisan, dir });
+        return;
+    }
+    assert.equal(await page.getByTestId('assistant-open').count(), 0);
+    await checkAccessibility({ browser, base, dir });
+    if (process.argv[2] === 'accessibility') return;
     await inspect('welcome');
-    await cancelGoogleSignIn();
+    await cancelGoogleSignIn(ctx, 'en');
     await go('/dashboard');
     await arrived('/login');
     await inspect('login');
@@ -294,24 +346,39 @@ try {
     await page.setViewportSize({ width: 375, height: 812 });
     await button('Menu').focus();
     await page.keyboard.press('Enter');
-    await page.getByRole('dialog').waitFor();
+    const drawer = page.getByRole('dialog');
+    await drawer.waitFor();
+    for (const locale of ['om', 'en']) {
+        await drawer.getByTestId('language-switcher').click();
+        await page.locator('[data-locale="' + locale + '"]').click();
+        await page
+            .getByRole('menuitemradio')
+            .first()
+            .waitFor({ state: 'detached' });
+        await currentLanguage(page, locale);
+        await drawer
+            .getByRole('heading', { name: copy[locale].common.menu })
+            .waitFor();
+    }
     await page.keyboard.press('Escape');
     await page.getByRole('dialog').waitFor({ state: 'hidden' });
     await page.waitForFunction(
         () => document.activeElement?.getAttribute('aria-label') === 'Menu',
     );
+    await selectLanguage(page, 'am');
+    await selectLanguage(page, 'en');
     await ctx.setOffline(true);
     const offline = page.getByText(
         'Connection lost. Check your network and try again.',
         { exact: true },
     );
     await offline.first().waitFor();
-    await button('አማርኛ').click();
+    await selectLanguage(page, 'am', { offline: true });
     await page
         .getByText(/ግንኙነት ተቋርጧል/)
         .first()
         .waitFor();
-    await button('English').click();
+    await selectLanguage(page, 'en', { offline: true });
     await ctx.setOffline(false);
     await offline.first().waitFor({ state: 'hidden' });
     await page.locator('a[href$="/forgot-password"]').first().click();
@@ -330,7 +397,7 @@ try {
         '--tries=3',
     );
     await fill('name', 'ሰላም አበበ');
-    await button('አማርኛ').click();
+    await selectLanguage(page, 'am');
     assert.ok((await input('name').inputValue()) === 'ሰላም አበበ');
     await submit('name');
     await page.getByRole('alert').first().waitFor();
@@ -344,7 +411,7 @@ try {
     );
     await inspect('register-am');
     const beforeToggles = writes.length;
-    await button('English').click();
+    await selectLanguage(page, 'en');
     const englishErrors = await alerts.allTextContents();
     assert.ok(
         englishErrors.length === amharicErrors.length &&
@@ -352,7 +419,7 @@ try {
                 (message) => !/\p{Script=Ethiopic}/u.test(message),
             ),
     );
-    await button('አማርኛ').click();
+    await selectLanguage(page, 'am');
     assert.ok(
         (await alerts.allTextContents()).every(
             (text, index) => text === amharicErrors[index],
@@ -364,7 +431,7 @@ try {
     assert.ok((await strength.innerText()).includes('ደካማ'));
     await fill('password', initial);
     assert.ok((await strength.innerText()).includes('ጥሩ'));
-    await button('English').click();
+    await selectLanguage(page, 'en');
     assert.ok((await strength.innerText()).includes('Good'));
     await fill('password', freshPassword());
     assert.ok((await strength.innerText()).includes('Very strong'));
@@ -374,7 +441,11 @@ try {
     assert.ok((await confirmation.innerText()).includes('don’t match'));
     await fill('password_confirmation', initial);
     assert.ok((await confirmation.innerText()).includes('Passwords match.'));
-    assert.equal(writes.length, beforeToggles);
+    assert.deepEqual(writes.slice(beforeToggles), [
+        '/language',
+        '/language',
+        '/language',
+    ]);
     console.log(
         'Live validation, locale switches and eight-character password passed',
     );
@@ -382,7 +453,7 @@ try {
     assert.equal(await input('password').getAttribute('type'), 'text');
     const count = writes.length;
     await submit('name');
-    await verify(first, 'sign-up', '/dashboard');
+    await verify(first, 'registration', '/dashboard');
     assert.equal(
         writes.slice(count).filter((path) => path === '/register').length,
         1,
@@ -390,25 +461,30 @@ try {
     await inspect('account');
     await go('/settings/profile');
     await inspect('profile');
-    await button('አማርኛ').click();
+    await selectLanguage(page, 'am');
     await inspect('profile-am');
-    await button('English').click();
+    await selectLanguage(page, 'en');
     await fill('name', 'Demo Member');
     await page.locator('[data-test=update-profile-button]').click();
     await page.getByText('Profile updated.', { exact: true }).first().waitFor();
     await go('/settings/appearance');
-    await button('Dark').click();
+    await savePreference(page, () => button('Dark').click(), {
+        appearance: 'dark',
+    });
     await page.locator('html.dark').waitFor();
     await inspect('dark');
-    await button('Light').click();
+    await savePreference(page, () => button('Light').click(), {
+        appearance: 'light',
+    });
     await logout();
+    await checkGuestDefaults(page);
     await login(first, initial, '/dashboard');
     await logout();
     await go('/forgot-password');
     await inspect('forgot');
     await fill('mobile', first);
     await submit('mobile');
-    await verify(first, 'password reset', '/reset-password');
+    await verify(first, 'recovery', '/reset-password');
     await inspect('reset');
     await fill('password', updated);
     await fill('password_confirmation', updated);
@@ -419,7 +495,7 @@ try {
     await fill('mobile', second);
     await fill('current_password', updated);
     await submit('mobile');
-    await verify(second, 'mobile change', '/settings/profile');
+    await verify(second, 'change', '/settings/profile');
     await security(updated);
     await inspect('security');
     await button('Add passkey').click();
@@ -446,6 +522,7 @@ try {
     const backup = page.locator('ul.font-mono li').first();
     const prior = await backup.innerText();
     await button('Regenerate codes').click();
+    await page.locator('[data-test=confirm-action]').click();
     await page.waitForFunction((previous) => {
         const next = document.querySelector('ul.font-mono li')?.innerText;
         return next && next !== previous;
@@ -501,6 +578,7 @@ try {
         'Password strength',
     );
     await button('Log out other sessions').click();
+    await page.locator('[data-test=confirm-action]').click();
     await page
         .getByText('Other sessions have ended.', { exact: true })
         .first()
@@ -519,14 +597,29 @@ try {
         [],
     );
     assert.deepEqual(errors, []);
+    await checkLocalization({
+        browser,
+        base,
+        dir,
+        artisan,
+        deliverCode,
+        cancelGoogleSignIn,
+        freshPassword,
+        number,
+    });
+    console.log('Language POST to visible update', switchTimings());
+}
+
+try {
+    await runSuite();
 } catch (e) {
     console.error(
         'Browser failure',
         e.name,
         e.stack
             .split('\n')
-            .filter((line) => line.includes('member.mjs:'))
-            .slice(-2),
+            .filter((line) => line.includes('tests/Browser/'))
+            .slice(0, 4),
         new URL(page.url()).pathname,
         errors,
         timings,

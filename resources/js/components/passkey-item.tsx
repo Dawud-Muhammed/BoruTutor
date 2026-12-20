@@ -16,18 +16,18 @@ import { destroy } from '@/routes/passkey';
 import type { Passkey } from '@/types';
 
 export default function PasskeyItem({ passkey }: { passkey: Passkey }) {
-    const { t } = useLanguage();
+    const { t, format } = useLanguage();
     return (
         <div className="flex items-center justify-between gap-2 border-t pt-4">
             <div className="min-w-0 text-sm text-muted-foreground">
                 <p className="font-semibold text-foreground">{passkey.name}</p>
                 {passkey.authenticator && <p>{passkey.authenticator}</p>}
                 <p>
-                    {t('added')} {passkey.created_at_diff}
+                    {t('added')} {format.date(passkey.created_at)}
                 </p>
-                {passkey.last_used_at_diff && (
+                {passkey.last_used_at && (
                     <p>
-                        {t('lastUsed')} {passkey.last_used_at_diff}
+                        {t('lastUsed')} {format.date(passkey.last_used_at)}
                     </p>
                 )}
             </div>
@@ -50,6 +50,11 @@ export default function PasskeyItem({ passkey }: { passkey: Passkey }) {
                     <Form
                         action={destroy(passkey.id)}
                         options={{ preserveScroll: true }}
+                        onSuccess={() => {
+                            requestAnimationFrame(() =>
+                                document.getElementById('add-passkey')?.focus(),
+                            );
+                        }}
                         disableWhileProcessing
                     >
                         <DialogFooter>

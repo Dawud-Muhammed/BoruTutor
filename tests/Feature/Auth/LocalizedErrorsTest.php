@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Auth;
 
+use App\Support\Localization\FieldMessages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\Str;
@@ -51,10 +52,12 @@ final class LocalizedErrorsTest extends TestCase
 
     public function test_dynamic_wait_times_and_fortify_errors_keep_their_meaning_across_languages(): void
     {
-        $this->withSession(['errors' => (new ViewErrorBag)->put('default', new MessageBag([
-            'mobile' => [__('mobile.cooldown', ['seconds' => 37])],
+        request()->setLaravelSession(app('session.store'));
+        session()->flash('errors', (new ViewErrorBag)->put('default', new MessageBag([
+            'mobile' => [FieldMessages::text('mobile', 'mobile.cooldown', ['seconds' => 37])],
             'code' => ['The provided two factor authentication code was invalid.'],
-        ]))]);
+        ])));
+        FieldMessages::flash(request());
         session()->save();
         $this->withCookie(session()->getName(), session()->getId())->get(route('login'))->assertInertia(fn ($page) => $page
             ->where('errorTranslations', static fn ($pairs) => collect($pairs)->pluck('am')->contains(__('mobile.cooldown', ['seconds' => 37], 'am'))

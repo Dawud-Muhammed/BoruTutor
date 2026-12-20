@@ -27,7 +27,9 @@ Open [SMS Catcher](http://localhost:8013/sms-catcher) in a private browser windo
 - In your profile, enter a new fictional number and your current password. Check the mobile change message for the replacement number. The original stays active until confirmation.
 - For an existing email-only account, use the enrolment screen with the original credentials and any enrolled second factor. Confirm the enrolment message on the new number.
 
-Each resend replaces the old challenge. A code works only for the matching purpose and browser flow. To test language selection, switch to Amharic before requesting the code. The worker uses the locale saved on the request.
+Each resend replaces the old challenge. A code works only for the matching purpose and browser flow. To test the language snapshot, request a code in Amharic, then switch to Afaan Oromoo before starting the worker. Open the exact message in the inbox. The list preview can cut off the code. The original message should be in Amharic. A permitted resend uses the new language. Check the recipient and purpose without copying codes into logs or screenshots.
+
+[The browser suite](../README.md#browser-regression) verifies signup, existing-member enrolment, password recovery and number changes in English, Amharic, Afaan Oromo, Tigrinya, Somali and Afar. It uses only fictional accounts and an isolated encrypted inbox. The developer inbox controls come from SMS Catcher. The [message templates](../lang) belong to BoruTutor.The worker uses the locale saved on the request.
 
 ## Recover and clean up
 

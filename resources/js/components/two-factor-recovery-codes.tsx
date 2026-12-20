@@ -1,7 +1,7 @@
-import { Form, useHttp } from '@inertiajs/react';
+import { useHttp } from '@inertiajs/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
-import SubmitButton from '@/components/shared/submit-button';
+import ConfirmAction from '@/components/shared/confirm-action';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useLanguage } from '@/hooks/use-language';
@@ -46,16 +46,12 @@ export default function TwoFactorRecoveryCodes() {
                             <li key={index}>{code}</li>
                         ))}
                     </ul>
-                    <Form
+                    <ConfirmAction
                         action={regenerateRecoveryCodes()}
-                        disableWhileProcessing
-                        onSuccess={load}
-                        options={{ preserveScroll: true }}
-                    >
-                        <SubmitButton variant="outline">
-                            {t('regenerate')}
-                        </SubmitButton>
-                    </Form>
+                        label={t('regenerate')}
+                        hint={t('replaceCodesHint')}
+                        onConfirmed={load}
+                    />
                 </>
             )}
         </div>

@@ -5,6 +5,7 @@ import InputError from '@/components/input-error';
 import ManagePasskeys from '@/components/manage-passkeys';
 import ManageTwoFactor from '@/components/manage-two-factor';
 import { FormField, PasswordFields } from '@/components/shared/form-field';
+import ConfirmAction from '@/components/shared/confirm-action';
 import SubmitButton from '@/components/shared/submit-button';
 import { useLanguage } from '@/hooks/use-language';
 import { disconnect } from '@/routes/google';
@@ -29,7 +30,7 @@ export default function Security(props: Props) {
     return (
         <>
             <Head title={t('security')} />
-            <InputError message={errors.google} />
+            <InputError field="google" message={errors.google} />
             <section className="section">
                 <Heading title={t('updatePassword')} />
                 <Form
@@ -68,15 +69,11 @@ export default function Security(props: Props) {
                         )}
                     />
                     {props.googleLinked ? (
-                        <Form
+                        <ConfirmAction
                             action={disconnect()}
-                            disableWhileProcessing
-                            options={{ preserveScroll: true }}
-                        >
-                            <SubmitButton variant="outline">
-                                {t('googleDisconnect')}
-                            </SubmitButton>
-                        </Form>
+                            label={t('googleDisconnect')}
+                            hint={t('disconnectHint')}
+                        />
                     ) : (
                         <div className="max-w-sm">
                             <GoogleSignIn
@@ -101,13 +98,11 @@ export default function Security(props: Props) {
                     title={t('sessions')}
                     description={t('sessionsHint')}
                 />
-                <Form
+                <ConfirmAction
                     action={destroy()}
-                    disableWhileProcessing
-                    options={{ preserveScroll: true }}
-                >
-                    <SubmitButton variant="outline">{t('revoke')}</SubmitButton>
-                </Form>
+                    label={t('revoke')}
+                    hint={t('revokeHint')}
+                />
             </section>
         </>
     );

@@ -9,6 +9,7 @@ use App\Actions\Auth\ResetPasswordWithMobileCode;
 use App\Enums\ChallengePurpose;
 use App\Http\Requests\Auth\MobileRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
+use App\Support\Localization\FieldMessages;
 use App\Support\VerificationFlow;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Timebox;
@@ -49,7 +50,7 @@ final readonly class RecoveryController
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return to_route('login')->with('status', __('auth.reset'));
+        return to_route('login')->with('status', FieldMessages::variants('auth.reset'));
     }
 
     private function restart(): RedirectResponse
@@ -58,6 +59,6 @@ final readonly class RecoveryController
             $this->flow->clear();
         }
 
-        return to_route('password.request')->withErrors(['mobile' => __('mobile.restart')]);
+        return to_route('password.request')->withErrors(['mobile' => FieldMessages::text('mobile', 'mobile.restart')]);
     }
 }

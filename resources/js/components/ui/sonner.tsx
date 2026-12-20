@@ -1,17 +1,20 @@
+import { useLanguage } from '@/hooks/use-language';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import { useAppearance } from '@/hooks/use-appearance';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 
 function Toaster({ ...props }: ToasterProps) {
-    const { appearance } = useAppearance();
+    const { resolvedAppearance } = useAppearance();
 
+    const {t}=useLanguage();
     useFlashToast();
 
     return (
         <Sonner
-            theme={appearance}
+            containerAriaLabel={t('notifications')}
+            theme={resolvedAppearance}
             className="toaster group"
-            position="bottom-right"
+            position="bottom-center"
             style={
                 {
                     '--normal-bg': 'var(--popover)',

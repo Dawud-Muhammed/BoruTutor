@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use Illuminate\Validation\ValidationException;
+use App\Support\Localization\FieldMessages;
 
 final class MobileNumber
 {
@@ -19,7 +19,7 @@ final class MobileNumber
 
     public static function requireCanonical(string $mobile): string
     {
-        return self::normalize($mobile) ?? throw ValidationException::withMessages(['mobile' => __('mobile.invalid')]);
+        return self::normalize($mobile) ?? throw FieldMessages::failure('mobile', 'mobile.invalid');
     }
 
     public static function mask(string $mobile): string

@@ -20,10 +20,11 @@ export default function GoogleSignIn({ enabled, mode }: Props) {
             className={mode === 'login' ? 'mt-3' : undefined}
         >
             <SubmitButton
+                processingLabel={t('googleWorking')}
                 variant="outline"
                 disabled={!enabled}
                 aria-describedby={enabled ? undefined : 'google-unavailable'}
-                className="min-h-12 w-full gap-2.5 border-[#747775] bg-white font-medium text-[#1f1f1f] hover:bg-neutral-50 hover:text-[#1f1f1f]"
+                className="google-control min-h-12 w-full gap-2.5 font-medium"
             >
                 <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24">
                     <path

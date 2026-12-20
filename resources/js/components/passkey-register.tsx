@@ -1,6 +1,7 @@
+import { UserCancelledError } from '@laravel/passkeys';
 import { router } from '@inertiajs/react';
 import { usePasskeyRegister } from '@laravel/passkeys/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import InputError from '@/components/input-error';
 import { FormField } from '@/components/shared/form-field';
 import { Button } from '@/components/ui/button';
@@ -10,19 +11,29 @@ import { registrationOptions, store } from '@/routes/passkey';
 
 export default function PasskeyRegistration() {
     const { t } = useLanguage();
+    const [submitted, setSubmitted] = useState(false);
     const [name, setName] = useState('');
     const [open, setOpen] = useState(false);
+    const interacted = useRef(false);
+    useEffect(() => {
+        if (interacted.current)
+            document
+                .getElementById(open ? 'passkey-name' : 'add-passkey')
+                ?.focus();
+    }, [open]);
     function close() {
         setName('');
         setOpen(false);
+        setSubmitted(false);
     }
-    const { register, isLoading, error, isSupported } = usePasskeyRegister({
-        routes: { options: registrationOptions.url(), submit: store.url() },
-        onSuccess: () => {
-            close();
-            router.reload({ only: ['passkeys'] });
-        },
-    });
+    const { register, isLoading, errorInstance, isSupported } =
+        usePasskeyRegister({
+            routes: { options: registrationOptions.url(), submit: store.url() },
+            onSuccess: () => {
+                close();
+                router.reload({ only: ['passkeys'] });
+            },
+        });
     if (!isSupported)
         return (
             <p className="text-sm text-muted-foreground">
@@ -31,7 +42,14 @@ export default function PasskeyRegistration() {
         );
     if (!open)
         return (
-            <Button variant="outline" onClick={() => setOpen(true)}>
+            <Button
+                id="add-passkey"
+                variant="outline"
+                onClick={() => {
+                    interacted.current = true;
+                    setOpen(true);
+                }}
+            >
                 {t('addPasskey')}
             </Button>
         );
@@ -40,7 +58,10 @@ export default function PasskeyRegistration() {
             className="form-stack"
             onSubmit={(event) => {
                 event.preventDefault();
-                if (!isLoading && name.trim()) void register(name.trim());
+                if (!isLoading && name.trim()) {
+                    setSubmitted(true);
+                    void register(name.trim());
+                }
             }}
         >
             <FormField
@@ -54,7 +75,15 @@ export default function PasskeyRegistration() {
                 onChange={(event) => setName(event.target.value)}
             />
             <InputError
-                message={error ? t('passkeyRegisterError') : undefined}
+                message={
+                    submitted && errorInstance
+                        ? t(
+                              errorInstance instanceof UserCancelledError
+                                  ? 'passkeyCancelled'
+                                  : 'passkeyRegisterError',
+                          )
+                        : undefined
+                }
             />
             <div className="flex flex-wrap gap-2">
                 <Button type="submit" disabled={isLoading || !name.trim()}>

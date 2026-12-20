@@ -1,5 +1,8 @@
+import Assistant from '@/components/assistant/assistant';
 import type { PropsWithChildren } from 'react';
 import { usePage } from '@inertiajs/react';
+import { AppearanceProvider } from '@/hooks/use-appearance';
+import { useNavigationFocus } from '@/hooks/use-navigation-focus';
 import AppHeader from '@/components/app-header';
 import RequestFeedback from '@/components/shared/request-feedback';
 import { Toaster } from '@/components/ui/sonner';
@@ -23,18 +26,23 @@ function Shell({ children }: PropsWithChildren) {
             </a>
             <AppHeader />
             <RequestFeedback />
-            <main id="main" className="flex flex-1 flex-col">
+            <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
                 {children}
             </main>
+            <Assistant />
         </div>
     );
 }
 
 export default function AppLayout({ children }: PropsWithChildren) {
+    useNavigationFocus();
+    const { auth } = usePage().props;
     return (
-        <LanguageProvider>
-            <Shell>{children}</Shell>
-            <Toaster />
+        <LanguageProvider key={auth.user?.id ?? 'guest'}>
+            <AppearanceProvider>
+                <Shell>{children}</Shell>
+                <Toaster />
+            </AppearanceProvider>
         </LanguageProvider>
     );
 }

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Actions\Auth;
 
 use App\Models\User;
+use App\Support\Localization\FieldMessages;
 use App\Support\SecurityLog;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 final class ConnectGoogleAccount
 {
@@ -21,7 +21,7 @@ final class ConnectGoogleAccount
                     if (hash_equals($user->google_id_hash, $identity)) {
                         return;
                     }
-                    throw ValidationException::withMessages(['google' => __('google.conflict')]);
+                    throw FieldMessages::failure('google', 'google.conflict');
                 }
 
                 $user->google_id_hash = $identity;
@@ -29,7 +29,7 @@ final class ConnectGoogleAccount
                 SecurityLog::record('google.connected', $user->id);
             });
         } catch (UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['google' => __('google.conflict')]);
+            throw FieldMessages::failure('google', 'google.conflict');
         }
     }
 }

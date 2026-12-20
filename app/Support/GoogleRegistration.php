@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Services\Auth\GoogleOAuth;
+use App\Support\Localization\FieldMessages;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 final readonly class GoogleRegistration
 {
@@ -44,7 +44,7 @@ final readonly class GoogleRegistration
 
         // A stale form must never link a different account selected in another tab.
         if (($this->form()['ticket'] ?? null) !== $ticket) {
-            throw ValidationException::withMessages([$errorField => __('google.expired')]);
+            throw FieldMessages::failure($errorField, 'google.expired');
         }
 
         return $this->session->get('google.registration.hash');

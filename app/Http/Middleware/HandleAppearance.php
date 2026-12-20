@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Data\DisplayPreferences;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
@@ -18,9 +19,15 @@ class HandleAppearance
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $value = $request->cookie('appearance');
-        View::share('appearance', in_array($value, ['light', 'dark'], true) ? $value : 'system');
+        $actor = $request->user();
+        $preferences = $actor ? DisplayPreferences::member($actor) : DisplayPreferences::guest($request);
+        $request->attributes->set('preferences', $preferences);
+        View::share(['appearance' => $preferences['appearance'], 'preferences' => $preferences]);
 
-        return $next($request);
+        try {
+            return $next($request);
+        } finally {
+            View::share(['appearance' => null, 'preferences' => null]);
+        }
     }
 }

@@ -6,10 +6,10 @@ namespace App\Actions\Auth;
 
 use App\Enums\ChallengePurpose;
 use App\Models\AuthChallenge;
+use App\Support\Localization\FieldMessages;
 use App\Support\SecurityLog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
 
 final readonly class ResetPasswordWithMobileCode
@@ -29,7 +29,7 @@ final readonly class ResetPasswordWithMobileCode
                 || ! $challenge->consumed_at || ! $challenge->grant_expires_at?->isFuture()
                 || ! $challenge->grant_hash || ! hash_equals($challenge->grant_hash, hash('sha256', $grant))
                 || ! $challenge->isCurrentFor($challenge->user)) {
-                throw ValidationException::withMessages(['password' => __('mobile.restart')]);
+                throw FieldMessages::failure('password', 'mobile.restart');
             }
 
             $user = $challenge->user;
