@@ -50,7 +50,7 @@ final readonly class AuditHistory
     {
         return ['id' => $event->id, 'actor' => $event->category ?? 'systemActor', 'actorId' => $event->actor_id,
             'action' => self::key($event->action), 'target' => match ($event->target) {
-                'content' => 'publicContent', 'review' => 'record','access' => 'permissions',default => $event->target
+                'basic' => 'prBasic','tutor' => 'prTutor','evidence' => 'prEvidence','content' => 'publicContent', 'review' => 'record','access' => 'permissions',default => $event->target
             },
             'reference' => $event->reference, 'reason' => $event->reason, 'outcome' => $event->outcome === 'failed' ? 'operationFailed' : $event->outcome,
             'before' => self::changes($event->before), 'after' => self::changes($event->after), 'time' => Date::parse($event->created_at)->toISOString()];
@@ -69,7 +69,7 @@ final readonly class AuditHistory
             $localized = DB::table('access_events')->distinct()->pluck('action')->filter(
                 static function (string $action) use ($term): bool {
                     $group = match (strstr($action, '.', true)) {
-                        'content' => 'publishing', 'commission' => 'commission', default => 'governance',
+                        'verification','profile','evidence' => 'verification','content' => 'publishing', 'commission' => 'commission', default => 'governance',
                     };
 
                     if ($action === 'content.suggestion') {

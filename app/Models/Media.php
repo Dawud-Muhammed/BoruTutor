@@ -35,9 +35,10 @@ final class Media extends Model
     /** @return Builder<self> */
     public static function eligibleForRemoval(): Builder
     {
-        return self::query()->where('purpose', 'profile_photo')->where('visibility', 'private')
+        return self::query()->whereIn('purpose', ['profile_photo', 'tutor_evidence'])->where('visibility', 'private')
             ->where(fn ($rows) => $rows->whereNull('owner_id')->orWhere('delete_after', '<=', now()))
             ->where(fn ($rows) => $rows->whereNull('retain_until')->orWhere('retain_until', '<=', now()))
-            ->whereNotExists(fn ($users) => $users->selectRaw('1')->from('users')->whereColumn('photo_uuid', 'media.public_id'));
+            ->whereNotExists(fn ($users) => $users->selectRaw('1')->from('users')->whereColumn('photo_uuid', 'media.public_id'))
+            ->whereNotExists(fn ($qualifications) => $qualifications->selectRaw('1')->from('tutor_qualifications')->whereColumn('evidence_uuid', 'media.public_id'));
     }
 }

@@ -14,7 +14,7 @@ return [
     'abilityReview' => 'Request a record check',
     'abilityReviewHint' => 'Queue an access check. This grants no approval authority.',
     'abilityTutorCredentials' => 'Review tutor credentials',
-    'abilityTutorCredentialsHint' => 'Reserved for future qualification reviews.',
+    'abilityTutorCredentialsHint' => 'Open every document below and review it before approving this tutor.',
     'abilityDisputes' => 'Review disputes',
     'abilityDisputesHint' => 'Reserved for future dispute reviews.',
     'qualifications' => 'Qualifications',

@@ -158,7 +158,7 @@ final readonly class Authority
             return $query->whereRaw('FALSE');
         }
 
-        if ($permission === ReviewPermission::Review->value) {
+        if ($permission !== ReviewPermission::View->value) {
             $query->whereExists(DB::table('role_permissions as required')
                 ->whereColumn('required.role_id', 'roles.id')->where('required.permission_code', ReviewPermission::View->value));
         }

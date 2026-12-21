@@ -4,8 +4,8 @@ umask 077
 cd "$(dirname "$0")/../.."
 
 case "${1:-all}" in
-    all|member|accessibility|localization|ai|translation|access|features|guidance|public|publication|publication-disabled) ;;
-    *) echo 'Usage: bash tests/Browser/run.sh [all|member|accessibility|localization|ai|translation|access|features|guidance|public|publication|publication-disabled]' >&2; exit 1 ;;
+    all|member|accessibility|localization|ai|translation|access|features|guidance|profiles|profile-ai|public|publication|publication-disabled) ;;
+    *) echo 'Usage: bash tests/Browser/run.sh [all|member|accessibility|localization|ai|translation|access|features|guidance|profiles|profile-ai|public|publication|publication-disabled]' >&2; exit 1 ;;
 esac
 
 if [[ -e public/hot || ! -f public/build/manifest.json ]]; then
@@ -77,6 +77,7 @@ run_browser_suite() {
     done
     kill -0 "$server" 2>/dev/null || exit 1
     case "$1" in
+        profiles|profile-ai) PROFILE_ACCOUNTS=1 node "tests/Browser/$1.mjs" ;;
         public) node tests/Browser/public.mjs ;;
         publication|publication-disabled) node tests/Browser/publication.mjs ;;
         access) node tests/Browser/access.mjs ;;
@@ -93,7 +94,7 @@ fi
 if [[ $suite == features || $suite == all ]]; then
     run_browser_suite features
 fi
-for check in public publication-disabled; do
+for check in profiles public publication-disabled; do
     if [[ $suite == "$check" || $suite == all ]]; then
         run_browser_suite "$check"
     fi
@@ -102,7 +103,7 @@ export AI_ASSISTANT_ENABLED=true AI_TRANSLATION_ENABLED=true AI_DEMO_ENABLED=tru
 if [[ $suite == translation ]]; then
     run_browser_suite translation
 fi
-for check in ai access guidance publication; do
+for check in profile-ai ai access guidance publication; do
     if [[ $suite == "$check" || $suite == all ]]; then
         run_browser_suite "$check"
     fi

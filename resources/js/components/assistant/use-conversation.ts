@@ -62,6 +62,7 @@ export function useConversation(resume?: Resume) {
             if (
                 key === 'aiUnsafe' ||
                 key === 'aiPrivate' ||
+                key === 'aiProfileRefusal' ||
                 key === 'aiRestricted'
             )
                 setDraft('');

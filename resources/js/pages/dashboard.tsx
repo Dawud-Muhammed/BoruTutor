@@ -1,8 +1,12 @@
 import ProfileAvatar from '@/components/photo/profile-avatar';
+import { VerificationStatus } from '@/components/profiles/history';
+import type { ProfileSummary } from '@/types/profiles';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowUpRight,
     BadgeCheck,
+    GraduationCap,
+    IdCard,
     KeyRound,
     ShieldCheck,
     Smartphone,
@@ -63,8 +67,10 @@ function ActivityPicker() {
 
 export default function Dashboard({
     security,
+    profileSummary,
 }: {
     security: { google: boolean; twoFactor: boolean; passkeys: number };
+    profileSummary?: ProfileSummary;
 }) {
     const { t, locale, format } = useLanguage();
     const { auth } = usePage().props;
@@ -109,6 +115,80 @@ export default function Dashboard({
                 </div>
                 <SharedLandscape className="hidden w-44 shrink-0 xl:block" />
             </div>
+            {profileSummary && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                    {(
+                        [
+                            [
+                                'basic',
+                                '/profile',
+                                IdCard,
+                                profileSummary.exists ? 'prEdit' : 'prComplete',
+                            ],
+                            [
+                                'tutor',
+                                '/profile/tutor',
+                                GraduationCap,
+                                profileSummary.tutor === 'draft'
+                                    ? 'prBecome'
+                                    : 'prTutor',
+                            ],
+                        ] as const
+                    ).map(([kind, url, Icon, key]) => (
+                        <section
+                            key={kind}
+                            className="space-y-3 rounded-xl border bg-card p-5 shadow-xs"
+                        >
+                            <h2 className="workspace-heading">
+                                <Link
+                                    href={url}
+                                    className="flex min-h-11 items-center gap-3 text-link hover:underline"
+                                >
+                                    <Icon
+                                        aria-hidden
+                                        className="size-6 shrink-0"
+                                    />
+                                    {t(key)}
+                                </Link>
+                            </h2>
+                            <VerificationStatus status={profileSummary[kind]} />
+                            {profileSummary[kind] !== 'draft' && (
+                                <a
+                                    className="action-link block py-2"
+                                    href={url + '#pr-history'}
+                                >
+                                    {t('prHistory')}
+                                </a>
+                            )}
+                            {kind === 'tutor' && profileSummary.exists && (
+                                <a
+                                    className="action-link block py-2"
+                                    href={url + '#pr-qualifications'}
+                                >
+                                    {t('prQualifications')}
+                                </a>
+                            )}
+                            {kind === 'tutor' && profileSummary.eligible && (
+                                <div>
+                                    <p className="text-sm">
+                                        {t(
+                                            profileSummary.published
+                                                ? 'prPublished'
+                                                : 'prHidden',
+                                        )}
+                                    </p>
+                                    <Link
+                                        className="action-link inline-block py-2"
+                                        href="/profile/preview"
+                                    >
+                                        {t('prPreview')}
+                                    </Link>
+                                </div>
+                            )}
+                        </section>
+                    ))}
+                </div>
+            )}
             <div className="divide-y rounded-xl border bg-card shadow-xs">
                 {links.map(({ key, title, href, icon: Icon, hint }) => (
                     <Link

@@ -79,6 +79,9 @@ export default function Bubble({
             '/owner/commission',
         );
     }
+    if (workspace?.category === 'member')
+        paths.push('/profile', '/profile/tutor');
+    if (workspace?.canVerify) paths.push('/staff/verifications');
     if (workspace?.canReview) paths.push('/staff/reviews');
     const links = row.links?.filter((link) => paths.includes(link.url));
     const proposal = auth.user && row.proposal;

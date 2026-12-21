@@ -100,3 +100,22 @@ export async function workspaceSession(browser, errors, accounts, key) {
     await p.locator('main h1').first().waitFor();
     return p;
 }
+
+export function revokeProfileAccess(accounts) {
+    assert.equal(process.env.PROFILE_ACCOUNTS, '1');
+    assert.equal(process.env.DB_DATABASE, 'borututor_test');
+    execFileSync(
+        'php',
+        ['artisan', 'test', 'tests/Browser/RevokeProfileAccessTest.php'],
+        {
+            env: {
+                ...process.env,
+                APP_ENV: 'testing',
+                BROWSER_STAFF: String(accounts.b.id),
+                BROWSER_OWNER: String(accounts.owner.id),
+            },
+            stdio: 'pipe',
+            timeout: 45000,
+        },
+    );
+}

@@ -14,7 +14,7 @@ return [
     'abilityReview' => 'Galih fokkaaqo essero',
     'abilityReviewHint' => 'Idini fokkaaqo massal culus. Ogolsiisih abaanam ma yace.',
     'abilityTutorCredentials' => 'Barseynah sumaq fokkaaqis',
-    'abilityTutorCredentialsHint' => 'Fooca fan duddah fokkaaqoh dacrisime.',
+    'abilityTutorCredentialsHint' => 'A barseyna oggolissam naharal gubal yan kookitte inkih fak kee fokkaaqis.',
     'abilityDisputes' => 'Weeqaytitte fokkaaqis',
     'abilityDisputesHint' => 'Fooca fan weeqaytih fokkaaqoh dacrisime.',
     'qualifications' => 'Duddah sumaq',

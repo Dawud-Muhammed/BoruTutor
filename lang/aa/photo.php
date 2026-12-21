@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 return [
     'photoTitle' => 'Koontih suurat',
-    'photoPrivacy' => 'Tama suurat koo calli yablen.',
+    'photoPrivacy' => 'Tama suurat ku barsiisô golil inkih taybulluh doorite waytek koo calli yablen.',
+    'evidenceFileHint' => 'JPEG, PNG hinnay angaaraw sinni PDF (3 fattaaxah fan). 2 MiB kee 12 megapixel fan.',
+    'evidenceFileInvalid' => 'Akriye takke, idini leeh angaaraw sinni fayil door.',
     'photoAdd' => 'Suurat osis',
     'photoChange' => 'Suurat milaag',
     'photoRemove' => 'Suurat duug',

@@ -43,7 +43,7 @@ final class NotificationInbox
             'title' => match ($notice->type) {
                 'photo.removed' => 'inboxPhotoRemoved',
                 'photo.updated' => 'inboxPhotoUpdated',
-                default => throw new \LogicException('Unsupported notification type.'),
+                default => 'inbox'.str_replace('.', '', ucwords($notice->type, '.')),
             },
             'read' => $notice->read(),
             'time' => $notice->created_at->toISOString(),

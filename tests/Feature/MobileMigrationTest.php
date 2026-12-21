@@ -26,7 +26,10 @@ final class MobileMigrationTest extends TestCase
         // Owner policy foreign keys depend on the original account-category column.
         $publication = glob(database_path('migrations/2026_12_23_*'));
         $this->assertCount(3, $publication);
-        $files = [...$files, ...$publication];
+        // Review history uses the access trigger and profiles reference the Member category.
+        $profiles = glob(database_path('migrations/2026_12_24_*'));
+        $this->assertCount(11, $profiles);
+        $files = [...$files, ...$publication, ...$profiles];
         foreach (array_reverse($files) as $file) {
             (require $file)->down();
         }
@@ -58,6 +61,9 @@ final class MobileMigrationTest extends TestCase
         $this->assertDatabaseCount('users', 1);
         $this->assertDatabaseCount('public_content_revisions', 6);
         $this->assertDatabaseCount('tutoring_commission_policies', 0);
+        $this->assertDatabaseCount('member_profiles', 0);
+        $this->assertDatabaseCount('profile_submissions', 0);
+        $this->assertDatabaseCount('profile_decisions', 0);
         User::factory()->create(['email' => null]);
         $this->expectException(\LogicException::class);
         (require $files[0])->down();

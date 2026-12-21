@@ -22,7 +22,7 @@ final readonly class TranslateText
     {
         $text = $source->original;
         AiSafety::check($text, true);
-        if (mb_strlen($text) > 1500) {
+        if (mb_strlen($text) > ($source->kind === 'tutor' ? 1800 : 1500)) {
             throw new AiFailure('invalid');
         }
         $terms = $source->protected_terms ?? [];
@@ -31,7 +31,7 @@ final readonly class TranslateText
                 throw new AiFailure('invalid');
             }
         }
-        $protected = config('ai.fake') ? null : new ProtectedText($text, $terms);
+        $protected = config('ai.fake') && $source->kind !== 'tutor' ? null : new ProtectedText($text, $terms);
         $input = ['source' => $source->language, 'target' => $entry->target, 'text' => $protected->text ?? $text];
         if (! $protected) {
             $input['protected'] = $terms;
@@ -77,6 +77,9 @@ final readonly class TranslateText
         }
         $translation = $protected?->restore($translation) ?? $translation;
         AiSafety::check($translation, true);
+        if ($source->kind === 'tutor') {
+            AiSafety::question($translation);
+        }
         $prose = preg_replace(self::TOKENS, '', str_replace($terms, '', $text)) ?? '';
         $translatedProse = preg_replace(self::TOKENS, '', str_replace($terms, '', $translation)) ?? '';
         $script = in_array($target, ['am', 'ti'], true) ? '/\p{Ethiopic}/u' : '/\p{Latin}/u';

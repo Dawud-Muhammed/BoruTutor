@@ -20,6 +20,7 @@ declare module '@inertiajs/core' {
                 assistant: boolean;
                 translation: boolean;
                 siteTranslation: boolean;
+                profileTranslation: boolean;
                 fake: boolean;
                 mode:
                     | 'disabled'

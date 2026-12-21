@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 return [
     'photoTitle' => 'የመገለጫ ፎቶ',
-    'photoPrivacy' => 'ይህን ፎቶ ማየት የሚችሉት እርስዎ ብቻ ነዎት።',
+    'photoPrivacy' => 'ይህን ፎቶ በአስተማሪ ገጽዎ ላይ ለሕዝብ እንዲታይ ካልመረጡ በቀር የሚያዩት እርስዎ ብቻ ነዎት።',
+    'evidenceFileHint' => 'JPEG፣ PNG ወይም መስተጋብራዊ ይዘት የሌለው PDF (እስከ 3 ገጽ)። ከፍተኛው መጠን 2 ሜባ እና 12 ሜጋፒክስል ነው።',
+    'evidenceFileInvalid' => 'መስተጋብራዊ ይዘት የሌለው፣ ሊነበብ የሚችል እና የተፈቀደ ዓይነት ፋይል ይምረጡ።',
     'photoAdd' => 'ፎቶ ያክሉ',
     'photoChange' => 'ፎቶ ይቀይሩ',
     'photoRemove' => 'ፎቶ ያስወግዱ',

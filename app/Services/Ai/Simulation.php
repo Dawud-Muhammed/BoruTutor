@@ -21,6 +21,17 @@ final class Simulation implements AiProvider
             return FixtureTranslations::respond($payload);
         }
         $input = $payload['input'];
+        if (is_string($input) && str_starts_with($payload['instructions'], 'Copyedit the selected tutoring')) {
+            $text = mb_ucfirst(trim(preg_replace('/\h+/u', ' ', $input) ?? ''));
+            if (str_starts_with($payload['instructions'], 'Copyedit the selected tutoring bio') && ! preg_match('/[.?!።፧]$/u', $text)) {
+                $text .= preg_match('/\p{Ethiopic}/u', $text) ? '።' : '.';
+            }
+
+            return [
+                'output' => [['type' => 'message', 'role' => 'assistant', 'content' => [['type' => 'output_text', 'text' => $text]]]],
+                'usage' => ['input_tokens' => 12, 'output_tokens' => 9],
+            ];
+        }
         $last = is_array($input) ? end($input) : null;
         $message = mb_strtolower((string) ($last['content'] ?? ''));
         if (str_contains($message, 'simulate failure') && Cache::add('ai-simulation:'.session()->getId(), true, 120)) {

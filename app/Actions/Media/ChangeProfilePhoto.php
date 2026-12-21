@@ -8,18 +8,16 @@ use App\Actions\Notifications\NotifyPhotoChange;
 use App\Jobs\PrunePhoto;
 use App\Models\Media;
 use App\Models\User;
-use App\Services\Media\PhotoStorage;
 use App\Services\Media\ProfileImage;
+use App\Services\Media\StageUpload;
 use App\Support\SecurityLog;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
-use Throwable;
 
 final readonly class ChangeProfilePhoto
 {
-    public function __construct(private ProfileImage $image, private PhotoStorage $storage) {}
+    public function __construct(private ProfileImage $image, private StageUpload $storage) {}
 
     /** Call at the transaction root so the staged row survives a process crash. */
     public function replace(User $actor, int $revision, UploadedFile $file, int $zoom = 100, int $x = 0, int $y = 0, int $rotation = 0): void
@@ -27,36 +25,10 @@ final readonly class ChangeProfilePhoto
         Gate::forUser($actor)->authorize('create', Media::class);
         $jpeg = $this->image->render($file, $zoom, $x, $y, $rotation);
 
-        // Reserve a cleanup record before any filesystem write can outlive rollback.
-        $media = DB::transaction(function () use ($actor, $revision, $jpeg): Media {
-            $current = $this->lock($actor, $revision);
-            abort_if(Media::where('owner_id', $current->id)->whereNotNull('delete_after')->count() >= config('media.pending_limit'), 429);
-
-            return Media::forceCreate([
-                'public_id' => (string) Str::uuid(), 'owner_id' => $current->id,
-                'purpose' => 'profile_photo', 'visibility' => 'private', 'status' => 'staged',
-                'disk' => 'private-media', 'storage_key' => 'photos/'.bin2hex(random_bytes(24)).'.jpg',
-                'mime_type' => 'image/jpeg', 'byte_size' => strlen($jpeg), 'sha256' => hash('sha256', $jpeg),
-                'width' => ProfileImage::SIZE, 'height' => ProfileImage::SIZE, 'delete_after' => now()->addHour(),
-            ]);
-        });
-
-        if (DB::transactionLevel() > 0) {
-            // An enclosing rollback would remove the reservation as well.
-            DB::afterRollBack(fn () => $this->storage->delete($media));
-        }
-
-        try {
-            DB::transaction(function () use ($actor, $revision, $media, $jpeg): void {
-                $current = $this->lock($actor, $revision);
-                $staged = Media::whereKey($media->id)->where('owner_id', $current->id)->where('status', 'staged')->where('delete_after', '>', now())->lockForUpdate()->firstOrFail();
-                $this->storage->write($staged, $jpeg);
-                $this->activate($current, $staged);
-            });
-        } catch (Throwable $e) {
-            Media::whereKey($media->id)->where('status', 'staged')->update(['status' => 'failed', 'delete_after' => now()]);
-            throw $e;
-        }
+        $this->storage->store($actor, 'profile_photo', $jpeg,
+            fn (): User => $this->lock($actor, $revision),
+            $this->activate(...),
+        );
     }
 
     public function remove(User $actor, int $revision): void

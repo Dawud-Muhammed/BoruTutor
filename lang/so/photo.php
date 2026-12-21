@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 return [
     'photoTitle' => 'Sawirka koontada',
-    'photoPrivacy' => 'Adiga keliya ayaa arki kara sawirkan.',
+    'photoPrivacy' => 'Adiga keliya ayaa arki kara sawirkan ilaa aad doorato in lagu muujiyo boggaaga macallinnimo ee dadweynaha.',
+    'evidenceFileHint' => 'JPEG, PNG ama PDF aan isdhexgal lahayn (ilaa 3 bog). Ugu badnaan 2 MiB iyo 12 megabigisal.',
+    'evidenceFileInvalid' => 'Dooro fayl la akhrin karo oo noociisa la oggol yahay, kana madhan waxyaabaha isdhexgalka leh.',
     'photoAdd' => 'Ku dar sawir',
     'photoChange' => 'Beddel sawirka',
     'photoRemove' => 'Ka saar sawirka',

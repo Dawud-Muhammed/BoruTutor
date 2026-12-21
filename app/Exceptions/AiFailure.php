@@ -15,7 +15,7 @@ final class AiFailure extends RuntimeException implements ShouldntReport
     {
         $this->reason = in_array($reason, [
             'busy', 'duplicate', 'expired', 'invalid', 'limit', 'stopped', 'unavailable', 'unsafe',
-            'private', 'restricted', 'credentials', 'permission', 'model', 'credits', 'rate', 'parameters', 'network', 'timeout', 'interrupted',
+            'private', 'restricted', 'profile', 'credentials', 'permission', 'model', 'credits', 'rate', 'parameters', 'network', 'timeout', 'interrupted',
         ], true) ? $reason : 'unavailable';
         parent::__construct($this->reason);
     }

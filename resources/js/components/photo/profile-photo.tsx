@@ -1,6 +1,7 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { Camera, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,8 +21,12 @@ import type { Selection } from './crop-controls';
 import { photoFailure, sendPhoto } from './photo-request';
 import ProfileAvatar from './profile-avatar';
 
-export default function ProfilePhoto({ user }: { user: User }) {
+export default function ProfilePhoto({
+    user,
+    children,
+}: PropsWithChildren<{ user: User }>) {
     const { t, format } = useLanguage();
+    const { workspace } = usePage().props;
     const [revision, setRevision] = useState<number | null>(null);
     const [selection, setSelection] = useState<Selection | null>(null);
     const [crop, setCrop] = useState(initialCrop);
@@ -115,7 +120,14 @@ export default function ProfilePhoto({ user }: { user: User }) {
 
     return (
         <section className="section">
-            <Heading title={t('photoTitle')} description={t('photoPrivacy')} />
+            <Heading
+                title={t('photoTitle')}
+                description={t(
+                    workspace?.category === 'member'
+                        ? 'prPhotoHint'
+                        : 'photoPrivacy',
+                )}
+            />
             <div className="flex flex-wrap items-center gap-3">
                 <ProfileAvatar className="size-20 text-2xl" />
                 <Button
@@ -234,6 +246,7 @@ export default function ProfilePhoto({ user }: { user: User }) {
                     </Button>
                 </div>
             )}
+            {revision === null && children}
         </section>
     );
 }

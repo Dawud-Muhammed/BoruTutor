@@ -448,6 +448,8 @@ async function runSuite() {
         1,
     );
     await inspect('account');
+    await go('/profile');
+    await go('/profile/tutor');
     await go('/settings/support');
     await checkTree(page, 'en', 'support-settings');
     const captions = page.locator('input[value=supportCaptions]');

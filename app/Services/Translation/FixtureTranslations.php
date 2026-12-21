@@ -132,6 +132,11 @@ final class FixtureTranslations
     {
         $input = json_decode($payload['input'], true, flags: JSON_THROW_ON_ERROR);
         $samples = self::SAMPLES;
+        if ($input['source'] === null && str_starts_with($input['text'], '[[T0]] teaches mathematics')) {
+            foreach (self::SAMPLES['A'][2] as $locale => $translation) {
+                $samples['A'][2][$locale] = str_replace(['Hana', '250 ETB'], ['[[T0]]', '[[T1]]'], $translation);
+            }
+        }
         $english = PublishedContent::initial('en');
         foreach (PublishedPassage::FIELDS as $field) {
             if ($input['text'] === $english[$field]) {

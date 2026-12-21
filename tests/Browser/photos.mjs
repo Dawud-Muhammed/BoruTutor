@@ -11,12 +11,17 @@ const test = (p, id) => p.locator('[data-test="photo-' + id + '"]');
 const avatar = '[data-test=profile-avatar] img';
 const endpoint = '/settings/profile/photo';
 
-async function choose(p, file) {
+async function choose(p, file, expectPreview = true) {
     const [picker] = await Promise.all([
         p.waitForEvent('filechooser'),
         test(p, 'open').press('Enter'),
     ]);
     await picker.setFiles(file);
+    // File selection resolves before the browser has decoded the image.
+    if (expectPreview) {
+        await test(p, 'preview').waitFor();
+        await p.locator('[data-test="photo-save"]:enabled').waitFor();
+    }
 }
 
 async function save(p, previous = null) {
@@ -148,11 +153,15 @@ async function edit(p, file, dir) {
 }
 
 async function replace(p, file, url) {
-    await choose(p, {
-        ...file,
-        name: 'not-an-image.png',
-        buffer: Buffer.from('invalid'),
-    });
+    await choose(
+        p,
+        {
+            ...file,
+            name: 'not-an-image.png',
+            buffer: Buffer.from('invalid'),
+        },
+        false,
+    );
     const error = test(p, 'error');
     await error.filter({ hasText: copy.en.photo.photoInvalid }).waitFor();
     await selectLanguage(p, 'am', { keyboard: true });

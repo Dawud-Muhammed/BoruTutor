@@ -6,7 +6,9 @@ import {
     Calculator,
     ClipboardList,
     Folders,
+    GraduationCap,
     History,
+    IdCard,
     LayoutDashboard,
     ListChecks,
     PanelLeftClose,
@@ -58,6 +60,25 @@ export default function WorkspaceNavigation({
             : []),
         ...(workspace.category === 'owner' && workspace.ready
             ? ownerLinks.map((link) => ({ ...link, title: t(link.title) }))
+            : []),
+        ...(workspace.category === 'member' && workspace.ready
+            ? [
+                  { title: t('prBasic'), url: '/profile', icon: IdCard },
+                  {
+                      title: t('prTutor'),
+                      url: '/profile/tutor',
+                      icon: GraduationCap,
+                  },
+              ]
+            : []),
+        ...(workspace.canVerify
+            ? [
+                  {
+                      title: t('prVerifications'),
+                      url: '/staff/verifications',
+                      icon: ShieldCheck,
+                  },
+              ]
             : []),
         ...(workspace.canReview
             ? [
@@ -118,7 +139,9 @@ export default function WorkspaceNavigation({
                         </div>
                         {links.map(({ title, url, icon: Icon }) => {
                             const current =
-                                path === url || path.startsWith(url + '/');
+                                path === url ||
+                                (url !== '/profile' &&
+                                    path.startsWith(url + '/'));
                             return (
                                 <Link
                                     key={url}

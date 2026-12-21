@@ -1,12 +1,12 @@
 # BoruTutor
 
-Use the primary development site on [localhost:8013](http://localhost:8013). The [browser regression suite](#browser-regression) exercises four fictional accounts on the isolated test connection and stops its server on exit.
+Use the primary development site on [localhost:8013](http://localhost:8013). Follow the [Phase 5 walkthrough](#member-profiles-and-tutor-verification) with fictional information or run the [browser regression suite](#browser-regression) on the isolated test connection. The suite stops its server on exit.
 
 For persistent setup, follow the [Platform Owner and Staff instructions](docs/privileged-identities.md). See [Staff permissions](docs/access-control.md) and [Member activities and future policies](docs/workspaces.md).
 
 BoruTutor uses the [official Laravel 13 React starter kit](https://laravel.com/docs/13.x/starter-kits) with Inertia, TypeScript, Tailwind CSS, shadcn/ui, Fortify and PHPUnit.
 
-The first release covers Member identity, mobile verification, password recovery, profile and security settings in [English, Amharic, Afaan Oromo, Tigrinya, Somali and Afar](docs/localization.md). The same account will support multiple marketplace activities. See the [system design and route map](docs/architecture.md), [product decisions and future acceptance checks](docs/decisions.md) and [local SMS guide](docs/sms.md).
+A Member can use one account for a basic profile and a tutor profile. The two reviews are independent. The site supports [English, Amharic, Afaan Oromo, Tigrinya, Somali and Afar](docs/localization.md). See the [system design and route map](docs/architecture.md), [product decisions and future acceptance checks](docs/decisions.md) and [local SMS guide](docs/sms.md).
 
 ## Public site and Owner settings
 
@@ -18,7 +18,7 @@ After [Owner enrolment](docs/privileged-identities.md), open **Public content** 
 
 ## Start on the configured Omarchy machine
 
-Reuse the running site and worker when available. The current foreground PostgreSQL cluster uses port 55433. Set `export DB_PORT=55433` for each command shell that connects to it.
+Reuse the running site, worker and database when available. Check which BoruTutor cluster is running. The default user service uses port 55432. For the foreground alternative on 55433, set `export DB_PORT=55433` in each command shell that connects to it.
 
 For a cold start with the default user service, use the existing private environment files. Confirm that port 55432 is free or already belongs to the BoruTutor service. A successful readiness check alone cannot identify the project.
 
@@ -34,7 +34,7 @@ umask 077
 ~/.local/share/borututor/postgresql/run /usr/bin/postgres -D /data -p 55433
 ```
 
-For an existing checkout, back up your local database before upgrading. Verify the selected server, database and role before applying pending forward migrations. Preserve both application keys. Avoid a batch rollback after enrolment. See the [migration safeguards](docs/architecture.md).
+For an existing checkout, back up the database and [private media](#private-evidence-and-pdf-tools) together before upgrading. Verify the selected server, database and role before applying pending forward migrations. Preserve both application keys. Avoid a batch rollback after enrolment. See the [migration safeguards](docs/architecture.md).
 
 ```bash
 composer install
@@ -46,6 +46,8 @@ php artisan db:seed --class=PublicContentSeeder
 npm ci
 npm run build
 ```
+
+Phase 5 migrations synchronize review permissions. `ReferenceSeeder` fills missing choices and review queues. Existing Staff need explicit [review grants](docs/access-control.md). Restart the development worker after deploying code changes so queued notifications use the new handlers.
 
 Only the local SMS adapter is implemented. It requires developer opt-in for both the server and worker. Enter a fresh random password of at least 24 characters at the hidden prompt. Use fictional numbers only.
 
@@ -88,7 +90,7 @@ The automated Google tests use simulated provider responses. They require no Goo
 
 ## Install a fresh checkout
 
-The configured machine already has the databases and both environment files. Skip provisioning there. The locked dependencies require PHP 8.4.1 or later with `pdo_pgsql`, Fileinfo, EXIF and GD with JPEG, PNG and WebP support. The verified setup uses PHP 8.5, Composer 2, Node.js 26, npm and PostgreSQL 18 with PostGIS and `btree_gist`.
+The configured machine already has the databases and both environment files. Skip provisioning there. The locked dependencies require PHP 8.4.1 or later with `pdo_pgsql`, Fileinfo, EXIF and GD with JPEG, PNG and WebP support. The verified setup uses PHP 8.5, Composer 2, Node.js 26, npm and PostgreSQL 18 with PostGIS and `btree_gist`. Check the [PDF tools](#private-evidence-and-pdf-tools) before testing document uploads.
 
 ### Provision PostgreSQL once
 
@@ -162,12 +164,30 @@ Start the local inbox and development processes as above. To use the compiled as
 
 Sign in to the primary site with an existing account.
 
-- In [Profile](http://localhost:8013/settings/profile), choose a JPEG, PNG or WebP up to 2 MiB and 12 megapixels. Use the position and zoom sliders, rotate or reset, then save. Only you can see the saved thumbnail.
+- In [Profile settings](http://localhost:8013/settings/profile), choose a JPEG, PNG or WebP up to 2 MiB and 12 megapixels. Use the position and zoom sliders, rotate or reset, then save. The processed thumbnail stays private until you explicitly share it as a tutor portrait. Replacing or removing the photo invalidates the previous portrait link.
 - Open the bell for recent updates or [Notifications](http://localhost:8013/notifications) for the full history. Saving or removing a photo queues an update. If delivery is pending, reopen the bell after the worker processes it.
 - Choose your calendar under [Appearance](http://localhost:8013/settings/appearance). Try Pagumen 6, 2015 in the converter and check that it corresponds to September 11, 2023. Changing language preserves your calendar.
 - Save optional practical preferences in [Learning support](http://localhost:8013/settings/support). Clearing them and saving removes your choices. The reference seeder above can run repeatedly without reactivating retired options.
 
 The database worker needs the `default` queue for notifications and photo cleanup. If the local AI developer mode is in use, one worker can listen on `default,ai-developer`. See [worker setup](docs/ai.md#run-openai-locally). The hourly [media cleanup](docs/architecture.md#private-photos-and-notifications) also handles abandoned uploads. Without a scheduler, inspect candidates with `php artisan media:prune --dry-run` and run `php artisan media:prune` when needed.
+
+## Member profiles and tutor verification
+
+Use separate browser sessions for a fictional Member and a Staff reviewer. Upload a generated image labelled **Demo certificate**. For a disposable walkthrough, use the [isolated browser checks](#browser-regression).
+
+1. As Platform Owner, use [Staff permissions](docs/access-control.md) to give the reviewer `reviews.view` and `profiles.review` for **Profile approval**. For **Tutor credentials**, grant `reviews.view`, `tutor_credentials.review` and `tutor_evidence.view`. The Owner can inspect access history without opening evidence.
+2. As the Member, save a display name and private introduction in [Member profile](http://localhost:8013/profile). Submit for basic review. In [Profile reviews](http://localhost:8013/staff/verifications), the reviewer can record a decision without a teaching certificate.
+3. In [Tutor profile](http://localhost:8013/profile/tutor), follow the completion checklist. Include an ETB rate and unit, a subject and grade, and a time slot for each format. Choose Bahir Dar for in-person lessons. Save, attach evidence to each qualification and submit.
+4. As the reviewer, open the submission and each document. Try rejecting with a specific correction. The Member can read the reason, replace evidence and submit again. Reload the latest submission, inspect every file and approve that revision. An older review tab cannot approve its replacement. Check [Notifications](http://localhost:8013/notifications) after the worker runs.
+5. As the Member, open the [private preview](http://localhost:8013/profile/preview). Stop here to keep the profile private. To test visitor access, choose **Publish profile** on the tutor page and open its generated link in a signed-out window. The portrait is optional and needs consent for the current photo. Choose **Hide profile** to withdraw the page. Replacing credentials also hides it and requires a new review.
+
+### Private evidence and PDF tools
+
+Evidence accepts JPEG, PNG or static PDF up to 2 MiB per file. Images are limited to 12 megapixels and 8,192 pixels per side. PDFs may contain up to three pages. The [PDF processor](app/Services/Media/StaticPdf.php) rejects interactive content, attachments and encrypted documents. It renders pages in a temporary sandbox without network access. The viewer gets one flattened image.
+
+On Linux the PHP process needs working Bubblewrap user namespaces and executable `/usr/bin/bwrap`, `/usr/bin/prlimit`, `/usr/bin/qpdf` with JSON v2 support and `/usr/bin/pdftoppm`. The corresponding Debian or Ubuntu packages are `bubblewrap`, `util-linux`, `qpdf` and `poppler-utils`. If the sandbox cannot run, PDF uploads fail safely. JPEG and PNG use GD. After [test setup](#verify-the-environment), run `php artisan test --filter=EvidenceDocumentTest` to exercise the sandbox with [fictional PDFs](tests/Feature/Media/EvidenceDocumentTest.php).
+
+Keep the [private media disk](config/filesystems.php) writable by the application and worker and outside the web root. It defaults to `storage/app/media` and accepts a private `MEDIA_ROOT` override. Never expose the directory through a public storage link. Evidence is stored as an encrypted, metadata-free JPEG. The original upload is discarded. Preserve the matching application key for restores. Hourly cleanup removes expired, unreferenced files. A submitted revision stays on indefinite hold even after replacement or account deletion. Each read checks current authorization.
 
 ## Language and accessibility
 
@@ -179,7 +199,9 @@ Read [the localization guide and terminology reference](docs/localization.md) be
 
 ## Assistant and dynamic translation
 
-Use the [local OpenAI walkthrough](docs/ai.md#run-openai-locally) for adult development with fictional data. On [localhost:8013](http://localhost:8013), choose **Enable OpenAI locally** and check the provider label. Questions and requested translations can cost money. Only an eligible signed-in user can confirm a proposed change to the theme, text size, contrast or motion. [Translation examples](http://localhost:8013/translation-demo) work with the assistant closed. Check that a worker listens on `ai-developer` for new developer translations.
+Use the [local OpenAI walkthrough](docs/ai.md#run-openai-locally) for adult development with fictional data. On [localhost:8013](http://localhost:8013), choose **Enable OpenAI locally** and check the provider label. Questions, writing suggestions and requested translations can cost money. Only an eligible signed-in user can confirm a proposed change to the theme, text size, contrast or motion. [Translation examples](http://localhost:8013/translation-demo) work with the assistant closed. Check that a worker listens on `ai-developer` for new developer translations.
+
+In the tutor editor, select only the text you want help with. Review or edit the suggestion before applying it to your draft, then save separately. Visitors can request translations of supported published tutor text and return to the original. Evidence and review notes stay private. Human reviewers make all verification decisions.
 
 Both features default to off. [The simulated demonstration](docs/ai.md#run-a-local-demonstration-without-credits) uses four examples and no credits. Read the [assistant design](docs/assistant.md), [translation policy](docs/localization.md#dynamic-content-translation) and [usage instructions](docs/ai.md#controlled-verification-and-usage). Controlled verification has one persistent cap for web, CLI and workers. Developer traffic uses separate daily limits. Public external processing stays disabled.
 
@@ -216,6 +238,15 @@ Stop Vite and any workers using the **test** database. Run the browser suite sep
 npm run build
 PLAYWRIGHT_PATH=/absolute/path/to/node_modules/playwright bash tests/Browser/run.sh
 ```
+
+For the Phase 5 smoke checks alone, use the same build and export `PLAYWRIGHT_PATH` first if needed. Each command rebuilds the isolated test schema. Run them one at a time.
+
+```bash
+bash tests/Browser/run.sh profiles
+bash tests/Browser/run.sh profile-ai
+```
+
+The [profiles check](tests/Browser/profiles.mjs) runs with AI disabled and covers the two reviews, rejection, resubmission, stale decisions, private evidence and public visibility. The [profile AI check](tests/Browser/profile-ai.mjs) uses simulated responses for writing proposals, refusals, reviewer help and on-demand translation. Neither requires an OpenAI key.
 
 Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. The runner removes temporary media, inbox captures and screenshots on exit. Set `EVIDENCE_DIR` to a private output directory to keep selected evidence. Use `member` to run the account workflow separately from the `accessibility` and `localization` groups. The `translation` group repeats the translation portion of `ai` independently. The `public` group substitutes illustrative tutor cards only in a Playwright tab. The `publication` and `publication-disabled` groups exercise publishing and commission with simulated AI and disabled AI respectively. Use the `localization` argument for account journeys in six languages, `features` for the AI-disabled photo, calendar, notification and support journeys, `guidance` for simulated help or `access` for the four workspace identities. The suite checks all six languages, seven viewport widths, Light, Dark and System, zoom, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. It verifies the four SMS purposes in the local inbox, including enrolment of an email-only test member. It intercepts Google authorization and simulates cancellation. A real external Google sign-in needs a separate manual check. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
 

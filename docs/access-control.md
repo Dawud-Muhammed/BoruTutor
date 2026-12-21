@@ -20,7 +20,10 @@ The owner category has no global policy override. No role can administer account
 | -------------------------- | ------------ | ------------------------------------------------------------------------------------------------ |
 | `reviews.view`             | Active       | View eligible records in one queue or a single eligible record.                                  |
 | `reviews.review`           | Active       | Request a background access check for the same scope. The role must also contain `reviews.view`. |
-| `tutor_credentials.review` | Reserved     | Requires a future qualification policy and evidence access rules.                                |
+| `profiles.review`          | Active       | Decide basic submissions in the assigned profile approval scope.                                 |
+| `tutor_evidence.view`      | Active       | Read current evidence in the assigned credential review scope.                                   |
+| `tutor_credentials.review` | Active       | Decide professional submissions with matching evidence access.                                   |
+| `verification.revoke`      | Active       | Revoke a current approval with the corresponding decision permissions.                           |
 | `disputes.review`          | Reserved     | Requires a future dispute policy. It grants no settlement authority.                             |
 
 The migration adds empty queues **A** and **B**. `ReferenceSeeder` adds separate queues for profile approval, tutor credentials, voluntary offers and cases without granting access or creating records. Fictional records, roles, and identities belong to the isolated demonstration or tests. The review check records a timestamp and increments a revision. It makes no approval decision.
@@ -70,6 +73,18 @@ Administrative writes take the transaction-scoped PostgreSQL advisory lock for `
 Grant, role, and reassignment changes increment the affected accounts' `access_version`. The workspace and assistant use that version to discard stale context. No persistent permission snapshot authorizes a record.
 
 [QueueReview](../app/Actions/Access/QueueReview.php) submits an encrypted job to the database queue. The job carries the Staff and record identifiers, session and access versions, record revision, and correlation ID. [CheckReview](../app/Jobs/CheckReview.php) checks the versions and current authorization before writing. A duplicate job for the old revision cannot update the record twice. Any access version change invalidates outstanding checks for that Staff account, even if another grant would allow a fresh request.
+
+## Member and tutor review
+
+A Member submits from `/profile` or `/profile/tutor`. Each kind gets its own review record in the corresponding reference queue. The initial submission grants review consent. Each subsequent submission adds a revision to that record. Its identifier and queue also appear in the Owner's assignment tools. A queue grant covers eligible shared records. A record grant covers one named record. An exclusive assignment further restricts either grant.
+
+Use the Owner's Roles and Staff screens to grant `reviews.view` alongside the required permissions on the same role. For a basic reviewer add `profiles.review` for **Profile approval**. For a credential reviewer add `tutor_credentials.review` and `tutor_evidence.view` for **Tutor credentials**. Grant `verification.revoke` selectively. Assign neither role to a Member. A background review check cannot approve a submission.
+
+[VerificationPolicy](../app/Policies/VerificationPolicy.php) applies scope before counts, search, pagination and detail. The dashboard count and `/staff/verifications` show the current workload. A queue has no single recipient, so shared work stays in this restricted view. The Member's existing inbox receives submission and decision events. It contains no feedback, certificate or private link. Feedback is available after authentication. Internal notes stay in scoped review history.
+
+[ReviewSubmission](../app/Actions/Verification/ReviewSubmission.php) checks current authority inside the shared access lock, then locks the Member, profile and submission. Decisions on inactive accounts, the reviewer's own record, stale revisions and closed reviews fail. Professional approval requires a successful evidence access event by this reviewer for every current document on this submission. Opening a document records delivery. The reviewer remains responsible for assessing authenticity.
+
+Decision and withdrawal events are append-only. PostgreSQL applies each valid status transition to the matching submission. Encrypted notes and feedback remain separate from the audit trail. The Owner can inspect event references and outcomes without certificate access. A transactional inbox job loads the current revision again before delivery. A stable notification ID prevents replay from creating a second message. See [workflow and concurrency tests](../tests/Feature/Profiles).
 
 ## Audit evidence and T03
 

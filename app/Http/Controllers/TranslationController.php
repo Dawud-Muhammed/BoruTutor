@@ -33,7 +33,7 @@ final class TranslationController
     public function resolve(Request $request, string $source, ResolveTranslation $resolve): JsonResponse
     {
         $this->requireDemo($request);
-        abort_if(TranslationSource::query()->whereKey($source)->where('kind', 'site')->exists(), 404);
+        abort_if(TranslationSource::query()->whereKey($source)->whereIn('kind', ['site', 'tutor'])->exists(), 404);
         $scope = AiScope::usage($request->user(), AiScope::check($request));
         $post = $request->isMethod('POST');
         $input = $request->all();

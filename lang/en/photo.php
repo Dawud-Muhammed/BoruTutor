@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 return [
     'photoTitle' => 'Profile photo',
-    'photoPrivacy' => 'Only you can see this photo.',
+    'photoPrivacy' => 'This photo stays private unless you choose it as your public tutor portrait.',
+    'evidenceFileHint' => 'JPEG, PNG or static PDF (up to 3 pages). Maximum 2 MiB and 12 megapixels.',
+    'evidenceFileInvalid' => 'Choose a readable, supported file without interactive content.',
     'photoAdd' => 'Add photo',
     'photoChange' => 'Change photo',
     'photoRemove' => 'Remove photo',

@@ -1,5 +1,5 @@
 import ProfilePhoto from '@/components/photo/profile-photo';
-import { Form, Head, usePage } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { BadgeCheck } from 'lucide-react';
 import CodeRequest from '@/components/auth/code-request';
 import DeleteUser from '@/components/delete-user';
@@ -21,6 +21,11 @@ export default function Profile() {
     return (
         <>
             <Head title={t('profile')} />
+            {member && (
+                <Link className="action-link inline-block py-3" href="/profile">
+                    {t('prBasic')}
+                </Link>
+            )}
             <ProfilePhoto user={user} />
             <section className="section">
                 <Heading title={t('personal')} />

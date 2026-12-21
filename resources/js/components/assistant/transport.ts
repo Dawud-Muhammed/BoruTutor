@@ -32,6 +32,7 @@ const reasons = {
     limit: 'aiLimit',
     unsafe: 'aiUnsafe',
     private: 'aiPrivate',
+    profile: 'aiProfileRefusal',
     restricted: 'aiRestricted',
     busy: 'aiBusy',
     duplicate: 'aiInterrupted',

@@ -24,7 +24,7 @@ final class Languages
         'aa' => ['name' => 'Afar', 'native' => 'Qafar af', 'region' => 'aa-ET', 'dir' => 'ltr'],
     ];
 
-    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission'];
+    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission', 'profiles', 'verification'];
 
     public const GROUPS = [...self::UI, 'auth', 'mobile', 'google', 'validation', 'sms', 'errors'];
 
@@ -77,6 +77,22 @@ final class Languages
             $groups[] = 'notifications';
             if (! in_array('workspace', $groups, true)) {
                 $groups[] = 'workspace';
+            }
+        }
+        if ($page?->user() || $page?->is('tutors/*')) {
+            $groups[] = 'profiles';
+            $groups[] = 'verification';
+        }
+        if ($page?->is('profile', 'profile/*', 'tutors/*', 'staff/verifications*')) {
+            $groups[] = 'support';
+            $groups[] = 'site';
+            $groups[] = 'photo';
+            $groups[] = 'account';
+            $groups[] = 'workspace';
+            $groups[] = 'governance';
+            if ($page->is('profile', 'profile/*')) {
+                $messages += array_intersect_key(self::group('publishing', $locale), array_flip(['contentUnsaved', 'contentLeave', 'contentStale', 'edit_description']));
+                $messages['feeFormat'] = self::group('commission', $locale)['feeFormat'];
             }
         }
         if ($page?->is('settings/profile')) {

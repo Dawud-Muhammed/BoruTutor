@@ -103,7 +103,7 @@ final readonly class ManageRoles
             || DB::table('permissions')->where('available', true)->whereIn('code', $abilities)->count() !== count($abilities)) {
             throw FieldMessages::failure('abilities', 'governance.invalidScope');
         }
-        if (in_array(ReviewPermission::Review->value, $abilities, true) && ! in_array(ReviewPermission::View->value, $abilities, true)) {
+        if ($abilities && ! in_array(ReviewPermission::View->value, $abilities, true)) {
             throw FieldMessages::failure('abilities', 'governance.needsView');
         }
 

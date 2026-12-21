@@ -15,6 +15,8 @@ final readonly class AssistantResponder
 {
     // A provider can skip the help tool. Screen direct claims of completed account changes too.
     private const UNSUPPORTED_CLAIMS = [
+        '~\b(?:your (?:profile|qualifications?|evidence|certificates?|application|submission|verification)|you|i) (?:have |has |were |are |am |is |been |now |successfully |definitely |will |be )*(?:verified|approved|rejected|revoked|qualified|certified|eligible|a verified tutor)\b|\b(?:guaranteed approval|approval is guaranteed)\b~iu',
+        '~\b(?:i am|i have|you have|you hold|my|your)\b.{0,55}\b(?:degree|diploma|phd|bachelor|master.s|teaching certificate|\d+ years? of (?:teaching )?experience)\b~iu',
         '~\b(?:tutor search|tutor discovery|verified tutors|bookings?|payments?|hiring|escrow) (?:is|are) (?:now |currently )?(?:available|open|active|live|ready)\b|\byou can (?:now )?(?:book|hire|pay) (?:a |your |the )?(?:lessons?|tutors?)\b~iu',
         '~\b(?:ETB|birr)\s*\d|(?:ክፍያ|ኮሚሽን|እትም|ክፍሊት).{0,22}(?:ተፈጽሟል|ተከፍሏል|ተቀይሯል|ታትሟል|ተፈጺሙ|ተቐይሩ)|(?:kaffaltii|ko+mishin|lacagta|gunnada|mekla).{0,22}(?:raawwatameera|jijjiirameera|waa la bixiyey|waa la beddelay|milaagime)~iu',
         '~\b(?:booking|payment|lesson|tutor|refund|commission|policy|rate|draft|revision|page|content) (?:has been |is |was )?(?:now |successfully )?(?:confirmed|activated|collected|booked|paid|approved|changed|published|saved|restored|updated)\b~iu',
@@ -49,6 +51,10 @@ final readonly class AssistantResponder
         $last = end($input);
         if ($last && $last['role'] === 'user') {
             $authorizeTool?->__invoke();
+            $guide = ProfileGuidance::answer($actor, $last['content'], $page, $locale);
+            if ($guide !== null) {
+                return self::siteAnswer($guide);
+            }
             $faq = SiteGuidance::faq($last['content'], $locale);
             if ($faq) {
                 return self::siteAnswer($faq);

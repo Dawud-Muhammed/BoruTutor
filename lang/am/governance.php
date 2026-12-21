@@ -14,7 +14,7 @@ return [
     'abilityReview' => 'የመዝገብ ፍተሻ መጠየቅ',
     'abilityReviewHint' => 'የፈቃድ ማረጋገጫን ወረፋ ያስይዙ። የማጽደቅ ሥልጣን አይሰጥም።',
     'abilityTutorCredentials' => 'የአስጠኚ ማስረጃዎችን መገምገም',
-    'abilityTutorCredentialsHint' => 'ለወደፊት የብቃት ግምገማ የተያዘ።',
+    'abilityTutorCredentialsHint' => 'ይህን አስጠኚ ከማጽደቅዎ በፊት ከታች ያሉትን ሰነዶች በሙሉ ከፍተው ይመርምሩ።',
     'abilityDisputes' => 'አለመግባባቶችን መገምገም',
     'abilityDisputesHint' => 'ለወደፊት የክርክር ግምገማ የተያዘ።',
     'qualifications' => 'ብቃት',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Data\Hundredths;
 use App\Data\TutoringQuote;
 use App\Enums\AccountCategory;
 use App\Services\Access\AccessAudit;
@@ -57,7 +58,7 @@ final class CommissionRequest extends FormRequest
                 $validator->errors()->add('form', __('governance.invalidField'));
             }
             if ($this->routeIs('owner.commission.preview') && ! $validator->errors()->has('amount')
-                && self::hundredths((string) $this->input('amount')) === 0) {
+                && Hundredths::parse((string) $this->input('amount')) === 0) {
                 $validator->errors()->add('amount', __('commission.feeInvalidAmount'));
             }
         }];
@@ -81,20 +82,13 @@ final class CommissionRequest extends FormRequest
 
     public function amount(): int
     {
-        return self::hundredths($this->validated('amount'));
+        return Hundredths::parse($this->validated('amount'));
     }
 
     public function rate(): ?int
     {
         $rate = $this->validated('rate');
 
-        return $rate === null ? null : self::hundredths($rate);
-    }
-
-    private static function hundredths(string $value): int
-    {
-        [$whole, $fraction] = explode('.', $value.'.');
-
-        return 100 * (int) $whole + (int) str_pad($fraction, 2, '0');
+        return $rate === null ? null : Hundredths::parse($rate);
     }
 }

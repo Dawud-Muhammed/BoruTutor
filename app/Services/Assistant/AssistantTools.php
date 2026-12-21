@@ -7,6 +7,7 @@ namespace App\Services\Assistant;
 use App\Enums\AccountCategory;
 use App\Exceptions\AiFailure;
 use App\Models\User;
+use App\Policies\VerificationPolicy;
 use App\Queries\PublishedContent;
 use App\Services\Access\Authority;
 use JsonException;
@@ -112,6 +113,9 @@ final readonly class AssistantTools
         if ($this->actor && ! $this->actor->can('manage', $this->actor)) {
             throw new AiFailure('unsafe');
         }
+        if ($this->actor?->category === AccountCategory::Member && $this->actor->isEligible()) {
+            $pages += ['profile.basic' => 'ai.aiMemberPage', 'profile.tutor' => 'ai.aiTutorPage'];
+        }
         if ($this->actor?->privilegedReady()) {
             $authority = app(Authority::class);
             if ($this->actor->category === AccountCategory::Owner) {
@@ -119,8 +123,13 @@ final readonly class AssistantTools
                 $pages += ['owner.roles' => 'workspace.roles', 'owner.staff' => 'workspace.staffAccounts', 'owner.permissions' => 'workspace.permissions',
                     'owner.queues' => 'workspace.queues', 'owner.audit' => 'workspace.audit',
                     'owner.content' => 'publishing.publicContent', 'owner.commission' => 'commission.commission'];
-            } elseif ($authority->canReview($this->actor)) {
-                $pages['staff.reviews'] = 'workspace.reviews';
+            } else {
+                if ($authority->canReview($this->actor)) {
+                    $pages['staff.reviews'] = 'workspace.reviews';
+                }
+                if (app(VerificationPolicy::class)->viewAny($this->actor)) {
+                    $pages['verifications.index'] = 'ai.aiVerificationPage';
+                }
             }
         }
         $pages += [

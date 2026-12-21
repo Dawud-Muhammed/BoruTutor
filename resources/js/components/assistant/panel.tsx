@@ -38,7 +38,11 @@ export default function Panel({ resume, minimize, close }: Props) {
     const sending = busy === 'send';
     const completed = notice === 'aiDone' && messages.at(-1);
     const questions = [
-        auth.user ? 'aiSettingsQuestion' : 'aiStartQuestion',
+        component.startsWith('profiles/')
+            ? 'aiTutorQuestion'
+            : auth.user
+              ? 'aiSettingsQuestion'
+              : 'aiStartQuestion',
         component.startsWith('auth/') || component === 'settings/security'
             ? 'aiPasswordQuestion'
             : 'aiHelpQuestion',

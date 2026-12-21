@@ -15,6 +15,10 @@ final class MemberResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        if ($request->routeIs('tutors.show', 'profile.preview')) {
+            return ['id' => $this->id, 'name' => $this->name, 'email' => null, 'mobile' => '', 'mobile_verified' => $this->hasVerifiedMobile(), 'photo' => null, 'photoRevision' => 0];
+        }
+
         return [
             'id' => $this->id,
             'name' => $this->name,

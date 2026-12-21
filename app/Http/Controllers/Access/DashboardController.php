@@ -8,6 +8,7 @@ use App\Enums\AccountCategory;
 use App\Queries\Access\AuditHistory;
 use App\Queries\Access\StaffDirectory;
 use App\Queries\Access\StaffReviews;
+use App\Queries\VerificationQueue;
 use App\Services\Access\MemberActivities;
 use App\Services\Ai\AiScope;
 use Illuminate\Http\JsonResponse;
@@ -18,16 +19,16 @@ use Inertia\Response;
 
 final class DashboardController
 {
-    public function show(Request $request, StaffDirectory $staff, StaffReviews $reviews, AuditHistory $history): Response
+    public function show(Request $request, StaffDirectory $staff, StaffReviews $reviews, AuditHistory $history, VerificationQueue $verification): Response
     {
         $actor = $request->user();
 
         return match ($actor->category) {
-            AccountCategory::Member => Inertia::render('dashboard', ['security' => [
+            AccountCategory::Member => Inertia::render('dashboard', ['profileSummary' => $verification->summary($actor), 'security' => [
                 'twoFactor' => $actor->hasEnabledTwoFactorAuthentication(),
                 'passkeys' => $actor->passkeys()->count(), 'google' => $actor->google_id_hash !== null,
             ]]),
-            AccountCategory::Staff => Inertia::render('staff/dashboard', $reviews->listing($actor)),
+            AccountCategory::Staff => Inertia::render('staff/dashboard', $reviews->listing($actor) + ['profilePending' => $verification->pending($actor)]),
             AccountCategory::Owner => Inertia::render('owner/dashboard', ['counts' => $staff->counts($actor), 'events' => $history->latest($actor)]),
         };
     }
