@@ -35,7 +35,7 @@ final class ProtectMemberSession
         }
 
         if ($request->routeIs('discovery.search', 'discovery.compare', 'bookmarks.store', 'bookmarks.destroy', 'work.store', 'work.destroy', 'offers.read', 'offers.preview', 'offers.store')
-            || (! $request->isMethodSafe() && $request->routeIs('requests.*'))) {
+            || (! $request->isMethodSafe() && $request->routeIs('requests.*', 'agreements.*'))) {
             // A different account may have signed in through another tab.
             $scope = $request->header('X-Profile-Scope', 'guest');
             abort_unless($scope === (string) ($user->id ?? 'guest'), 403);
@@ -47,9 +47,15 @@ final class ProtectMemberSession
             if (is_string($target) && preg_match('~^/(tutors|find-work)/([a-f0-9-]{36})$~iD', $target, $match) && Str::isUuid($match[2])) {
                 $session->put('url.intended', route($match[1] === 'tutors' ? 'tutors.show' : 'work.show', $match[2], false));
             }
+            // An expired acceptance must return to a fresh read, never replay the POST.
+            if ($user && is_string($target) && preg_match('~/agreements/([a-f0-9-]{36})/review$~iD', $target, $match)
+                && Str::isUuid($match[1]) && in_array($target, [route('agreements.review', $match[1]), route('agreements.review', $match[1], false)], true)) {
+                $session->put('url.intended', route('agreements.review', $match[1], false));
+            }
             $destinations = ['dashboard', 'profile.edit', 'security.edit', 'appearance.edit', 'support.edit', 'notifications.index'];
             if ($user?->category === AccountCategory::Owner && $user->privilegedReady()) {
                 $destinations[] = 'owner.commission';
+                $destinations[] = 'owner.conditions';
             }
             foreach ($destinations as $route) {
                 if ($target === route($route) || $target === route($route, absolute: false)) {

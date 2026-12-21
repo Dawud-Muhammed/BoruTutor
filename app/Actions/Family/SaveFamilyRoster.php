@@ -9,6 +9,7 @@ use App\Models\FamilyRoster;
 use App\Models\User;
 use App\Queries\Family\LinkedLearners;
 use App\Queries\ReferenceData;
+use App\Services\Agreements\AgreementAccessChanges;
 use App\Services\Participation\Participation;
 use App\Support\Localization\FieldMessages;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +64,9 @@ final readonly class SaveFamilyRoster
             }
             $this->storeMembers($roster, $members);
             Participation::record($actor, $draft === null ? 'family.created' : 'family.updated', $roster->id, $roster->version);
+            if ($draft !== null) {
+                app(AgreementAccessChanges::class)->notify($actor, 'family', $roster->id);
+            }
 
             return $roster;
         });

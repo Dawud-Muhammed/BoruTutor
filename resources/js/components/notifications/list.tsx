@@ -16,6 +16,8 @@ export type Notice = {
     read: boolean;
 };
 function destination(title?: LabelKey) {
+    if (title?.startsWith('inboxAgreement'))
+        return { url: '/agreements', label: 'agTitle' } as const;
     if (title?.startsWith('inboxRequest'))
         return { url: '/requests', label: 'rqTitle' } as const;
     if (title?.startsWith('inboxGuardian'))

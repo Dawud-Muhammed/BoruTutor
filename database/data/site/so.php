@@ -19,7 +19,7 @@ return [
     'volunteer' => 'Iskaa wax u qabso',
 
     'volunteerBody' => 'Macallimiinta mutadawiciinta ahi waxay bixin doonaan casharro bilaash ah. Dalab kasta waa in la ansixiyaa ka hor inta aan ardaydu arkin. Weli codsiyada lama qaadayo.',
-    'workBody' => 'Macallimiinta u qalma waxay akhrin karaan codsiyada dadweynaha waxayna si gaar ah u diri karaan soojeedin. Ardayda iyo masuuliyiintu way isbarbar dhigi karaan soojeedimaha oo dooran karaan macallin.',
+    'workBody' => 'Macallimiinta u qalma waxay akhrin karaan codsiyada dadweynaha waxayna si gaar ah u diri karaan soojeedin. Ardayda iyo masuuliyiintu way isbarbar dhigi karaan soojeedimaha oo dooran karaan macallin. Labada dhinac waxay hubin karaan qiimaha, soo jeedin karaan isbeddel oo aqbali karaan isla nuqulka heshiiska.',
     'coursesBody' => 'Waxaa la qorsheeyey koorsooyin hore loo duubay iyo buugaag dijitaal ah. Weli halkan kuma daabici kartid, kamana iibsan kartid.',
 
     'online' => 'Marka casharrada internetku bilaabmaan waxaad meel kasta oo Itoobiya ah macallin wax kaga baran doontaa luqadda aad doorato.',
@@ -27,7 +27,7 @@ return [
     'inclusion' => 'Kaydi doorashooyinkaaga sida qoraalka la socda hadalka, farta waaweyn ama meel laga galo oo aan jaranjaro lahayn. Adiga ayaa go’aaminaya waxa aad wadaagayso.',
 
     'howAccount' => 'Akoon ku samee lambar moobil oo Itoobiyaan ah. Xaqiiji lambarkaaga, ka dibna dooro luqaddaada iyo taageerada waxbarasho ee aad u baahan tahay.',
-    'howChoose' => 'Ku raadi macallimiin la xaqiijiyey maaddo iyo goob. Isbarbar dhig ilaa saddex bog ama soo geli codsi waxbarasho.',
+    'howChoose' => 'Ku raadi macallimiin la xaqiijiyey maaddo iyo goob. Isbarbar dhig ilaa saddex bog ama soo geli codsi waxbarasho. Ka dib doorashada wada hubiya casharrada, cidda bixinaysa iyo cidda ansixinaysa.',
     'howAgree' => 'Adiga iyo macallinkaaga ayaa ku heshiin doona casharrada, jadwalka, kharashka iyo inaad internetka ama fool ka fool ku kulantaan. Masuul ku xidhan akoonkaaga ayaa kaa caawin kara qabanqaabada iyo bixinta kharashka.',
     'howComplete' => 'Casharrada lacagta ah, qofka lagu heshiiyey ayaa bixin doona kharashka ka hor bilowga. Cashar kasta ka dib, qofka loo xilsaaray ayaa xaqiijin doona in casharku dhacay ama soo gudbin doona dhibaato si loo eego. Ballansashada iyo lacag bixintu weli ma furna.',
 
@@ -56,5 +56,5 @@ return [
     'faqCalendarQ' => 'Ma isticmaali karaa jadwalka Itoobiya?',
     'faqCalendarA' => 'Haa. Qaybta “Muuqaalka” ka dooro jadwalka Itoobiya ama Miilaadiga oo tijaabi beddelaha taariikhda. Luqaddaada iyo maalinta dhabta ahi isma beddelayaan.',
     'faqAvailabilityQ' => 'Hadda ma raadin karaa macallin oo ma ballansan karaa cashar?',
-    'faqAvailabilityA' => 'Waxaad raadin kartaa macallimiin, soo gelin kartaa codsi, isbarbar dhigi kartaa soojeedimo gaar ah oo dooran kartaa macallin. Ballansashada iyo lacag bixinta weli ma furna.',
+    'faqAvailabilityA' => 'Macallinka la doortay iyo macmiilka loo oggol yahay waxay soo jeedin karaan shuruudo oo aqbali karaan isla heshiis. Waxaad raadin kartaa macallimiin, soo gelin kartaa codsi, isbarbar dhigi kartaa soojeedimo gaar ah oo dooran kartaa macallin. Ballansashada iyo lacag bixinta weli ma furna.',
 ];

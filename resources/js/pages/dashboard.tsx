@@ -1,3 +1,4 @@
+import { states as agreementStates } from '@/components/agreements/types';
 import ParticipationOverview, {
     type ParticipationSummary,
 } from '@/components/participation/overview';
@@ -73,11 +74,13 @@ function ActivityPicker() {
 }
 
 export default function Dashboard({
+    agreements,
     security,
     profileSummary,
     participation,
     requests,
 }: {
+    agreements: Partial<Record<keyof typeof agreementStates, number>>;
     requests: { drafts: number; open: number; incoming: number };
     security: { google: boolean; twoFactor: boolean; passkeys: number };
     profileSummary?: ProfileSummary;
@@ -126,6 +129,42 @@ export default function Dashboard({
                 </div>
                 <SharedLandscape className="hidden w-44 shrink-0 xl:block" />
             </div>
+            {Object.keys(agreements).length > 0 && (
+                <section
+                    aria-labelledby="agreement-heading"
+                    className="rounded-xl border bg-card p-4 wrap-anywhere"
+                >
+                    <h2 id="agreement-heading" className="workspace-heading">
+                        <Link
+                            href="/agreements"
+                            className="action-link inline-flex min-h-11 items-center gap-1"
+                        >
+                            {t('agTitle')}
+                            <ArrowUpRight
+                                aria-hidden
+                                className="size-5 shrink-0"
+                            />
+                        </Link>
+                    </h2>
+                    <ul
+                        data-test="agreement-counts"
+                        className="flex flex-wrap gap-x-5 gap-y-2 text-sm"
+                    >
+                        {(
+                            Object.keys(
+                                agreementStates,
+                            ) as (keyof typeof agreementStates)[]
+                        ).map((status) =>
+                            agreements[status] ? (
+                                <li key={status}>
+                                    {t(agreementStates[status])} ·{' '}
+                                    {format.number(agreements[status])}
+                                </li>
+                            ) : null,
+                        )}
+                    </ul>
+                </section>
+            )}
             <section
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4"
                 aria-labelledby="request-heading"

@@ -179,6 +179,31 @@ final class DemoSeederTest extends TestCase
         Mail::assertNothingQueued();
     }
 
+    public function test_agreement_examples_preserve_accepted_revisions_and_commercial_history_on_repeat(): void
+    {
+        Http::preventStrayRequests();
+        Mail::fake();
+        $demo = app(DemoDatabaseSeeder::class);
+        $demo->run([], 'dry-run', true);
+        $this->assertDatabaseCount('users', 0);
+        $demo->run([], 'apply', true);
+        $counts = ['users' => 58, 'tutor_hires' => 21, 'agreement_drafts' => 1, 'agreement_revisions' => 17,
+            'agreement_acceptances' => 12, 'agreement_finalizations' => 4, 'tutoring_commission_policies' => 1,
+            'agreement_conditions' => 1, 'tutor_payout_destinations' => 1];
+        foreach ($counts as $table => $count) {
+            $this->assertDatabaseCount($table, $count);
+        }
+        $tables = [...array_keys($counts), 'agreement_consents', 'agreement_withdrawals', 'access_events', 'notifications', 'jobs', 'staff_grants', 'request_revisions'];
+        $before = $this->snapshot(...$tables);
+        $demo->run([], 'apply', true);
+        self::assertSame($before, $this->snapshot(...$tables));
+        $free = DB::table('agreement_revisions')->where('total', 0)->sole();
+        self::assertNull($free->destination);
+        self::assertSame([], json_decode($free->quote, true, flags: JSON_THROW_ON_ERROR)['units']);
+        Mail::assertNothingSent();
+        Http::assertNothingSent();
+    }
+
     public function test_discovery_examples_cover_geo_controls_portrait_consent_and_retained_changes(): void
     {
         $keys = ['local-01', 'local-02', 'local-09', 'local-10', 'local-11', 'local-pending', 'local-suspended',

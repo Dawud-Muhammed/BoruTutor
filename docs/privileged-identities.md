@@ -129,6 +129,25 @@ Use the full isolated catalogue above. With an empty test database this gives 24
 4. Inspect **Private algebra support** as Hana and Selam. Search the public catalogue as a visitor to verify its absence. Start a new private request from a tutor profile, or invite a tutor to a compatible public request.
 5. Use `guardian` for a linked learner and the mixed-grade family. Check the customer and payer shown for each. Use `sami` for the four-person Physics group in Bahir Dar. Compare the local proposals and check the communication requirement. An ordinary participant cannot act for the leader.
 
+### Try the agreement scenarios
+
+Use the same launcher, private directory and sign-in steps above. Begin with a fresh isolated catalogue before changing the family, group, tutor or Owner settings. The optional examples add 20 hires to the ordinary selection. They need an unconfigured test policy, conditions and Selam's destination. A prepared catalogue keeps later decisions when reapplied.
+
+```bash
+bash tests/Browser/demo.sh --list
+bash tests/Browser/demo.sh --prepare
+bash tests/Browser/demo.sh --dry-run --agreements
+bash tests/Browser/demo.sh --apply --agreements
+bash tests/Browser/demo.sh --serve --agreements
+```
+
+1. Sign in as `hana` and `hybrid` (Selam) in separate browser profiles. Open [Agreements](http://localhost:8014/agreements) and find **B-17**. Review both lessons and accept once in each profile. The fictional 5% example splits ETB 800 into ETB 40 commission and ETB 760 tutor net. Check both times and the reservation-pending message.
+2. Open **Revision practice** twice as Hana. Leave one confirmation open at ETB 800. Accept in the other tab. As Selam, propose ETB 900 and allocate ETB 600 to the second lesson. Confirm the old tab, check the difference, then accept revision two separately in each profile. Look back at revision one.
+3. Start **Hourly algebra** through the selected offer. At ETB 400 per hour, 90 minutes cost ETB 600. `guardian` (Almaz) is the proposed payer. Hana decides. Use Almaz for **Family practice** and `sami` for **Group physics**. Compare the roster price and explicit per-person option. Try **Support practice** to share and revoke specific arrangements.
+4. Check **Volunteer lesson**, **Replacement example** and **Review support**. The ordinary **Quadratic graphs** selection has no configured destination. Change the fictional destination as Selam and inspect **Wallet change**. Finally, change the sample rate as `owner` and compare a new quote with accepted B-17. Use only fictional terms and destinations.
+
+Stop the demonstration with Ctrl+C. Run `bash tests/Browser/demo.sh --test-agreements` and `bash tests/Browser/demo.sh --test-agreements-disabled` separately against fresh, prepared test databases, with the local Playwright path configured. Each run changes the test records. The first uses simulated AI and the second disables AI.
+
 ### Try the participation scenarios
 
 The full catalogue has 58 fictional accounts, including the original 22 and eight participation examples. See the [discovery examples](../README.md#try-tutor-discovery-in-isolation). Selecting `--scenario=guardian` brings in the connected family, classmates, the pending profile, the hybrid tutor and required reviewers. Use separate browser profiles for concurrent sign-ins. A second `--apply` preserves decisions already made. The normal application on port 8013 never receives these examples.

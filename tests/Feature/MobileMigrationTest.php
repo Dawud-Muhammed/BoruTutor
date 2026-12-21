@@ -37,7 +37,7 @@ final class MobileMigrationTest extends TestCase
         // Request revisions depend on study groups and family rosters.
         $marketplace = glob(database_path('migrations/2026_12_28_*'));
         $this->assertCount(5, $marketplace);
-        $files = [...$files, ...$publication, ...$profiles, ...$participation, ...$discovery, ...$marketplace];
+        $files = [...$files, ...$publication, ...$profiles, ...$participation, ...$discovery, ...$marketplace, ...glob(database_path('migrations/2026_12_29_*'))];
         foreach (array_reverse($files) as $file) {
             (require $file)->down();
         }

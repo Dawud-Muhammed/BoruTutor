@@ -11,6 +11,7 @@ use App\Models\AssistantMessage;
 use App\Models\User;
 use App\Services\Ai\AiSafety;
 use App\Services\Ai\AiScope;
+use App\Services\Assistant\AgreementGuidance;
 use App\Services\Assistant\AssistantHistory;
 use App\Services\Assistant\AssistantResponder;
 use App\Services\Assistant\DiscoveryGuidance;
@@ -32,14 +33,15 @@ final readonly class SendAssistantMessage
      */
     public function execute(?User $actor, string $owner, ?AssistantConversation $conversation, array $turn, Closure $heartbeat): array
     {
-        $work = WorkGuidance::topic($turn['message'], $turn['page']);
-        $topic = $work !== null ? null : ParticipationGuidance::topic($turn['message'], $turn['page']);
+        $agreement = AgreementGuidance::applies($turn['message'], $turn['page']);
+        $work = $agreement ? null : WorkGuidance::topic($turn['message'], $turn['page']);
+        $topic = $agreement || $work !== null ? null : ParticipationGuidance::topic($turn['message'], $turn['page']);
         if ($topic === null) {
             AiSafety::question($turn['message']);
         } else {
             ParticipationGuidance::screen($turn['message']);
         }
-        $discovery = $work === null && $topic === null ? DiscoveryGuidance::topic($turn['message'], $turn['page']) : null;
+        $discovery = ! $agreement && $work === null && $topic === null ? DiscoveryGuidance::topic($turn['message'], $turn['page']) : null;
         $fresh = $actor?->fresh();
         if (($actor && (! $fresh?->isEligible() || $fresh->session_version !== $actor->session_version || $fresh->access_version !== $actor->access_version || $fresh->category !== $actor->category))
             || ! hash_equals(AiScope::forActor($fresh, $this->session->getId()), $owner)
@@ -56,7 +58,9 @@ final readonly class SendAssistantMessage
         $pending = null;
         try {
             $question = $turn['message'];
-            if ($work !== null) {
+            if ($agreement) {
+                $turn['message'] = __('agreements.agTitle', [], $turn['locale']);
+            } elseif ($work !== null) {
                 $turn['message'] = __('marketplace.jobsFind', [], $turn['locale']);
             } elseif ($discovery !== null) {
                 $turn['message'] = __('ai.aiSearchQuestion', [], $turn['locale']);
@@ -81,7 +85,10 @@ final readonly class SendAssistantMessage
                     throw new AiFailure('expired');
                 }
             };
-            if ($work !== null) {
+            if ($agreement) {
+                $authorizeTool();
+                $response = app(AgreementGuidance::class)->answer($actor, $question, $turn['page'], $turn['locale']);
+            } elseif ($work !== null) {
                 $authorizeTool();
                 $response = $this->responder->work($actor, $work, $question, $turn['locale']);
             } elseif ($discovery !== null) {
@@ -112,8 +119,10 @@ final readonly class SendAssistantMessage
                 $thread = AssistantConversation::owned($owner, $member)->lockForUpdate()->findOrFail($conversation->id);
                 $base = ['conversation_id' => $thread->id, 'provider' => $provider];
                 $help = $response['tools']['help']['topic'] ?? null;
-                $search = in_array($help, ['discovery', 'work'], true);
-                $placeholder = $help === 'work' ? 'marketplace.jobsFind' : 'ai.aiDiscovery';
+                $search = in_array($help, ['discovery', 'work', 'agreement'], true);
+                $placeholder = match ($help) {
+                    'work' => 'marketplace.jobsFind','agreement' => 'agreements.agTitle',default => 'ai.aiDiscovery'
+                };
                 if ($help === 'discovery') {
                     $turn['message'] = __('ai.aiSearchQuestion', [], $turn['locale']);
                 }

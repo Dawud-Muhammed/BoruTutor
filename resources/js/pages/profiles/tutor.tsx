@@ -52,6 +52,15 @@ export default function Tutor({
         >
             <ProfileErrors />
             {eligible && (
+                <Link
+                    href="/tutor/payout"
+                    className="action-link inline-flex min-h-11 items-center gap-2"
+                >
+                    {t('comPayout')}
+                    <ArrowRight aria-hidden className="size-4" />
+                </Link>
+            )}
+            {eligible && (
                 <Publication
                     profile={profile}
                     disabled={locked}

@@ -106,6 +106,7 @@ export default function Bubble({
             '/owner/audit',
             '/owner/content',
             '/owner/commission',
+            '/owner/conditions',
         );
     }
     if (workspace?.category === 'member')
@@ -113,6 +114,7 @@ export default function Bubble({
             '/profile',
             '/profile/tutor',
             '/saved-tutors',
+            '/agreements',
             '/requests',
             '/requests/create',
         );
@@ -121,6 +123,11 @@ export default function Bubble({
     const links = row.links?.filter(
         (link) =>
             paths.includes(link.url) ||
+            (workspace?.category === 'member' &&
+                row.provider === 'site' &&
+                /^\/agreements\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?:\/review)?$/u.test(
+                    link.url,
+                )) ||
             (row.provider === 'site' && discoveryLink(link.url)),
     );
     const proposal = auth.user && row.proposal;

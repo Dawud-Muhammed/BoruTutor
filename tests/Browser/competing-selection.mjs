@@ -66,14 +66,15 @@ async function select(page) {
 
 // Wait at PostgreSQL, beyond the browser and the HTTP middleware. Do not
 // accept a sequential stale-page demonstration as proof of overlap.
-async function compete(tabs, id) {
+export async function compete(tabs, id, acceptance) {
+    const suffix = acceptance ? '/accept' : '/offers';
     // Queue both genuine browser POSTs before taking the observation lock.
     // Rendering and keyboard scheduling on a slow device must finish first.
     const pending = tabs.map(() => Promise.withResolvers());
     await Promise.all(
         tabs.map((page, i) =>
             page.route(
-                '**/offers',
+                '**' + suffix,
                 (route) => {
                     pending[i].resolve(route);
                 },
@@ -81,7 +82,7 @@ async function compete(tabs, id) {
             ),
         ),
     );
-    const responses = Promise.all(tabs.map(select));
+    const responses = Promise.all(tabs.map(acceptance ?? select));
     const posts = await Promise.race([
         Promise.all(pending.map(({ promise }) => promise)),
         responses.then(() =>
@@ -92,13 +93,17 @@ async function compete(tabs, id) {
         assert.equal(post.request().method(), 'POST');
         assert.equal(
             new URL(post.request().url()).pathname,
-            '/requests/' + id + '/offers',
+            (acceptance ? '/agreements/' : '/requests/') + id + suffix,
         );
     }
 
-    const hold = spawn('php', [observer, 'hold', id], {
-        stdio: ['ignore', 'pipe', 'inherit'],
-    });
+    const hold = spawn(
+        'php',
+        [observer, acceptance ? 'hold-agreement' : 'hold', id],
+        {
+            stdio: ['ignore', 'pipe', 'inherit'],
+        },
+    );
     const finished = once(hold, 'exit');
     try {
         let output = '';
@@ -125,7 +130,7 @@ async function compete(tabs, id) {
         );
         assert.deepEqual(
             results.map((r) => r.status()).sort((a, b) => a - b),
-            [200, 409],
+            acceptance ? [200, 200] : [200, 409],
         );
         return results;
     } finally {

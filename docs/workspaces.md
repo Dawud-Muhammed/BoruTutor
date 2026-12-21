@@ -59,11 +59,15 @@ A Member can have several relationships at once. The dashboard links go to [Fami
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Guardian              | Request an exact verified number, cancel a request, choose an accepted learner, save or revise a family plan, end a link  | Pending requests grant no access. Acceptance is an application relationship. It establishes no legal proof of guardianship. |
 | Learner               | Accept or decline a request, see their own links and revoke a link                                                        | An individual learner retains approval and dispute authority, even with a guardian payer.                                   |
-| Named family customer | Represent the selected family in a future agreement, delivery decision or dispute                                         | Selection is limited to the guardian and chosen learners. Payment belongs to the named payer.                               |
-| Study group leader    | Create, invite, cancel, remove and archive. Represent this group for future terms, payment, delivery approval and dispute | The creator leads only this group. Loss of eligibility blocks commitments for review. No replacement is inferred.           |
+| Named family customer | Accept terms for the family and represent it in future delivery decisions or disputes                                     | Selection is limited to the guardian and chosen learners. Payment belongs to the named payer.                               |
+| Study group leader    | Create, invite, cancel, remove and archive. Accept group terms and represent it for future payment and delivery decisions | The creator leads only this group. Loss of eligibility blocks commitments for review. No replacement is inferred.           |
 | Participant           | Accept or decline an invitation, see the accepted roster, leave and report a concern privately                            | The leader pays one total. Private reimbursements stay outside BoruTutor. A report changes no financial authority.          |
 | Potential observer    | Request observation for one linked learner's specific arrangement                                                         | The tutor and **every** learner must consent. Silence, refusal, cancellation, supersession or withdrawal blocks access.     |
 | Tutor or learner      | Decide for themselves and withdraw their own consent                                                                      | A host notice requires human action for anyone already inside an external call. There is no external meeting connection.    |
+
+### Who can agree
+
+Only the named customer and selected tutor can open the [agreement desk](../app/Queries/Agreements/AgreementDesk.php). Being a payer, ordinary participant, reviewer or site Owner grants no additional signature. The customer can select specific agreed learning arrangements for the named tutor. Withdrawal hides the arrangements on further reads and flags affected terms for review. A dashboard link or an old notification always leads through the current access checks. Agreement consent has no effect on observation decisions.
 
 ### How an edit affects a decision
 

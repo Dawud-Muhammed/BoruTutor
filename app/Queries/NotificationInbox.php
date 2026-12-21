@@ -22,7 +22,7 @@ final class NotificationInbox
     /** @return array<string, mixed> */
     public function history(User $user): array
     {
-        $items = $user->notifications()->orderByDesc('id')->paginate(15);
+        $items = $user->notifications()->latest()->orderByDesc('id')->paginate(15);
 
         return Pages::present($items, $this->present(...));
     }
@@ -30,7 +30,7 @@ final class NotificationInbox
     /** @return array<string, mixed> */
     public function preview(User $user): array
     {
-        $items = $user->notifications()->orderByDesc('id')->limit(4)->get();
+        $items = $user->notifications()->latest()->orderByDesc('id')->limit(4)->get();
 
         return ['items' => $items->map($this->present(...))->all(), 'unreadCount' => self::unread($user)];
     }

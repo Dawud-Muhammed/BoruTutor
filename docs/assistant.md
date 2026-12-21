@@ -8,7 +8,7 @@ See the [AI operations guide](ai.md) for provider configuration, privacy control
 
 ## Capabilities and limits
 
-[AssistantKnowledge](../app/Services/Assistant/AssistantKnowledge.php) contains the versioned account guide. It covers registration, mobile verification and replacement, password recovery, Google, two-factor authentication, passkeys, language, and display settings. Booking, agreements and payments remain unavailable.
+[AssistantKnowledge](../app/Services/Assistant/AssistantKnowledge.php) contains the versioned account guide. It covers registration, mobile verification and replacement, password recovery, Google, two-factor authentication, passkeys, language, and display settings. Agreement questions have a separate local handler. Booking and payment remain unavailable.
 
 The server selects the viewer type, language, Google availability, and page purpose. A browser path is a hint. Only known paths for that viewer map to a page purpose. An unknown path becomes general help. The assistant cannot inspect form fields, errors, documents, records, or the screen.
 
@@ -149,3 +149,9 @@ Use [the simulated browser check](../tests/Browser/discovery-ai.mjs) to compare 
 [WorkGuidance](../app/Services/Assistant/WorkGuidance.php) answers marketplace questions locally. Public searches reuse the catalogue filters and link to eligible requests by subject and grade. The assistant points Members to their own workspace for negotiations. It receives no rival proposals, private invitations or learner rosters. Publishing, countering, selection and payment have no assistant tool.
 
 Writing help in the request and proposal editors uses the existing opt-in [copyediting action](../app/Actions/Assistant/SuggestProfileWriting.php). Check the selected passage before sending. Only supply text suitable for the provider. Safety checks cannot identify every possible personal detail. A suggestion must preserve the word and number sequence. The user can edit or discard it. No form is submitted by accepting a suggestion. The separate public translation control uses the published revision and preserves the original text. Both features remain optional.
+
+## Tutoring agreements
+
+On the current agreement page, ask “Why am I paying 800 ETB?” or “What changed between these two versions?” [AgreementGuidance](../app/Services/Assistant/AgreementGuidance.php) opens the same authorized desk as the Member screen. It reports the latest submitted revision and compares it with its predecessor. It uses stored amounts and localized labels, regardless of the draft or history tab open in the browser. Open the revision itself for the complete lesson list.
+
+The reply is local. The transcript retains a topic label in place of the private exchange. Agreement details, personal notes, wallets and numbers from the conversation stay out of model history. There is no tool for editing, accepting, reserving or paying. Type a request to accept the terms to verify refusal. With AI off, use the regular review, history and confirmation controls.

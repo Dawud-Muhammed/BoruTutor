@@ -20,11 +20,17 @@ final class TutoringPolicies
         return (int) DB::table('tutoring_commission_policies')->max('version');
     }
 
+    public function latest(): ?stdClass
+    {
+        $policy = DB::table('tutoring_commission_policies')->orderByDesc('version')->first();
+
+        return $policy && ! array_diff_assoc(TutoringQuote::TERMS, (array) $policy) ? $policy : null;
+    }
+
     /** Omit the version for a new quote. Supply the accepted version for historical checks. */
     public function paid(int $total, string $currency, ?int $version = null): TutoringQuote
     {
-        $query = DB::table('tutoring_commission_policies');
-        $policy = $version === null ? $query->orderByDesc('version')->first() : $query->where('version', $version)->first();
+        $policy = $version === null ? $this->latest() : DB::table('tutoring_commission_policies')->where('version', $version)->first();
         if (! $policy || array_diff_assoc(TutoringQuote::TERMS, (array) $policy)) {
             throw new DomainException('No applicable tutoring commission policy.');
         }

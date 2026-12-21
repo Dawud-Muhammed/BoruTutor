@@ -39,10 +39,15 @@ final readonly class ContentEditor
         $current = $query->first();
         $live = $current?->published_at ? $current : $query->whereNotNull('published_at')->first();
 
+        $starter = PublishedContent::initial($locale);
+        $fields = $current->fields ?? $starter;
+        $marketplace = array_intersect_key($starter, array_flip(['workBody', 'howChoose', 'faqAvailabilityA']));
+
         return [
+            'marketplace' => array_diff_assoc($marketplace, $fields),
             'locale' => $locale, 'version' => $current->version ?? 0,
             'id' => $current?->id, 'draft' => $current && ! $current->published_at,
-            'fields' => $current->fields ?? PublishedContent::initial($locale),
+            'fields' => $fields,
             'popular' => $current->popular ?? [],
             'live' => $live?->content(),
         ];

@@ -1,3 +1,4 @@
+import { show as agreement } from '@/routes/agreements';
 import { Link } from '@inertiajs/react';
 import { ArrowRight, LockKeyhole, Plus } from 'lucide-react';
 import { Section } from '@/components/profiles/fields';
@@ -89,6 +90,14 @@ function Customer({ row, target }: { row: Owned; target: Target }) {
                             {t(row.status === 'draft' ? 'rqEdit' : 'workMine')}
                         </Link>
                     </Button>
+                    {row.status === 'hired' && (
+                        <Link
+                            className="action-link"
+                            href={agreement.url(row.id)}
+                        >
+                            {t('agOpen')}
+                        </Link>
+                    )}
                     {row.status !== 'draft' && row.status !== 'withdrawn' && (
                         <Button asChild>
                             <Link href={offers.url(row.id)}>
@@ -143,6 +152,11 @@ function Tutor({ row }: { row: Incoming }) {
                     )}
                 </p>
             </div>
+            {row.status === 'hired' && (
+                <Link className="action-link" href={agreement.url(row.id)}>
+                    {t('agOpen')}
+                </Link>
+            )}
             <Button asChild variant="outline">
                 <Link href={offers.url(row.id)}>
                     {t(row.proposal ? 'workManage' : 'workView')}

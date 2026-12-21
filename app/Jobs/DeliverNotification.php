@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Models\User;
+use App\Notifications\AgreementChanged;
 use App\Notifications\ParticipationChanged;
 use App\Notifications\ProfilePhotoChanged;
 use App\Notifications\ProfileReviewed;
@@ -23,7 +24,7 @@ final class DeliverNotification implements ShouldBeEncrypted, ShouldQueue
     /** @var list<int> */
     public array $backoff = [2, 10, 30];
 
-    public function __construct(private readonly int $recipient, private readonly ProfilePhotoChanged|ProfileReviewed|ParticipationChanged|RequestChanged $notice) {}
+    public function __construct(private readonly int $recipient, private readonly ProfilePhotoChanged|ProfileReviewed|ParticipationChanged|RequestChanged|AgreementChanged $notice) {}
 
     public function handle(): void
     {
@@ -32,7 +33,7 @@ final class DeliverNotification implements ShouldBeEncrypted, ShouldQueue
             if (! $user?->isEligible() || ($user->isPrivileged() && ! $user->privilegedReady())) {
                 return;
             }
-            if (($this->notice instanceof ParticipationChanged || $this->notice instanceof RequestChanged) && ! $this->notice->current($user)) {
+            if (($this->notice instanceof ParticipationChanged || $this->notice instanceof RequestChanged || $this->notice instanceof AgreementChanged) && ! $this->notice->current($user)) {
                 return;
             }
             if ($this->notice instanceof ProfileReviewed && ! $this->notice->current($user->id)) {

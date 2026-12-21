@@ -22,6 +22,8 @@ foreach (PublicSiteController::PAGES as $path => $name) {
     Route::get($path === 'home' ? '/' : $path, [PublicSiteController::class, 'show'])->name($name);
 }
 require __DIR__.'/commission.php';
+require __DIR__.'/commercial.php';
+require __DIR__.'/agreements.php';
 require __DIR__.'/content.php';
 require __DIR__.'/branding.php';
 require __DIR__.'/identity.php';

@@ -50,7 +50,7 @@ final readonly class AuditHistory
     {
         return ['id' => $event->id, 'actor' => $event->category ?? 'systemActor', 'actorId' => $event->actor_id,
             'action' => self::key($event->action), 'target' => match ($event->target) {
-                'basic' => 'prBasic','tutor' => 'prTutor','evidence' => 'prEvidence','content' => 'publicContent', 'review' => 'record','access' => 'permissions',default => $event->target
+                'basic' => 'prBasic','tutor' => 'prTutor','evidence' => 'prEvidence','content' => 'publicContent','conditions' => 'comConditions', 'review' => 'record','access' => 'permissions',default => $event->target
             },
             'reference' => $event->reference, 'reason' => $event->reason, 'outcome' => $event->outcome === 'failed' ? 'operationFailed' : $event->outcome,
             'before' => self::changes($event->before), 'after' => self::changes($event->after), 'time' => Date::parse($event->created_at)->toISOString()];
@@ -69,7 +69,7 @@ final readonly class AuditHistory
             $localized = DB::table('access_events')->whereNotIn('target', ['participation', 'marketplace'])->distinct()->pluck('action')->filter(
                 static function (string $action) use ($term): bool {
                     $group = match (strstr($action, '.', true)) {
-                        'verification','profile','evidence' => 'verification','content' => 'publishing', 'commission' => 'commission', 'branding' => 'branding', default => 'governance',
+                        'verification','profile','evidence' => 'verification','content' => 'publishing', 'commission' => 'commission', 'conditions' => 'commercial', 'branding' => 'branding', default => 'governance',
                     };
 
                     if ($action === 'content.suggestion') {

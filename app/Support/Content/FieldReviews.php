@@ -31,7 +31,9 @@ final class FieldReviews
             return $row->reviews;
         }
         $history = [];
-        foreach (array_intersect_key(PublishedContent::initial('en'), SiteFields::translatable()) as $key => $english) {
+        // An installed site's first English release may predate the packaged starter.
+        $initial = PublicContentRevision::where('locale', 'en')->where('version', 1)->whereNotNull('published_at')->first()->fields ?? PublishedContent::initial('en');
+        foreach (array_intersect_key($initial, SiteFields::translatable()) as $key => $english) {
             $history[$key] = self::stamp($english, 1, 'initial', null);
         }
 

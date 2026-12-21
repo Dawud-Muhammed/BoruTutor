@@ -8,6 +8,7 @@ use App\Enums\AccountCategory;
 use App\Queries\Access\AuditHistory;
 use App\Queries\Access\StaffDirectory;
 use App\Queries\Access\StaffReviews;
+use App\Queries\Agreements\AgreementSummary;
 use App\Queries\ParticipationSummary;
 use App\Queries\Requests\RequestSummary;
 use App\Queries\VerificationQueue;
@@ -26,7 +27,7 @@ final class DashboardController
         $actor = $request->user();
 
         return match ($actor->category) {
-            AccountCategory::Member => Inertia::render('dashboard', ['requests' => $requests->for($actor), 'participation' => $participation->for($actor), 'profileSummary' => $verification->summary($actor), 'security' => [
+            AccountCategory::Member => Inertia::render('dashboard', ['agreements' => app(AgreementSummary::class)->for($actor), 'requests' => $requests->for($actor), 'participation' => $participation->for($actor), 'profileSummary' => $verification->summary($actor), 'security' => [
                 'twoFactor' => $actor->hasEnabledTwoFactorAuthentication(),
                 'passkeys' => $actor->passkeys()->count(), 'google' => $actor->google_id_hash !== null,
             ]]),

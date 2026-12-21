@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services\Offers;
 
 use App\Data\Hundredths;
+use App\Data\TutoringQuote;
+use DomainException;
 use Illuminate\Support\Facades\Crypt;
 use stdClass;
 
@@ -16,14 +18,15 @@ final class OfferTerms
      * @param array<string,mixed> $terms */
     public static function total(array $terms, int $learners): int
     {
-        $rate = Hundredths::parse($terms['amount']);
-        $count = $terms['per_person'] ? $learners : 1;
-        $minutes = $terms['unit'] === 'hour' ? $terms['minutes'] * $terms['sessions'] : 60;
-        abort_unless($rate > 0 && $count > 0 && $minutes > 0 && $rate <= intdiv(intdiv(PHP_INT_MAX - 30, $count), $minutes), 422);
-        $amount = intdiv(($rate * $count * $minutes) + 30, 60);
-        abort_if($amount < 1 || $amount > 9007199254740991, 422);
-
-        return $amount;
+        try {
+            return TutoringQuote::gross(
+                Hundredths::parse($terms['amount']),
+                $terms['per_person'] ? $learners : 1,
+                $terms['unit'] === 'hour' ? $terms['minutes'] * $terms['sessions'] : 60,
+            );
+        } catch (DomainException) {
+            abort(422);
+        }
     }
 
     /** @param array<string,mixed> $terms

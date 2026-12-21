@@ -18,9 +18,9 @@ final class AccessAudit
      * @param  array<string,mixed>  $before
      * @param  array<string,mixed>  $after
      */
-    public function record(?User $actor, string $action, string $target, int|string|null $reference = null, array $before = [], array $after = [], ?string $reason = null, string $outcome = 'success', ?string $requestId = null): void
+    public function record(?User $actor, string $action, string $target, int|string|null $reference = null, array $before = [], array $after = [], ?string $reason = null, string $outcome = 'success', ?string $requestId = null): int
     {
-        DB::table('access_events')->insert([
+        return DB::table('access_events')->insertGetId([
             'actor_id' => $actor?->id,
             'category' => $actor?->category->value,
             'action' => $action,

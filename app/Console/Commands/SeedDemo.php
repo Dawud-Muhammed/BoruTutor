@@ -16,6 +16,7 @@ final class SeedDemo extends Command
     protected $signature = 'borututor:demo-seed
         {--check : Validate the connection and environment without changes}
         {--list : List fictional examples without connecting to a database}
+        {--agreements : Include isolated agreement examples and illustrative commercial settings}
         {--scenario=* : Select a named example. Repeat for more examples}
         {--dry-run : Check which records would be added (default)}
         {--apply : Add selected examples and their dependencies, or all examples}
@@ -51,7 +52,11 @@ final class SeedDemo extends Command
             if (in_array(null, $selection, true)) {
                 throw new DomainException('Each --scenario needs a name.');
             }
-            $changes = $seeder->run($selection, $mode);
+            $agreements = (bool) $this->option('agreements');
+            if ($agreements && ($selection || $mode === 'remove')) {
+                throw new DomainException('The agreement walkthrough requires the full demo catalogue.');
+            }
+            $changes = $seeder->run($selection, $mode, $agreements);
             foreach ($changes as $key => $status) {
                 $this->line($key.' · '.$status);
             }

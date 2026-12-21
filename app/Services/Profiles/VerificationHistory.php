@@ -9,6 +9,7 @@ use App\Models\ProfileSubmission;
 use App\Models\User;
 use App\Notifications\ProfileReviewed;
 use App\Services\Access\AccessAudit;
+use App\Services\Agreements\AgreementAccessChanges;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
@@ -35,6 +36,9 @@ final readonly class VerificationHistory
         }
         $this->audit->record($actor, 'verification.'.$event, $submission->kind, $submission->id,
             after: ['record_id' => $record->id, 'queue_id' => $record->queue_id, 'version' => $submission->revision]);
+        if (in_array($event, ['invalidated', 'revoked'], true) && $submission->status === 'approved') {
+            app(AgreementAccessChanges::class)->notify($actor, $submission->kind, $recipient);
+        }
         DeliverNotification::dispatch($recipient, new ProfileReviewed($recipient, $submission->id, $submission->kind, $event))
             ->onConnection('database')->beforeCommit();
     }

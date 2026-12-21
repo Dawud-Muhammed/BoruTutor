@@ -33,7 +33,7 @@ directory="${BORUTUTOR_DEMO_DIR:-$HOME/.local/share/borututor/test-demo}"
 if [[ ! -d "$directory" ]]; then mkdir -m 700 -p "$directory"; fi
 export MEDIA_ROOT="$directory/media"
 case "${1:-}" in
-    --serve|--test|--test-participation|--test-participation-disabled|--test-discovery|--test-discovery-disabled|--test-marketplace|--test-marketplace-disabled)
+    --serve|--test|--test-participation|--test-participation-disabled|--test-discovery|--test-discovery-disabled|--test-marketplace|--test-marketplace-disabled|--test-agreements|--test-agreements-disabled)
         action="$1"
         shift
         if [[ "$action" == --test-*-disabled ]]; then
@@ -41,7 +41,7 @@ case "${1:-}" in
         fi
         if [[ "$action" == --test* && $# -ne 0 ]]; then echo 'The browser check requires all scenarios.' >&2; exit 1; fi
         for arg in "$@"; do
-            if [[ "$arg" != --scenario=* ]]; then echo 'Use --scenario=name with --serve.' >&2; exit 1; fi
+            if [[ "$arg" != --scenario=* && "$arg" != --agreements ]]; then echo 'Use --scenario=name or --agreements with --serve.' >&2; exit 1; fi
         done
         ;;
     --prepare)
@@ -54,6 +54,7 @@ esac
 
 [[ ! -e public/hot && -f public/build/manifest.json ]] || { echo 'Use a production frontend build without Vite.' >&2; exit 1; }
 php -r 'exit(@stream_socket_server("tcp://127.0.0.1:8014") ? 0 : 1);' || { echo 'Test port 8014 is already occupied.' >&2; exit 1; }
+if [[ "$action" == --test-agreements* ]]; then set -- --agreements; fi
 php artisan borututor:demo-seed --apply "$@"
 
 SESSION_COOKIE="bt_demo_$(openssl rand -hex 16)"
@@ -63,7 +64,7 @@ worker=
 stop_demo() {
     for pid in "$worker" "$web"; do
         if [[ -n "$pid" ]]; then
-            if [[ "$action" == --test-marketplace* && "$pid" == "$web" ]]; then
+            if [[ ( "$action" == --test-marketplace* || "$action" == --test-agreements* ) && "$pid" == "$web" ]]; then
                 kill -TERM -- "-$web" 2>/dev/null || true
             else
                 kill "$pid" 2>/dev/null || true
@@ -77,7 +78,7 @@ trap 'exit 130' INT TERM
 # The two-tab check needs concurrent HTTP handlers. Isolate this listener
 # and its children in their own process group for bounded cleanup.
 launcher=()
-if [[ "$action" == --test-marketplace* ]]; then
+if [[ "$action" == --test-marketplace* || "$action" == --test-agreements* ]]; then
     launcher=(setsid env PHP_CLI_SERVER_WORKERS=4)
 fi
 (cd public && exec "${launcher[@]}" php -S 127.0.0.1:8014 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) >/dev/null 2>&1 &
@@ -99,6 +100,8 @@ elif [[ "$action" == --test-discovery* ]]; then
     node tests/Browser/discovery.mjs
 elif [[ "$action" == --test-marketplace* ]]; then
     node tests/Browser/marketplace.mjs
+elif [[ "$action" == --test-agreements* ]]; then
+    node tests/Browser/agreements.mjs
 else
     echo 'Demo sign-in: http://localhost:8014/login. Press Ctrl+C to stop the server and worker.'
     wait -n "$web" "$worker"

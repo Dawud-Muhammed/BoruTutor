@@ -7,6 +7,7 @@ import type { LabelKey } from '@/types/workspace';
 
 export type Values = { fields: Record<string, string>; popular: LabelKey[] };
 export type Edition = Values & {
+    marketplace: Record<string, string>;
     locale: Locale;
     version: number;
     id: number | null;
@@ -43,12 +44,14 @@ export function useFieldLabel(shape: Sections) {
 }
 
 type Props = FieldOptions & {
+    suggestions: Record<string, string>;
     locale: Locale;
     data: Values;
     update: (data: Values) => void;
 };
 
 export default function Fields({
+    suggestions,
     locale,
     data,
     update,
@@ -151,6 +154,40 @@ export default function Fields({
                                                 }
                                             />
                                         )}
+                                        {suggestions[key] &&
+                                            suggestions[key] !== value && (
+                                                <details className="space-y-2 rounded-md border p-3 text-sm">
+                                                    <summary className="cursor-pointer font-medium text-link">
+                                                        {t('cmsCompare')} ·{' '}
+                                                        {label(key)}
+                                                    </summary>
+                                                    <p lang={locale}>
+                                                        {suggestions[key]}
+                                                    </p>
+                                                    <button
+                                                        type="button"
+                                                        className="action-link min-h-11"
+                                                        onClick={() => {
+                                                            update({
+                                                                ...data,
+                                                                fields: {
+                                                                    ...data.fields,
+                                                                    [key]: suggestions[
+                                                                        key
+                                                                    ],
+                                                                },
+                                                            });
+                                                            document
+                                                                .getElementById(
+                                                                    id,
+                                                                )
+                                                                ?.focus();
+                                                        }}
+                                                    >
+                                                        {t('cmsApply')}
+                                                    </button>
+                                                </details>
+                                            )}
                                         <InputError
                                             field={key}
                                             id={id + '-error'}

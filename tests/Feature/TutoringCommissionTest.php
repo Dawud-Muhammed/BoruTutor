@@ -192,15 +192,22 @@ final class TutoringCommissionTest extends TestCase
         $this->login($this->owner);
         $this->post(self::URL.'/publish', $this->review(0, '0'))->assertSessionHasNoErrors();
         foreach ([
-            'UPDATE tutoring_commission_policies SET rate_bps = 51',
-            'DELETE FROM tutoring_commission_policies',
-            'TRUNCATE tutoring_commission_policies',
-        ] as $sql) {
+            'UPDATE tutoring_commission_policies SET rate_bps = 51' => 'P0001',
+            'DELETE FROM tutoring_commission_policies' => 'P0001',
+            // PostgreSQL checks the new revision foreign key before running the
+            // trigger. CASCADE reaches the original policy protection as well.
+            'TRUNCATE tutoring_commission_policies' => '0A000',
+            'TRUNCATE tutoring_commission_policies CASCADE' => 'P0001',
+        ] as $sql => $state) {
             try {
                 DB::transaction(static fn () => DB::statement($sql));
                 self::fail('Published financial history must be immutable.');
             } catch (QueryException $e) {
-                self::assertSame('P0001', $e->getCode());
+                self::assertSame($state, $e->getCode());
+                self::assertStringContainsString(
+                    $state === 'P0001' ? 'Published tutoring policies are immutable' : 'agreement_revisions',
+                    $e->getMessage(),
+                );
             }
         }
         $review = $this->review(1, '2.25');

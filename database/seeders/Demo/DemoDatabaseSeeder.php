@@ -18,7 +18,7 @@ final class DemoDatabaseSeeder extends Seeder
      * @param  list<string>  $selection
      * @return array<string,string>
      */
-    public function run(array $selection = [], string $mode = 'dry-run'): array
+    public function run(array $selection = [], string $mode = 'dry-run', bool $agreements = false): array
     {
         if (! in_array($mode, ['apply', 'remove', 'dry-run'], true)) {
             throw new DomainException('Invalid demo operation.');
@@ -31,7 +31,7 @@ final class DemoDatabaseSeeder extends Seeder
             throw new DomainException('Apply the forward test migrations before loading demonstration data.');
         }
 
-        return DB::transaction(function () use ($keys, $mode): array {
+        return DB::transaction(function () use ($keys, $mode, $agreements): array {
             DB::selectOne("SELECT pg_advisory_xact_lock(hashtextextended('borututor.bootstrap-owner', 0))");
             DB::selectOne("SELECT pg_advisory_xact_lock(hashtext('borututor.access'))");
             $accounts = new DemoAccounts;
@@ -74,6 +74,9 @@ final class DemoDatabaseSeeder extends Seeder
             }
             if ($mode !== 'remove' && count($keys) === count(DemoScenarios::NAMES)) {
                 $changes['marketplace'] = app(DemoRequests::class)->create($users, $mode === 'dry-run');
+            }
+            if ($agreements && $mode !== 'remove') {
+                $changes['agreements'] = app(DemoAgreements::class)->create($users, $mode === 'dry-run');
             }
             if (array_intersect($changes, ['Added', 'Removed'])) {
                 $accounts->save();

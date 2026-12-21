@@ -271,6 +271,7 @@ export default function Content({
                     className="min-w-0 space-y-3"
                 >
                     <Fields
+                        suggestions={edition.marketplace}
                         {...options}
                         data={data}
                         update={(next) =>

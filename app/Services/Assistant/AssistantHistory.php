@@ -62,7 +62,7 @@ final readonly class AssistantHistory
             $content = self::text($answer, includeSettings: false);
             $prompt = $question->content;
             $remaining -= strlen($content) + strlen($prompt);
-            if ($remaining < 0 || WorkGuidance::topic($prompt) !== null || DiscoveryGuidance::topic($prompt) !== null || ParticipationGuidance::topic($prompt) !== null || ParticipationGuidance::topic($content) !== null) {
+            if ($remaining < 0 || AgreementGuidance::applies($prompt, '') || WorkGuidance::topic($prompt) !== null || DiscoveryGuidance::topic($prompt) !== null || ParticipationGuidance::topic($prompt) !== null || ParticipationGuidance::topic($content) !== null) {
                 break;
             }
             // A saved exchange may predate the current privacy rules. Keep only newer complete pairs.

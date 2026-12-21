@@ -117,7 +117,7 @@ final readonly class DemoRequests
     }
 
     /** @param array<string,mixed> $attributes */
-    private function open(User $actor, array $attributes): TutoringRequest
+    public function open(User $actor, array $attributes): TutoringRequest
     {
         $r = $this->save->execute($actor, self::terms($attributes));
 

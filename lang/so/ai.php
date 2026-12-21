@@ -111,4 +111,6 @@ return [
     'aiObservationGuide' => 'Fur Codsiyada daawashada oo hubi masuulka, ujeeddada iyo casharka kahor oggolaanshaha ama diidmada. Si aad u beddesho goʼaanka, dooro Ka noqo oggolaanshaha oo xaqiiji. Kulamo toos ah weli ma jiraan.',
     'aiConcernGuide' => 'Fur kooxdaada waxbarasho oo dooro cabasho gaar ah. Halkaas ku sharax arrinta, meel ka baxsan sheekadan, adiguna gudbi.',
     'aiParticipationRefusal' => 'Ma sheegi karo aqoonsi, xiriir, martiqaad ama goʼaan qofeed. Qof uma shaqayn karo wakiil ahaan, martiqaad ma aqbali karo, oggolaansho ma bixin karo mana kala noqon karo, hoggaanka ma beddeli karo, warbixin ma gudbin karo, lacag ama casharna ma ansixin karo.',
+    'agHelpBoundary' => 'Waan sharxi karaa heshiis aad furi karto. Ma aqbali karo, ma beddeli karo, ma bixin karo lacag mana muujin karo heshiis qof kale.',
+    'agHelpChoose' => 'Fur heshiiskaaga oo mar kale weydii si aad u aragto nuqulka hadda iyo lacagaha la diiwaangeliyey.',
 ];

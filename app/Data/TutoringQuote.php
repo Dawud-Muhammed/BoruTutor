@@ -34,6 +34,21 @@ final readonly class TutoringQuote
         }
     }
 
+    /** Phase 8 offers and final agreements use one half-up rounding for the entire roster. */
+    public static function gross(int $rate, int $count, int $minutes = 60): int
+    {
+        if ($rate <= 0 || $count <= 0 || $minutes <= 0 || $rate > intdiv(intdiv(PHP_INT_MAX - 30, $count), $minutes)) {
+            throw new DomainException('comAmount');
+        }
+
+        $total = intdiv(($rate * $count * $minutes) + 30, 60);
+        if ($total < 1 || $total > 9_007_199_254_740_991) {
+            throw new DomainException('comAmount');
+        }
+
+        return $total;
+    }
+
     public static function calculate(int $total, string $currency, int $version, int $rateBps, string $rounding): self
     {
         if ($currency !== self::TERMS['currency'] || $total <= 0 || $version < 1 || $rateBps < 0 || $rateBps > self::SCALE) {

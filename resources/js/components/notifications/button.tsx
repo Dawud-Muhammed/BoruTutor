@@ -93,7 +93,7 @@ export default function NotificationButton() {
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="display-trigger relative"
+                    className="display-trigger min-w-max! gap-0.5"
                     data-test="notifications-button"
                     aria-label={t('notifications')}
                     aria-describedby={description}
@@ -102,7 +102,7 @@ export default function NotificationButton() {
                     <Bell className="size-5" aria-hidden />
                     {unreadCount > 0 && (
                         <span
-                            className="absolute top-0 right-0 min-w-4 rounded-full bg-primary px-1 text-[0.6875rem] leading-tight font-bold text-primary-foreground"
+                            className="min-w-4 rounded-full bg-primary px-1 text-[0.6875rem] leading-tight font-bold whitespace-nowrap text-primary-foreground"
                             aria-hidden
                         >
                             {unreadCount > 9

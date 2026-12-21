@@ -10,18 +10,18 @@ use App\Models\GuardianLink;
 use App\Models\ParticipationRevision;
 use App\Models\StudyGroup;
 use App\Models\User;
-use App\Queries\ParticipantAuthority;
 use App\Queries\ReferenceData;
 use App\Services\Participation\Participation;
+use App\Services\Participation\SealedRoster;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Internal boundary for a future trusted agreement action. Each call represents
+ * Internal boundary for creating a roster from a current family or group. Each call represents
  * an independent arrangement. There is deliberately no HTTP endpoint.
  */
 final readonly class FreezeRoster
 {
-    public function __construct(private ParticipantAuthority $authority, private ReferenceData $references) {}
+    public function __construct(private SealedRoster $roster, private ReferenceData $references) {}
 
     /** @param array<int,int> $observerLinks Approved group observer nominations keyed by learner. */
     public function execute(User $actor, string $kind, int $id, int $version, User $tutor, array $observerLinks = []): ParticipationRevision
@@ -57,16 +57,12 @@ final readonly class FreezeRoster
 
             $accounts = User::whereIn('id', [$tutor->id, ...array_keys($people)])->orderBy('id')->lockForUpdate()->get();
             abort_unless(count($accounts) === count($people) + 1 && $accounts->every(Participation::member(...)), 403);
-            $revision = (int) DB::scalar("SELECT nextval(pg_get_serial_sequence('participation_revisions','id'))");
-            $this->store($revision, $people);
-            DB::table('participation_revisions')->insert([
-                'id' => $revision, 'version' => $version, 'kind' => $kind, 'study_group_id' => $group ? $id : null,
+            $result = $this->roster->seal($people, [
+                'version' => $version, 'kind' => $kind, 'study_group_id' => $group ? $id : null,
                 'family_roster_id' => $group ? null : $id, 'tutor_id' => $tutor->id, 'payer_id' => $payer, 'customer_id' => $customer,
                 'language' => $source->language, 'format' => $source->format,
             ]);
-            $result = ParticipationRevision::findOrFail($revision);
-            abort_unless($this->authority->current($result), 403);
-            Participation::record($owner, 'roster.frozen', $revision, $version);
+            Participation::record($owner, 'roster.frozen', $result->id, $version);
 
             return $result;
         });
@@ -107,22 +103,5 @@ final readonly class FreezeRoster
         }
 
         return $people;
-    }
-
-    /** @param array<int,array{link:?int,grade:string,subjects:list<string>}> $people */
-    private function store(int $id, array $people): void
-    {
-        $rows = [];
-        foreach ($people as $user => $details) {
-            $rows[] = ['revision_id' => $id, 'user_id' => $user, 'guardian_link_id' => $details['link'], 'grade' => $details['grade']];
-        }
-        DB::table('participation_members')->insert($rows);
-        $subjects = [];
-        foreach (DB::table('participation_members')->where('revision_id', $id)->pluck('id', 'user_id') as $user => $member) {
-            foreach ($people[$user]['subjects'] as $subject) {
-                $subjects[] = ['member_id' => $member, 'subject' => $subject];
-            }
-        }
-        DB::table('participation_subjects')->insert($subjects);
     }
 }

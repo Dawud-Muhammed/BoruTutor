@@ -252,11 +252,11 @@ Each evidence replacement gets a new private media ID. The normalized review cop
 
 [TutorEligibility](../app/Queries/TutorEligibility.php) checks current account status and the corresponding human approval. Professional checks match the current qualification and active evidence revisions. A Member can preview with professional approval. Publication is an explicit choice. [PublicTutor](../app/Queries/PublicTutor.php) supplies the same allowlist to preview and visitor pages. Neither page includes the private introduction or review history. See [AI boundaries](ai.md) for optional assistance and translation.
 
-Group actions use `group()` to check the separate basic approval alongside relationships, authority and consent. Discovery requires publication. Applications, proposals and hiring require current professional approval. These checks authorize only the profile prerequisite. Agreements, conflicts, voluntary offers and bookings still need their own domain rules.
+Group actions use `group()` to check the separate basic approval alongside relationships, authority and consent. Discovery requires publication. Applications, proposals, hiring and [agreements](#tutoring-agreements) require current professional approval. Each workflow also checks its own participants and allowed operations.
 
 ## Proposed relationships for later phases
 
-Volunteer offers and creator records should reference the existing user ID. Mobile verification proves control of a number. Each approval remains a separate decision. Future bookings should identify participants, tutor, payer, approver and consent records explicitly. Funding and settlement records should reference the booking and its agreed terms. The [decision register](decisions.md) defines the authority and financial rules. Marketplace tables, payment services and Reverb broadcasting remain outside Phase 1.
+Volunteer offers and creator records should reference the existing user ID. Future reservations must reference the exact accepted agreement and recheck the roster, consent and eligibility. Each future booking should identify the agreed lessons that settle together. The [decision register](decisions.md#settlement-controls) defines the controls required before money can move.
 
 ## Tutor discovery
 
@@ -282,4 +282,24 @@ For another city, add reviewed public centres and localized area choices, extend
 
 [AcceptProposal](../app/Actions/Offers/AcceptProposal.php) locks the request before checking the current parties, request revision, proposal version and tutor eligibility. `tutor_hires.request_id` is the primary key. The selected offer is tied to its proposal and request revision. The winner, closure of outstanding alternatives, event and encrypted database queue entries commit together. Repeating the same authorized selection succeeds without a second event. A conflicting selection returns HTTP 409. [RequestEvents](../app/Services/Requests/RequestEvents.php) requires the same transaction connection. The worker checks the recipient and uses a deterministic notification ID. Keep the database queue on the application connection and reload long-running workers after deploying code.
 
-Proposed amounts use integer santim. A fixed session, week or month covers its declared period. Hourly quotes multiply minutes by session count and apply any learner multiplier before rounding once. [OfferTerms](../app/Services/Offers/OfferTerms.php) encrypts private narrative fields. Amounts and coverage remain structured. Selection records the exact tutor offer for a future agreement. It creates no agreement, reservation, commission or payment.
+Proposed amounts use integer santim. A fixed session, week or month covers its declared period. Hourly quotes multiply minutes by session count and apply any learner multiplier before rounding once. [OfferTerms](../app/Services/Offers/OfferTerms.php) encrypts private narrative fields. Amounts and coverage remain structured. Selection opens agreement preparation without committing either party.
+
+## Tutoring agreements
+
+The [agreement routes](../routes/agreements.php) use the same selected hire for public and direct requests. `/agreements` lists the Member's agreements. `/agreements/{publicId}` uses the request UUID. [AgreementDesk](../app/Queries/Agreements/AgreementDesk.php) returns private terms through a separate authorized POST so they stay out of Inertia history.
+
+The individual learner, named family customer or current group leader acts for the customer side and approves future delivery. A guardian can pay without gaining either right. [AgreementPolicy](../app/Policies/AgreementPolicy.php) checks the selected tutor, the customer and the current relationships. An individual keeps the sealed request requirements. Families and groups also use [SealedRoster](../app/Services/Participation/SealedRoster.php) to capture the exact participants, grades and subjects. A different roster requires a new request and hire.
+
+### Drafts and revisions
+
+[ProposeAgreement](../app/Actions/Agreements/ProposeAgreement.php) previews the [price](decisions.md#pricing-and-escrow-design) on the server. Each party has a private encrypted draft. Publishing creates an immutable revision and requires a separate acceptance from each party. A decline or change request blocks that revision. A counteroffer retains earlier decisions and starts with no acceptances.
+
+The [schema](../database/migrations/2026_12_29_000004_create_agreements.php) numbers revisions across the hire. Each `agreement_revisions` row stores ordered lessons in `terms` and the server calculation in `quote`. The quote groups lesson indexes into planned funding units and records allocations, gross, commission and net in santim. PostgreSQL foreign keys bind the commercial versions. Triggers protect published terms and decisions against edits and deletion.
+
+The customer can share selected learning arrangements with this tutor. [RespondToAgreement](../app/Actions/Agreements/RespondToAgreement.php) records encrypted consent separately from private notes and observation. Withdrawal hides the details on subsequent reads, including history. Affected agreements require review. The last grant ID prevents a stale tab from restoring access.
+
+### Mutual acceptance
+
+`POST /agreements/{publicId}/accept` requires recent authentication. After HTTP 423, the browser returns through `GET /agreements/{publicId}/review` for fresh confirmation and review. [AcceptAgreementRevision](../app/Actions/Agreements/AcceptAgreementRevision.php) locks the request, checks eligibility and consent, and recomputes the quote under shared policy and account locks. Stale terms return HTTP 409.
+
+One acceptance per side and revision can count. `agreement_finalizations` requires both matching records and permits one result per hire and edition. A replacement links to its accepted predecessor, which remains active until both parties accept the replacement. The second acceptance, finalization, audit and queued notifications commit together. [Concurrency tests](../tests/Feature/Agreements/AgreementConcurrencyTest.php) check both event orders and independent hires. Acceptance leaves reservation pending and moves no money.

@@ -33,12 +33,20 @@ final class Participation
     public static function write(User $actor, Closure $operation): mixed
     {
         return app(Authority::class)->reviewTransaction(static function () use ($actor, $operation) {
-            DB::select("SELECT pg_advisory_xact_lock(hashtext('borututor.participation'))");
+            self::lockRelationships(write: true);
             $current = User::lockForUpdate()->findOrFail($actor->id);
             abort_unless(self::member($current) && $current->session_version === $actor->session_version, 403);
 
             return $operation($current);
         });
+    }
+
+    /** Check a roster under a shared lock before locking any of its accounts. */
+    public static function lockRelationships(bool $write = false): void
+    {
+        DB::select($write
+            ? "SELECT pg_advisory_xact_lock(hashtext('borututor.participation'))"
+            : "SELECT pg_advisory_xact_lock_shared(hashtext('borututor.participation'))");
     }
 
     /** @param array<int,int> $notify */

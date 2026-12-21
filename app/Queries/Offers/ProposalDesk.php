@@ -53,7 +53,7 @@ final readonly class ProposalDesk
                 'request' => $this->summary($v, $r, $customer),
                 'customer' => $customer, 'direct' => $r->target_id !== null,
                 'status' => $r->status === 'hired' && ! $hire ? 'closed' : $r->status,
-                'selected' => $hire !== null,
+                'selected' => $hire !== null, 'agreed' => $hire && DB::table('agreement_finalizations')->where('request_id', $r->id)->exists(),
                 'winner' => $hire ? ['version' => $hire->version, 'name' => $this->rows->names([$hire->tutor_id])[$hire->tutor_id] ?? null] : null, 'invitations' => $invites, 'canInvite' => $canInvite,
                 'canOffer' => $canOffer && (! $r->target_id || DB::table('tutor_invitations')->where('request_id', $r->id)
                     ->where('request_version', $r->revision)->where('tutor_id', $actor->id)->where('status', 'accepted')->exists()),

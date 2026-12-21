@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Actions\Observation\InvalidateObservation;
+use App\Services\Agreements\AgreementAccessChanges;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 
@@ -34,5 +35,6 @@ final class StudyGroup extends Model
         $this->version++;
         $this->save();
         app(InvalidateObservation::class)->forGroup($actor, $this->id);
+        app(AgreementAccessChanges::class)->notify($actor, 'group', $this->id);
     }
 }

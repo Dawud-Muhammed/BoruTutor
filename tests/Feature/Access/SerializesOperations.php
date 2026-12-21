@@ -14,8 +14,9 @@ trait SerializesOperations
      *
      * @param  Closure():void  $first
      * @param  Closure():string  $second
+     * @param  (Closure():void)|null  $whileBlocked
      */
-    private function assertConcurrentOutcome(Closure $first, Closure $second, string $expected): void
+    private function assertConcurrentOutcome(Closure $first, Closure $second, string $expected, ?Closure $whileBlocked = null): void
     {
         DB::purge();
         [$main, $peer] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0);
@@ -40,7 +41,7 @@ trait SerializesOperations
         try {
             $other = (int) fgets($main);
             self::assertGreaterThan(0, $other);
-            DB::transaction(static function () use ($first, $main, $other): void {
+            DB::transaction(static function () use ($first, $main, $other, $whileBlocked): void {
                 $first();
                 fwrite($main, "start\n");
                 $until = microtime(true) + 5;
@@ -49,6 +50,9 @@ trait SerializesOperations
                         self::fail('The second request must wait for the pending access change.');
                     }
                     usleep(10000);
+                }
+                if ($whileBlocked) {
+                    $whileBlocked();
                 }
             });
             self::assertSame($expected."\n", fgets($main));

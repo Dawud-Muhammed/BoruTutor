@@ -1,4 +1,5 @@
-import { usePage } from '@inertiajs/react';
+import { show as agreement } from '@/routes/agreements';
+import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { Pagination } from '@/components/discovery/pagination';
 import { OfferEditor, inputClass } from '@/components/offers/editor';
@@ -19,7 +20,13 @@ const statuses = {
     hired: 'ofChosen',
 } as const;
 
-function Proposals({ controls: c }: { controls: Controls }) {
+function Proposals({
+    controls: c,
+    publicId,
+}: {
+    controls: Controls;
+    publicId: string;
+}) {
     const { t, format } = useLanguage();
     const { desk: d, filters, refresh, busy } = c;
     const [chosen, select] = useState<number[]>([]);
@@ -51,7 +58,12 @@ function Proposals({ controls: c }: { controls: Controls }) {
                             {t('ofVersion')} {format.number(selected.version)}
                         </p>
                     )}
-                    <p>{t('ofPending')}</p>
+                    <p>{t(d.agreed ? 'agAccepted' : 'ofPending')}</p>
+                    <Button className="mt-3" asChild>
+                        <Link href={agreement.url(publicId)}>
+                            {t('agOpen')}
+                        </Link>
+                    </Button>
                 </section>
             )}
             <NeedSummary need={d.request} />
@@ -222,6 +234,7 @@ function DeskPage({ publicId, initialTutor }: Props) {
             {desk && (
                 <Proposals
                     controls={{ ...state, desk }}
+                    publicId={publicId}
                     key={generation + '-' + desk.request.revision}
                 />
             )}

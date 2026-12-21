@@ -80,6 +80,7 @@ export type Desk = {
     customer: boolean;
     direct: boolean;
     selected: boolean;
+    agreed: boolean;
     winner: { name: string | null; version: number } | null;
     status: 'open' | 'closed' | 'hired' | 'withdrawn';
     page: number;

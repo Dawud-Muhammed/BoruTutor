@@ -69,7 +69,13 @@ page.on('pageerror', (e) => errors.push(e.name));
 page.on('console', (m) => {
     if (['warning', 'error'].includes(m.type())) errors.push(m.type());
 });
-page.on('requestfailed', (r) => errors.push(new URL(r.url()).pathname));
+page.on('requestfailed', (r) =>
+    errors.push([
+        new URL(r.url()).pathname,
+        r.failure()?.errorText,
+        new URL(page.url()).pathname,
+    ]),
+);
 page.on('request', (r) => {
     if (r.method() !== 'GET') writes.push(new URL(r.url()).pathname);
 });
@@ -98,6 +104,11 @@ const arrived = async (path) => {
     await page.locator('h1').first().waitFor();
 };
 const go = async (path) => {
+    // Let the mounted page finish loading its fonts before replacing the document.
+    await page.evaluate(async () => {
+        await new Promise(requestAnimationFrame);
+        await document.fonts.ready;
+    });
     const r = await page.goto(path);
     assert.equal(r.status(), 200);
     await page.locator('h1').first().waitFor();
@@ -452,6 +463,8 @@ async function runSuite() {
     await go('/profile/tutor');
     await go('/saved-tutors');
     await go('/requests');
+    await go('/agreements');
+    await page.getByText(copy.en.requests.rqEmpty, { exact: true }).waitFor();
     await go('/requests/create');
     await go('/saved-work');
     await go('/tutors');

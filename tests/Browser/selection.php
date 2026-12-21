@@ -17,9 +17,22 @@ if (! $app->environment('testing') || ! config('ai.fake') || config('app.url') !
 }
 
 $record = TutoringRequest::where('public_id', $argv[2])->sole();
-if ($argv[1] === 'hold') {
-    DB::transaction(function () use ($record): void {
-        TutoringRequest::whereKey($record->id)->where('status', 'open')->lockForUpdate()->sole();
+if ($argv[1] === 'agreement') {
+    $counts = [];
+    foreach (['agreement_acceptances', 'agreement_finalizations'] as $table) {
+        $counts[$table] = DB::table($table)->where('request_id', $record->id)->count();
+    }
+    foreach (['accepted', 'finalized'] as $operation) {
+        $counts[$operation] = DB::table('access_events')->where('reference', (string) $record->id)
+            ->where('action', 'agreement.'.$operation)->count();
+    }
+    echo json_encode($counts, JSON_THROW_ON_ERROR);
+    exit;
+}
+if (in_array($argv[1], ['hold', 'hold-agreement'], true)) {
+    $status = $argv[1] === 'hold' ? 'open' : 'hired';
+    DB::transaction(function () use ($record, $status): void {
+        TutoringRequest::whereKey($record->id)->where('status', $status)->lockForUpdate()->sole();
         echo "ready\n";
         // Wait for both HTTP sessions to reach the same lock queue. A serial
         // web server or a sequential run must fail the test, even if one wins.

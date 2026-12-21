@@ -111,4 +111,6 @@ return [
     'aiObservationGuide' => 'Open Observation requests and check the guardian, purpose and lesson before allowing or declining. To change your mind, select Withdraw consent and confirm. There are no live meetings here yet.',
     'aiConcernGuide' => 'Open your study group and choose Private concern. Describe the issue there, outside this chat, and submit it yourself.',
     'aiParticipationRefusal' => 'I cannot reveal identities, relationships, invitations or individual decisions. I cannot act for anyone, accept invitations, grant or withdraw consent, change leadership, submit reports or authorize payments or lessons.',
+    'agHelpBoundary' => 'I can explain an agreement you can open. I cannot accept, change, pay or disclose someone else’s terms.',
+    'agHelpChoose' => 'Open your agreement and ask again to see its current revision and recorded amounts.',
 ];

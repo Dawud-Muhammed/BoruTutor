@@ -14,6 +14,7 @@ import {
     BookMarked,
     Calculator,
     ClipboardList,
+    FileSignature,
     Folders,
     GraduationCap,
     History,
@@ -36,6 +37,7 @@ import { dashboard } from '@/routes';
 const ownerLinks = [
     { title: 'publicContent', url: '/owner/content', icon: FilePenLine },
     { title: 'commission', url: '/owner/commission', icon: Calculator },
+    { title: 'comConditions', url: '/owner/conditions', icon: FileSignature },
     { title: 'staffAccounts', url: owner.staff.url(), icon: Users },
     { title: 'roles', url: owner.roles.url(), icon: ShieldCheck },
     { title: 'permissions', url: owner.permissions.url(), icon: ListChecks },
@@ -82,6 +84,11 @@ export default function WorkspaceNavigation({
                       title: t('rqTitle'),
                       url: '/requests',
                       icon: ClipboardList,
+                  },
+                  {
+                      title: t('agTitle'),
+                      url: '/agreements',
+                      icon: FileSignature,
                   },
                   {
                       title: t('jobsFind'),

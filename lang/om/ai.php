@@ -111,4 +111,6 @@ return [
     'aiObservationGuide' => 'Gaaffilee daawwannaa bani. Hayyamuu ykn diduu dura guddisaa, kaayyoo fi barnoota ilaali. Yaada kee yoo jijjiirte Hayyama kee deebiftee fudhadhu filadhuutii mirkaneessi. Walgahiin kallattii ammatti hin jiru.',
     'aiConcernGuide' => 'Garee qoʼannoo kee banii yaaddoo dhuunfaa filadhu. Rakkoo kee haasawa kanaan ala achitti ibsiitii ofuma kee galchi.',
     'aiParticipationRefusal' => 'Eenyummaa, walitti hidhamiinsa, afeerraa ykn murtoo dhuunfaa ibsuu hin dandaʼu. Nama bakka buʼuu, afeerraa fudhachuu, hayyama kennuu ykn deebisuu, hoogganaa jijjiiruu, gabaasa dhiyeessuu, kaffaltii ykn barnoota raggaasisuu hin dandaʼu.',
+    'agHelpBoundary' => 'Waliigaltee ati banuu dandeessu ibsuu nan danda\'a. Fudhachuu, jijjiiruu, kaffaluu ykn waliigaltee nama biraa mul\'isuu hin danda\'u.',
+    'agHelpChoose' => 'Waliigaltee kee baniitii isa ammaa fi maallaqa galmaa\'e arguuf irra deebi\'ii gaafadhu.',
 ];

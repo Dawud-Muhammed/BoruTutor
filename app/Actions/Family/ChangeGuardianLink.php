@@ -7,6 +7,7 @@ namespace App\Actions\Family;
 use App\Actions\Observation\InvalidateObservation;
 use App\Models\GuardianLink;
 use App\Models\User;
+use App\Services\Agreements\AgreementAccessChanges;
 use App\Services\Participation\Participation;
 use App\Support\Localization\FieldMessages;
 use Illuminate\Support\Facades\Gate;
@@ -51,6 +52,7 @@ final class ChangeGuardianLink
             $link->save();
             if ($operation === 'revoke') {
                 app(InvalidateObservation::class)->forLink($fresh, $link->id);
+                app(AgreementAccessChanges::class)->notify($fresh, 'link', $link->id);
             }
             Participation::record($fresh, 'guardian.'.$target, $link->id, 1, $other && Participation::member($other) ? [$other->id] : []);
 

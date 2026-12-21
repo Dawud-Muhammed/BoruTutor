@@ -61,6 +61,16 @@ Visitors can browse [Find work](http://localhost:8013/find-work) or open a reque
 
 Use the [fictional cases](docs/privileged-identities.md#try-the-hiring-scenarios) on port 8014 for practice. A development database without published requests shows an empty state. Read the [transaction and privacy rules](docs/architecture.md#requests-and-private-offers) before changing this flow.
 
+## Review tutoring agreements
+
+The selected tutor and the authorized customer can open [Tutoring agreements](http://localhost:8013/agreements) from the Member workspace or their hiring outcome. Check the selected offer, payer, planned lessons, price basis and proposed total. In a family or group, check whether the price covers the roster or each learner. A learner can share specific learning arrangements separately. Private notes stay with their author.
+
+1. For paid terms, an Owner must publish a [commission policy](http://localhost:8013/owner/commission) and [agreement conditions](http://localhost:8013/owner/conditions). The tutor must register a [prospective destination](http://localhost:8013/tutor/payout). The application makes no provider enquiry. Never enter an M-PESA PIN.
+2. Either party can prepare a private draft and submit a revision. Check each lesson amount against the total. The other party can propose different terms, decline or request changes. Submission alone leaves both signatures pending.
+3. Each party must review and explicitly accept the same revision. If prompted, confirm your account password and review again. A revised offer requires two fresh decisions. **Accepted · reservation pending** records agreement only. No time is reserved and no money moves.
+
+Try the [isolated agreement examples](docs/privileged-identities.md#try-the-agreement-scenarios) or read the [storage and concurrency rules](docs/architecture.md#tutoring-agreements).
+
 ## Start on the configured Omarchy machine
 
 Reuse the running site, worker and database when available. Check which BoruTutor cluster is running. The default user service uses port 55432. For the foreground alternative on 55433, set `export DB_PORT=55433` in each command shell that connects to it.

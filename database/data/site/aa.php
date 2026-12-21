@@ -19,7 +19,7 @@ return [
     'volunteer' => 'Kassah taama',
 
     'volunteerBody' => 'Kassah taamita barseynit mekla kal barisam duudan. Barteynit yableenik naharat kulli barittoh fidin oggolsimam faxximta. Away esseroora makibninna.',
-    'workBody' => 'Dudda le barseynit ummattah esseroora akriyak baxsa le mabla ruba duudan. Barteynit kee abbaaboti mablitte walal wagitak barseyna doorita duudan.',
+    'workBody' => 'Dudda le barseynit ummattah esseroora akriyak baxsa le mabla ruba duudan. Barteynit kee abbaaboti mablitte walal wagitak barseyna doorita duudan. Namma exxa gati wagitta, milaagu esserta kee inki xissimti oggolta.',
     'coursesBody' => 'Naharal duyyime koorisitte kee dijitaal kutube xayyoosnuh ekraaro yan. Away akkel yayyaaqoonuh hinnay xaamoonuh maduudan.',
 
     'online' => 'Interneetil baritto qimbissek lakal, Itiyoppiyak faxe aracal atu dooritta afat barseyna luk barittam duuddah.',
@@ -27,7 +27,7 @@ return [
     'inclusion' => 'Yaabak lih yambulle kutbe, naba fidoola hinnay daraaja sinni culma dooritak dacris. Gersi marak maca qoodtaam atu dooritta.',
 
     'howAccount' => 'Itiyoppiyah mobayil loowot cisaab fak. Ku loowo diggoysek lakal ku af kee barittoh cato doorit.',
-    'howChoose' => 'Diggoysime barseynit barittok kee baaxok gorris. Sidoc takkeh yan oyti walal wagit hinnay barittoh essero uybulluy.',
+    'howChoose' => 'Diggoysime barseynit barittok kee baaxok gorris. Sidoc takkeh yan oyti walal wagit hinnay barittoh essero uybulluy. Doorittek lakal baritto, mekle num kee diggoysa num sittalluk cubbus.',
     'howAgree' => 'Ku barseyna luk baritto, wakti, mekla kee interneetil hinnay fooca kee foocat barittuh sittal gaitan. Ku cisaabat angaaraw le dacayrih le num massoyna kee meklal koo catam duudah.',
     'howComplete' => 'Mekla le barittoh, meklah doorime num baritto qimbissak naharat mekla abele. Kulli barittok lakal, diggossoh doorime num baritto absimem diggoysa hinnay taqabi yanik fokkaaqoh xayyoosa. Wakti yabbiixeenim kee mekla away mafakkinna.',
 
@@ -56,5 +56,5 @@ return [
     'faqCalendarQ' => 'Itiyoppiyah ayro loowot antifiqem duudaa?',
     'faqCalendarA' => 'Yeey. “Mablâ gurrá” addat Itiyoppiyah hinnay Girgoriyaan ayro loowo dooritak ayro milaagaam gibbat. Ku af kee ayro mimilaagiman.',
     'faqAvailabilityQ' => 'Away barseyna gorak barittoh wakti abbiixam duudaa?',
-    'faqAvailabilityA' => 'Barseynit gorrissa, essero rubta, baxsa le mablitte walal wagitta kee barseyna doorita duudda. Wakti xagar kee mekla tawayih matan.',
+    'faqAvailabilityA' => 'Doorime barseyna kee idini le maqmiil shurut xayyoysaah inki xissimti oggola. Barseynit gorrissa, essero rubta, baxsa le mablitte walal wagitta kee barseyna doorita duudda. Wakti xagar kee mekla tawayih matan.',
 ];

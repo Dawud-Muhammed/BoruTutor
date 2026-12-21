@@ -45,6 +45,23 @@ final class PublicContentTest extends TestCase
             'popular' => ['subjectMath', 'subjectPhysics']];
     }
 
+    public function test_marketplace_copy_is_a_field_suggestion_and_never_an_automatic_release(): void
+    {
+        $this->login($this->owner);
+        $keys = ['workBody', 'howChoose', 'faqAvailabilityA'];
+        foreach (array_keys(Languages::SUPPORTED) as $locale) {
+            $edition = PublishedContent::initial($locale);
+            $earlier = array_fill_keys($keys, 'Earlier wording') + $edition;
+            PublicContentRevision::forceCreate(['locale' => $locale, 'version' => 1, 'fields' => $earlier, 'popular' => [], 'published_at' => now()]);
+            $this->get(route('owner.content', ['locale' => $locale]))->assertOk()
+                ->assertInertia(fn ($page) => $page->where('edition.marketplace', array_intersect_key($edition, array_flip($keys))));
+            $draft = app(ManagePublicContent::class)->draft($this->owner, $locale, 1, $edition, []);
+            self::assertNull($draft->published_at);
+            self::assertSame('Earlier wording', app(PublishedContent::class)->forLocale($locale)['fields']['workBody']);
+            self::assertSame($edition['workBody'], $draft->fields['workBody']);
+        }
+    }
+
     public function test_private_draft_edit_preview_publish_restore_audit_and_idempotent_seed(): void
     {
         $this->seed(PublicContentSeeder::class);
