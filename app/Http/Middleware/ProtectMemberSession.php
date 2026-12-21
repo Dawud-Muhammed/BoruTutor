@@ -20,7 +20,7 @@ final class ProtectMemberSession
     public function handle(Request $request, Closure $next): Response
     {
         $request->attributes->set('request_id', Str::uuid()->toString());
-        if ($request->routeIs('google.callback')) {
+        if ($request->routeIs('google.callback') || ($request->routeIs('discovery.index') && $request->hasAny(['lat', 'lng', 'latitude', 'longitude', 'support']))) {
             // Laravel remembers the previous GET URL even for an early session rejection.
             $request->server->set('QUERY_STRING', '');
         }
@@ -34,8 +34,18 @@ final class ProtectMemberSession
             return $request->expectsJson() ? response()->json(['message' => __('auth.failed')], 403) : to_route('login');
         }
 
+        if ($request->routeIs('discovery.search', 'discovery.compare', 'bookmarks.store', 'bookmarks.destroy')) {
+            // A different account may have signed in through another tab.
+            $scope = $request->header('X-Profile-Scope', 'guest');
+            abort_unless($scope === (string) ($user->id ?? 'guest'), 403);
+        }
+
         if ($session->has('url.intended')) {
             $target = $session->pull('url.intended');
+            // Login can return to one public tutor. No external URL, query string or implicit save.
+            if (is_string($target) && preg_match('~^/tutors/([a-f0-9-]{36})$~iD', $target, $match) && Str::isUuid($match[1])) {
+                $session->put('url.intended', route('tutors.show', $match[1], false));
+            }
             $destinations = ['dashboard', 'profile.edit', 'security.edit', 'appearance.edit', 'support.edit', 'notifications.index'];
             if ($user?->category === AccountCategory::Owner && $user->privilegedReady()) {
                 $destinations[] = 'owner.commission';

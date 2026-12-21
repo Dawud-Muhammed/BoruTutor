@@ -450,6 +450,8 @@ async function runSuite() {
     await inspect('account');
     await go('/profile');
     await go('/profile/tutor');
+    await go('/saved-tutors');
+    await go('/tutors');
     await go('/family');
     await go('/groups');
     await go('/observation');

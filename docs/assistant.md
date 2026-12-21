@@ -8,7 +8,7 @@ See the [AI operations guide](ai.md) for provider configuration, privacy control
 
 ## Capabilities and limits
 
-[AssistantKnowledge](../app/Services/Assistant/AssistantKnowledge.php) contains the versioned account guide. It covers registration, mobile verification and replacement, password recovery, Google, two-factor authentication, passkeys, language, and display settings. It marks tutor search, booking, agreements, and payments as unavailable.
+[AssistantKnowledge](../app/Services/Assistant/AssistantKnowledge.php) contains the versioned account guide. It covers registration, mobile verification and replacement, password recovery, Google, two-factor authentication, passkeys, language, and display settings. Booking, agreements and payments remain unavailable.
 
 The server selects the viewer type, language, Google availability, and page purpose. A browser path is a hint. Only known paths for that viewer map to a page purpose. An unknown path becomes general help. The assistant cannot inspect form fields, errors, documents, records, or the screen.
 
@@ -24,7 +24,7 @@ Guest links cover sign-in, registration, password recovery, and mobile enrollmen
 
 ### Published information
 
-[SiteGuidance](../app/Services/Assistant/SiteGuidance.php) reads the latest release through [PublishedContent](../app/Queries/PublishedContent.php). An exact FAQ question or the registration starter is answered locally. Other phrasing can use the read-only help tool. Try “What is BoruTutor?”, “How do I find a tutor?” or the text of a current FAQ question. A discovery answer also states the current product limits. Navigation includes Home, How it works, FAQs, About us, Contact us and the three planned services. Only server-defined paths go back to the provider. The browser gets the published service labels separately.
+[SiteGuidance](../app/Services/Assistant/SiteGuidance.php) reads the latest release through [PublishedContent](../app/Queries/PublishedContent.php). An exact FAQ question or the registration starter is answered locally. Other phrasing can use the read-only help tool. Try “What is BoruTutor?”, “How do I find a tutor?” or the text of a current FAQ question. Discovery answers use the same current eligibility rules as the public directory. Navigation includes Home, How it works, FAQs, About us, Contact us and the three planned services. Only server-defined paths go back to the provider. The browser gets the published service labels separately.
 
 A public passage ends the tool round. Laravel screens it and the browser renders plain text in the passage language. The server never attaches editable copy to instructions, tool outputs sent to the model, or later model context. Past chats keep the answer seen at the time. Asking again reads the current release even inside that conversation. A refusal may return `restricted` for attempts to access drafts or change financial configuration.
 
@@ -135,3 +135,11 @@ These controls govern application history. Provider retention is separate. Local
 Use the [test database safeguards](../README.md) before running `php artisan test tests/Feature/Assistant`. Run `bash tests/Browser/run.sh ai` separately with the browser prerequisites from the README. Both suites use simulated provider responses. They check application behavior and cannot establish live model accuracy.
 
 [Context tests](../tests/Feature/Assistant/ContextTest.php) exercise page changes, follow-ups, language switching, tool replay, and revoked access. [Display proposal tests](../tests/Feature/Assistant/DisplayProposalTest.php) cover each preset. In simulation, send `simulate larger text`, `simulate high contrast`, `simulate reduced motion`, or `simulate defaults` to preview the corresponding controls. Confirming a simulated proposal changes the signed-in account's real display preferences.
+
+## Finding tutors
+
+[DiscoveryGuidance](../app/Services/Assistant/DiscoveryGuidance.php) recognizes bounded questions about approved teaching options. Try “Find me an Amharic-speaking Mathematics tutor for Grade 10” or “Show me online Physics tutors under 500 ETB per hour”. The server recognizes supported labels and price phrases, then runs [SearchTutors](../app/Actions/Discovery/SearchTutors.php). It supplies up to three current public profile links. An ambiguous budget needs a unit. A user can refine the criteria in [Find a tutor](http://localhost:8013/tutors). Language coverage of free-form questions varies. All six languages have localized guidance and ordinary search controls.
+
+The local handler can explain comparisons and the matching rules. It has no access to the browser's transient comparison picks, device fix or support checklist. A request for the Member’s own saved list uses [SavedTutors](../app/Queries/SavedTutors.php) with the authenticated account. Tutor biographies, profile identifiers and private saved lists are excluded from model tool results. The separate public biography translation control still needs a deliberate request and the existing consent, source revision and spending checks. Opening a page of cards triggers no biography translations.
+
+Use [the simulated browser check](../tests/Browser/discovery-ai.mjs) to compare links to the ordinary search and test refusal of private locations and unavailable accounts.

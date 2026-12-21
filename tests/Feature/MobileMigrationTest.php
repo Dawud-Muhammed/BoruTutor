@@ -32,7 +32,9 @@ final class MobileMigrationTest extends TestCase
         // Group eligibility references Member profiles. Unwind dependent tables first.
         $participation = glob(database_path('migrations/2026_12_26_*'));
         $this->assertCount(5, $participation);
-        $files = [...$files, ...$publication, ...$profiles, ...$participation];
+        $discovery = glob(database_path('migrations/2026_12_27_*'));
+        $this->assertCount(3, $discovery);
+        $files = [...$files, ...$publication, ...$profiles, ...$participation, ...$discovery];
         foreach (array_reverse($files) as $file) {
             (require $file)->down();
         }
@@ -70,7 +72,7 @@ final class MobileMigrationTest extends TestCase
         $this->assertDatabaseCount('member_profiles', 0);
         $this->assertDatabaseCount('profile_submissions', 0);
         $this->assertDatabaseCount('profile_decisions', 0);
-        foreach (['guardian_links', 'family_rosters', 'study_groups', 'participation_revisions', 'observation_requests'] as $table) {
+        foreach (['guardian_links', 'family_rosters', 'study_groups', 'participation_revisions', 'observation_requests', 'tutor_service_areas', 'tutor_bookmarks', 'discovery_approvals'] as $table) {
             $this->assertDatabaseCount($table, 0);
         }
         User::factory()->create(['email' => null]);

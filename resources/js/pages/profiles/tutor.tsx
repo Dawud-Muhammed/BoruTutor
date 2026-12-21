@@ -1,3 +1,4 @@
+import ServiceArea from '@/components/discovery/service-area';
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import { ProfileErrors } from '@/components/profiles/actions';
@@ -128,6 +129,12 @@ export default function Tutor({
                         <Credentials draft={draft} />
                         <TeachingOptions draft={draft} options={options} />
                     </Editor>
+                    {profile.format.includes('formatInPerson') && (
+                        <ServiceArea
+                            disabled={locked}
+                            version={profile.version}
+                        />
+                    )}
                     <Evidence profile={profile} disabled={locked} />
                     <Portrait profile={profile} disabled={locked} />
                     <SubmitProfile

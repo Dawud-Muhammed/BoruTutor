@@ -48,7 +48,11 @@ final readonly class DemoProfiles
         if ($key === 'aspiring') {
             return;
         }
-        $profile = $this->tutors->execute($member, self::draft($key, $profile->version));
+        $offer = isset(DemoDiscovery::TUTORS[$key]) || isset(DemoDiscovery::EXCLUDED[$key])
+            ? DemoDiscovery::draft($key, $profile->version)
+            : self::draft($key, $profile->version);
+        $profile = $this->tutors->execute($member, $offer);
+        DemoServiceAreas::assign($key, $member);
         if ($key === 'tutor-draft') {
             return;
         }
@@ -56,7 +60,7 @@ final readonly class DemoProfiles
         $qualification = DB::table('tutor_qualifications')->where('user_id', $member->id)->firstOrFail();
         $this->attach($member, $profile, $qualification->id, $qualification->field, 'First submission');
         $submission = $this->submit->execute($member, $profile->refresh()->version, 'tutor');
-        if ($key === 'tutor-pending') {
+        if (in_array($key, ['tutor-pending', 'local-pending'], true)) {
             return;
         }
 
@@ -72,11 +76,15 @@ final readonly class DemoProfiles
         }
 
         $this->review->execute($reviewer, $submission->id, $submission->revision, 'approved', 'Simulated review of the fictional sample.');
-        if ($key !== 'tutor-private') {
+        DemoDiscovery::portrait($key, $member, $profile);
+        if (! in_array($key, ['tutor-private', 'local-private'], true)) {
             $this->publish->execute($member, $profile->refresh()->version, true);
         }
-        if ($key === 'tutor-revoked') {
+        if (in_array($key, ['tutor-revoked', 'local-revoked'], true)) {
             $this->review->execute($reviewer, $submission->id, $submission->revision, 'revoked', 'Demo withdrawal after a second review.');
+        }
+        if ($key === 'local-suspended') {
+            $member->forceFill(['suspended_at' => now()])->save();
         }
     }
 

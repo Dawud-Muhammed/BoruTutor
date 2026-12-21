@@ -1,89 +1,41 @@
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
-// The public server has no preview flag, fixture URL, tutor records or sample identities.
-// Intercept only this isolated tab's initial Inertia document.
-export async function illustrate(page, long = false) {
+export function publishTutors() {
     assert.equal(process.env.APP_URL, 'http://localhost:8014');
-    const tutors = [
+    assert.equal(process.env.DB_DATABASE, 'borututor_test');
+    assert.equal(process.env.DB_USERNAME, 'borututor_test');
+    execFileSync(
+        'php',
+        ['artisan', 'test', 'tests/Browser/FeaturedTutorsTest.php'],
         {
-            name: 'Dawit Alemu',
-            subject: 'subjectMath',
-            rating: 4.9,
-            location: 'Bahir Dar',
-            priceSantim: 45000,
-        },
-        {
-            name: 'Sara Ahmed',
-            subject: 'subjectEnglish',
-            rating: 4.8,
-            online: true,
-            priceSantim: 35000,
-        },
-        {
-            name: 'Samuel Bekele',
-            subject: 'subjectPhysics',
-            rating: 4.9,
-            location: 'Addis Ababa',
-            priceSantim: 50000,
-        },
-    ].map((entry, i) => ({
-        ...entry,
-        verified: true,
-        unit: 'siteHour',
-        portrait: '/fixture-' + i + '.webp',
-        profileUrl: '/tutors/' + i,
-        bookmark: { saved: false, url: '/tutors/' + i + '/bookmark' },
-    }));
-    for (const [i, tutor] of tutors.entries()) {
-        await page.route('**' + tutor.portrait, (route) =>
-            route.fulfill({
-                path: fileURLToPath(
-                    new URL(
-                        './fixtures/portrait-' + i + '.webp',
-                        import.meta.url,
-                    ),
-                ),
-                contentType: 'image/webp',
-            }),
-        );
-    }
-    await page.route(process.env.APP_URL + '/', async (route) => {
-        if (!route.request().isNavigationRequest()) return route.continue();
-        const response = await route.fetch();
-        const body = (await response.text()).replace(
-            /(<script data-page="app" type="application\/json">)([\s\S]*?)(<\/script>)/,
-            (match, start, json, end) => {
-                const payload = JSON.parse(json);
-                if (long) {
-                    Object.assign(payload.props.site.fields, {
-                        headline: 'Lesson'.repeat(8),
-                        name: 'BoruTutor'.repeat(3),
-                        courses: 'Learning materials for Ethiopia',
-                    });
-                    Object.assign(tutors[0], {
-                        rating: null,
-                        verified: false,
-                        profileUrl: null,
-                        bookmark: null,
-                    });
-                }
-                payload.props.directory = { url: '/tutors', tutors };
-                return (
-                    start +
-                    JSON.stringify(payload).replaceAll('<', '\\u003c') +
-                    end
-                );
+            env: {
+                ...process.env,
+                APP_ENV: 'testing',
+                SMS_CATCHER_ENABLED: 'false',
             },
-        );
-        await route.fulfill({ response, body });
-    });
+            stdio: 'pipe',
+            timeout: 45000,
+        },
+    );
+}
+
+export async function featuredCards(page) {
     await page.goto('/');
-    const cards = page.locator('[data-test=tutor-card]');
+    const cards = page.locator('.featured [data-test=find-card]');
     await cards.last().waitFor();
     assert.equal(await cards.count(), 3);
+    assert.deepEqual(await cards.locator('h3 bdi').allTextContents(), [
+        'Hewan Tadesse',
+        'Mahlet Abebe',
+        'Yonas Bekele',
+    ]);
+    assert.equal(await cards.locator('[data-test=save-login]').count(), 3);
+    assert.equal(await cards.locator('[data-test=find-profile]').count(), 3);
+    await cards.last().scrollIntoViewIfNeeded();
+    await cards.locator('img').nth(2).waitFor();
     await page
-        .locator('.student img,.tutor-card img')
+        .locator('.student img,.featured img')
         .evaluateAll((images) =>
             Promise.all(images.map((img) => img.decode())),
         );

@@ -24,13 +24,14 @@ final class Languages
         'aa' => ['name' => 'Afar', 'native' => 'Qafar af', 'region' => 'aa-ET', 'dir' => 'ltr'],
     ];
 
-    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission', 'profiles', 'verification', 'cms', 'branding', 'family', 'groups', 'observation', 'participation'];
+    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission', 'profiles', 'verification', 'cms', 'branding', 'family', 'groups', 'observation', 'participation', 'discovery', 'search', 'market'];
 
     // Delivered through the authenticated assistant, never bundled into language switch responses.
     public const SERVER_GUIDES = [
         'aiPublishingGuide', 'aiCommissionGuide', 'aiParticipationQuestion', 'aiMemberOnly',
         'aiFamilyGuide', 'aiGroupGuide', 'aiGroupAuthority', 'aiObservationGuide',
         'aiConcernGuide', 'aiParticipationRefusal',
+        'aiSearchQuestion', 'aiSearchEmpty', 'aiSearchMatches', 'aiSearchWhy', 'aiSearchCompare', 'aiSearchPrivate', 'aiSearchSaved',
     ];
 
     public const GROUPS = [...self::UI, 'auth', 'mobile', 'google', 'validation', 'sms', 'errors'];
@@ -79,10 +80,20 @@ final class Languages
         };
         if ($page) {
             $groups[] = 'calendar';
+            if ($page->routeIs('home', 'discovery.*', 'owner.content.preview', 'bookmarks.index')) {
+                array_push($groups, 'site', 'support', 'profiles', 'workspace', 'discovery', 'market', 'search', 'access');
+                $messages['familyGrade'] = self::group('family', $locale)['familyGrade'];
+                $messages['qualifications'] = self::group('governance', $locale)['qualifications'];
+            }
+            if ($page->is('profile/*', 'tutors/*')) {
+                array_push($groups, 'discovery', 'market', 'search');
+            }
         }
         if ($page?->user()) {
             $groups[] = 'notifications';
             $groups[] = 'participation';
+            $messages['savedTutors'] = self::group('market', $locale)['savedTutors'];
+            $messages['findTitle'] = self::group('discovery', $locale)['findTitle'];
             if ($page->is('family*', 'groups*', 'observation*')) {
                 array_push($groups, 'family', 'groups', 'observation', 'support', 'account', 'governance');
             }

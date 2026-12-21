@@ -24,6 +24,20 @@ const memberLinks = [
     '/notifications',
 ];
 
+function discoveryLink(url: string) {
+    if (/^\/tutors\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(url))
+        return true;
+    if (!url.startsWith('/tutors?')) return false;
+    return url
+        .slice(8)
+        .split('&')
+        .every((field) =>
+            /^(?:subject|grade|language|format|method|area|unit|volunteer|max)=[a-zA-Z0-9.]+$/u.test(
+                field,
+            ),
+        );
+}
+
 function formatted(text: string) {
     return text
         .split(/(\*\*[^*\n]+\*\*|\x60[^\x60\n]+\x60)/u)
@@ -60,6 +74,7 @@ export default function Bubble({
     const assistant = row.role === 'assistant';
     const paths = auth.user ? [...memberLinks] : [...guestLinks];
     paths.push(
+        '/tutors',
         '/how-it-works',
         '/faq',
         '/about',
@@ -80,10 +95,14 @@ export default function Bubble({
         );
     }
     if (workspace?.category === 'member')
-        paths.push('/profile', '/profile/tutor');
+        paths.push('/profile', '/profile/tutor', '/saved-tutors');
     if (workspace?.canVerify) paths.push('/staff/verifications');
     if (workspace?.canReview) paths.push('/staff/reviews');
-    const links = row.links?.filter((link) => paths.includes(link.url));
+    const links = row.links?.filter(
+        (link) =>
+            paths.includes(link.url) ||
+            (row.provider === 'site' && discoveryLink(link.url)),
+    );
     const proposal = auth.user && row.proposal;
     const source =
         row.provider === 'site'

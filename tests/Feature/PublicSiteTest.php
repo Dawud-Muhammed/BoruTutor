@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Actions\Media\ChangeProfilePhoto;
+use App\Actions\Profiles\PublishProfile;
+use App\Data\ServiceAreas;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Media;
 use App\Models\User;
 use App\Queries\ReferenceData;
 use App\Support\Localization\Languages;
+use Database\Seeders\PermissionSeeder;
 use Database\Seeders\PublicContentSeeder;
 use Database\Seeders\ReferenceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,11 +20,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\ProfileFixtures;
 use Tests\TestCase;
 
 final class PublicSiteTest extends TestCase
 {
-    use RefreshDatabase;
+    use ProfileFixtures, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -44,8 +48,36 @@ final class PublicSiteTest extends TestCase
                 ->where('site.fields.email', '')->where('site.fields.phone', '')
                 ->where('site.popular', ['subjectMath', 'subjectEnglish', 'subjectPhysics'])
                 ->where('subjects', ReferenceData::VALUES['subject'])
-                ->where('areas', ['areaBahirDar', 'areaNationwide'])
+                ->where('areas', ['areaNationwide', ...array_keys(ServiceAreas::POINTS)])
+                ->where('featured', [])
                 ->missing('tutors')->missing('fixtures')->missing('draft')->missing('history')->missing('policy'));
+    }
+
+    public function test_featured_tutors_use_directory_order_private_bookmarks_and_current_eligibility(): void
+    {
+        $this->seed(PermissionSeeder::class);
+        $disk = Storage::fake('private-media');
+        $this->beforeApplicationDestroyed(fn () => $disk->deleteDirectory('evidence'));
+        $profiles = [];
+        foreach (['Tigist', 'Hana', 'Hana', 'Abel'] as $name) {
+            $profile = $this->publishedTutor(User::factory()->create());
+            $profile->forceFill(['display_name' => $name])->save();
+            $profiles[] = $profile;
+        }
+        $first = $profiles[3];
+        $member = User::factory()->create();
+        DB::table('tutor_bookmarks')->insert(['user_id' => $member->id, 'tutor_id' => $first->user_id]);
+        $tied = [$profiles[1]->public_id, $profiles[2]->public_id];
+        sort($tied);
+        $guest = $this->get('/?sort=high')->assertOk()->assertInertia(fn ($page) => $page
+            ->has('featured', 3)->where('featured.0.saved', false)->where('featured.0.verified', true)
+            ->where('featured.0.rate', '250.00')->missing('featured.0.user_id')
+            ->missing('featured.0.evidence')->missing('featured.0.email')->missing('featured.0.origin'));
+        $this->assertSame([$first->public_id, ...$tied], array_column($guest->inertiaProps('featured'), 'publicId'));
+        $this->actingAs($member)->get('/')->assertInertia(fn ($page) => $page->where('featured.0.saved', true));
+        app(PublishProfile::class)->execute($first->member, $first->version, false);
+        $after = $this->get('/')->assertOk()->inertiaProps('featured');
+        $this->assertSame([...$tied, $profiles[0]->public_id], array_column($after, 'publicId'));
     }
 
     public function test_all_public_pages_receive_the_selected_published_language_and_local_controls(): void
@@ -70,8 +102,10 @@ final class PublicSiteTest extends TestCase
                 if ($section === 'home') {
                     $this->assertSame(__('support.subjectMath', [], $locale), $response->inertiaProps('messages.subjectMath'));
                     $this->assertSame(__('support.areaNationwide', [], $locale), $response->inertiaProps('messages.areaNationwide'));
+                    $this->assertSame(__('market.areaUniversity', [], $locale), $response->inertiaProps('messages.areaUniversity'));
+                    $this->assertSame(__('discovery.findAny', [], $locale), $response->inertiaProps('messages.findAny'));
                 } else {
-                    $response->assertInertia(fn ($page) => $page->missing('subjects')->missing('areas'));
+                    $response->assertInertia(fn ($page) => $page->missing('subjects')->missing('areas')->missing('featured'));
                 }
             }
         }

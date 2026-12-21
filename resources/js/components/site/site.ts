@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { index } from '@/routes/discovery';
 import type { Locale } from '@/lib/translations';
 import type { LabelKey } from '@/types/workspace';
 
@@ -65,8 +66,13 @@ export function useSite() {
     const {
         props: { site, preview, section },
         url,
-    } = usePage<{ site?: Site; preview?: boolean; section?: Section }>();
-    const href = (page: Section) => {
+    } = usePage<{
+        site?: Site;
+        preview?: boolean;
+        section?: Section | 'tutors';
+    }>();
+    const href = (page: Section | 'tutors') => {
+        if (page === 'tutors') return index.url();
         if (!preview) return page === 'home' ? '/' : '/' + page;
         const target = new URL(url, 'https://localhost');
         target.searchParams.set('page', page);

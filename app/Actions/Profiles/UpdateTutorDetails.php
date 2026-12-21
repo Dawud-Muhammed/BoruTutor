@@ -30,6 +30,9 @@ final readonly class UpdateTutorDetails
             $this->qualifications($actor->id, $data['qualifications']);
             $this->experience($actor->id, $data['experience']);
             $this->lessonOptions($actor->id, $data);
+            if (! in_array('formatInPerson', $data['format'], true)) {
+                DB::table('tutor_service_areas')->where('user_id', $actor->id)->delete();
+            }
             $profile->headline = $data['headline'];
             $profile->biography = $data['biography'];
             $profile->unit = $data['unit'];

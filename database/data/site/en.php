@@ -27,7 +27,7 @@ return [
     'inclusion' => 'Save preferences such as captions, large print or step-free access. You decide what to share.',
 
     'howAccount' => 'Create an account with an Ethiopian mobile number. Verify your number, then choose your language and learning support preferences.',
-    'howChoose' => 'When tutor search opens, you’ll be able to look for a verified tutor by subject and area, or post a learning request and compare proposals.',
+    'howChoose' => 'Choose a subject and an area to find verified tutors. Compare up to three profiles.',
     'howAgree' => 'You and your tutor will agree on the lessons, schedule, fees and whether to meet online or in person. A linked guardian may help arrange and pay for lessons.',
     'howComplete' => 'For paid lessons, the agreed payer will pay before lessons begin. After each lesson, the person responsible for approval will confirm delivery or report a problem for review. Booking and payments are not open yet.',
 
@@ -56,5 +56,5 @@ return [
     'faqCalendarQ' => 'Can I use the Ethiopian calendar?',
     'faqCalendarA' => 'Yes. Under Appearance, choose Ethiopian or Gregorian and try the date converter. Changing the calendar keeps your language and the actual dates the same.',
     'faqAvailabilityQ' => 'Can I find and book a tutor now?',
-    'faqAvailabilityA' => 'You can choose a subject and area and set up your account now. Tutor listings, lesson requests, bookings and payments are not available yet.',
+    'faqAvailabilityA' => 'You can search for tutors and compare their profiles now. Lesson requests, bookings and payments are not available yet.',
 ];

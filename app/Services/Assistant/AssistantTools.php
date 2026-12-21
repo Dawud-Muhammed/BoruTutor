@@ -16,7 +16,7 @@ use stdClass;
 
 final readonly class AssistantTools
 {
-    public function __construct(private ?User $actor, private string $locale) {}
+    public function __construct(private ?User $actor, private string $locale, private string $question = '') {}
 
     /** @return list<array<string,mixed>> */
     public function definitions(): array
@@ -24,7 +24,7 @@ final readonly class AssistantTools
         $tools = [
             self::schema('navigation', 'Read only. Return links to pages available to this viewer.'),
             self::schema('help', 'Read only. Retrieve guidance or quote published information on one topic.', [
-                'topic' => ['type' => 'string', 'enum' => [...array_keys(AssistantKnowledge::TOPICS), ...SiteGuidance::topics($this->actor)]],
+                'topic' => ['type' => 'string', 'enum' => [...array_keys(AssistantKnowledge::TOPICS), ...SiteGuidance::topics($this->actor), 'publicTutors']],
             ]),
         ];
         if ($this->actor?->can('manage', $this->actor)) {
@@ -74,9 +74,18 @@ final readonly class AssistantTools
         };
     }
 
+    /** @return array{topic:string,guide:string,locale:string,links:list<array{url:string,label:string}>} */
+    public function discovery(string $topic): array
+    {
+        return app(DiscoveryGuidance::class)->answer($this->actor, $topic, $this->question, $this->locale);
+    }
+
     /** @return array{topic:string,guide:string,locale?:string} */
     private function guide(string $topic): array
     {
+        if ($topic === 'publicTutors') {
+            return $this->discovery('publicTutors');
+        }
         if (isset(AssistantKnowledge::TOPICS[$topic])) {
             return ['topic' => $topic, 'guide' => AssistantKnowledge::guide($this->actor, $topic, $this->locale)];
         }
@@ -129,7 +138,7 @@ final readonly class AssistantTools
             throw new AiFailure('unsafe');
         }
         if ($this->actor?->category === AccountCategory::Member && $this->actor->isEligible()) {
-            $pages += ['profile.basic' => 'ai.aiMemberPage', 'profile.tutor' => 'ai.aiTutorPage'];
+            $pages += ['profile.basic' => 'ai.aiMemberPage', 'profile.tutor' => 'ai.aiTutorPage', 'bookmarks.index' => 'market.savedTutors'];
             $pages += ParticipationGuidance::PAGES;
         }
         if ($this->actor?->privilegedReady()) {
@@ -149,7 +158,7 @@ final readonly class AssistantTools
             }
         }
         $pages += [
-            'home' => 'site.siteHome', 'site.how' => 'site.siteHow', 'site.faq' => 'site.siteFaq',
+            'home' => 'site.siteHome', 'discovery.index' => 'discovery.findTitle', 'site.how' => 'site.siteHow', 'site.faq' => 'site.siteFaq',
             'site.about' => 'site.siteAbout', 'site.contact' => 'site.siteContact',
         ];
         $links = [];

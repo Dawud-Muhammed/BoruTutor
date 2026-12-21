@@ -6,6 +6,8 @@ import owner from '@/routes/owner';
 import { Link, usePage } from '@inertiajs/react';
 import {
     HeartHandshake,
+    Bookmark,
+    Search,
     Eye,
     FilePenLine,
     Calculator,
@@ -68,6 +70,12 @@ export default function WorkspaceNavigation({
             : []),
         ...(workspace.category === 'member' && workspace.ready
             ? [
+                  { title: t('findTitle'), url: '/tutors', icon: Search },
+                  {
+                      title: t('savedTutors'),
+                      url: '/saved-tutors',
+                      icon: Bookmark,
+                  },
                   { title: t('prBasic'), url: '/profile', icon: IdCard },
                   {
                       title: t('prTutor'),

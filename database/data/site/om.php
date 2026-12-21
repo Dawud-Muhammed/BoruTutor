@@ -27,7 +27,7 @@ return [
     'inclusion' => 'Barreeffama dubbii waliin mulʼatu, qubee gurguddaa ykn seensa sadarkaa hin qabne filattee kuusi. Wanta qooddu situ murteessa.',
 
     'howAccount' => 'Lakkoofsa moobaayilaa Itoophiyaatiin herrega bani. Erga lakkoofsa kee mirkaneessitee booda afaanii fi deeggarsa barnootaa barbaaddu filadhu.',
-    'howChoose' => 'Tajaajilli barbaacha barsiisaa yeroo banamu, akaakuu barnootaa fi naannoodhaan barsiisaa gahumsi isaa mirkanaaʼe barbaaduu ni dandeessa. Gaaffii barnootaa maxxansitee yaadawwan siif dhihaatanis wal bira qabuu ni dandeessa.',
+    'howChoose' => 'Barsiisota gahumsi isaanii mirkanaaʼe argachuuf akaakuu barnootaa fi naannoo filadhu. Ibsawwan barsiisota hanga sadii wal bira qabuu ni dandeessa.',
     'howAgree' => 'Barsiisaa kee waliin qabiyyee barnootaa, sagantaa, kaffaltii fi toora interneetiin ykn fuulaa fuulatti barachuu irratti walii galta. Guddisaa herregni isaa kan kee waliin walqabate tokko qophii fi kaffaltii irratti si gargaaruu ni dandaʼa.',
     'howComplete' => 'Barnoota kaffaltii qabuuf namni kaffaluuf walii gale barnoonni osoo hin jalqabin kaffala. Barnoota tokkoon tokkoon isaa booda namni itti gaafatamummaa qabu barnoonni kennamuu isaa mirkaneessa ykn rakkoo jiru akka qoratamuuf gabaasa. Yeroo qabachuu fi kaffaluun ammatti hin jalqabamne.',
 
@@ -56,5 +56,5 @@ return [
     'faqCalendarQ' => 'Lakkoofsa baraa Itoophiyaa fayyadamuu nan dandaʼaa?',
     'faqCalendarA' => 'Eeyyee. “Bifa” keessaa lakkoofsa baraa Itoophiyaa ykn Giriigooriyaanii filadhuutii meeshaa guyyaa jijjiiru yaali. Afaan keetii fi guyyaan dhugaa hin jijjiiraman.',
     'faqAvailabilityQ' => 'Amma barsiisaa barbaadee yeroo qabachuu nan dandaʼaa?',
-    'faqAvailabilityA' => 'Amma akaakuu barnootaa fi naannoo filachuu akkasumas herrega banuu ni dandeessa. Tarree barsiisotaa, gaaffii barnootaa, yeroo qabachuu fi kaffaltiin ammatti hin jalqabamne.',
+    'faqAvailabilityA' => 'Amma barsiisota barbaaduu fi ibsawwan isaanii wal bira qabuu ni dandeessa. Gaaffii barnootaa dhiheessuun, yeroo qabachuu fi kaffaltiin ammatti hin jalqabamne.',
 ];

@@ -1,0 +1,115 @@
+.find-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr));
+    align-items: stretch;
+    gap: clamp(0.85rem, 1.25vw, 1.25rem);
+}
+.find-grid .find-card:only-child {
+    max-width: 25rem;
+}
+.find-card {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(0.8rem, 1.18vw, 1.2rem);
+    gap: 0.55rem;
+    line-height: 1.4;
+    container-type: inline-size;
+}
+.find-details {
+    position: relative;
+    display: grid;
+    grid-template-columns: 31% minmax(0, 1fr);
+    align-items: start;
+    gap: 0.9rem;
+    flex: 1;
+}
+.find-card .find-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4/5;
+    border-radius: 0.68rem;
+    background: var(--muted);
+}
+.find-summary {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+}
+.find-summary :is(h2, h3) {
+    font-size: 1.19rem;
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    padding-inline-end: 2rem;
+}
+.find-badge {
+    display: inline;
+    height: 1em;
+    width: 1em;
+    margin-inline-start: 0.3em;
+    vertical-align: -0.12em;
+    color: var(--paper);
+    fill: var(--blue);
+}
+.find-save {
+    position: absolute;
+    inset: -0.3rem -0.45rem auto auto;
+}
+.find-summary p {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4em;
+    font-size: 0.94rem;
+    color: var(--muted-foreground);
+}
+.find-summary p svg {
+    width: 1.05em;
+    height: 1.05em;
+    margin-top: 0.18em;
+    color: var(--link);
+}
+.find-summary p:first-of-type svg {
+    color: var(--warning);
+}
+.find-summary p.find-pairing {
+    font-weight: 550;
+    color: var(--foreground);
+    display: block;
+}
+.find-footer {
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+    gap: 0.6rem;
+}
+.find-rate {
+    display: grid;
+    gap: 0.1rem;
+}
+.find-rate strong {
+    font-size: 1.24rem;
+    font-weight: 700;
+    color: var(--foreground);
+}
+.find-rate span {
+    color: var(--muted-foreground);
+    font-size: 0.9rem;
+}
+.find-footer .find-primary {
+    font-size: 0.96rem;
+    min-height: 2.7rem;
+}
+@container (max-width:16rem) {
+    .find-details {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .find-details .find-photo {
+        max-width: 6rem;
+    }
+    .find-summary :is(h2, h3) {
+        padding-inline-end: 0;
+    }
+    .find-footer .find-primary {
+        width: 100%;
+    }
+}

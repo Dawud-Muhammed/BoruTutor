@@ -10,7 +10,7 @@ import {
     widths,
     checkReflow,
 } from './layout.mjs';
-import { illustrate } from './directory.mjs';
+import { featuredCards, publishTutors } from './directory.mjs';
 import { checkTree, recordTrees } from './semantics.mjs';
 
 const { chromium } = createRequire(import.meta.url)(
@@ -90,14 +90,59 @@ async function capture(page, name, viewport = full) {
 async function directory() {
     const page = await session();
     await page.setViewportSize(full);
-    const cards = await illustrate(page);
-    await capture(page, 'reference-fixture');
+    const cards = await featuredCards(page);
+    await capture(page, 'featured');
+    const profile = cards.first().locator('[data-test=find-profile]');
+    const path = await profile.getAttribute('href');
+    assert.match(path, /^\/tutors\/[a-f0-9-]{36}$/);
+    await profile.press('Enter');
+    await page.waitForURL('**' + path);
+    await page
+        .locator('main')
+        .getByText('Hewan Tadesse', { exact: true })
+        .first()
+        .waitFor();
+    await page.goto('/');
+    await homeReady(page);
+    await page.locator('.featured a[href="/tutors"]').press('Enter');
+    await page.waitForURL('**/tutors');
+    await page.locator('[data-test=find-card]').nth(2).waitFor();
+    await page.goto('/');
+    await homeReady(page);
+    await page.locator('select[name=area]').selectOption('areaNationwide');
+    await page.locator('a[data-subject=subjectMath]').press('Enter');
+    await checkSearch(page, { format: 'formatOnline', subject: 'subjectMath' });
+    await page.locator('[data-test=find-card]').nth(2).waitFor();
+    await page.goto('/');
+    await homeReady(page);
+    await page.locator('select[name=area]').selectOption('areaBahirDar');
+    await page.locator('input[name=subject]').fill('Physics');
+    await page.locator('input[name=subject]').press('Enter');
+    await checkSearch(page, {
+        format: 'formatInPerson',
+        subject: 'subjectPhysics',
+        area: 'areaBahirDar',
+        radius: '5',
+    });
+    await page.locator('[data-test=find-card]').nth(2).waitFor();
+    await page.goto('/');
+    await homeReady(page);
+    await page.locator('.site-nav button').first().press('Enter');
+    await page.locator('[role=menu] a[href="/tutors"]').press('Enter');
+    await page.waitForURL('**/tutors');
+    await page.goto('/');
+    await homeReady(page);
     for (const locale of Object.keys(languages)) {
         if (locale !== 'en')
             await selectLanguage(page, locale, { keyboard: true });
         await page.locator('h1[lang=' + locale + ']').waitFor();
         assert.equal(await cards.count(), 3);
-        assert.ok((await cards.first().innerText()).includes('450 ETB'));
+        assert.match(await cards.first().innerText(), /250 ETB/);
+        assert.ok(
+            (await cards.first().innerText()).includes(
+                copy[locale].support.subjectMath,
+            ),
+        );
         await inspectLocalized(page, locale, 'directory', dir);
         await setTheme(page, locale, 'system', 'dark');
         for (const width of widths) {
@@ -113,20 +158,27 @@ async function directory() {
     }
     await page.context().close();
     console.log(
-        'Fixture-only directory passed',
+        'Public directory, featured profiles, nearby and online results passed',
         layoutChecks,
         'plus 84 explicit theme checks',
     );
+}
+
+async function checkSearch(page, expected) {
+    await page.waitForURL((url) => url.pathname === '/tutors');
+    await page.locator('[data-test=find-results]').waitFor();
+    assert.deepEqual(
+        Object.fromEntries(new URL(page.url()).searchParams),
+        expected,
+    );
+    assert.equal(await page.locator('[data-test=find-error]').count(), 0);
 }
 
 async function guest() {
     const blockedArt = new Set();
     const p = await home('guest', blockedArt);
     await p.locator('[data-test=empty-directory]').waitFor();
-    assert.equal(
-        await p.locator('[data-test=tutor-card],a[href*="/tutors"]').count(),
-        0,
-    );
+    assert.equal(await p.locator('[data-test=find-card]').count(), 0);
     assert.doesNotMatch(
         await p.locator('body').innerText(),
         /Dawit Alemu|Sara Ahmed|Samuel Bekele|450 ETB/,
@@ -144,6 +196,7 @@ async function guest() {
         .getByRole('dialog')
         .getByRole('link', { name: 'Volunteer' })
         .waitFor();
+    await p.getByRole('dialog').locator('a[href="/tutors"]').waitFor();
     await p.keyboard.press('Escape');
     await p.locator('.site-mobile:focus').waitFor();
     const input = p.locator('input[name=subject]');
@@ -151,19 +204,20 @@ async function guest() {
     await input.fill('No matching course');
     await p.getByText(copy.en.site.siteNoMatches).waitFor();
     await input.press('Enter');
-    await p.getByText(copy.en.site.siteChoose).waitFor();
+    await checkSearch(p, { q: 'No matching course' });
+    await p.locator('[data-test=find-empty]').waitFor();
+    await p.goto('/');
+    await homeReady(p);
+    await input.fill('0.12345, 0.76543');
+    await input.press('Enter');
+    await p.getByText(copy.en.search.dsKeyword).waitFor();
+    assert.equal(new URL(p.url()).search, '');
     await input.fill('phy');
     await input.press('ArrowDown');
     await input.press('Enter');
     assert.equal(await input.inputValue(), 'Physics');
-    assert.equal(await area.inputValue(), 'areaBahirDar');
+    assert.equal(await area.inputValue(), '');
     await area.selectOption('areaNationwide');
-    await p.locator('button[data-subject=subjectMath]').press('Enter');
-    await p.locator('input[name=subject]:focus').waitFor();
-    assert.equal(await input.inputValue(), 'Mathematics');
-    assert.equal(await area.inputValue(), 'areaNationwide');
-    await input.press('Enter');
-    await p.getByText(copy.en.site.siteUnavailable).waitFor();
     await selectLanguage(p, 'am', { keyboard: true });
     await p.locator('h1[lang=am]').waitFor();
     assert.equal(await area.inputValue(), 'areaNationwide');
@@ -220,7 +274,7 @@ async function guest() {
     await p.locator('.student').waitFor({ state: 'detached' });
     assert.ok(blockedArt.size);
     await p.locator('[data-subject=subjectPhysics]').press('Enter');
-    assert.equal(await input.inputValue(), 'Physics');
+    await checkSearch(p, { subject: 'subjectPhysics' });
     await p.context().close();
     console.log(
         'Guest navigation, keyboard search, mobile drawer, art fallback and localization passed',
@@ -269,15 +323,23 @@ async function signedIn(key) {
 }
 
 try {
-    await directory();
     await guest();
+    publishTutors();
+    await directory();
     for (const key of ['member', 'b', 'owner']) await signedIn(key);
     const stress = await session();
-    const cards = await illustrate(stress, true);
+    const cards = await featuredCards(stress);
+    await stress.evaluate(() => {
+        document.querySelector('[data-test=hero-headline]').textContent =
+            'Lesson'.repeat(8);
+        document.querySelector(
+            '.site-nav a[href="/courses-books"]',
+        ).textContent = 'Learning materials for Ethiopia';
+    });
     assert.equal(
         await cards
             .first()
-            .locator('strong.text-warning, button, a, [role=img]')
+            .locator('strong.text-warning, .lucide-star')
             .count(),
         0,
     );
@@ -287,7 +349,7 @@ try {
     }
     assert.deepEqual(errors, []);
     recordTrees(dir, 'public');
-    console.log('Long copy, unrated and unlinked profile passed');
+    console.log('Long copy and unrated verified profiles passed');
 } finally {
     await browser.close();
 }

@@ -59,7 +59,8 @@ final class SiteGuidance
         $message = mb_strtolower(trim($question));
         foreach (self::PUBLIC_FIELDS as $topic => $field) {
             if (str_starts_with($topic, 'faq') && $message === mb_strtolower($published['fields'][$topic.'Q'])) {
-                return self::passage($published, $topic, $field);
+                return $topic === 'faqAvailability'
+                    ? self::availability($locale) : self::passage($published, $topic, $field);
             }
         }
         if ($message === mb_strtolower(__('ai.aiStartQuestion', [], $locale))) {
@@ -85,9 +86,20 @@ final class SiteGuidance
 
             return ['topic' => $topic, 'guide' => __(self::OWNER_GUIDES[$topic], [], $locale), 'locale' => $locale];
         }
+        if ($topic === 'faqAvailability') {
+            return self::availability($locale);
+        }
         $field = self::PUBLIC_FIELDS[$topic] ?? throw new AiFailure('invalid');
 
         return self::passage(app(PublishedContent::class)->forLocale($locale), $topic, $field);
+    }
+
+    /** Product capabilities are independent of editable promotional copy.
+     * @return array{topic:string,guide:string,locale:string}
+     */
+    private static function availability(string $locale): array
+    {
+        return ['topic' => 'faqAvailability', 'guide' => __('ai.aiDiscovery', [], $locale), 'locale' => $locale];
     }
 
     /**
@@ -100,9 +112,6 @@ final class SiteGuidance
         $guide = $published['fields'][$field];
         if ($topic === 'methods') {
             $guide .= "\n".$published['fields']['inPerson'];
-        }
-        if ($topic === 'faqAvailability') {
-            $guide = __('ai.aiDiscovery', [], $locale)."\n".$guide;
         }
 
         return compact('topic', 'guide', 'locale');

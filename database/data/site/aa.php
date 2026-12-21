@@ -27,7 +27,7 @@ return [
     'inclusion' => 'Yaabak lih yambulle kutbe, naba fidoola hinnay daraaja sinni culma dooritak dacris. Gersi marak maca qoodtaam atu dooritta.',
 
     'howAccount' => 'Itiyoppiyah mobayil loowot cisaab fak. Ku loowo diggoysek lakal ku af kee barittoh cato doorit.',
-    'howChoose' => 'Barseyna goriyya fakkimek lakal, barittoh qaynat kee aracal dudda diggoysime barseyna gortam duuddah. Barittoh essero xayyoosak koh yemeete fidinwa sitta luk wagittam duuddah.',
+    'howChoose' => 'Dudda diggoysimte barseynit geytuh barittoh qaynat kee arac doorit. Sidocu barseynitih oyti sitta luk wagittam duuddah.',
     'howAgree' => 'Ku barseyna luk baritto, wakti, mekla kee interneetil hinnay fooca kee foocat barittuh sittal gaitan. Ku cisaabat angaaraw le dacayrih le num massoyna kee meklal koo catam duudah.',
     'howComplete' => 'Mekla le barittoh, meklah doorime num baritto qimbissak naharat mekla abele. Kulli barittok lakal, diggossoh doorime num baritto absimem diggoysa hinnay taqabi yanik fokkaaqoh xayyoosa. Wakti yabbiixeenim kee mekla away mafakkinna.',
 
@@ -56,5 +56,5 @@ return [
     'faqCalendarQ' => 'Itiyoppiyah ayro loowot antifiqem duudaa?',
     'faqCalendarA' => 'Yeey. “Mablâ gurrá” addat Itiyoppiyah hinnay Girgoriyaan ayro loowo dooritak ayro milaagaam gibbat. Ku af kee ayro mimilaagiman.',
     'faqAvailabilityQ' => 'Away barseyna gorak barittoh wakti abbiixam duudaa?',
-    'faqAvailabilityA' => 'Away barittoh qaynat kee arac doorittam, cisaab fakam duuddah. Barseynitih rorsa, barittoh esseroora, wakti yabbiixeenim kee mekla away mageytimta.',
+    'faqAvailabilityA' => 'Away barseynit gorak ken oyti sitta luk wagittam duuddah. Barittoh esseroora, wakti yabbiixeenim kee mekla away mageytimta.',
 ];

@@ -5,8 +5,8 @@ import Questions from '@/components/site/faq';
 import TutorSearch from '@/components/site/search';
 import { useSite } from '@/components/site/site';
 import type { Site } from '@/components/site/site';
-import TutorCard from '@/components/site/tutor-card';
-import type { TutorSummary } from '@/components/site/tutor-card';
+import TutorCard from '@/components/discovery/tutor-card';
+import type { TutorSummary } from '@/types/discovery';
 import { useLanguage } from '@/hooks/use-language';
 import type { LabelKey } from '@/types/workspace';
 
@@ -14,15 +14,14 @@ type Props = {
     site: Site;
     subjects: LabelKey[];
     areas: LabelKey[];
-    directory?: { tutors: TutorSummary[]; url?: string };
+    featured: TutorSummary[];
 };
 
-export default function Welcome({ site, subjects, areas, directory }: Props) {
+export default function Welcome({ site, subjects, areas, featured }: Props) {
     const { fields: f, locale } = site;
     const { auth } = usePage().props;
     const { href, preview } = useSite();
     const { t } = useLanguage();
-    const cards = directory?.tutors;
     return (
         <div className="site-width">
             <Head title={preview ? t('sitePreview') : f.name} />
@@ -45,16 +44,14 @@ export default function Welcome({ site, subjects, areas, directory }: Props) {
             <section className="featured" aria-labelledby="featured">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 id="featured">{t('siteFeatured')}</h2>
-                    {cards?.length && directory?.url ? (
-                        <Link href={directory.url} className="site-link">
-                            {t('siteViewAll')} <ArrowRight aria-hidden />
-                        </Link>
-                    ) : null}
+                    <Link href={href('tutors')} className="site-link">
+                        {t('siteViewAll')} <ArrowRight aria-hidden />
+                    </Link>
                 </div>
-                {cards?.length ? (
+                {featured.length ? (
                     <div className="tutor-grid">
-                        {cards.map((tutor) => (
-                            <TutorCard key={tutor.portrait} tutor={tutor} />
+                        {featured.map((tutor) => (
+                            <TutorCard key={tutor.publicId} tutor={tutor} />
                         ))}
                     </div>
                 ) : (

@@ -33,10 +33,10 @@ directory="${BORUTUTOR_DEMO_DIR:-$HOME/.local/share/borututor/test-demo}"
 if [[ ! -d "$directory" ]]; then mkdir -m 700 -p "$directory"; fi
 export MEDIA_ROOT="$directory/media"
 case "${1:-}" in
-    --serve|--test|--test-participation|--test-participation-disabled)
+    --serve|--test|--test-participation|--test-participation-disabled|--test-discovery|--test-discovery-disabled)
         action="$1"
         shift
-        if [[ "$action" == --test-participation-disabled ]]; then
+        if [[ "$action" == --test-*-disabled ]]; then
             export AI_ASSISTANT_ENABLED=false AI_TRANSLATION_ENABLED=false AI_DEMO_ENABLED=false
         fi
         if [[ "$action" == --test* && $# -ne 0 ]]; then echo 'The browser check requires all scenarios.' >&2; exit 1; fi
@@ -85,6 +85,8 @@ if [[ "$action" == --test ]]; then
     node tests/Browser/demo.mjs
 elif [[ "$action" == --test-participation* ]]; then
     node tests/Browser/participation.mjs
+elif [[ "$action" == --test-discovery* ]]; then
+    node tests/Browser/discovery.mjs
 else
     echo 'Demo sign-in: http://localhost:8014/login. Press Ctrl+C to stop the server and worker.'
     wait -n "$web" "$worker"

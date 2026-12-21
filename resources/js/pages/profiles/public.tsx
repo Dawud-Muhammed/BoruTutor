@@ -1,3 +1,5 @@
+import { useListingLink } from '@/components/discovery/profile-link';
+import Bookmark from '@/components/discovery/bookmark';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, BadgeCheck } from 'lucide-react';
 import { Areas, Rate, TutorDetails } from '@/components/profiles/details';
@@ -10,16 +12,30 @@ import type { PublicTutor } from '@/types/profiles';
 export default function Public({
     tutor,
     privatePreview,
+    saveable,
+    saved,
 }: {
     tutor: PublicTutor;
     privatePreview: boolean;
+    saveable?: boolean;
+    saved?: boolean;
 }) {
     const { t } = useLanguage();
     const initials = useInitials();
     const profile = privatePreview ? undefined : tutor.publicId;
+    const listing = useListingLink(profile);
     return (
         <article className="workspace-page max-w-6xl min-w-0 wrap-anywhere">
             <Head title={t(privatePreview ? 'sitePreview' : 'prTutor')} />
+            {!privatePreview && (
+                <Link
+                    className="action-link inline-flex min-h-11 items-center gap-2"
+                    href={listing.path}
+                >
+                    <ArrowLeft aria-hidden />
+                    {t(listing.fromSaved ? 'savedTutors' : 'findTitle')}
+                </Link>
+            )}
             {privatePreview && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary px-4 py-3">
                     <Link
@@ -77,6 +93,13 @@ export default function Public({
                     </div>
                     <div className="border-warning max-w-full min-w-0 border-s-2 ps-4 text-xl">
                         <Rate data={tutor} />
+                        {profile && saveable && (
+                            <Bookmark
+                                name={tutor.display_name}
+                                publicId={profile}
+                                initial={!!saved}
+                            />
+                        )}
                     </div>
                 </header>
                 <section className="max-w-prose space-y-3">

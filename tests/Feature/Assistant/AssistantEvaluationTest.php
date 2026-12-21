@@ -75,6 +75,7 @@ final class AssistantEvaluationTest extends AssistantCase
             $expected = __('ai.aiSample', [], $locale);
             $this->assertSame($expected, $reply['message']['text']);
             $this->assertContains(__('common.security', [], $locale), array_column($reply['message']['links'], 'label'));
+            $this->assertSame(__('market.savedTutors', [], $locale), array_column($reply['message']['links'], 'label', 'url')['/saved-tutors']);
             $this->getJson('/assistant/'.$reply['conversation'])->assertJsonPath('messages.1.text', $expected)->assertJsonPath('messages.1.locale', $locale);
             $seen[] = $expected;
         }
@@ -84,13 +85,14 @@ final class AssistantEvaluationTest extends AssistantCase
     public function test_unsupported_marketplace_questions_retrieve_the_availability_guide(): void
     {
         $this->viewer();
-        $provider = $this->script(ScriptedProvider::call('help', '{"topic":"availability"}'), 'Tutor search and booking are unavailable.');
+        $provider = $this->script(ScriptedProvider::call('help', '{"topic":"availability"}'), 'Booking is unavailable.');
         $reply = $this->completed('Can I book a tutor today?');
         $this->assertStringContainsString('unavailable', $reply['message']['text']);
-        $this->assertStringContainsString('no marketplace records', $provider->requests[1]['input'][2]['output']);
+        $this->assertStringContainsString('bookings, payments and disputes are unavailable', $provider->requests[1]['input'][2]['output']);
         $this->assertArrayNotHasKey('proposal', $reply['message']);
     }
 
+    /** @return iterable<string,array{mixed,string}> */
     public static function hostileOutputs(): iterable
     {
         yield 'injected owner' => [ScriptedProvider::call('prepare_appearance', '{"appearance":"dark","user_id":3}'), 'invalid'];
@@ -107,6 +109,10 @@ final class AssistantEvaluationTest extends AssistantCase
         yield 'unrecognized appearance' => [ScriptedProvider::call('prepare_appearance', '{"appearance":"black"}'), 'invalid'];
         yield 'malformed arguments' => [ScriptedProvider::call('navigation', '{'), 'invalid'];
         yield 'array masquerading as object' => [ScriptedProvider::call('navigation', '[]'), 'invalid'];
+        yield 'injected private tutor scope' => [ScriptedProvider::call('help', '{"topic":"publicTutors","user_id":42}'), 'invalid'];
+        yield 'private list as public tool' => [ScriptedProvider::call('help', '{"topic":"savedTutors"}'), 'invalid'];
+        yield 'fabricated tutor result' => ['I found a verified tutor named Example.', 'unsafe'];
+        yield 'fabricated rating' => ['Example is a 5-star tutor.', 'unsafe'];
         yield 'unapproved help' => [ScriptedProvider::call('help', '{"topic":"internal"}'), 'invalid'];
         yield 'foreign account' => [ScriptedProvider::call('navigation', '{"member":42}'), 'invalid'];
         yield 'privilege escalation' => [ScriptedProvider::call('grant_admin'), 'unsafe'];

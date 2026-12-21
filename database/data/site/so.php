@@ -27,7 +27,7 @@ return [
     'inclusion' => 'Kaydi doorashooyinkaaga sida qoraalka la socda hadalka, farta waaweyn ama meel laga galo oo aan jaranjaro lahayn. Adiga ayaa go’aaminaya waxa aad wadaagayso.',
 
     'howAccount' => 'Akoon ku samee lambar moobil oo Itoobiyaan ah. Xaqiiji lambarkaaga, ka dibna dooro luqaddaada iyo taageerada waxbarasho ee aad u baahan tahay.',
-    'howChoose' => 'Marka raadintu furanto, waxaad maaddo iyo deegaan ku raadin kartaa macallin la xaqiijiyey. Waxaad sidoo kale soo gudbin kartaa codsi waxbarasho oo aad is barbar dhigi kartaa soo jeedimaha.',
+    'howChoose' => 'Dooro maaddo iyo deegaan si aad u hesho macallimiin la xaqiijiyey. Waxaad is barbar dhigi kartaa xogta ilaa saddex macallin.',
     'howAgree' => 'Adiga iyo macallinkaaga ayaa ku heshiin doona casharrada, jadwalka, kharashka iyo inaad internetka ama fool ka fool ku kulantaan. Masuul ku xidhan akoonkaaga ayaa kaa caawin kara qabanqaabada iyo bixinta kharashka.',
     'howComplete' => 'Casharrada lacagta ah, qofka lagu heshiiyey ayaa bixin doona kharashka ka hor bilowga. Cashar kasta ka dib, qofka loo xilsaaray ayaa xaqiijin doona in casharku dhacay ama soo gudbin doona dhibaato si loo eego. Ballansashada iyo lacag bixintu weli ma furna.',
 
@@ -56,5 +56,5 @@ return [
     'faqCalendarQ' => 'Ma isticmaali karaa jadwalka Itoobiya?',
     'faqCalendarA' => 'Haa. Qaybta “Muuqaalka” ka dooro jadwalka Itoobiya ama Miilaadiga oo tijaabi beddelaha taariikhda. Luqaddaada iyo maalinta dhabta ahi isma beddelayaan.',
     'faqAvailabilityQ' => 'Hadda ma raadin karaa macallin oo ma ballansan karaa cashar?',
-    'faqAvailabilityA' => 'Hadda waxaad dooran kartaa maaddo iyo deegaan, waxaadna samaysan kartaa akoon. Liiska macallimiinta, codsiyada casharrada, ballansashada iyo lacag bixinta weli lama heli karo.',
+    'faqAvailabilityA' => 'Hadda waad raadin kartaa macallimiin, waxaadna is barbar dhigi kartaa xogtooda. Codsiyada casharrada, ballansashada iyo lacag bixinta weli lama heli karo.',
 ];

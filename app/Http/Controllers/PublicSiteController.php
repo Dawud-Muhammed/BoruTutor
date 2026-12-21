@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Discovery\SearchTutors;
+use App\Data\ServiceAreas;
 use App\Queries\Branding;
-use App\Queries\ReferenceData;
+use App\Queries\ProfileData;
 use App\Support\Localization\Languages;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,7 +21,7 @@ final readonly class PublicSiteController
         'find-work' => 'site.work', 'courses-books' => 'site.courses',
     ];
 
-    public function __construct(private ReferenceData $references) {}
+    public function __construct(private ProfileData $profiles, private SearchTutors $search) {}
 
     public function show(Request $request, Branding $branding): Response
     {
@@ -29,7 +31,7 @@ final readonly class PublicSiteController
         $release = $branding->publicRelease(app()->getLocale());
         $request->attributes->set('publishedBranding', $release['branding']);
 
-        return $this->render($section, $release['content']);
+        return $this->render($request, $section, $release['content']);
     }
 
     /** @param array{locale:string,revision:int,fields:array<string,string>,popular:list<string>} $content */
@@ -39,19 +41,29 @@ final readonly class PublicSiteController
         $section = $request->query('page', 'home');
         abort_unless(is_string($section) && isset(self::PAGES[$section]), 404);
 
-        return $this->render($section, $content, true)->with([
+        return $this->render($request, $section, $content, true)->with([
             'locale' => $content['locale'],
             'messages' => Languages::messages($content['locale'], $request),
         ]);
     }
 
     /** @param array{locale:string,revision:int,fields:array<string,string>,popular:list<string>} $content */
-    private function render(string $section, array $content, bool $preview = false): Response
+    private function render(Request $request, string $section, array $content, bool $preview = false): Response
     {
         $props = ['section' => $section, 'site' => $content, 'preview' => $preview];
         if ($section === 'home') {
-            $props['subjects'] = array_column($this->references->search('subject'), 'code');
-            $props['areas'] = array_column($this->references->search('area'), 'code');
+            $choices = $this->profiles->options();
+            $props['subjects'] = $choices['subject'];
+            $props['areas'] = [];
+            if (in_array('areaNationwide', $choices['area'], true) && in_array('formatOnline', $choices['format'], true)) {
+                $props['areas'][] = 'areaNationwide';
+            }
+            if (in_array('areaBahirDar', $choices['area'], true) && in_array('formatInPerson', $choices['format'], true)) {
+                array_push($props['areas'], ...array_keys(ServiceAreas::POINTS));
+            }
+            // Featured tutors are the first three eligible public offers in
+            // directory order (display name, then public ID) on each request.
+            $props['featured'] = $this->search->execute([], $request->user(), perPage: 3)['tutors'];
         }
 
         return Inertia::render($section === 'home' ? 'welcome' : 'information', $props);

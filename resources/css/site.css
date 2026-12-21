@@ -203,15 +203,13 @@
     font-weight: 650;
     line-height: 1.25;
 }
-.site-link svg,
-.tutor-profile svg {
+.site-link svg {
     width: 1.15em;
     height: 1.15em;
     flex: none;
     stroke-width: 2.6;
 }
-.site-link:hover,
-.tutor-profile:hover {
+.site-link:hover {
     text-decoration: underline;
     text-underline-offset: 0.22em;
 }

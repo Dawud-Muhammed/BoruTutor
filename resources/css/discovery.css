@@ -1,0 +1,313 @@
+@import './discovery-filters.css';
+@import './discovery-cards.css';
+
+/* Match the public shell, including its font scale and local colour tokens. */
+.find-page {
+    padding-block: clamp(1.25rem, 2vw, 2rem) 4rem;
+}
+.find-page h1 {
+    font-size: clamp(2rem, 3.2vw, 3.1rem);
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+}
+.find-page :is(h1, h2, h3):lang(am),
+.find-page :is(h1, h2, h3):lang(ti) {
+    line-height: 1.5;
+    letter-spacing: normal;
+}
+.find-page svg,
+.find-panel svg,
+.find-card svg {
+    flex-shrink: 0;
+}
+.find-bar,
+.find-panel,
+.find-card,
+.find-empty {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 9px rgb(14 34 71 / 5%);
+    min-width: 0;
+}
+.find-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.7rem;
+    margin-top: 1.1rem;
+    font-size: 1.1rem;
+    box-shadow: 0 3px 16px rgb(14 34 71 / 8%);
+}
+.find-part,
+.find-select,
+.find-locate,
+.find-drawer,
+.find-primary {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    min-width: 0;
+    min-height: 2.875rem;
+    border-radius: 0.6rem;
+    padding: 0.5em 0.75em;
+    line-height: 1.4;
+}
+.find-bar :is(.find-part, .find-locate) {
+    border: 1px solid var(--border);
+}
+.find-bar :is(.find-part, .find-locate) svg:first-child {
+    color: var(--link);
+    width: 1.35em;
+}
+.find-part svg:last-of-type:not(:first-child),
+.find-select svg {
+    margin-inline-start: auto;
+    width: 1.05em;
+}
+.find-part span,
+.find-select span,
+.find-chips span,
+.find-check span {
+    min-width: 0;
+}
+.find-part[aria-disabled='true'] {
+    color: var(--disabled);
+}
+.find-part input {
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    outline: none;
+}
+.find-part input::placeholder {
+    color: var(--muted-foreground);
+}
+.find-part select,
+.find-select select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+.find-part select:disabled {
+    cursor: default;
+}
+.find-select:focus-within,
+.find-part:focus-within,
+.find-input:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 1px;
+}
+.find-subject {
+    container-type: inline-size;
+    position: relative;
+    min-width: 0;
+}
+.find-subject-label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+@container (max-width: 14em) {
+    .find-subject .find-part {
+        flex-wrap: wrap;
+    }
+    .find-subject-label {
+        position: static;
+        clip-path: none;
+        flex: 1;
+        height: auto;
+        font-size: 0.9em;
+        color: var(--muted-foreground);
+    }
+    .find-part input {
+        flex-basis: 100%;
+        border-block-start: 1px solid var(--border);
+    }
+    .find-part input::placeholder {
+        color: transparent;
+    }
+}
+#find-suggestions {
+    position: absolute;
+    inset: calc(100% + 0.5em) 0 auto;
+    max-height: 17rem;
+    overflow: auto;
+    z-index: 10;
+    border: 1px solid var(--border);
+    background: var(--card);
+    box-shadow: 0 5px 14px rgb(10 22 50 / 12%);
+    border-radius: 0.7rem;
+}
+#find-suggestions li {
+    padding: 0.7em 1em;
+    cursor: pointer;
+}
+#find-suggestions li:is(:hover, [aria-selected='true']) {
+    background: var(--tint);
+    color: var(--link);
+}
+.find-locate,
+.find-primary,
+.find-drawer {
+    justify-content: center;
+    font-weight: 600;
+    text-align: center;
+    color: var(--link);
+}
+.find-primary {
+    background: var(--blue);
+    color: var(--paper);
+    border: 1px solid transparent;
+    padding: 0.64em 1em;
+}
+.find-primary svg {
+    width: 1.15em;
+}
+.find-primary:hover {
+    background: color-mix(in srgb, var(--blue), black 12%);
+}
+.find-locate:hover,
+.find-drawer:hover,
+.find-pages button:enabled:hover {
+    background: var(--tint);
+    color: var(--link);
+}
+.find-location-feedback,
+.find-error {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55em;
+    grid-column: 1/-1;
+    order: 1;
+    font-size: 1rem;
+    color: var(--warning);
+    padding: 0.65em 1em;
+}
+.find-error {
+    margin-top: 1rem;
+    border: 1px solid;
+    border-radius: 0.5rem;
+}
+.find-error a {
+    text-decoration: underline;
+}
+.find-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    margin-top: clamp(1rem, 2vw, 1.5rem);
+}
+.find-pages {
+    margin-block: 1.15rem;
+    justify-content: center;
+}
+.find-pages button {
+    display: grid;
+    place-content: center;
+    min-width: 2.65rem;
+    min-height: 2.65rem;
+    padding: 0.4em;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.55rem;
+    font-weight: 550;
+}
+.find-pages [aria-current='page'] {
+    color: var(--paper);
+    background: var(--blue);
+}
+.find-pages button:disabled {
+    color: var(--disabled);
+}
+.find-empty {
+    padding: clamp(1rem, 5vw, 5rem);
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    text-align: center;
+}
+.find-empty svg {
+    color: var(--warning);
+    width: 2.5rem;
+    height: 2.5rem;
+}
+.find-empty h3 {
+    font-size: 1.35rem;
+    font-weight: 650;
+}
+@media (min-width: 768px) {
+    .find-layout {
+        grid-template-columns: clamp(215px, 21%, 290px) minmax(0, 1fr);
+        gap: clamp(1rem, 1.7vw, 1.7rem);
+    }
+    .find-bar {
+        grid-template-columns: 1fr 1fr;
+    }
+    .find-subject {
+        grid-column: 1/-1;
+    }
+}
+@media (min-width: 1090px) {
+    :root[data-text-size='100'] .find-toolbar .find-select {
+        min-width: 10rem;
+    }
+    :root[data-text-size='100']:not([data-spacing='true']) .find-bar {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(
+                0,
+                0.6fr
+            ) minmax(0, 1fr) minmax(0, 0.7fr);
+        gap: 0.6rem;
+    }
+    .find-subject {
+        grid-column: auto;
+    }
+    .find-bar :is(.find-part, .find-locate) {
+        border: 0;
+    }
+    .find-bar :is(.find-area, .find-radius, .find-locate) {
+        border-inline-start: 1px solid var(--border);
+        border-radius: 0;
+    }
+}
+@media (max-width: 380px) {
+    .find-bar {
+        padding: min(0.7rem, 3vw);
+    }
+    .find-page :is(.find-part, .find-primary, .find-locate, .find-select) {
+        padding-inline: min(0.7em, 3vw);
+        gap: min(0.65em, 2vw);
+    }
+    .find-bar :is(.find-part, .find-locate) svg {
+        max-width: 7vw;
+    }
+    .find-pages {
+        gap: 0.25rem;
+    }
+    .find-pages button {
+        min-width: 2.25rem;
+    }
+}
+:root[data-simplified='true'] :is(.find-bar, .find-panel, .find-card) {
+    box-shadow: none;
+}
+@media (forced-colors: active) {
+    .find-primary,
+    .find-drawer,
+    .find-pages [aria-current='page'] {
+        border: 2px solid ButtonText;
+    }
+    .find-pages [aria-current='page'] {
+        text-decoration: underline;
+    }
+}

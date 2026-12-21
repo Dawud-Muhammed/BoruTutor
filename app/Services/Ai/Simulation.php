@@ -93,6 +93,7 @@ final class Simulation implements AiProvider
             str_contains($message, 'find work') => 'work',
             preg_match('/courses?|books/', $message) === 1 => 'courses',
             str_contains($message, 'volunteer') => 'volunteer',
+            preg_match('/who teaches|where can i learn/', $message) === 1 => 'publicTutors',
             preg_match('/tutoring methods|online|in.person/', $message) === 1 => 'methods',
             preg_match('/find.*tutor|book.*tutor|hire|payment|marketplace|tutor search/', $message) === 1 => 'faqAvailability',
             preg_match('/find help|contact|support team/', $message) === 1 => 'help',

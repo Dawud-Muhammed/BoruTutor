@@ -145,7 +145,9 @@
 .popular strong {
     margin-right: 0.45em;
 }
-.popular button {
+.popular a {
+    display: inline-flex;
+    align-items: center;
     min-height: 2.05em;
     font-size: 0.88em;
     border: 1px solid
@@ -154,7 +156,7 @@
     padding: 0.18em 1em;
     line-height: 1.25;
 }
-.popular button:is(:hover, [aria-pressed='true']) {
+.popular a:is(:hover, :focus-visible) {
     background: var(--tint);
     color: var(--link);
     border-color: currentColor;
@@ -164,69 +166,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(0.85rem, 1.3vw, 1.25rem);
     margin-top: clamp(1rem, 1.35vw, 1.3rem);
-}
-.tutor-card {
-    background: var(--card);
-    border: 1px solid
-        color-mix(in srgb, var(--foreground) 19%, var(--background));
-    border-radius: 0.85em;
-    font-size: clamp(1rem, 1.43vw, 1.375rem);
-    line-height: 1.35;
-    padding: 0.75em 0.75em 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-.tutor-info {
-    display: grid;
-    grid-template-columns: minmax(0, 34.5fr) minmax(0, 60.5fr);
-    gap: 4.5%;
-    align-items: start;
-}
-.tutor-info img {
-    border-radius: 0.75em;
-    aspect-ratio: 0.9;
-    width: 100%;
-    object-fit: cover;
-}
-.tutor-card h3 {
-    font-weight: 750;
-    font-size: 1.21em;
-    line-height: 1.24;
-    letter-spacing: -0.02em;
-    margin-block: 0.18em 0.12em;
-}
-.tutor-price {
-    font-size: 1.3em;
-    letter-spacing: -0.022em;
-    font-weight: 800;
-}
-.tutor-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.6em;
-    margin-block: 0.29em 0.42em;
-    font-size: 0.94em;
-}
-.tutor-meta strong {
-    color: var(--warning);
-}
-.tutor-meta strong + span {
-    padding-inline-start: 0.65em;
-    border-left: 1px solid var(--border);
-}
-.tutor-profile {
-    display: flex;
-    align-items: center;
-    min-height: 2.62em;
-    gap: 0.3em;
-    border-top: 1px solid var(--border);
-    margin-top: 0.48em;
-    color: var(--link);
-    font-weight: 650;
-    font-size: 0.94em;
-    padding: 0.52em 0.42em;
 }
 @media (max-width: 1080px) {
     .tutor-grid {
@@ -269,15 +208,4 @@
 :root:is([data-spacing='true'], :not([data-text-size='100']))
     .area-field::before {
     display: none;
-}
-@media (max-width: 560px) {
-    :root:is([data-spacing='true'], :not([data-text-size='100'])) .tutor-info {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0.5rem;
-    }
-    :root:is([data-spacing='true'], :not([data-text-size='100']))
-        .tutor-info
-        img {
-        max-width: 7rem;
-    }
 }

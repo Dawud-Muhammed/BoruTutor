@@ -1,6 +1,6 @@
 # BoruTutor
 
-Use the primary development site on [localhost:8013](http://localhost:8013). Try the [guardian, family and study group examples](docs/privileged-identities.md#try-the-participation-scenarios). Follow the [Phase 5 walkthrough](#member-profiles-and-tutor-verification) with fictional information or run the [browser regression suite](#browser-regression) on the isolated test connection. The suite stops its server on exit.
+Use the primary development site on [localhost:8013](http://localhost:8013). Try [tutor discovery with fictional profiles](#try-tutor-discovery-in-isolation) or the [guardian, family and study group examples](docs/privileged-identities.md#try-the-participation-scenarios). Follow the [Phase 5 walkthrough](#member-profiles-and-tutor-verification) with fictional information or run the [browser regression suite](#browser-regression) on the isolated test connection. The suite stops its server on exit.
 
 For persistent setup, follow the [Platform Owner and Staff instructions](docs/privileged-identities.md). See [Staff permissions](docs/access-control.md) and [Member activities and future policies](docs/workspaces.md).
 
@@ -10,7 +10,7 @@ A Member can use one account for a basic profile and a tutor profile. The two re
 
 ## Public site and Owner settings
 
-The [homepage](http://localhost:8013) accepts a subject and service area. Choosing a popular subject uses the same form. Discovery, hiring and payments are unavailable. The navigation opens information about each service. The footer links to help, FAQs, About and Contact.
+The [homepage](http://localhost:8013) opens [Find a tutor](http://localhost:8013/tutors) with your subject or keyword and optional area. Popular subject links respect the same area selection. **Featured tutors** shows up to three currently eligible public profiles in directory order, sorted by display name and then public ID. Editorial changes leave eligibility and rates under the control of the profile and verification workflows.
 
 After [Owner enrolment](docs/privileged-identities.md), open [Public content](http://localhost:8013/owner/content?locale=en) in the dashboard. The language of the page being edited is separate from the interface language. Edit the structured fields, save and preview. Contact details and decorative image descriptions can be left blank. The ordinary `php artisan db:seed` initializes permissions, reference data and missing releases, preserves existing edits and creates no demonstration accounts. Use the [isolated examples](docs/privileged-identities.md#explore-isolated-demonstration-accounts) to practise without changing the development homepage.
 
@@ -19,7 +19,36 @@ After [Owner enrolment](docs/privileged-identities.md), open [Public content](ht
 3. In **Publish selected languages**, choose the drafts to release. Include English when changing the source. Include the branding draft if appropriate. Preview each language and check the proposed changes. Choose a reason and confirm. One invalid version stops the entire publication. Independent publication leaves all other languages as they were.
 4. **Publication history** supports comparing, previewing and restoring an earlier language release once its current draft is finished. **Restore previous group** reverses an intact coordinated release. Check the languages, branding and any drafts it will replace. Both actions create new published versions. See [translation review](docs/localization.md) and [media handling](docs/architecture.md).
 
+**Updating an existing publication for discovery.** Seeding leaves existing editions and drafts intact. If an older release says search is unavailable, review the suggested `howChoose` step and `faqAvailabilityA` answer in the [English](database/data/site/en.php), [Amharic](database/data/site/am.php), [Afaan Oromo](database/data/site/om.php), [Tigrinya](database/data/site/ti.php), [Somali](database/data/site/so.php) and [Afar](database/data/site/aa.php) starter texts. Save the English draft first. Adapt those two fields in each affected language, review them with a fluent speaker, preview **How it works** and **Frequently asked questions**, then publish the selected editions together. Keep any local wording you want to retain. This can be done manually with AI disabled.
+
 **Tutoring commission** lets the Owner calculate a sample in ETB, review the rate and rounding, then explicitly confirm a new policy. There is no initial rate. Previewing has no financial effect. Leave policies unpublished until the business terms are approved.
+
+## Find a tutor
+
+Search as a visitor or a signed-in Member. Use **Online across Ethiopia** for nationwide results or choose a broad area in Bahir Dar for nearby lessons. Set a subject and grade together, add a teaching language or method and choose any required learning support. For a price range or price sort, select the same pricing unit for every offer. Times describe advertised availability in Ethiopia. The volunteer filter stays empty until approved volunteer offers are available.
+
+- Open a profile or compare up to three tutors. Check both the ETB amount and the unit before comparing prices. The advertised time and service area do not reserve a lesson or confirm a venue.
+- Sign in as a Member to add or remove [Saved tutors](http://localhost:8013/saved-tutors). Each Member has a private list. A guardian link or group role gives no access to someone else's bookmarks. If a saved tutor loses eligibility, you can remove the unavailable entry.
+- To appear in nearby results, save an in-person offer in [Tutor profile](http://localhost:8013/profile/tutor), then set **Nearby teaching area** to a public landmark and choose your travel radius. Use the empty option to leave nearby matching. [Review and publication](#member-profiles-and-tutor-verification) are still required.
+- Nearby search tests both the visitor's radius and the tutor's coverage using PostGIS. Distances are approximate. **Use my location** is optional. A one-time location reading is rounded in the browser and expires after five minutes. Clear it or choose an area manually at any time. The device position and support checklist stay out of shareable search URLs.
+- **Expand map** groups the current page's in-person offers by broad area. The circle illustrates the search radius around a manually selected area. The list and manual controls work independently of the map. The local drawing needs no external tile service, account or key.
+
+### Try tutor discovery in isolation
+
+With a current production frontend build, no running Vite server and a disposable `borututor_test` database, follow the [isolated launcher and sign-in instructions](docs/privileged-identities.md#explore-isolated-demonstration-accounts). Once prepared, start with `bash tests/Browser/demo.sh --serve` and open [localhost:8014/tutors](http://localhost:8014/tutors). Stop the web server and worker together with Ctrl+C. Keep the generated credentials private. Do not run schema-resetting tests alongside this demonstration.
+
+A fresh full catalogue has 58 fictional accounts, including the previous 30. Twenty-seven public tutors qualify for search. The [24 additional profiles](database/seeders/Demo/DemoDiscovery.php) use generated adult portraits processed through the regular public portrait workflow. The [geographic examples](database/seeders/Demo/DemoServiceAreas.php) include tied distances, points exactly at 5 km and 1 metre outside it, and a closer tutor whose travel radius falls short. Pending, suspended, private and revoked examples must stay excluded. Reapplying the catalogue preserves existing decisions. In an older demonstration, Selam may have no nearby area yet. If so, sign in as `hybrid` and select Bahir Dar and 5 km under **Nearby teaching area** before trying the local search.
+
+1. Sign in as Hana (`hana`). Choose Mathematics, nationwide online lessons, Grade 10 and Amharic. Set an hourly maximum of ETB 500 and save an offer.
+2. Sign in as Almaz (`guardian`) in a different browser profile. Check that Hana's bookmark is absent from Almaz's saved list.
+3. As Sami (`sami`), decline device location, choose Bahir Dar and search for Grade 11 Physics within 5 km. Require step-free access. Open Selam's profile and check the advertised formats.
+4. As Selam (`hybrid`), inspect the in-person area and online availability in the tutor editor. Keep any changes you make in mind when repeating the search.
+
+### Map data and credits
+
+The [local map](resources/js/components/discovery/map.tsx) renders [SVG paths](resources/js/components/discovery/terrain.json) clipped and reprojected for Bahir Dar from the [public domain Natural Earth data](https://www.naturalearthdata.com/about/terms-of-use/). The layers are `ne_10m_roads`, `ne_10m_lakes` and `ne_10m_rivers_lake_centerlines`.
+
+The airport area uses a rounded [Bahir Dar Airport location from GeoNames](https://www.geonames.org/6297263/bahir-dar-airport.html), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Other [public search anchors](app/Data/ServiceAreas.php) use [Bahir Dar city coordinates from Geodatos](https://www.geodatos.net/en/coordinates/ethiopia/bahir-dar) and the locations listed for [Bahir Dar University](https://en.wikipedia.org/wiki/Bahir_Dar_University) and [Bahir Dar Stadium](https://en.wikipedia.org/wiki/Bahir_Dar_Stadium). These points identify general areas only.
 
 ## Start on the configured Omarchy machine
 
@@ -51,7 +80,7 @@ npm ci
 npm run build
 ```
 
-Phase 5 migrations synchronize review permissions. `ReferenceSeeder` fills missing choices and review queues. Existing Staff need explicit [review grants](docs/access-control.md). Restart the development worker after deploying code changes so queued notifications use the new handlers.
+The discovery migrations add service areas, private bookmarks and approval records checked against existing encrypted qualification snapshots. Keep the original application key available during migration. Phase 5 migrations synchronize review permissions. `ReferenceSeeder` fills missing choices and review queues. Existing Staff need explicit [review grants](docs/access-control.md). Restart the development worker after deploying code changes so queued notifications use the new handlers.
 
 Only the local SMS adapter is implemented. It requires developer opt-in for both the server and worker. Enter a fresh random password of at least 24 characters at the hidden prompt. Use fictional numbers only.
 
@@ -253,8 +282,21 @@ bash tests/Browser/run.sh profile-ai
 
 The [profiles check](tests/Browser/profiles.mjs) runs with AI disabled and covers the two reviews, rejection, resubmission, stale decisions, private evidence and public visibility. The [profile AI check](tests/Browser/profile-ai.mjs) uses simulated responses for writing proposals, refusals, reviewer help and on-demand translation. Neither requires an OpenAI key.
 
-Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. The runner removes temporary media, inbox captures and screenshots on exit. Set `EVIDENCE_DIR` to a private output directory to keep selected evidence. Use `member` to run the account workflow separately from the `accessibility` and `localization` groups. The `translation` group repeats the translation portion of `ai` independently. The `public` group substitutes illustrative tutor cards only in a Playwright tab. The `cms` group stages branding, reviews five simulated suggestions, publishes and restores all six languages, and checks access controls. The `publication` and `publication-disabled` groups exercise publishing and commission with simulated AI and disabled AI respectively. Use the `localization` argument for account journeys in six languages, `features` for the AI-disabled photo, calendar, notification and support journeys, `guidance` for simulated help or `access` for the four workspace identities. The suite checks all six languages, seven viewport widths, Light, Dark and System, zoom, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. It verifies the four SMS purposes in the local inbox, including enrolment of an email-only test member. It intercepts Google authorization and simulates cancellation. A real external Google sign-in needs a separate manual check. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
+Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. The runner removes temporary media, inbox captures and screenshots on exit. Set `EVIDENCE_DIR` to a private output directory to keep selected evidence. Use `member` to run the account workflow separately from the `accessibility` and `localization` groups. The `translation` group repeats the translation portion of `ai` independently. The `public` group checks the empty homepage, publishes three fictional profiles through the isolated review workflow, then tests real links and search results in the browser. The `cms` group stages branding, reviews five simulated suggestions, publishes and restores all six languages, and checks access controls. The `publication` and `publication-disabled` groups exercise publishing and commission with simulated AI and disabled AI respectively. Use the `localization` argument for account journeys in six languages, `features` for the AI-disabled photo, calendar, notification and support journeys, `guidance` for simulated help or `access` for the four workspace identities. The suite checks all six languages, seven viewport widths, Light, Dark and System, zoom, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. It verifies the four SMS purposes in the local inbox, including enrolment of an email-only test member. It intercepts Google authorization and simulates cancellation. A real external Google sign-in needs a separate manual check. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
+
+### Discovery checks
+
+Use **fresh disposable test fixtures for each discovery suite**. Stop the test server first. These tests make real changes in `borututor_test`, including language and accessibility preferences, bookmarks and a reviewer revocation. Do the read-only demonstration separately if you need the initial decisions. As with the existing browser regression suites, the following database refresh removes all previous decisions in the test database. Skip it if those decisions must be preserved. The first suite uses simulated AI and the second disables AI.
+
+```bash
+php artisan test --filter=test_required_extensions_survive_a_database_refresh
+bash tests/Browser/demo.sh --test-discovery
+php artisan test --filter=test_required_extensions_survive_a_database_refresh
+bash tests/Browser/demo.sh --test-discovery-disabled
+```
+
+For an opt-in performance run, use `vendor/bin/phpunit tests/Performance/DiscoveryPerformanceTest.php` on the disposable test database. **This refreshes the test schema.** Run it before preparing any demonstration decisions you want to keep. The [harness](tests/Performance/DiscoveryPerformanceTest.php) measures seven operations with 24, 1,000 and 5,000 fictional tutors. It reports query counts, warm median timings, JSON sizes and selected PostgreSQL `EXPLAIN ANALYZE` and buffer statistics.
 
 ## Release limits
 
-Live SMS, device-specific passkeys and remote CI need separate verification. Keep SMS Catcher disabled outside a private loopback environment. Review Composer and npm audit results before deployment. Changes to dependencies require review. Broadcasting and marketplace, tutoring and payment workflows remain future work.
+Live SMS, device-specific passkeys and remote CI need separate verification. Keep SMS Catcher disabled outside a private loopback environment. Review Composer and npm audit results before deployment. Changes to dependencies require review. Broadcasting, hiring, agreements, lesson delivery and payments remain future work.

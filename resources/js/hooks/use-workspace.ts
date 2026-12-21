@@ -35,15 +35,19 @@ export function useWorkspace() {
     }, [t, workspace]);
     const authenticated = !!workspace;
     useEffect(() => {
-        if (!authenticated) return;
         // A saved snapshot may predate a change to private data or access.
         function restore(event: PopStateEvent | PageTransitionEvent) {
             // Native skip links and error anchors do not restore an Inertia snapshot.
             if ('state' in event && event.state === null) return;
             if ('persisted' in event && !event.persisted) return;
+            const publicSearch =
+                window.location.pathname === '/' ||
+                /^\/tutors(?:\/|$)/.test(window.location.pathname);
+            if (!authenticated && !publicSearch) return;
             if (
                 !sensitive &&
-                !window.location.pathname.startsWith('/tutors/') &&
+                !publicSearch &&
+                window.location.pathname !== '/saved-tutors' &&
                 !window.location.pathname.startsWith('/groups/') &&
                 ![
                     '/profile',

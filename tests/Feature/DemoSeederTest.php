@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Actions\Content\ManagePublicContent;
+use App\Actions\Discovery\SearchTutors;
 use App\Actions\Media\ReadTutorEvidence;
+use App\Actions\Media\ReadTutorPortrait;
 use App\Actions\Profiles\UpdateMemberProfile;
+use App\Data\ServiceAreas;
 use App\Enums\ReviewPermission;
 use App\Models\MemberProfile;
 use App\Models\ProfileSubmission;
@@ -78,6 +81,8 @@ final class DemoSeederTest extends TestCase
         $this->seed();
         $this->seed();
         $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('tutor_service_areas', 0);
+        $this->assertDatabaseCount('tutor_bookmarks', 0);
         $this->assertDatabaseCount('roles', 0);
         $this->assertDatabaseCount('permissions', 7);
         $this->assertDatabaseCount('public_content_revisions', 6);
@@ -137,6 +142,11 @@ final class DemoSeederTest extends TestCase
         $this->assertDatabaseCount('observation_decisions', 7);
         $this->assertDatabaseCount('participation_revisions', 6);
         $this->assertDatabaseCount('participant_concerns', 1);
+        $this->assertDatabaseCount('tutor_service_areas', 21);
+        $this->assertDatabaseCount('tutor_bookmarks', 0);
+        $this->assertSame(24, DB::table('media')->where('purpose', 'profile_photo')->where('status', 'active')->count());
+        $this->assertSame(27, app(TutorEligibility::class)->discoverable()->count());
+        $locations = DB::table('tutor_service_areas')->orderBy('user_id')->get()->toJson();
         $tables = ['guardian_links', 'family_rosters', 'family_roster_members', 'study_groups', 'group_invitations',
             'group_memberships', 'participation_revisions', 'participation_members', 'participant_concerns', 'observation_requests', 'observation_decisions',
             'users', 'roles', 'staff_grants', 'access_events', 'profile_submissions', 'profile_decisions', 'media', 'jobs', 'tutor_qualifications', 'public_content_revisions'];
@@ -145,11 +155,58 @@ final class DemoSeederTest extends TestCase
         $this->assertStringNotContainsString($credentials['owner']['password'], Artisan::output());
         $this->assertStringNotContainsString($credentials['owner']['secret'], Artisan::output());
         $this->assertSame($before, $this->snapshot(...$tables));
+        $this->assertSame($locations, DB::table('tutor_service_areas')->orderBy('user_id')->get()->toJson());
+        $this->assertDatabaseCount('tutor_bookmarks', 0);
         $this->assertDatabaseCount('ai_usage', 0);
         $this->assertDatabaseCount('sms_outbox_messages', 0);
         $this->assertDatabaseCount('tutoring_commission_policies', 0);
         Mail::assertNothingSent();
         Mail::assertNothingQueued();
+    }
+
+    public function test_discovery_examples_cover_geo_controls_portrait_consent_and_retained_changes(): void
+    {
+        $keys = ['local-01', 'local-02', 'local-09', 'local-10', 'local-11', 'local-pending', 'local-suspended',
+            'local-private', 'local-revoked', 'member', 'in-person', 'online'];
+        $this->load(...$keys);
+        $eligible = app(TutorEligibility::class)->discoverable();
+        $this->assertSame(7, $eligible->count());
+        foreach (['local-pending', 'local-suspended', 'local-private', 'local-revoked'] as $key) {
+            $this->assertFalse((clone $eligible)->whereKey($this->account($key)->id)->exists());
+        }
+        $this->assertDatabaseMissing('tutor_service_areas', ['user_id' => $this->account('in-person')->id]);
+        [$lat, $lng] = ServiceAreas::POINTS['areaBahirDar'];
+        $rows = DB::select(<<<'SQL'
+            SELECT user_id, ST_Distance(origin, centre) AS metres, coverage_m
+            FROM tutor_service_areas, (SELECT ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography AS centre) point
+            SQL, [$lng, $lat]);
+        $locations = collect($rows)->keyBy('user_id');
+        $first = $this->account('local-01');
+        $second = $this->account('local-02');
+        $boundary = $this->account('local-09');
+        $this->assertEquals(600, $locations[$first->id]->metres);
+        $this->assertEquals(600, $locations[$second->id]->metres);
+        $this->assertEquals(5000, $locations[$boundary->id]->metres);
+        $this->assertEquals(5001, $locations[$this->account('local-10')->id]->metres);
+        $unserved = $locations[$this->account('local-11')->id];
+        $this->assertLessThan(5000, $unserved->metres);
+        $this->assertGreaterThan($unserved->coverage_m, $unserved->metres);
+        $this->assertLessThan(600, $locations[$this->account('local-pending')->id]->metres);
+        $nearby = app(SearchTutors::class)->execute(['area' => 'areaBahirDar', 'radius' => 5, 'sort' => 'nearest']);
+        $this->assertSame(3, $nearby['total']);
+        $this->assertSame([$first->name, $second->name, $boundary->name], array_column($nearby['tutors'], 'display_name'));
+
+        $profile = MemberProfile::findOrFail($first->id);
+        $jpeg = app(ReadTutorPortrait::class)->execute(null, $profile->public_id, $profile->portrait_revision);
+        $this->assertSame([256, 256], array_slice(getimagesizefromstring($jpeg), 0, 2));
+        $bookmark = ['user_id' => $this->account('member')->id, 'tutor_id' => $first->id];
+        DB::table('tutor_bookmarks')->insert($bookmark);
+        $this->artisan('borututor:demo-seed --remove --scenario=member')->assertFailed();
+        DB::table('tutor_service_areas')->where('user_id', $first->id)->update(['coverage_m' => 1000]);
+        $this->load(...$keys);
+        $this->assertDatabaseCount('tutor_bookmarks', 1);
+        $this->assertDatabaseHas('tutor_bookmarks', $bookmark);
+        $this->assertDatabaseHas('tutor_service_areas', ['user_id' => $first->id, 'coverage_m' => 1000]);
     }
 
     public function test_seed_06_guard_rejects_misconfiguration_even_when_invoked_directly(): void

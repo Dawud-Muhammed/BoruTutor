@@ -65,7 +65,7 @@ function Launcher() {
                 if (!button || document.querySelector('[role=dialog]')) return;
                 const boxes = Array.from(
                     document.querySelectorAll(
-                        'a,button,input,select,textarea,summary,[tabindex="0"],:focus,main :is(p,h1,h2,h3,label)',
+                        'a,button,input,select,textarea,summary,[tabindex="0"],:focus,main :is(p,h1,h2,h3,label,.find-card)',
                     ),
                 )
                     .filter((item) => item !== button)

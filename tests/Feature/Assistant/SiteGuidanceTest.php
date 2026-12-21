@@ -64,13 +64,14 @@ final class SiteGuidanceTest extends AssistantCase
         $this->viewer();
         foreach (['How do I find a tutor?', 'Book a tutor for me'] as $prompt) {
             $message = $this->completed($prompt)['message'];
-            $this->assertSame(__('ai.aiDiscovery')."\n".PublishedContent::initial('en')['faqAvailabilityA'], $message['text']);
+            $this->assertSame(__('ai.aiDiscovery'), $message['text']);
             $this->assertArrayNotHasKey('proposal', $message);
         }
         $links = array_column($this->completed('navigation')['message']['links'], 'url');
-        foreach (['/', '/how-it-works', '/faq', '/about', '/contact', '/find-work', '/courses-books', '/volunteer'] as $url) {
+        foreach (['/', '/tutors', '/how-it-works', '/faq', '/about', '/contact', '/find-work', '/courses-books', '/volunteer'] as $url) {
             $this->assertContains($url, $links);
         }
+        $this->assertNotContains('/saved-tutors', $links);
         $this->assertNotContains('/owner/content', $links);
         $this->assertNotContains('/owner/commission', $links);
     }

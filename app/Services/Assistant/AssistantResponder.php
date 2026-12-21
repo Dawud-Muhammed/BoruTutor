@@ -15,6 +15,7 @@ final readonly class AssistantResponder
 {
     // A provider can skip the help tool. Screen direct claims of completed account changes too.
     private const UNSUPPORTED_CLAIMS = [
+        '~\b(?:i (?:found|recommend)|here (?:are|is))\b.{0,50}\b(?:tutors?|teachers?)\b|\b(?:is a verified tutor|rated \d|[1-5][ -]star tutor|tutor rating|tutor discount)\b~iu',
         '~\b(?:guardian link|invitation|membership|observation|consent|private concern|leadership)\b.{0,25}\b(?:approved|granted|declined|accepted|withdrawn|submitted|changed|transferred|revoked|confirmed)\b|\bi(?: have|.ve)? (?:accepted|declined|granted|submitted|withdrew|invited|joined)\b~iu',
         '~\b(?:your (?:profile|qualifications?|evidence|certificates?|application|submission|verification)|you|i) (?:have |has |were |are |am |is |been |now |successfully |definitely |will |be )*(?:verified|approved|rejected|revoked|qualified|certified|eligible|a verified tutor)\b|\b(?:guaranteed approval|approval is guaranteed)\b~iu',
         '~\b(?:i am|i have|you have|you hold|my|your)\b.{0,55}\b(?:degree|diploma|phd|bachelor|master.s|teaching certificate|\d+ years? of (?:teaching )?experience)\b~iu',
@@ -30,6 +31,12 @@ final readonly class AssistantResponder
     ];
 
     public function __construct(private AiGateway $gateway) {}
+
+    /** @return array{text:string,locale:string,tools:array<string,array<string,mixed>>,deltas:list<string>} */
+    public function discovery(?User $actor, string $topic, string $question, string $locale): array
+    {
+        return self::siteAnswer((new AssistantTools($actor, $locale, $question))->discovery($topic));
+    }
 
     /** @return array{text:string,locale:string,tools:array<string,array<string,mixed>>,deltas:list<string>} */
     public function participation(?User $actor, string $topic, string $question, string $locale): array
@@ -82,7 +89,7 @@ final readonly class AssistantResponder
                 return self::siteAnswer($faq);
             }
         }
-        $tools = new AssistantTools($actor, $locale);
+        $tools = new AssistantTools($actor, $locale, $last['content'] ?? '');
         $payload = [
             'instructions' => AssistantKnowledge::instructions($actor, $locale, $page),
             'input' => $input,

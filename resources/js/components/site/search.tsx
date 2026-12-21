@@ -1,7 +1,11 @@
+import { Link, router } from '@inertiajs/react';
 import { BookOpen, ChevronDown, MapPin, Search } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { unsafeKeyword } from '@/components/discovery/use-search';
+import { useSuggestions } from '@/components/discovery/use-suggestions';
 import { useLanguage } from '@/hooks/use-language';
+import { index as discovery } from '@/routes/discovery';
 import type { LabelKey } from '@/types/workspace';
 import { useSite } from './site';
 
@@ -10,15 +14,10 @@ type Props = { subjects: LabelKey[]; areas: LabelKey[] };
 export default function TutorSearch({ subjects, areas }: Props) {
     const { site } = useSite();
     const { t } = useLanguage();
-    const field = useRef<HTMLInputElement>(null);
     const [chosen, choose] = useState<LabelKey>();
     const [term, type] = useState('');
-    const [area, setArea] = useState(
-        areas.includes('areaBahirDar') ? 'areaBahirDar' : areas[0],
-    );
-    const [open, expand] = useState(false);
-    const [index, highlight] = useState(-1);
-    const [feedback, report] = useState<'siteChoose' | 'siteUnavailable'>();
+    const [area, setArea] = useState<LabelKey>();
+    const [invalid, report] = useState(false);
     const label = (key: LabelKey) =>
         t(key === 'subjectEnglish' ? 'teachEnglish' : key);
     const value = chosen ? label(chosen) : term;
@@ -27,14 +26,28 @@ export default function TutorSearch({ subjects, areas }: Props) {
     const options = subjects.filter(
         (key) => chosen || normalize(label(key)).includes(normalize(term)),
     );
-    const active = open && options[index];
-    const localArea = areas.includes(area) ? area : areas[0];
+    const { input, open, active, close, field } = useSuggestions(
+        options,
+        select,
+        'option-',
+    );
+    const localArea = area && areas.includes(area) ? area : undefined;
+    function results(subject?: LabelKey, keyword?: string) {
+        const location =
+            localArea === 'areaNationwide'
+                ? { format: 'formatOnline' }
+                : localArea
+                  ? { format: 'formatInPerson', area: localArea, radius: 5 }
+                  : {};
+        return discovery.url({
+            query: { subject, q: keyword || undefined, ...location },
+        });
+    }
     function select(key: LabelKey) {
         choose(key);
         type('');
-        highlight(-1);
-        expand(false);
-        report(undefined);
+        close();
+        report(false);
         field.current?.focus();
     }
     function submit(event: FormEvent<HTMLFormElement>) {
@@ -42,16 +55,14 @@ export default function TutorSearch({ subjects, areas }: Props) {
         const subject =
             chosen ??
             subjects.find((key) => normalize(label(key)) === normalize(term));
-        expand(false);
-        if (!subject || !subjects.includes(subject) || !localArea) {
-            report('siteChoose');
+        close();
+        const keyword = subject ? '' : term.trim().normalize('NFC');
+        if (unsafeKeyword(keyword)) {
+            report(true);
             field.current?.focus();
             return;
         }
-        choose(subject);
-        type('');
-        // Stable criteria for discovery. No matching or personal location is inferred.
-        report('siteUnavailable');
+        router.get(results(subject, keyword));
     }
     const popular = site?.popular.filter((key) => subjects.includes(key)) ?? [];
     return (
@@ -74,74 +85,23 @@ export default function TutorSearch({ subjects, areas }: Props) {
                             {value || t('siteSubject')}
                         </span>
                         <input
-                            ref={field}
+                            {...input}
                             name="subject"
-                            maxLength={80}
+                            maxLength={100}
                             role="combobox"
                             aria-label={t('siteSubject')}
-                            aria-invalid={feedback === 'siteChoose'}
+                            aria-invalid={invalid}
                             aria-describedby={
-                                feedback ? 'search-feedback' : undefined
+                                invalid ? 'search-feedback' : undefined
                             }
                             autoComplete="off"
-                            aria-expanded={open}
                             aria-controls="subjects"
                             aria-autocomplete="list"
-                            aria-activedescendant={
-                                active ? 'option-' + active : undefined
-                            }
                             value={value}
-                            onClick={() => {
-                                field.current?.select();
-                                expand(true);
-                            }}
-                            onBlur={() => {
-                                expand(false);
-                                highlight(-1);
-                            }}
                             onChange={(event) => {
                                 type(event.target.value);
                                 choose(undefined);
-                                expand(true);
-                                highlight(-1);
-                                report(undefined);
-                            }}
-                            onKeyDown={(event) => {
-                                if (event.nativeEvent.isComposing) return;
-                                if (event.key === 'Escape') {
-                                    expand(false);
-                                    highlight(-1);
-                                }
-                                if (event.key === 'Enter' && active) {
-                                    event.preventDefault();
-                                    select(active);
-                                }
-                                if (
-                                    event.key === 'ArrowDown' ||
-                                    event.key === 'ArrowUp'
-                                ) {
-                                    event.preventDefault();
-                                    expand(true);
-                                    const next =
-                                        event.key === 'ArrowDown'
-                                            ? Math.min(
-                                                  index + 1,
-                                                  options.length - 1,
-                                              )
-                                            : index < 1
-                                              ? options.length - 1
-                                              : index - 1;
-                                    highlight(next);
-                                    requestAnimationFrame(() =>
-                                        document
-                                            .getElementById(
-                                                'option-' + options[next],
-                                            )
-                                            ?.scrollIntoView({
-                                                block: 'nearest',
-                                            }),
-                                    );
-                                }
+                                report(false);
                             }}
                         />
                     </div>
@@ -174,7 +134,7 @@ export default function TutorSearch({ subjects, areas }: Props) {
                 <label className="area-field">
                     <MapPin aria-hidden />
                     <span aria-hidden>
-                        {localArea ? t(localArea) : t('siteArea')}
+                        {localArea ? t(localArea) : t('siteSearchArea')}
                     </span>
                     <ChevronDown aria-hidden />
                     <select
@@ -183,12 +143,11 @@ export default function TutorSearch({ subjects, areas }: Props) {
                         value={localArea ?? ''}
                         onChange={(e) => {
                             setArea(
-                                areas.find((key) => key === e.target.value) ??
-                                    areas[0],
+                                areas.find((key) => key === e.target.value),
                             );
-                            report(undefined);
                         }}
                     >
+                        <option value="">{t('findAny')}</option>
                         {areas.map((code) => (
                             <option key={code} value={code}>
                                 {t(code)}
@@ -205,15 +164,13 @@ export default function TutorSearch({ subjects, areas }: Props) {
                 <div className="popular">
                     <strong>{t('sitePopular')}</strong>
                     {popular.map((code) => (
-                        <button
-                            type="button"
+                        <Link
                             key={code}
-                            aria-pressed={chosen === code}
                             data-subject={code}
-                            onClick={() => select(code)}
+                            href={results(code)}
                         >
                             {label(code)}
-                        </button>
+                        </Link>
                     ))}
                 </div>
             )}
@@ -223,7 +180,7 @@ export default function TutorSearch({ subjects, areas }: Props) {
                 id="search-feedback"
                 className="text-base font-medium"
             >
-                {feedback && <p className="mt-3">{t(feedback)}</p>}
+                {invalid && <p className="mt-3">{t('dsKeyword')}</p>}
             </div>
         </form>
     );

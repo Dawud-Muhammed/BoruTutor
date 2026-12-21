@@ -1,0 +1,181 @@
+.find-panel {
+    padding: clamp(0.85rem, 1.3vw, 1.25rem);
+    font-family: Outfit, 'Noto Sans Ethiopic', var(--font-sans);
+}
+[data-slot='sheet-content'].find-panel {
+    border-radius: 0;
+    padding-top: 1.35rem;
+}
+.find-panel header,
+.find-toolbar,
+.find-footer,
+.find-pages,
+.find-chips,
+.find-radio,
+.find-pair {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+.find-toolbar,
+.find-footer,
+.find-panel header {
+    justify-content: space-between;
+}
+.find-panel header > *,
+.find-panel header h2,
+.find-toolbar h2 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45em;
+    min-width: 0;
+}
+.find-panel header h2,
+.find-toolbar h2 {
+    font-weight: 700;
+    font-size: 1.4rem;
+    line-height: 1.35;
+}
+.find-panel header svg,
+.find-drawer svg {
+    color: var(--link);
+    width: 1.15em;
+}
+.find-panel .action-link {
+    font-size: 0.92rem;
+    min-height: 2.5rem;
+}
+.find-panel [data-slot='sheet-title'] {
+    font-size: 1.2rem;
+}
+.find-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    min-width: 0;
+}
+.find-options legend,
+.find-choice,
+.find-options summary {
+    font-weight: 600;
+}
+.find-options legend {
+    margin-bottom: 0.35rem;
+}
+.find-radio {
+    gap: 0.3em 0.75em;
+}
+.find-radio label,
+.find-check {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    min-height: 2.2rem;
+}
+.find-panel input:is([type='checkbox'], [type='radio']) {
+    flex-shrink: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--blue);
+}
+.find-choice {
+    display: grid;
+    gap: 0.3em;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+.find-select,
+.find-input,
+.find-drawer {
+    border: 1px solid var(--input);
+    padding: 0.48em 0.68em;
+    min-height: 2.65rem;
+    background: var(--card);
+    border-radius: 0.55rem;
+    font-weight: 450;
+}
+.find-input {
+    min-width: 0;
+    width: 100%;
+    font-size: 1rem;
+    color: var(--foreground);
+}
+.dark .find-input {
+    color-scheme: dark;
+}
+.find-pair {
+    margin-top: 0.45rem;
+    align-items: end;
+}
+.find-pair label {
+    min-width: 0;
+    flex: 1 1 5rem;
+    font-size: 0.88rem;
+    color: var(--muted-foreground);
+    font-weight: 500;
+}
+.find-pair label:has([type='time']) {
+    flex-basis: 9rem;
+}
+.find-price-range .find-choice > span:first-child {
+    font-size: 0.88rem;
+    color: var(--muted-foreground);
+}
+.find-panel summary {
+    padding-block: 0.6rem;
+    cursor: pointer;
+    color: var(--link);
+    border-top: 1px solid var(--border);
+}
+.find-toolbar {
+    margin-bottom: 0.85rem;
+    gap: 0.75rem;
+}
+.find-toolbar h2 {
+    font-size: clamp(1.4rem, 1.9vw, 1.875rem);
+    scroll-margin: 1.5rem;
+}
+.find-toolbar .find-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+    max-width: 100%;
+    color: var(--muted-foreground);
+    font-weight: 500;
+}
+.find-toolbar .find-select {
+    min-width: min(10rem, 100%);
+    color: var(--foreground);
+}
+.find-count {
+    color: var(--link);
+    background: var(--tint);
+    font-size: 0.76em;
+    border-radius: 2em;
+    padding: 0.12em 0.55em;
+    font-weight: 600;
+}
+.find-chips {
+    margin-bottom: 0.85rem;
+}
+.find-chips button {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    min-height: 2rem;
+    max-width: 100%;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+.find-chips button:not(.action-link) {
+    background: var(--tint);
+    color: var(--link);
+    border-radius: 1.5em;
+    padding: 0.3em 0.75em;
+}
+.find-chips svg {
+    width: 1.1em;
+}

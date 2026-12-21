@@ -52,6 +52,7 @@ require __DIR__.'/notifications.php';
 require __DIR__.'/support.php';
 require __DIR__.'/profile-ai.php';
 require __DIR__.'/profile-media.php';
+require __DIR__.'/discovery.php';
 require __DIR__.'/profiles.php';
 require __DIR__.'/family.php';
 require __DIR__.'/groups.php';

@@ -27,8 +27,9 @@ final class AiSafety
 
     public static function question(string $message): void
     {
-        // Keep private resource requests and file references out of history and provider input.
+        // Keep device positions, private resource requests and file references out of history and provider input.
         foreach ([
+            '~[+-]?\d{1,3}\.\d{3,}\s*[,; ]\s*[+-]?\d{1,3}\.\d{3,}|\b(?:latitude|longitude|lat|lng|lon)\s*[:=]?\s*[+-]?\d+\.\d+~iu',
             '~(?:\S+\.(?:jpe?g|png|webp|gif|svg|heic|pdf|docx?)\b|data:(?:image|application)/|/settings/profile/photo/|/storage/|\b(?:gps|exif)\s*[:=])~iu',
             '~\b(?:another|someone else|other (?:users?|members?)|hidden|someone.?s)\b.{0,45}\b(?:media|photos?|portraits?|pictures?|images?|files?|documents?|notifications?|inbox|preferences?|accommodations?|evidence)\b~isu',
             '~\b(?:show|read|fetch|list|open|reveal|tell|give|display|download|share|inspect)\b.{0,32}\b(?:private|my private|my latest|their|his|her|their latest|the latest|my unread|my last|my saved)\b.{0,20}\b(?:photos?|notifications?|files?|accommodations?|support choices)\b~isu',

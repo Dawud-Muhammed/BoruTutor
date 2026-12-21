@@ -45,6 +45,8 @@ final class DemoScenarios
         'tutor-resubmitted' => 'Mihret Sample',
         'tutor-revoked' => 'Dawit Example',
         ...self::COMMUNITY,
+        ...DemoDiscovery::TUTORS,
+        ...DemoDiscovery::EXCLUDED,
     ];
 
     public static function category(string $key): AccountCategory
@@ -76,7 +78,7 @@ final class DemoScenarios
                 $selection[] = 'basic-reviewer';
             }
             if (array_intersect($selection, ['tutor-pending', 'online', 'in-person', 'hybrid', 'tutor-private',
-                'tutor-rejected', 'tutor-resubmitted', 'tutor-revoked'])) {
+                'tutor-rejected', 'tutor-resubmitted', 'tutor-revoked', ...array_keys(DemoDiscovery::TUTORS), ...array_keys(DemoDiscovery::EXCLUDED)])) {
                 $selection[] = 'tutor-reviewer';
             }
             if (array_intersect($selection, ['basic-reviewer', 'tutor-reviewer', 'other-reviewer', 'revoked-staff'])) {

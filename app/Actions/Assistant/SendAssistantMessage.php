@@ -13,6 +13,7 @@ use App\Services\Ai\AiSafety;
 use App\Services\Ai\AiScope;
 use App\Services\Assistant\AssistantHistory;
 use App\Services\Assistant\AssistantResponder;
+use App\Services\Assistant\DiscoveryGuidance;
 use App\Services\Assistant\ParticipationGuidance;
 use Closure;
 use Illuminate\Contracts\Session\Session;
@@ -36,6 +37,7 @@ final readonly class SendAssistantMessage
         } else {
             ParticipationGuidance::screen($turn['message']);
         }
+        $discovery = $topic === null ? DiscoveryGuidance::topic($turn['message'], $turn['page']) : null;
         $fresh = $actor?->fresh();
         if (($actor && (! $fresh?->isEligible() || $fresh->session_version !== $actor->session_version || $fresh->access_version !== $actor->access_version || $fresh->category !== $actor->category))
             || ! hash_equals(AiScope::forActor($fresh, $this->session->getId()), $owner)
@@ -52,7 +54,9 @@ final readonly class SendAssistantMessage
         $pending = null;
         try {
             $question = $turn['message'];
-            if ($topic !== null) {
+            if ($discovery !== null) {
+                $turn['message'] = __('ai.aiSearchQuestion', [], $turn['locale']);
+            } elseif ($topic !== null) {
                 // A private name or a pasted concern must never appear in titles or chat history.
                 $turn['message'] = __('ai.aiParticipationQuestion', [], $turn['locale']);
             }
@@ -73,7 +77,10 @@ final readonly class SendAssistantMessage
                     throw new AiFailure('expired');
                 }
             };
-            if ($topic !== null) {
+            if ($discovery !== null) {
+                $authorizeTool();
+                $response = $this->responder->discovery($actor, $discovery, $question, $turn['locale']);
+            } elseif ($topic !== null) {
                 $authorizeTool();
                 $response = $this->responder->participation($actor, $topic, $question, $turn['locale']);
             } else {
@@ -97,9 +104,18 @@ final readonly class SendAssistantMessage
                 }
                 $thread = AssistantConversation::owned($owner, $member)->lockForUpdate()->findOrFail($conversation->id);
                 $base = ['conversation_id' => $thread->id, 'provider' => $provider];
+                $search = ($response['tools']['help']['topic'] ?? null) === 'discovery';
+                if ($search) {
+                    $turn['message'] = __('ai.aiSearchQuestion', [], $turn['locale']);
+                }
                 AssistantMessage::forceCreate($base + ['role' => 'user', 'content' => $turn['message'], 'locale' => $turn['locale']]);
-                $answer = AssistantMessage::forceCreate($base + ['role' => 'assistant', 'content' => $response['text'], 'locale' => $response['locale']]);
+                $answer = AssistantMessage::forceCreate($base + ['role' => 'assistant', 'content' => $search ? __('ai.aiDiscovery', [], $response['locale']) : $response['text'], 'locale' => $response['locale']]);
                 $message = ['role' => 'assistant', 'text' => $answer->content, 'locale' => $answer->locale, 'provider' => $provider];
+                if ($search) {
+                    // A cached result could disclose a revoked profile or a private support query.
+                    $message['text'] = $response['text'];
+                    $message['links'] = $response['tools']['help']['links'];
+                }
                 foreach ($response['tools'] as $tool => $result) {
                     $record = ['message_id' => $answer->id, 'tool' => $tool];
                     if ($tool === 'prepare_appearance') {

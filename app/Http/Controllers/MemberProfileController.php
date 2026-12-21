@@ -9,16 +9,19 @@ use App\Actions\Profiles\SetPublicPortrait;
 use App\Actions\Profiles\SubmitProfile;
 use App\Actions\Profiles\UpdateMemberProfile;
 use App\Actions\Profiles\UpdateTutorDetails;
+use App\Data\ServiceAreas;
 use App\Enums\AccountCategory;
 use App\Http\Requests\ProfileRequest;
 use App\Http\Requests\TutorRequest;
 use App\Models\MemberProfile;
+use App\Policies\BookmarkPolicy;
 use App\Queries\ProfileData;
 use App\Queries\PublicTutor;
 use App\Queries\TutorEligibility;
 use App\Queries\VerificationQueue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -33,6 +36,9 @@ final class MemberProfileController
         $draft = $data->editor($actor, MemberProfile::find($actor->id));
 
         return Inertia::render('profiles/'.$kind, [
+            'places' => $kind === 'tutor' ? array_keys(ServiceAreas::POINTS) : [],
+            'coverage' => $kind === 'tutor' ? DB::table('tutor_service_areas')->where('user_id', $actor->id)
+                ->select('place')->selectRaw('coverage_m / 1000 as radius')->first() : null,
             'profile' => $draft, 'options' => $data->options(), 'eligible' => $eligibility->professional($actor),
             'basicApproved' => $eligibility->group($actor), 'history' => $reviews->history($actor, $kind),
             'missing' => ['basic' => $data->missing($draft, 'basic'), 'tutor' => $data->missing($draft, 'tutor')],
@@ -84,11 +90,16 @@ final class MemberProfileController
         return Inertia::render('profiles/public', ['tutor' => $tutor, 'privatePreview' => true]);
     }
 
-    public function show(string $publicId, PublicTutor $projection): Response
+    public function show(string $publicId, PublicTutor $projection, Request $request, BookmarkPolicy $policy, TutorEligibility $eligibility): Response
     {
         $tutor = $projection->published($publicId);
         abort_if($tutor === null, 404);
 
-        return Inertia::render('profiles/public', ['tutor' => $tutor, 'privatePreview' => false]);
+        $actor = $request->user();
+        $saveable = $eligibility->discoverable()->where('public_id', $publicId)->value('user_id');
+        $saved = $saveable && $actor && $policy->manage($actor) &&
+            DB::table('tutor_bookmarks')->where('user_id', $actor->id)->where('tutor_id', $saveable)->exists();
+
+        return Inertia::render('profiles/public', ['tutor' => $tutor, 'privatePreview' => false, 'saveable' => (bool) $saveable, 'saved' => $saved]);
     }
 }

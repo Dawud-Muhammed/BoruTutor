@@ -25,7 +25,8 @@ final class DemoDatabaseSeeder extends Seeder
         }
         $keys = DemoScenarios::keys($selection, $mode === 'remove');
         DemoEnvironment::credentialsPath();
-        if (! Schema::hasTable('observation_decisions')) {
+        if (! Schema::hasTable('observation_decisions') || ! Schema::hasTable('tutor_service_areas')
+            || ! Schema::hasTable('tutor_bookmarks') || ! Schema::hasTable('discovery_approvals')) {
             throw new DomainException('Apply the forward test migrations before loading demonstration data.');
         }
 

@@ -10,12 +10,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class ContextTest extends AssistantCase
 {
+    /** @return iterable<string,array{string,string,string}> */
     public static function accountQuestions(): iterable
     {
         yield 'purpose' => ['What is BoruTutor?', 'availability', 'learners, guardians and tutors in Ethiopia'];
         yield 'accessibility' => ['I am having difficulty reading the text.', 'display', 'text size from 100 to 200 percent'];
         yield 'security' => ['How can I make my account more secure?', 'security', 'authenticator and a passkey'];
-        yield 'future search' => ['Find me a mathematics tutor in Bahir Dar.', 'availability', 'no marketplace records'];
+        yield 'future courses' => ['Can I browse courses?', 'availability', 'courses and books'];
         yield 'two-factor setup' => ['I want to enable two-factor authentication.', 'two_factor', 'is optional'];
     }
 
@@ -23,7 +24,7 @@ final class ContextTest extends AssistantCase
     public function test_retrieved_guidance_is_grounded_in_current_capabilities(string $question, string $topic, string $expected): void
     {
         $this->viewer(User::factory()->create());
-        $provider = $this->script(ScriptedProvider::call('help', json_encode(['topic' => $topic])), 'Here is the requested guide.');
+        $provider = $this->script(ScriptedProvider::call('help', json_encode(['topic' => $topic], JSON_THROW_ON_ERROR)), 'Here is the requested guide.');
         $answer = $this->completed($question);
         $this->assertArrayNotHasKey('proposal', $answer['message']);
         $request = $provider->requests[1];
