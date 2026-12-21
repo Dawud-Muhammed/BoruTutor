@@ -100,6 +100,6 @@ final class MemberProfileController
         $saved = $saveable && $actor && $policy->manage($actor) &&
             DB::table('tutor_bookmarks')->where('user_id', $actor->id)->where('tutor_id', $saveable)->exists();
 
-        return Inertia::render('profiles/public', ['tutor' => $tutor, 'privatePreview' => false, 'saveable' => (bool) $saveable, 'saved' => $saved]);
+        return Inertia::render('profiles/public', ['tutor' => $tutor, 'privatePreview' => false, 'hireable' => $actor && $policy->manage($actor) && $saveable && $actor->id !== $saveable, 'saveable' => (bool) $saveable, 'saved' => $saved]);
     }
 }

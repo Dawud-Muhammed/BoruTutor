@@ -5,7 +5,7 @@ const target = 'Hewan Tadesse';
 const item = (page, name) => page.locator('[data-test="' + name + '"]');
 const hasTutor = (page) => item(page, 'find-card').filter({ hasText: target });
 
-async function changeDecision(reviewer) {
+export async function changeDecision(reviewer) {
     await reviewer.goto(
         '/staff/verifications?status=approved&kind=tutor&q=Hewan',
     );

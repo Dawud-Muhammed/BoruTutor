@@ -98,7 +98,7 @@ final readonly class DiscoveryGuidance
     }
 
     /** @return array<string,mixed> */
-    private static function filters(string $text): array
+    public static function filters(string $text): array
     {
         $filters = [];
         $text = mb_strtolower($text);

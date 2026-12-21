@@ -45,6 +45,9 @@ final class DeleteMemberAccount
         return DB::table('guardian_links')->where('guardian_id', $id)
             ->orWhere(fn ($row) => $row->where('learner_id', $id)->whereNotNull('accepted_at'))->exists()
             || DB::table('group_memberships')->where('user_id', $id)->exists()
-            || DB::table('participation_revisions')->where('tutor_id', $id)->exists();
+            || DB::table('participation_revisions')->where('tutor_id', $id)->exists()
+            || DB::table('tutoring_requests')->where('creator_id', $id)->orWhere('target_id', $id)->exists()
+            || DB::table('tutor_proposals')->where('tutor_id', $id)->exists()
+            || DB::table('tutor_invitations')->where('tutor_id', $id)->exists();
     }
 }

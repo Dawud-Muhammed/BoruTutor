@@ -58,6 +58,19 @@ final class SearchTutorsTest extends TestCase
         self::assertNull($this->search->execute(['format' => 'formatOnline'] + $device)['tutors'][0]['distance']);
     }
 
+    public function test_one_kilometre_boundary_can_move_when_the_search_origin_is_rounded(): void
+    {
+        $profile = $this->publishedTutor(User::factory()->create());
+        $this->place($profile, 1200, 5000);
+        $distance = DB::table('tutor_service_areas')->where('user_id', $profile->user_id)
+            ->selectRaw('ST_Distance(origin,ST_SetSRID(ST_Point(37.39,11.59),4326)::geography) AS metres')->first();
+        self::assertEqualsWithDelta(816, $distance->metres, 10);
+        self::assertSame(0, $this->search->execute(['area' => 'areaBahirDar', 'radius' => 1])['total']);
+        $results = $this->search->execute(['lat' => 11.59, 'lng' => 37.39, 'radius' => 1]);
+        self::assertSame(1, $results['total']);
+        self::assertSame(1, $results['tutors'][0]['distance']);
+    }
+
     private function place(MemberProfile $profile, float $metres, int $coverage): void
     {
         [$lat,$lng] = ServiceAreas::POINTS['areaBahirDar'];

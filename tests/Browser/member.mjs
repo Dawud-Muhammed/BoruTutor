@@ -451,6 +451,9 @@ async function runSuite() {
     await go('/profile');
     await go('/profile/tutor');
     await go('/saved-tutors');
+    await go('/requests');
+    await go('/requests/create');
+    await go('/saved-work');
     await go('/tutors');
     await go('/family');
     await go('/groups');

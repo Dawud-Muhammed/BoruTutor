@@ -24,8 +24,10 @@ final class ProfileWritingRequest extends FormRequest
     {
         return [
             'locale' => ['required', 'string', Rule::in(array_keys(Languages::SUPPORTED))],
-            'field' => 'required|string|in:headline,bio',
-            'selection' => ['required', 'string', $this->input('field') === 'headline' ? 'max:140' : 'max:1200'],
+            'field' => 'required|string|in:headline,bio,request,proposal',
+            'selection' => ['required', 'string', match ($this->input('field')) {
+                'headline' => 'max:140','request' => 'max:600','proposal' => 'max:500',default => 'max:1200'
+            }],
             'requestId' => 'required|string|uuid',
             'consent' => 'required|boolean:strict|accepted',
         ];

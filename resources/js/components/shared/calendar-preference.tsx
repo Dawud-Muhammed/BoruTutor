@@ -19,11 +19,13 @@ function today() {
 }
 
 export function LocalizedDateInput({
+    legend,
     id,
     value,
     onChange,
 }: {
     id: string;
+    legend?: string;
     value: CalendarDate;
     onChange: (date: CalendarDate) => void;
 }) {
@@ -43,7 +45,7 @@ export function LocalizedDateInput({
     return (
         <fieldset className="grid min-w-0 gap-4 border-t pt-4">
             <legend className="pr-2 font-semibold">
-                {t('calendarExample')}
+                {legend ?? t('calendarExample')}
             </legend>
             <div className="grid min-w-0 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3">
                 <div className="grid min-w-0 content-end gap-2">

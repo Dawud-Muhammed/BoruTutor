@@ -34,7 +34,10 @@ final class MobileMigrationTest extends TestCase
         $this->assertCount(5, $participation);
         $discovery = glob(database_path('migrations/2026_12_27_*'));
         $this->assertCount(3, $discovery);
-        $files = [...$files, ...$publication, ...$profiles, ...$participation, ...$discovery];
+        // Request revisions depend on study groups and family rosters.
+        $marketplace = glob(database_path('migrations/2026_12_28_*'));
+        $this->assertCount(5, $marketplace);
+        $files = [...$files, ...$publication, ...$profiles, ...$participation, ...$discovery, ...$marketplace];
         foreach (array_reverse($files) as $file) {
             (require $file)->down();
         }
@@ -42,6 +45,8 @@ final class MobileMigrationTest extends TestCase
         $this->assertFalse(Schema::hasTable('observation_requests'));
         $this->assertFalse(Schema::hasTable('study_groups'));
         $this->assertFalse(Schema::hasTable('guardian_links'));
+        $this->assertFalse(Schema::hasTable('tutoring_requests'));
+        $this->assertFalse(Schema::hasTable('tutor_hires'));
         $record = User::factory()->withTwoFactor()->make()->getAttributes();
         unset($record['mobile'],$record['mobile_verified_at'],$record['session_version'],$record['category'],$record['access_version']);
         $id = DB::table('users')->insertGetId($record);
@@ -73,6 +78,9 @@ final class MobileMigrationTest extends TestCase
         $this->assertDatabaseCount('profile_submissions', 0);
         $this->assertDatabaseCount('profile_decisions', 0);
         foreach (['guardian_links', 'family_rosters', 'study_groups', 'participation_revisions', 'observation_requests', 'tutor_service_areas', 'tutor_bookmarks', 'discovery_approvals'] as $table) {
+            $this->assertDatabaseCount($table, 0);
+        }
+        foreach (['tutoring_requests', 'request_revisions', 'request_requirements', 'tutor_invitations', 'tutor_proposals', 'proposal_offers', 'tutor_hires', 'request_bookmarks'] as $table) {
             $this->assertDatabaseCount($table, 0);
         }
         User::factory()->create(['email' => null]);

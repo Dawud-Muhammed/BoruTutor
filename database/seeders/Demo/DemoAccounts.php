@@ -95,6 +95,8 @@ final class DemoAccounts
             'notifications' => 'notifiable_id', 'passkeys' => 'user_id', 'assistant_conversations' => 'user_id',
             'translation_sources' => 'owner_id', 'media' => 'owner_id', 'access_events' => 'actor_id',
             'tutor_bookmarks' => 'user_id', 'staff_grants' => 'staff_id', 'sessions' => 'user_id', 'review_records' => 'subject_id',
+            'request_bookmarks' => 'user_id', 'tutoring_requests' => 'creator_id', 'request_requirements' => 'user_id',
+            'tutor_invitations' => 'tutor_id', 'tutor_proposals' => 'tutor_id',
         ] as $table => $column) {
             if (DB::table($table)->where($column, $user->id)->exists()) {
                 throw new DomainException('This example has linked data or history. No records removed.');

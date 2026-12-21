@@ -225,7 +225,9 @@ async function checkKeyboard(page, locale) {
     assert.ok(await skip.evaluate((link) => link === document.activeElement));
     await page.keyboard.press('Enter');
     await page.locator('main:focus').waitFor();
-    const register = page.getByRole('main').locator('a[href$="/register"]');
+    const register = page
+        .getByRole('main')
+        .locator('a.site-action[href$="/register"]');
     await tabTo(page, register);
     await page.keyboard.press('Enter');
     await page.waitForURL('/register');
@@ -235,7 +237,7 @@ async function checkKeyboard(page, locale) {
         copy[locale].access.join,
     );
     await page.goBack();
-    await page.locator('main a[href$="/register"]').waitFor();
+    await page.locator('main a.site-action[href$="/register"]').waitFor();
     await page.locator('main:focus, main :focus').first().waitFor();
 }
 

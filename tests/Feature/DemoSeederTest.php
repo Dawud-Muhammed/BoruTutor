@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Actions\Bookmarks\SetRequestBookmark;
 use App\Actions\Content\ManagePublicContent;
 use App\Actions\Discovery\SearchTutors;
+use App\Actions\Family\ChangeGuardianLink;
+use App\Actions\Groups\ChangeGroupMembership;
 use App\Actions\Media\ReadTutorEvidence;
 use App\Actions\Media\ReadTutorPortrait;
 use App\Actions\Profiles\UpdateMemberProfile;
@@ -73,7 +76,7 @@ final class DemoSeederTest extends TestCase
 
     private function snapshot(string ...$tables): array
     {
-        return array_map(static fn ($table) => hash('sha256', DB::table($table)->orderBy('id')->get()->toJson()), $tables);
+        return array_map(static fn ($table) => hash('sha256', DB::table($table)->get()->map(static fn ($row) => json_encode($row, JSON_THROW_ON_ERROR))->sort()->values()->toJson()), $tables);
     }
 
     public function test_seed_01_02_03_essential_installation_respects_edits_and_does_not_grant_new_abilities(): void
@@ -146,20 +149,32 @@ final class DemoSeederTest extends TestCase
         $this->assertDatabaseCount('tutor_bookmarks', 0);
         $this->assertSame(24, DB::table('media')->where('purpose', 'profile_photo')->where('status', 'active')->count());
         $this->assertSame(27, app(TutorEligibility::class)->discoverable()->count());
+        $this->assertSame(24, DB::table('tutoring_requests')->where('status', 'open')->whereNull('target_id')->count());
+        $this->assertDatabaseCount('tutor_hires', 1);
+        $this->assertDatabaseCount('tutor_proposals', 9);
+        $this->assertDatabaseCount('proposal_offers', 11);
+        $this->assertDatabaseCount('tutor_invitations', 6);
         $locations = DB::table('tutor_service_areas')->orderBy('user_id')->get()->toJson();
-        $tables = ['guardian_links', 'family_rosters', 'family_roster_members', 'study_groups', 'group_invitations',
+        $tables = ['tutoring_requests', 'request_revisions', 'request_requirements', 'request_bookmarks', 'tutor_proposals', 'proposal_offers', 'tutor_hires', 'tutor_invitations', 'notifications', 'guardian_links', 'family_rosters', 'family_roster_members', 'study_groups', 'group_invitations',
             'group_memberships', 'participation_revisions', 'participation_members', 'participant_concerns', 'observation_requests', 'observation_decisions',
             'users', 'roles', 'staff_grants', 'access_events', 'profile_submissions', 'profile_decisions', 'media', 'jobs', 'tutor_qualifications', 'public_content_revisions'];
         $before = $this->snapshot(...$tables);
         $this->assertSame(0, Artisan::call('borututor:demo-seed --apply'));
-        $this->assertStringNotContainsString($credentials['owner']['password'], Artisan::output());
-        $this->assertStringNotContainsString($credentials['owner']['secret'], Artisan::output());
+        $output = Artisan::output();
+        $this->assertStringContainsString('Kept existing tutoring requests', $output);
+        $this->assertStringNotContainsString($credentials['owner']['password'], $output);
+        $this->assertStringNotContainsString($credentials['owner']['secret'], $output);
         $this->assertSame($before, $this->snapshot(...$tables));
         $this->assertSame($locations, DB::table('tutor_service_areas')->orderBy('user_id')->get()->toJson());
         $this->assertDatabaseCount('tutor_bookmarks', 0);
         $this->assertDatabaseCount('ai_usage', 0);
         $this->assertDatabaseCount('sms_outbox_messages', 0);
         $this->assertDatabaseCount('tutoring_commission_policies', 0);
+        $member = $this->account('member');
+        $listing = DB::table('tutoring_requests')->where('status', 'open')->whereNull('target_id')->firstOrFail();
+        app(SetRequestBookmark::class)->execute($member, $listing->public_id, true);
+        $this->artisan('borututor:demo-seed --remove --scenario=member')->assertFailed();
+        $this->assertDatabaseHas('request_bookmarks', ['user_id' => $member->id, 'request_id' => $listing->id]);
         Mail::assertNothingSent();
         Mail::assertNothingQueued();
     }
@@ -337,6 +352,30 @@ final class DemoSeederTest extends TestCase
         $this->artisan('borututor:demo-seed --apply --scenario=no-profile')->assertFailed();
         $this->artisan('borututor:demo-seed --remove --scenario=no-profile')->assertFailed();
         $this->assertModelExists($member);
+    }
+
+    public function test_catalogue_upgrade_skips_changed_participants_without_restoring_revoked_authority(): void
+    {
+        $this->load('guardian');
+        $this->artisan('borututor:demo-seed --dry-run')->expectsOutputToContain('Would add tutoring requests')->assertSuccessful();
+        $this->assertDatabaseCount('tutoring_requests', 0);
+        $learner = $this->account('liya');
+        $source = DB::table('guardian_links')->where('learner_id', $learner->id)->where('status', 'accepted')->firstOrFail();
+        app(ChangeGuardianLink::class)->execute($learner, $source->id, 'revoke');
+        $this->artisan('borututor:demo-seed --dry-run')->expectsOutputToContain('Skipped tutoring requests')->assertSuccessful();
+        $this->artisan('borututor:demo-seed --apply')->expectsOutputToContain('Skipped tutoring requests')->assertSuccessful();
+        $this->assertDatabaseHas('guardian_links', ['id' => $source->id, 'status' => 'revoked']);
+        $this->assertDatabaseCount('tutoring_requests', 0);
+        $this->assertDatabaseCount('tutor_invitations', 0);
+    }
+
+    public function test_catalogue_requires_the_original_group_version(): void
+    {
+        $this->load('sami');
+        $group = DB::table('study_groups')->where('leader_id', $this->account('sami')->id)->firstOrFail();
+        app(ChangeGroupMembership::class)->execute($this->account('abel'), $group->id, 'leave', $group->version);
+        $this->artisan('borututor:demo-seed --dry-run')->expectsOutputToContain('Skipped tutoring requests')->assertSuccessful();
+        $this->assertDatabaseCount('tutoring_requests', 0);
     }
 
     public function test_an_unrelated_owner_cannot_be_adopted_or_replaced(): void

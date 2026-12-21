@@ -24,12 +24,13 @@ final class Languages
         'aa' => ['name' => 'Afar', 'native' => 'Qafar af', 'region' => 'aa-ET', 'dir' => 'ltr'],
     ];
 
-    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission', 'profiles', 'verification', 'cms', 'branding', 'family', 'groups', 'observation', 'participation', 'discovery', 'search', 'market'];
+    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission', 'profiles', 'verification', 'cms', 'branding', 'family', 'groups', 'observation', 'participation', 'discovery', 'search', 'market', 'work', 'requests', 'offers', 'marketplace'];
 
     // Delivered through the authenticated assistant, never bundled into language switch responses.
     public const SERVER_GUIDES = [
         'aiPublishingGuide', 'aiCommissionGuide', 'aiParticipationQuestion', 'aiMemberOnly',
         'aiFamilyGuide', 'aiGroupGuide', 'aiGroupAuthority', 'aiObservationGuide',
+        'jobsBoundary', 'jobsUnits', 'jobsDraft', 'jobsReview', 'jobsEligibility',
         'aiConcernGuide', 'aiParticipationRefusal',
         'aiSearchQuestion', 'aiSearchEmpty', 'aiSearchMatches', 'aiSearchWhy', 'aiSearchCompare', 'aiSearchPrivate', 'aiSearchSaved',
     ];
@@ -79,6 +80,16 @@ final class Languages
             default => ['common', 'access'],
         };
         if ($page) {
+            $groups[] = 'marketplace';
+            if ($page->is('find-work*', 'saved-work*', 'requests*') || $page->routeIs('home', 'owner.content.preview')) {
+                array_push($groups, 'work', 'site', 'support', 'profiles', 'workspace', 'discovery', 'market', 'search', 'family', 'governance', 'requests');
+            }
+            if ($page->is('requests*')) {
+                array_push($groups, 'offers', 'groups', 'account', 'photo', 'publishing', 'commission');
+            }
+            if ($page->is('tutors/*')) {
+                $groups[] = 'requests';
+            }
             $groups[] = 'calendar';
             if ($page->routeIs('home', 'discovery.*', 'owner.content.preview', 'bookmarks.index')) {
                 array_push($groups, 'site', 'support', 'profiles', 'workspace', 'discovery', 'market', 'search', 'access');
@@ -91,6 +102,7 @@ final class Languages
         }
         if ($page?->user()) {
             $groups[] = 'notifications';
+            $messages += array_intersect_key(self::group('requests', $locale), array_flip(['rqTitle', 'rqCreate', 'rqOpen', 'rqInbox']));
             $groups[] = 'participation';
             $messages['savedTutors'] = self::group('market', $locale)['savedTutors'];
             $messages['findTitle'] = self::group('discovery', $locale)['findTitle'];

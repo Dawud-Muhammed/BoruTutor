@@ -8,26 +8,27 @@ use App\Exceptions\AiFailure;
 use App\Models\TranslationSource;
 use App\Models\User;
 use App\Queries\PublicTutor;
-use App\Services\Translation\TutorPassage;
+use App\Queries\Work\FindWork;
+use App\Services\Translation\PublicPassage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-final readonly class TranslateTutorProfile
+final readonly class TranslatePublicPassage
 {
-    public function __construct(private PublicTutor $tutors, private ResolveTranslation $resolve) {}
+    public function __construct(private PublicTutor $tutors, private FindWork $work, private ResolveTranslation $resolve) {}
 
     /** @return array<string,mixed> */
-    public function execute(?User $actor, string $scope, string $publicId, int $version, string $field, string $locale, bool $generate, bool $retry): array
+    public function execute(?User $actor, string $scope, string $kind, string $publicId, int $version, string $field, string $locale, bool $generate, bool $retry): array
     {
-        return DB::transaction(function () use ($actor, $scope, $publicId, $version, $field, $locale, $generate, $retry): array {
-            // Match the profile edit lock before registering the passage. The provider runs after commit.
-            $row = DB::table('member_profiles')->where('public_id', $publicId)->sharedLock()->first(['version']);
+        return DB::transaction(function () use ($actor, $scope, $kind, $publicId, $version, $field, $locale, $generate, $retry): array {
+            // Match the edit lock before registering the passage. The provider runs after commit.
+            $row = DB::table($kind === 'work' ? 'tutoring_requests' : 'member_profiles')->where('public_id', $publicId)->sharedLock()->first([$kind === 'work' ? 'revision as version' : 'version']);
             abort_unless($row !== null, 404);
-            $profile = $this->tutors->published($publicId);
-            abort_unless($profile !== null, 404);
-            abort_unless($row->version === $version && $profile['version'] === $version, 409);
+            $item = $kind === 'work' ? $this->work->detail($publicId) : $this->tutors->published($publicId);
+            abort_unless($item !== null, 404);
+            abort_unless($row->version === $version && $item['version'] === $version, 409);
             try {
-                $passage = new TutorPassage($profile, $field);
+                $passage = new PublicPassage($item, $kind, $field);
             } catch (AiFailure) {
                 abort(422);
             }

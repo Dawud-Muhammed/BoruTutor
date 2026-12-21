@@ -6,8 +6,11 @@ import TutorSearch from '@/components/site/search';
 import { useSite } from '@/components/site/site';
 import type { Site } from '@/components/site/site';
 import TutorCard from '@/components/discovery/tutor-card';
+import Card from '@/components/work/card';
+import type { RequestCard } from '@/types/work';
 import type { TutorSummary } from '@/types/discovery';
 import { useLanguage } from '@/hooks/use-language';
+import { create as createRequest } from '@/routes/requests';
 import type { LabelKey } from '@/types/workspace';
 
 type Props = {
@@ -15,11 +18,18 @@ type Props = {
     subjects: LabelKey[];
     areas: LabelKey[];
     featured: TutorSummary[];
+    work: RequestCard[];
 };
 
-export default function Welcome({ site, subjects, areas, featured }: Props) {
+export default function Welcome({
+    site,
+    subjects,
+    areas,
+    featured,
+    work,
+}: Props) {
     const { fields: f, locale } = site;
-    const { auth } = usePage().props;
+    const { auth, workspace } = usePage().props;
     const { href, preview } = useSite();
     const { t } = useLanguage();
     return (
@@ -61,6 +71,50 @@ export default function Welcome({ site, subjects, areas, featured }: Props) {
                             {t('siteHow')} <ArrowRight aria-hidden />
                         </Link>
                     </div>
+                )}
+            </section>
+            <section
+                className="featured"
+                data-test="work-preview"
+                aria-labelledby="work-preview"
+            >
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <h2 id="work-preview">{t('workRecent')}</h2>
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                        {!preview &&
+                            (!auth.user ||
+                                (workspace?.category === 'member' &&
+                                    workspace.ready)) && (
+                                <Link
+                                    className="site-link"
+                                    data-test="work-create"
+                                    href={
+                                        auth.user
+                                            ? createRequest.url()
+                                            : '/register'
+                                    }
+                                >
+                                    {t('rqCreate')}
+                                </Link>
+                            )}
+                        <Link
+                            className="site-link"
+                            data-test="work-all"
+                            href={href('find-work')}
+                        >
+                            {t('workAll')}
+                            <ArrowRight aria-hidden />
+                        </Link>
+                    </div>
+                </div>
+                {work.length ? (
+                    <div className="find-grid work-grid">
+                        {work.map((item) => (
+                            <Card key={item.publicId} item={item} />
+                        ))}
+                    </div>
+                ) : (
+                    <p className="border-y py-5 text-lg">{t('workNone')}</p>
                 )}
             </section>
             <section className="site-services" aria-label={t('siteHow')}>

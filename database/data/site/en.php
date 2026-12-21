@@ -19,7 +19,7 @@ return [
     'volunteer' => 'Volunteer',
 
     'volunteerBody' => 'Volunteer tutors will be able to offer free lessons. Each offer will need approval before learners can see it. Applications are not open yet.',
-    'workBody' => 'When learning requests open, eligible tutors will be able to read what a learner needs and propose a lesson plan and fee.',
+    'workBody' => 'Eligible tutors can read public requests and send private proposals. Learners and guardians can compare offers and choose a tutor.',
     'coursesBody' => 'Recorded courses and digital books are planned. You cannot publish or buy them here yet.',
 
     'online' => 'Online lessons will let you work with a tutor from anywhere in Ethiopia in a language you choose.',
@@ -27,7 +27,7 @@ return [
     'inclusion' => 'Save preferences such as captions, large print or step-free access. You decide what to share.',
 
     'howAccount' => 'Create an account with an Ethiopian mobile number. Verify your number, then choose your language and learning support preferences.',
-    'howChoose' => 'Choose a subject and an area to find verified tutors. Compare up to three profiles.',
+    'howChoose' => 'Find verified tutors by subject and area. Compare up to three profiles or post a tutoring request.',
     'howAgree' => 'You and your tutor will agree on the lessons, schedule, fees and whether to meet online or in person. A linked guardian may help arrange and pay for lessons.',
     'howComplete' => 'For paid lessons, the agreed payer will pay before lessons begin. After each lesson, the person responsible for approval will confirm delivery or report a problem for review. Booking and payments are not open yet.',
 
@@ -56,5 +56,5 @@ return [
     'faqCalendarQ' => 'Can I use the Ethiopian calendar?',
     'faqCalendarA' => 'Yes. Under Appearance, choose Ethiopian or Gregorian and try the date converter. Changing the calendar keeps your language and the actual dates the same.',
     'faqAvailabilityQ' => 'Can I find and book a tutor now?',
-    'faqAvailabilityA' => 'You can search for tutors and compare their profiles now. Lesson requests, bookings and payments are not available yet.',
+    'faqAvailabilityA' => 'You can find tutors, post requests, compare private proposals and choose a tutor. Booking and payments are not available yet.',
 ];

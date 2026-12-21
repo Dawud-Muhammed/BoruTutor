@@ -143,3 +143,9 @@ Use the [test database safeguards](../README.md) before running `php artisan tes
 The local handler can explain comparisons and the matching rules. It has no access to the browser's transient comparison picks, device fix or support checklist. A request for the Member’s own saved list uses [SavedTutors](../app/Queries/SavedTutors.php) with the authenticated account. Tutor biographies, profile identifiers and private saved lists are excluded from model tool results. The separate public biography translation control still needs a deliberate request and the existing consent, source revision and spending checks. Opening a page of cards triggers no biography translations.
 
 Use [the simulated browser check](../tests/Browser/discovery-ai.mjs) to compare links to the ordinary search and test refusal of private locations and unavailable accounts.
+
+## Tutoring requests and proposals
+
+[WorkGuidance](../app/Services/Assistant/WorkGuidance.php) answers marketplace questions locally. Public searches reuse the catalogue filters and link to eligible requests by subject and grade. The assistant points Members to their own workspace for negotiations. It receives no rival proposals, private invitations or learner rosters. Publishing, countering, selection and payment have no assistant tool.
+
+Writing help in the request and proposal editors uses the existing opt-in [copyediting action](../app/Actions/Assistant/SuggestProfileWriting.php). Check the selected passage before sending. Only supply text suitable for the provider. Safety checks cannot identify every possible personal detail. A suggestion must preserve the word and number sequence. The user can edit or discard it. No form is submitted by accepting a suggestion. The separate public translation control uses the published revision and preserves the original text. Both features remain optional.

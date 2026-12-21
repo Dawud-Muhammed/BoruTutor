@@ -5,7 +5,9 @@ export function Pagination({
     page,
     last,
     go,
+    label,
 }: {
+    label?: string;
     page: number;
     last: number;
     go: (page: number) => void;
@@ -18,7 +20,7 @@ export function Pagination({
         (_, i) => first + i,
     );
     return (
-        <nav className="find-pages" aria-label={t('findResults')}>
+        <nav className="find-pages" aria-label={label ?? t('findResults')}>
             <button
                 type="button"
                 aria-label={t('previous')}

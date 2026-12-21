@@ -6,6 +6,20 @@ import { version as currentVersion } from '@/routes/workspace';
 import { dashboard } from '@/routes';
 
 const refreshKey = 'borututor.access.changed';
+const focusKey = 'borututor.discovery.focus';
+
+// Register before Inertia initializes. Both listeners target window, so
+// calling stopImmediatePropagation from a later effect can be too late to
+// prevent the snapshot loading its scripts while the fresh page is fetched.
+type HistoryChange = PopStateEvent | PageTransitionEvent;
+let restoreWorkspace: ((event: HistoryChange) => void) | undefined;
+function restoreBeforeInertia(event: HistoryChange) {
+    restoreWorkspace?.(event);
+}
+if (typeof window !== 'undefined') {
+    window.addEventListener('popstate', restoreBeforeInertia, true);
+    window.addEventListener('pageshow', restoreBeforeInertia, true);
+}
 
 function returnToDashboard() {
     document.documentElement.style.visibility = 'hidden';
@@ -25,6 +39,18 @@ export function useWorkspace() {
         (workspace.category !== 'member' || workspace.activities.length > 1);
     useEffect(() => {
         try {
+            // Consume the focus request only in the fresh document. The hidden
+            // Inertia shell can briefly render again while reload is pending.
+            if (
+                document.documentElement.style.visibility !== 'hidden' &&
+                sessionStorage.getItem(focusKey)
+            ) {
+                sessionStorage.removeItem(focusKey);
+                if (document.activeElement === document.body)
+                    document
+                        .getElementById('main')
+                        ?.focus({ preventScroll: true });
+            }
             if (sessionStorage.getItem(refreshKey)) {
                 sessionStorage.removeItem(refreshKey);
                 toast(t(workspace ? 'accessUpdated' : 'expired'));
@@ -36,17 +62,24 @@ export function useWorkspace() {
     const authenticated = !!workspace;
     useEffect(() => {
         // A saved snapshot may predate a change to private data or access.
-        function restore(event: PopStateEvent | PageTransitionEvent) {
+        function restore(event: HistoryChange) {
             // Native skip links and error anchors do not restore an Inertia snapshot.
             if ('state' in event && event.state === null) return;
             if ('persisted' in event && !event.persisted) return;
             const publicSearch =
                 window.location.pathname === '/' ||
-                /^\/tutors(?:\/|$)/.test(window.location.pathname);
-            if (!authenticated && !publicSearch) return;
+                /^\/(?:tutors|find-work)(?:\/|$)/.test(
+                    window.location.pathname,
+                );
+            const refreshOnReturn =
+                publicSearch ||
+                /^\/(?:requests|saved-work)(?:\/|$)/.test(
+                    window.location.pathname,
+                );
+            if (!authenticated && !refreshOnReturn) return;
             if (
                 !sensitive &&
-                !publicSearch &&
+                !refreshOnReturn &&
                 window.location.pathname !== '/saved-tutors' &&
                 !window.location.pathname.startsWith('/groups/') &&
                 ![
@@ -66,13 +99,18 @@ export function useWorkspace() {
                 return;
             event.stopImmediatePropagation();
             document.documentElement.style.visibility = 'hidden';
+            if (publicSearch) {
+                try {
+                    sessionStorage.setItem(focusKey, '1');
+                } catch {
+                    // A blocked storage area must never prevent the reload.
+                }
+            }
             window.location.reload();
         }
-        window.addEventListener('popstate', restore, true);
-        window.addEventListener('pageshow', restore, true);
+        restoreWorkspace = restore;
         return () => {
-            window.removeEventListener('popstate', restore, true);
-            window.removeEventListener('pageshow', restore, true);
+            if (restoreWorkspace === restore) restoreWorkspace = undefined;
         };
     }, [authenticated, sensitive]);
     useEffect(() => {

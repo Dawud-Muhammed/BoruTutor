@@ -126,3 +126,15 @@ export function revokeProfileAccess(accounts) {
         },
     );
 }
+
+export async function throttleMobile(page) {
+    const client = await page.context().newCDPSession(page);
+    await client.send('Network.enable');
+    await client.send('Network.emulateNetworkConditions', {
+        offline: false,
+        latency: 125,
+        downloadThroughput: 400000,
+        uploadThroughput: 100000,
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+}

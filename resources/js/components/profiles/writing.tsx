@@ -16,7 +16,7 @@ import { useLanguage } from '@/hooks/use-language';
 import { requestHeaders } from '@/lib/http';
 
 type Props = {
-    field: 'bio' | 'headline';
+    field: 'bio' | 'headline' | 'request' | 'proposal';
     value: string;
     maxLength?: number;
     onApply: (text: string) => void;
@@ -48,7 +48,16 @@ function Copyeditor({
     const [busy, setBusy] = useState(false);
     const active = useRef<AbortController | null>(null);
     const editor = useRef<HTMLTextAreaElement>(null);
-    const label = t(field === 'bio' ? 'aiPolishBio' : 'aiPolishHeadline');
+    const label = t(
+        (
+            {
+                bio: 'aiPolishBio',
+                headline: 'aiPolishHeadline',
+                request: 'jobsRequest',
+                proposal: 'jobsOffer',
+            } as const
+        )[field],
+    );
     const limit = Math.min(1200, maxLength);
     const reviewed = proposal !== undefined;
 
@@ -108,7 +117,7 @@ function Copyeditor({
                 <Button
                     type="button"
                     variant="link"
-                    className="justify-self-start px-0"
+                    className="h-auto max-w-full justify-self-start px-0 text-start whitespace-normal"
                     data-test={'writing-' + field}
                 >
                     <PenLine aria-hidden />

@@ -33,7 +33,7 @@ directory="${BORUTUTOR_DEMO_DIR:-$HOME/.local/share/borututor/test-demo}"
 if [[ ! -d "$directory" ]]; then mkdir -m 700 -p "$directory"; fi
 export MEDIA_ROOT="$directory/media"
 case "${1:-}" in
-    --serve|--test|--test-participation|--test-participation-disabled|--test-discovery|--test-discovery-disabled)
+    --serve|--test|--test-participation|--test-participation-disabled|--test-discovery|--test-discovery-disabled|--test-marketplace|--test-marketplace-disabled)
         action="$1"
         shift
         if [[ "$action" == --test-*-disabled ]]; then
@@ -63,14 +63,24 @@ worker=
 stop_demo() {
     for pid in "$worker" "$web"; do
         if [[ -n "$pid" ]]; then
-            kill "$pid" 2>/dev/null || true
+            if [[ "$action" == --test-marketplace* && "$pid" == "$web" ]]; then
+                kill -TERM -- "-$web" 2>/dev/null || true
+            else
+                kill "$pid" 2>/dev/null || true
+            fi
             wait "$pid" 2>/dev/null || true
         fi
     done
 }
 trap stop_demo EXIT
 trap 'exit 130' INT TERM
-(cd public && exec php -S 127.0.0.1:8014 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) >/dev/null 2>&1 &
+# The two-tab check needs concurrent HTTP handlers. Isolate this listener
+# and its children in their own process group for bounded cleanup.
+launcher=()
+if [[ "$action" == --test-marketplace* ]]; then
+    launcher=(setsid env PHP_CLI_SERVER_WORKERS=4)
+fi
+(cd public && exec "${launcher[@]}" php -S 127.0.0.1:8014 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) >/dev/null 2>&1 &
 web=$!
 for ((attempt=0; attempt<50; attempt++)); do
     kill -0 "$web"
@@ -87,6 +97,8 @@ elif [[ "$action" == --test-participation* ]]; then
     node tests/Browser/participation.mjs
 elif [[ "$action" == --test-discovery* ]]; then
     node tests/Browser/discovery.mjs
+elif [[ "$action" == --test-marketplace* ]]; then
+    node tests/Browser/marketplace.mjs
 else
     echo 'Demo sign-in: http://localhost:8014/login. Press Ctrl+C to stop the server and worker.'
     wait -n "$web" "$worker"

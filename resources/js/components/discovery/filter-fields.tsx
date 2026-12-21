@@ -16,11 +16,13 @@ type Option = readonly [string, LabelKey];
 export function Choice({
     name,
     label,
+    empty,
     options,
     value,
     onChange,
 }: {
     name: string;
+    empty?: LabelKey | null;
     label: LabelKey;
     options: Option[];
     value?: string;
@@ -32,7 +34,9 @@ export function Choice({
         <label className="find-choice">
             <span>{t(label)}</span>
             <span className="find-select">
-                <span aria-hidden>{t(selected?.[1] ?? 'findAny')}</span>
+                <span aria-hidden>
+                    {t(selected?.[1] ?? empty ?? 'findAny')}
+                </span>
                 <ChevronDown aria-hidden />
                 <select
                     id={'find-' + name}
@@ -40,8 +44,8 @@ export function Choice({
                     value={value ?? ''}
                     onChange={(e) => onChange(e.target.value)}
                 >
-                    {name !== 'sort' && (
-                        <option value="">{t('findAny')}</option>
+                    {name !== 'sort' && empty !== null && (
+                        <option value="">{t(empty ?? 'findAny')}</option>
                     )}
                     {options.map(([code, key]) => (
                         <option value={code} key={code}>

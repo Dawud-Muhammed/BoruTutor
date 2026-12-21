@@ -3,7 +3,6 @@ import { useLanguage } from '@/hooks/use-language';
 import type { LabelKey } from '@/types/workspace';
 import type { SearchFilters } from '@/types/discovery';
 import { useSuggestions } from './use-suggestions';
-import type { Edit } from './use-search';
 
 const clean = (term: string) => term.normalize('NFC').trim().toLowerCase();
 
@@ -11,10 +10,12 @@ export function Subject({
     draft,
     subjects,
     edit,
+    label = 'siteSubject',
 }: {
-    draft: SearchFilters;
+    draft: Pick<SearchFilters, 'subject' | 'q'>;
     subjects: LabelKey[];
-    edit: Edit;
+    edit: (change: Pick<SearchFilters, 'subject' | 'q'>) => void;
+    label?: LabelKey;
 }) {
     const { t } = useLanguage();
     const selected = subjects.find((key) => draft.subject === key);
@@ -35,7 +36,7 @@ export function Subject({
         <div className="find-subject">
             <label className="find-part">
                 <BookOpen aria-hidden />
-                <span className="find-subject-label">{t('siteSubject')}</span>
+                <span className="find-subject-label">{t(label)}</span>
                 <input
                     {...input}
                     maxLength={100}
@@ -44,7 +45,7 @@ export function Subject({
                     data-test="find-q"
                     autoComplete="off"
                     value={selected ? t(selected) : (draft.q ?? '')}
-                    placeholder={t('siteSubject')}
+                    placeholder={t(label)}
                     aria-autocomplete="list"
                     aria-controls="find-suggestions"
                     onChange={(e) =>

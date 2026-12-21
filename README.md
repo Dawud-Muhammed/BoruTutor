@@ -1,6 +1,6 @@
 # BoruTutor
 
-Use the primary development site on [localhost:8013](http://localhost:8013). Try [tutor discovery with fictional profiles](#try-tutor-discovery-in-isolation) or the [guardian, family and study group examples](docs/privileged-identities.md#try-the-participation-scenarios). Follow the [Phase 5 walkthrough](#member-profiles-and-tutor-verification) with fictional information or run the [browser regression suite](#browser-regression) on the isolated test connection. The suite stops its server on exit.
+Use the primary development site on [localhost:8013](http://localhost:8013). Try [tutoring requests and private proposals](#find-work-and-choose-a-tutor), [tutor discovery with fictional profiles](#try-tutor-discovery-in-isolation) or the [guardian, family and study group examples](docs/privileged-identities.md#try-the-participation-scenarios). Follow the [Phase 5 walkthrough](#member-profiles-and-tutor-verification) with fictional information or run the [browser regression suite](#browser-regression) on the isolated test connection. The suite stops its server on exit.
 
 For persistent setup, follow the [Platform Owner and Staff instructions](docs/privileged-identities.md). See [Staff permissions](docs/access-control.md) and [Member activities and future policies](docs/workspaces.md).
 
@@ -19,7 +19,7 @@ After [Owner enrolment](docs/privileged-identities.md), open [Public content](ht
 3. In **Publish selected languages**, choose the drafts to release. Include English when changing the source. Include the branding draft if appropriate. Preview each language and check the proposed changes. Choose a reason and confirm. One invalid version stops the entire publication. Independent publication leaves all other languages as they were.
 4. **Publication history** supports comparing, previewing and restoring an earlier language release once its current draft is finished. **Restore previous group** reverses an intact coordinated release. Check the languages, branding and any drafts it will replace. Both actions create new published versions. See [translation review](docs/localization.md) and [media handling](docs/architecture.md).
 
-**Updating an existing publication for discovery.** Seeding leaves existing editions and drafts intact. If an older release says search is unavailable, review the suggested `howChoose` step and `faqAvailabilityA` answer in the [English](database/data/site/en.php), [Amharic](database/data/site/am.php), [Afaan Oromo](database/data/site/om.php), [Tigrinya](database/data/site/ti.php), [Somali](database/data/site/so.php) and [Afar](database/data/site/aa.php) starter texts. Save the English draft first. Adapt those two fields in each affected language, review them with a fluent speaker, preview **How it works** and **Frequently asked questions**, then publish the selected editions together. Keep any local wording you want to retain. This can be done manually with AI disabled.
+**Updating existing discovery and work descriptions.** Seeding leaves existing editions and drafts intact. If an older release describes search or hiring as unavailable, review `workBody`, `howChoose` and `faqAvailabilityA` in the [English](database/data/site/en.php), [Amharic](database/data/site/am.php), [Afaan Oromo](database/data/site/om.php), [Tigrinya](database/data/site/ti.php), [Somali](database/data/site/so.php) and [Afar](database/data/site/aa.php) starter texts. Save the English draft first. Adapt those fields in each affected language, review them with a fluent speaker, preview the homepage, **How it works** and **Frequently asked questions**, then publish the selected editions together. Keep any local wording you want to retain. This can be done manually with AI disabled.
 
 **Tutoring commission** lets the Owner calculate a sample in ETB, review the rate and rounding, then explicitly confirm a new policy. There is no initial rate. Previewing has no financial effect. Leave policies unpublished until the business terms are approved.
 
@@ -49,6 +49,17 @@ A fresh full catalogue has 58 fictional accounts, including the previous 30. Twe
 The [local map](resources/js/components/discovery/map.tsx) renders [SVG paths](resources/js/components/discovery/terrain.json) clipped and reprojected for Bahir Dar from the [public domain Natural Earth data](https://www.naturalearthdata.com/about/terms-of-use/). The layers are `ne_10m_roads`, `ne_10m_lakes` and `ne_10m_rivers_lake_centerlines`.
 
 The airport area uses a rounded [Bahir Dar Airport location from GeoNames](https://www.geonames.org/6297263/bahir-dar-airport.html), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Other [public search anchors](app/Data/ServiceAreas.php) use [Bahir Dar city coordinates from Geodatos](https://www.geodatos.net/en/coordinates/ethiopia/bahir-dar) and the locations listed for [Bahir Dar University](https://en.wikipedia.org/wiki/Bahir_Dar_University) and [Bahir Dar Stadium](https://en.wikipedia.org/wiki/Bahir_Dar_Stadium). These points identify general areas only.
+
+## Find work and choose a tutor
+
+Visitors can browse [Find work](http://localhost:8013/find-work) or open a request from the homepage. Use a subject or keyword, grade, teaching language, broad area, lesson format, learner arrangement, posting role and budget unit to narrow the list. Results include open public requests with current authority. A Member can privately [save a request](http://localhost:8013/saved-work). Signing in from a card returns to the details and leaves the action to the Member.
+
+1. In the Member workspace, open [Tutoring requests](http://localhost:8013/requests) and [create a request](http://localhost:8013/requests/create). Choose yourself or an available learner, family or group. Check who decides and who would pay. Save a draft, check the public wording and confirm publication separately. Keep names, medical information, contact details and exact locations out of descriptions.
+2. To approach one tutor privately, start from their public profile. For an existing public request use the invitation action instead. The tutor must still reply. A material change to an open request requires another review of the terms.
+3. As an eligible published tutor, open the request, review the requirements and preview a proposal. Check the price unit, session length, number of sessions, frequency and any per-learner multiplier. Submit only when ready. Use the private workspace for invitations, revisions and withdrawals.
+4. As the customer, compare up to three proposals, shortlist privately or send a counteroffer. Wait for the tutor's response before selecting. Review the current terms and confirm once. A conflict refreshes the result. A selected tutor leaves the agreement pending. There is no payment or reserved time.
+
+Use the [fictional cases](docs/privileged-identities.md#try-the-hiring-scenarios) on port 8014 for practice. A development database without published requests shows an empty state. Read the [transaction and privacy rules](docs/architecture.md#requests-and-private-offers) before changing this flow.
 
 ## Start on the configured Omarchy machine
 
@@ -284,19 +295,25 @@ The [profiles check](tests/Browser/profiles.mjs) runs with AI disabled and cover
 
 Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. The runner removes temporary media, inbox captures and screenshots on exit. Set `EVIDENCE_DIR` to a private output directory to keep selected evidence. Use `member` to run the account workflow separately from the `accessibility` and `localization` groups. The `translation` group repeats the translation portion of `ai` independently. The `public` group checks the empty homepage, publishes three fictional profiles through the isolated review workflow, then tests real links and search results in the browser. The `cms` group stages branding, reviews five simulated suggestions, publishes and restores all six languages, and checks access controls. The `publication` and `publication-disabled` groups exercise publishing and commission with simulated AI and disabled AI respectively. Use the `localization` argument for account journeys in six languages, `features` for the AI-disabled photo, calendar, notification and support journeys, `guidance` for simulated help or `access` for the four workspace identities. The suite checks all six languages, seven viewport widths, Light, Dark and System, zoom, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. It verifies the four SMS purposes in the local inbox, including enrolment of an email-only test member. It intercepts Google authorization and simulates cancellation. A real external Google sign-in needs a separate manual check. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
 
-### Discovery checks
+### Discovery and marketplace checks
 
-Use **fresh disposable test fixtures for each discovery suite**. Stop the test server first. These tests make real changes in `borututor_test`, including language and accessibility preferences, bookmarks and a reviewer revocation. Do the read-only demonstration separately if you need the initial decisions. As with the existing browser regression suites, the following database refresh removes all previous decisions in the test database. Skip it if those decisions must be preserved. The first suite uses simulated AI and the second disables AI.
+Use **fresh disposable test fixtures for each suite**. Stop the test server first. These tests make real changes in `borututor_test`, including language and accessibility preferences, bookmarks and a reviewer revocation. Do the read-only demonstration separately if you need the initial decisions. As with the existing browser regression suites, the following database refresh removes all previous decisions in the test database. Skip it if those decisions must be preserved. Each pair runs once with simulated AI and once with AI disabled. The marketplace tests also change requests and proposals. They require a Unix environment with `setsid` and multiple PHP CLI server workers so both browser selections can reach PostgreSQL together.
 
 ```bash
 php artisan test --filter=test_required_extensions_survive_a_database_refresh
 bash tests/Browser/demo.sh --test-discovery
 php artisan test --filter=test_required_extensions_survive_a_database_refresh
 bash tests/Browser/demo.sh --test-discovery-disabled
+php artisan test --filter=test_required_extensions_survive_a_database_refresh
+bash tests/Browser/demo.sh --test-marketplace
+php artisan test --filter=test_required_extensions_survive_a_database_refresh
+bash tests/Browser/demo.sh --test-marketplace-disabled
 ```
 
 For an opt-in performance run, use `vendor/bin/phpunit tests/Performance/DiscoveryPerformanceTest.php` on the disposable test database. **This refreshes the test schema.** Run it before preparing any demonstration decisions you want to keep. The [harness](tests/Performance/DiscoveryPerformanceTest.php) measures seven operations with 24, 1,000 and 5,000 fictional tutors. It reports query counts, warm median timings, JSON sizes and selected PostgreSQL `EXPLAIN ANALYZE` and buffer statistics.
 
+For public requests, filters, pagination, homepage previews and bookmarks, use `vendor/bin/phpunit tests/Performance/WorkPerformanceTest.php`. For the private desk, comparison, invitations and selection use `vendor/bin/phpunit tests/Performance/OfferPerformanceTest.php`. Both commands rebuild the disposable test schema. Run them separately, with the test site and workers stopped.
+
 ## Release limits
 
-Live SMS, device-specific passkeys and remote CI need separate verification. Keep SMS Catcher disabled outside a private loopback environment. Review Composer and npm audit results before deployment. Changes to dependencies require review. Broadcasting, hiring, agreements, lesson delivery and payments remain future work.
+Live SMS, device-specific passkeys and remote CI need separate verification. Keep SMS Catcher disabled outside a private loopback environment. Review Composer and npm audit results before deployment. Changes to dependencies require review. Broadcasting, agreements, lesson delivery and payments remain future work.

@@ -23,7 +23,7 @@ final class Simulation implements AiProvider
         $input = $payload['input'];
         if (is_string($input) && str_starts_with($payload['instructions'], 'Copyedit the selected tutoring')) {
             $text = mb_ucfirst(trim(preg_replace('/\h+/u', ' ', $input) ?? ''));
-            if (str_starts_with($payload['instructions'], 'Copyedit the selected tutoring bio') && ! preg_match('/[.?!።፧]$/u', $text)) {
+            if (preg_match('/^Copyedit the selected tutoring (bio|request|proposal)\b/', $payload['instructions']) && ! preg_match('/[.?!።፧]$/u', $text)) {
                 $text .= preg_match('/\p{Ethiopic}/u', $text) ? '።' : '.';
             }
 

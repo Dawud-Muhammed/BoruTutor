@@ -89,7 +89,9 @@ final class PublicSiteTest extends TestCase
                 $path = $section === 'home' ? '/' : '/'.$section;
                 $response = $this->get($path, ['Accept-Language' => $language['region']])
                     ->assertOk()->assertHeader('Content-Language', $locale)
-                    ->assertInertia(fn ($page) => $page->component($section === 'home' ? 'welcome' : 'information')
+                    ->assertInertia(fn ($page) => $page->component(match ($section) {
+                        'home' => 'welcome', 'find-work' => 'work/index', default => 'information'
+                    })
                         ->where('section', $section)->where('locale', $locale)->where('preview', false)
                         ->where('messages.siteSearch', __('site.siteSearch', [], $locale))
                         ->where('messages.siteFaq', __('site.siteFaq', [], $locale)));

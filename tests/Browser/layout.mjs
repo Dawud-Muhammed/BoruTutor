@@ -60,7 +60,12 @@ async function layout(page) {
                         (el.scrollWidth > el.clientWidth + 2 ||
                             el.scrollHeight > el.clientHeight + 2),
                 )
-                .map((el) => el.tagName),
+                .map((el) => ({
+                    tag: el.tagName,
+                    test: el.getAttribute('data-test'),
+                    width: [el.clientWidth, el.scrollWidth],
+                    height: [el.clientHeight, el.scrollHeight],
+                })),
             overlapping: buttons.some((a, i) =>
                 buttons
                     .slice(i + 1)

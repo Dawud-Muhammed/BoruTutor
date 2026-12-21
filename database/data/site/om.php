@@ -19,7 +19,7 @@ return [
     'volunteer' => 'Tola oolummaa',
 
     'volunteerBody' => 'Barsiisonni tola ooltoonni kaffaltii malee barsiisuu ni dandaʼu. Carraan barnootaa tokkoon tokkoon isaa barattootatti mulʼachuu dura raggaʼuu qaba. Iyyata fudhachuun ammatti hin jalqabamne.',
-    'workBody' => 'Gaaffiin barnootaa yeroo banamu, barsiisonni ulaagaa guutan wanta barataan barbaadu dubbisanii karooraa fi gatii barnootaa dhiheessuu ni dandaʼu.',
+    'workBody' => 'Barsiisonni ulaagaa guutan gaaffiiwwan ifaa dubbisanii yaada dhuunfaa dhiyeessuu dandaʼu. Barattoonniifi guddiftoonni yaadota walbira qabanii barsiisaa filachuu dandaʼu.',
     'coursesBody' => 'Koorsii dursee waraabamee fi kitaabota dijitaalaa dhiheessuuf karoorfameera. Ammatti as irratti maxxansuun ykn bituun hin dandaʼamu.',
 
     'online' => 'Yeroo barnoonni toora interneetii jalqabu, Itoophiyaa keessatti bakka jirtu kam irraayyuu afaan filatteen barsiisaa waliin barachuu ni dandeessa.',
@@ -27,7 +27,7 @@ return [
     'inclusion' => 'Barreeffama dubbii waliin mulʼatu, qubee gurguddaa ykn seensa sadarkaa hin qabne filattee kuusi. Wanta qooddu situ murteessa.',
 
     'howAccount' => 'Lakkoofsa moobaayilaa Itoophiyaatiin herrega bani. Erga lakkoofsa kee mirkaneessitee booda afaanii fi deeggarsa barnootaa barbaaddu filadhu.',
-    'howChoose' => 'Barsiisota gahumsi isaanii mirkanaaʼe argachuuf akaakuu barnootaa fi naannoo filadhu. Ibsawwan barsiisota hanga sadii wal bira qabuu ni dandeessa.',
+    'howChoose' => 'Barsiisota mirkanaaʼan gosa barnootaa fi bakkaadhaan barbaadi. Seenaalee hanga sadii walbira qabi yookaan gaaffii barnootaa maxxansi.',
     'howAgree' => 'Barsiisaa kee waliin qabiyyee barnootaa, sagantaa, kaffaltii fi toora interneetiin ykn fuulaa fuulatti barachuu irratti walii galta. Guddisaa herregni isaa kan kee waliin walqabate tokko qophii fi kaffaltii irratti si gargaaruu ni dandaʼa.',
     'howComplete' => 'Barnoota kaffaltii qabuuf namni kaffaluuf walii gale barnoonni osoo hin jalqabin kaffala. Barnoota tokkoon tokkoon isaa booda namni itti gaafatamummaa qabu barnoonni kennamuu isaa mirkaneessa ykn rakkoo jiru akka qoratamuuf gabaasa. Yeroo qabachuu fi kaffaluun ammatti hin jalqabamne.',
 
@@ -56,5 +56,5 @@ return [
     'faqCalendarQ' => 'Lakkoofsa baraa Itoophiyaa fayyadamuu nan dandaʼaa?',
     'faqCalendarA' => 'Eeyyee. “Bifa” keessaa lakkoofsa baraa Itoophiyaa ykn Giriigooriyaanii filadhuutii meeshaa guyyaa jijjiiru yaali. Afaan keetii fi guyyaan dhugaa hin jijjiiraman.',
     'faqAvailabilityQ' => 'Amma barsiisaa barbaadee yeroo qabachuu nan dandaʼaa?',
-    'faqAvailabilityA' => 'Amma barsiisota barbaaduu fi ibsawwan isaanii wal bira qabuu ni dandeessa. Gaaffii barnootaa dhiheessuun, yeroo qabachuu fi kaffaltiin ammatti hin jalqabamne.',
+    'faqAvailabilityA' => 'Barsiisaa barbaaduu, gaaffii maxxansuu, yaadota dhuunfaa walbira qabuu fi barsiisaa filachuu dandeessa. Yeroo qabachuu fi kaffaltiin ammaaf hin jalqabamne.',
 ];

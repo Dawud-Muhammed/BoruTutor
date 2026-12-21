@@ -20,7 +20,7 @@ final readonly class TranslateText
     {
         $text = $source->original;
         AiSafety::check($text, true);
-        if (mb_strlen($text) > ($source->kind === 'tutor' ? 1800 : 1500)) {
+        if (mb_strlen($text) > (in_array($source->kind, ['tutor', 'work'], true) ? 1800 : 1500)) {
             throw new AiFailure('invalid');
         }
         $terms = $source->protected_terms ?? [];
@@ -29,7 +29,7 @@ final readonly class TranslateText
                 throw new AiFailure('invalid');
             }
         }
-        $protected = config('ai.fake') && $source->kind !== 'tutor' ? null : new ProtectedText($text, $terms);
+        $protected = config('ai.fake') && ! in_array($source->kind, ['tutor', 'work'], true) ? null : new ProtectedText($text, $terms);
         $input = ['source' => $source->language, 'target' => $entry->target, 'text' => $protected->text ?? $text];
         if (! $protected) {
             $input['protected'] = $terms;

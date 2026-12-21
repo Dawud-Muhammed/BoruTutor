@@ -44,7 +44,7 @@ final class TranslationOutput
         $terms = $source->protected_terms ?? [];
         $translation = $protected?->restore($translation) ?? $translation;
         AiSafety::check($translation, true);
-        if ($source->kind === 'tutor') {
+        if (in_array($source->kind, ['tutor', 'work'], true)) {
             AiSafety::question($translation);
         }
         $prose = preg_replace(self::TOKENS, '', str_replace($terms, '', $text)) ?? '';

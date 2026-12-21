@@ -27,8 +27,7 @@ final readonly class ParticipantAuthority
         if (! $ids) {
             return [];
         }
-        $eligible = DB::table('users')->where('category', AccountCategory::Member->value)
-            ->whereNotNull('mobile')->whereNotNull('mobile_verified_at')->whereNull('suspended_at')->select('id');
+        $eligible = $this->eligibleMembers();
         $members = DB::table('participation_members as m')->selectRaw('1')->whereColumn('m.revision_id', 'r.id');
         $invalid = (clone $members)->where(fn (Builder $q) => $q->whereNotIn('m.user_id', $eligible)
             ->orWhere($this->invalidGroupMember(...))->orWhere($this->invalidFamilyLink(...)));
@@ -43,6 +42,13 @@ final readonly class ParticipantAuthority
         $tutors = $this->profiles->professionals(array_values(array_unique($rows->all())));
 
         return array_keys(array_intersect($rows->all(), $tutors));
+    }
+
+    /** Shared with tutoring requests before a participation revision has a selected tutor. */
+    public function eligibleMembers(): Builder
+    {
+        return DB::table('users')->where('category', AccountCategory::Member->value)
+            ->whereNotNull('mobile')->whereNotNull('mobile_verified_at')->whereNull('suspended_at')->select('id');
     }
 
     private function invalidGroupMember(Builder $group): void

@@ -235,7 +235,12 @@ async function guest() {
         .press('Enter');
     await p.waitForURL('**/find-work#sell-your-service');
     await p.locator('h2#sell-your-service').waitFor();
-    await p.getByText(copy.en.site.siteUpcoming, { exact: true }).waitFor();
+    await p.locator('[data-test=work-results]').waitFor();
+    await p.locator('[data-test=work-empty]').waitFor();
+    assert.equal(
+        await p.getByText(copy.en.site.siteUpcoming, { exact: true }).count(),
+        0,
+    );
     await p.locator('header .brand').press('Enter');
     await homeReady(p);
     for (const route of [

@@ -16,6 +16,9 @@ Route::post('local-ai', AiConsentController::class)->middleware('throttle:12,1,l
 Route::post('language', LanguageController::class)->block(5, 5)->name('language.update');
 Route::patch('preferences', DisplayPreferenceController::class)->middleware('throttle:120,1,preferences:')->block(5, 5)->name('preferences.update');
 foreach (PublicSiteController::PAGES as $path => $name) {
+    if ($path === 'find-work') {
+        continue;
+    }
     Route::get($path === 'home' ? '/' : $path, [PublicSiteController::class, 'show'])->name($name);
 }
 require __DIR__.'/commission.php';
@@ -53,8 +56,11 @@ require __DIR__.'/support.php';
 require __DIR__.'/profile-ai.php';
 require __DIR__.'/profile-media.php';
 require __DIR__.'/discovery.php';
+require __DIR__.'/offers.php';
+require __DIR__.'/work.php';
 require __DIR__.'/profiles.php';
 require __DIR__.'/family.php';
+require __DIR__.'/requests.php';
 require __DIR__.'/groups.php';
 require __DIR__.'/observation.php';
 require __DIR__.'/assistant.php';

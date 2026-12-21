@@ -119,6 +119,16 @@ bash tests/Browser/demo.sh --serve
 | `basic-reviewer`, `tutor-reviewer`                  | Separate scoped review queues. Only the credential reviewer can open the fictional submissions’ protected documents.                                                             |
 | `staff`, `other-reviewer`, `revoked-staff`          | No grant, queue A only and a revoked assignment.                                                                                                                                 |
 
+### Try the hiring scenarios
+
+Use the full isolated catalogue above. With an empty test database this gives 24 public requests, a draft, a private direct request, a closed case and a previous selection. A second `--apply` preserves existing decisions. The [request seeder](../database/seeders/Demo/DemoRequests.php) checks the original demo rosters and skips creation if their authority has changed. Keep the private accounts file outside the repository. The scenarios below change the test data.
+
+1. As a visitor, open [Find work](http://localhost:8014/find-work). Filter for Mathematics in Grade 10 and inspect the first online request. Only the proposal count is public.
+2. Sign in as `hana` and open [Tutoring requests](http://localhost:8014/requests). Compare the two offers for Grade 10 Mathematics. Selam's revised ETB 400 hourly rate comes to ETB 600 for 90 minutes. The other offer covers that session for ETB 550. Check the shortlist and previous counteroffer.
+3. In separate browser profiles sign in as `hybrid` and `math-01`. Each can see their own proposal. Try `math-02` to respond to a pending invitation. In Hana's workspace, select a current tutor proposal and check the agreement-pending state. Open the same request in two tabs before confirming to see how a stale choice is handled. Use the [automated overlap check](../tests/Browser/competing-selection.mjs) for actual concurrent submissions.
+4. Inspect **Private algebra support** as Hana and Selam. Search the public catalogue as a visitor to verify its absence. Start a new private request from a tutor profile, or invite a tutor to a compatible public request.
+5. Use `guardian` for a linked learner and the mixed-grade family. Check the customer and payer shown for each. Use `sami` for the four-person Physics group in Bahir Dar. Compare the local proposals and check the communication requirement. An ordinary participant cannot act for the leader.
+
 ### Try the participation scenarios
 
 The full catalogue has 58 fictional accounts, including the original 22 and eight participation examples. See the [discovery examples](../README.md#try-tutor-discovery-in-isolation). Selecting `--scenario=guardian` brings in the connected family, classmates, the pending profile, the hybrid tutor and required reviewers. Use separate browser profiles for concurrent sign-ins. A second `--apply` preserves decisions already made. The normal application on port 8013 never receives these examples.

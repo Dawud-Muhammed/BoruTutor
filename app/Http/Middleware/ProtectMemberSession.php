@@ -34,7 +34,8 @@ final class ProtectMemberSession
             return $request->expectsJson() ? response()->json(['message' => __('auth.failed')], 403) : to_route('login');
         }
 
-        if ($request->routeIs('discovery.search', 'discovery.compare', 'bookmarks.store', 'bookmarks.destroy')) {
+        if ($request->routeIs('discovery.search', 'discovery.compare', 'bookmarks.store', 'bookmarks.destroy', 'work.store', 'work.destroy', 'offers.read', 'offers.preview', 'offers.store')
+            || (! $request->isMethodSafe() && $request->routeIs('requests.*'))) {
             // A different account may have signed in through another tab.
             $scope = $request->header('X-Profile-Scope', 'guest');
             abort_unless($scope === (string) ($user->id ?? 'guest'), 403);
@@ -42,9 +43,9 @@ final class ProtectMemberSession
 
         if ($session->has('url.intended')) {
             $target = $session->pull('url.intended');
-            // Login can return to one public tutor. No external URL, query string or implicit save.
-            if (is_string($target) && preg_match('~^/tutors/([a-f0-9-]{36})$~iD', $target, $match) && Str::isUuid($match[1])) {
-                $session->put('url.intended', route('tutors.show', $match[1], false));
+            // Login can return to one public listing. No external URL, query string or implicit save.
+            if (is_string($target) && preg_match('~^/(tutors|find-work)/([a-f0-9-]{36})$~iD', $target, $match) && Str::isUuid($match[2])) {
+                $session->put('url.intended', route($match[1] === 'tutors' ? 'tutors.show' : 'work.show', $match[2], false));
             }
             $destinations = ['dashboard', 'profile.edit', 'security.edit', 'appearance.edit', 'support.edit', 'notifications.index'];
             if ($user?->category === AccountCategory::Owner && $user->privilegedReady()) {

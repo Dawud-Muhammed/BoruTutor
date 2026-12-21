@@ -15,6 +15,7 @@ use App\Services\Assistant\AssistantHistory;
 use App\Services\Assistant\AssistantResponder;
 use App\Services\Assistant\DiscoveryGuidance;
 use App\Services\Assistant\ParticipationGuidance;
+use App\Services\Assistant\WorkGuidance;
 use Closure;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\Cache;
@@ -31,13 +32,14 @@ final readonly class SendAssistantMessage
      */
     public function execute(?User $actor, string $owner, ?AssistantConversation $conversation, array $turn, Closure $heartbeat): array
     {
-        $topic = ParticipationGuidance::topic($turn['message'], $turn['page']);
+        $work = WorkGuidance::topic($turn['message'], $turn['page']);
+        $topic = $work !== null ? null : ParticipationGuidance::topic($turn['message'], $turn['page']);
         if ($topic === null) {
             AiSafety::question($turn['message']);
         } else {
             ParticipationGuidance::screen($turn['message']);
         }
-        $discovery = $topic === null ? DiscoveryGuidance::topic($turn['message'], $turn['page']) : null;
+        $discovery = $work === null && $topic === null ? DiscoveryGuidance::topic($turn['message'], $turn['page']) : null;
         $fresh = $actor?->fresh();
         if (($actor && (! $fresh?->isEligible() || $fresh->session_version !== $actor->session_version || $fresh->access_version !== $actor->access_version || $fresh->category !== $actor->category))
             || ! hash_equals(AiScope::forActor($fresh, $this->session->getId()), $owner)
@@ -54,7 +56,9 @@ final readonly class SendAssistantMessage
         $pending = null;
         try {
             $question = $turn['message'];
-            if ($discovery !== null) {
+            if ($work !== null) {
+                $turn['message'] = __('marketplace.jobsFind', [], $turn['locale']);
+            } elseif ($discovery !== null) {
                 $turn['message'] = __('ai.aiSearchQuestion', [], $turn['locale']);
             } elseif ($topic !== null) {
                 // A private name or a pasted concern must never appear in titles or chat history.
@@ -77,7 +81,10 @@ final readonly class SendAssistantMessage
                     throw new AiFailure('expired');
                 }
             };
-            if ($discovery !== null) {
+            if ($work !== null) {
+                $authorizeTool();
+                $response = $this->responder->work($actor, $work, $question, $turn['locale']);
+            } elseif ($discovery !== null) {
                 $authorizeTool();
                 $response = $this->responder->discovery($actor, $discovery, $question, $turn['locale']);
             } elseif ($topic !== null) {
@@ -104,12 +111,14 @@ final readonly class SendAssistantMessage
                 }
                 $thread = AssistantConversation::owned($owner, $member)->lockForUpdate()->findOrFail($conversation->id);
                 $base = ['conversation_id' => $thread->id, 'provider' => $provider];
-                $search = ($response['tools']['help']['topic'] ?? null) === 'discovery';
-                if ($search) {
+                $help = $response['tools']['help']['topic'] ?? null;
+                $search = in_array($help, ['discovery', 'work'], true);
+                $placeholder = $help === 'work' ? 'marketplace.jobsFind' : 'ai.aiDiscovery';
+                if ($help === 'discovery') {
                     $turn['message'] = __('ai.aiSearchQuestion', [], $turn['locale']);
                 }
                 AssistantMessage::forceCreate($base + ['role' => 'user', 'content' => $turn['message'], 'locale' => $turn['locale']]);
-                $answer = AssistantMessage::forceCreate($base + ['role' => 'assistant', 'content' => $search ? __('ai.aiDiscovery', [], $response['locale']) : $response['text'], 'locale' => $response['locale']]);
+                $answer = AssistantMessage::forceCreate($base + ['role' => 'assistant', 'content' => $search ? __($placeholder, [], $response['locale']) : $response['text'], 'locale' => $response['locale']]);
                 $message = ['role' => 'assistant', 'text' => $answer->content, 'locale' => $answer->locale, 'provider' => $provider];
                 if ($search) {
                     // A cached result could disclose a revoked profile or a private support query.

@@ -10,6 +10,8 @@ import {
     Search,
     Eye,
     FilePenLine,
+    BriefcaseBusiness,
+    BookMarked,
     Calculator,
     ClipboardList,
     Folders,
@@ -75,6 +77,21 @@ export default function WorkspaceNavigation({
                       title: t('savedTutors'),
                       url: '/saved-tutors',
                       icon: Bookmark,
+                  },
+                  {
+                      title: t('rqTitle'),
+                      url: '/requests',
+                      icon: ClipboardList,
+                  },
+                  {
+                      title: t('jobsFind'),
+                      url: '/find-work',
+                      icon: BriefcaseBusiness,
+                  },
+                  {
+                      title: t('jobsSaved'),
+                      url: '/saved-work',
+                      icon: BookMarked,
                   },
                   { title: t('prBasic'), url: '/profile', icon: IdCard },
                   {

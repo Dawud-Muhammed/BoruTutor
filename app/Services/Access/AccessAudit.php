@@ -56,7 +56,7 @@ final class AccessAudit
     private function snapshot(array $state): string
     {
         $safe = [];
-        foreach (['role_id', 'queue_id', 'record_id', 'grant_id', 'staff_id', 'version'] as $key) {
+        foreach (['role_id', 'queue_id', 'record_id', 'grant_id', 'staff_id', 'version', 'request_revision'] as $key) {
             if (isset($state[$key]) && is_int($state[$key])) {
                 $safe[$key] = $state[$key];
             }

@@ -25,8 +25,22 @@ const memberLinks = [
 ];
 
 function discoveryLink(url: string) {
-    if (/^\/tutors\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(url))
+    if (
+        /^\/(?:tutors|find-work)\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(
+            url,
+        )
+    )
         return true;
+    if (url.startsWith('/find-work?')) {
+        return url
+            .slice(11)
+            .split('&')
+            .every((field) =>
+                /^(?:subject|grade|area|language|format%5B0%5D)=[a-zA-Z0-9]+$/u.test(
+                    field,
+                ),
+            );
+    }
     if (!url.startsWith('/tutors?')) return false;
     return url
         .slice(8)
@@ -95,7 +109,13 @@ export default function Bubble({
         );
     }
     if (workspace?.category === 'member')
-        paths.push('/profile', '/profile/tutor', '/saved-tutors');
+        paths.push(
+            '/profile',
+            '/profile/tutor',
+            '/saved-tutors',
+            '/requests',
+            '/requests/create',
+        );
     if (workspace?.canVerify) paths.push('/staff/verifications');
     if (workspace?.canReview) paths.push('/staff/reviews');
     const links = row.links?.filter(

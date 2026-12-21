@@ -1,0 +1,325 @@
+/* Shares the discovery shell, controls and result typography. */
+.work-page .find-toolbar .find-choice > span:first-child {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+}
+.work-page .find-toolbar .find-select {
+    padding: 0.3em 0.9em;
+    font-size: 1.19rem;
+}
+.work-page .find-toolbar h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.018em;
+}
+.work-page .find-toolbar {
+    margin-bottom: 1.68rem;
+}
+.work-page .find-pages {
+    margin-block-start: 2.1rem;
+    font-size: 1.15rem;
+    gap: 0.7rem;
+}
+.work-page .find-pages button {
+    min-height: 2.55rem;
+}
+.work-bar .find-part > span {
+    text-wrap: balance;
+}
+.work-bar .find-part svg:first-child,
+.find-panel.work-panel header svg {
+    color: var(--foreground);
+    height: 1.35em;
+}
+.work-panel .work-options {
+    gap: 0;
+}
+.work-panel header {
+    line-height: 1.26;
+    padding-bottom: 0.65rem;
+}
+.work-panel header h2 {
+    font-size: 1.62rem;
+}
+.find-panel.work-panel .action-link {
+    font-size: 1.2rem;
+}
+.work-options fieldset {
+    min-width: 0;
+    padding-bottom: 0.32rem;
+}
+.work-options legend,
+.work-options .find-choice > span:first-child {
+    display: block;
+    width: 100%;
+    border-top: 1px solid var(--border);
+    padding-top: 0.42rem;
+    margin-bottom: 0.06rem;
+    font-weight: 700;
+    font-size: 1.37rem;
+    line-height: 1.3;
+}
+.work-options .find-check {
+    line-height: 1.23;
+    padding-inline-start: 0.45rem;
+    min-height: 2rem;
+    gap: 0.8em;
+    font-size: 1.21rem;
+    cursor: pointer;
+}
+.find-panel.work-panel input[type='checkbox'] {
+    width: 1.32rem;
+    height: 1.32rem;
+    cursor: pointer;
+}
+.work-options .find-select {
+    font-size: 1.19rem;
+    padding-block: 0.25rem;
+}
+.find-grid.work-grid {
+    gap: 1.1rem 0.7rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+.find-card.work-card {
+    font-size: 1.2rem;
+    line-height: 1.2;
+    padding: 0.45rem clamp(0.85rem, 1.15vw, 1.1rem) 0.55rem;
+    gap: 0.32rem;
+    overflow-wrap: anywhere;
+}
+.work-card :is(h2, h3) {
+    font-size: clamp(1.32rem, 1.8vw, 1.75rem);
+    font-weight: 790;
+    line-height: 1.25;
+    letter-spacing: -0.014em;
+}
+.work-card :is(h2, h3) a:hover {
+    color: var(--link);
+    text-decoration: underline;
+}
+.work-top,
+.work-badge,
+.work-place,
+.work-card .find-footer :is(span, a),
+.work-applications span {
+    display: flex;
+    align-items: center;
+    gap: 0.42em;
+    min-width: 0;
+}
+.work-top {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.work-top > :is(a, button) {
+    color: var(--foreground);
+    margin-inline-end: -0.42rem;
+}
+.work-top button[aria-pressed='true'] {
+    color: var(--link);
+}
+.work-top svg {
+    width: 1.3em;
+    height: 1.3em;
+    flex-shrink: 0;
+}
+.work-badge {
+    background: var(--tint);
+    color: var(--link);
+    font-size: 1.16rem;
+    font-weight: 650;
+    padding: 0.2em 0.7em;
+    border-radius: 0.75rem;
+}
+.work-badge.guardian {
+    background: color-mix(in srgb, var(--warning) 8%, var(--card));
+    color: var(--warning);
+}
+.work-badge svg {
+    width: 1.6em;
+}
+.work-brief {
+    font-size: 1.26rem;
+    line-height: 1.13;
+    flex: 1;
+}
+.work-card:is(:lang(am), :lang(ti)) :is(h2, h3, p, span) {
+    line-height: 1.46;
+    letter-spacing: normal;
+}
+.work-place svg,
+.work-card .find-footer svg,
+.work-applications svg {
+    width: 1.22em;
+    height: 1.22em;
+    stroke-width: 1.7;
+    flex-shrink: 0;
+}
+.work-budget {
+    font-size: 1.25rem;
+}
+.work-budget strong {
+    font-size: 1.21em;
+    font-weight: 780;
+}
+.work-card .find-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 0.35rem;
+    gap: 0.35rem;
+    font-size: 1.15rem;
+}
+.work-card .find-footer a {
+    color: var(--link);
+    font-weight: 650;
+    min-height: 2rem;
+    line-height: 1.35;
+    gap: 0.25em;
+}
+.work-card .find-footer a svg {
+    stroke-width: 2.6;
+}
+.work-card .find-footer a:hover {
+    text-decoration: underline;
+}
+.work-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: 1rem;
+}
+.site-shell .site-width.work-detail-page {
+    max-width: 74rem;
+}
+.work-detail {
+    overflow-wrap: anywhere;
+}
+.work-detail h1 {
+    font-size: clamp(1.85rem, 3vw, 2.9rem);
+}
+@media (min-width: 1090px) {
+    :root[data-text-size='100']:not([data-spacing='true']) .find-bar.work-bar {
+        grid-template-columns: minmax(0, 1.07fr) minmax(0, 0.83fr) minmax(
+                0,
+                1fr
+            ) minmax(0, 1.03fr) minmax(0, 0.64fr);
+    }
+    .work-bar .find-area {
+        justify-content: center;
+        padding-inline: 0.3em;
+        min-height: 1.65em;
+        padding-block: 0;
+    }
+    .work-bar .find-area svg:last-of-type:not(:first-child) {
+        margin-inline-start: 0;
+    }
+    .work-bar .find-primary {
+        padding: 0.49em;
+    }
+}
+@media (min-width: 1280px) {
+    .find-page.work-page {
+        padding-top: 1.22rem;
+    }
+    .work-page h1 {
+        font-size: clamp(3.1rem, 4vw, 3.85rem);
+        font-weight: 820;
+        line-height: 1.28;
+    }
+    .work-page .work-bar {
+        font-size: clamp(1.12rem, 1.4vw, 1.35rem);
+        padding: 0.52rem;
+        border-radius: 1.05rem;
+        margin-top: 0.62rem;
+    }
+    .work-page .find-layout {
+        margin: 2.2rem -1.3vw 0;
+        grid-template-columns: clamp(15rem, 21.2vw, 20.38rem) minmax(0, 1fr);
+        gap: 1.17rem;
+    }
+    .work-page .find-toolbar {
+        margin-block: 0.05rem 1.65rem;
+    }
+    :root[data-text-size='100'] .work-page .find-toolbar .find-select {
+        min-width: 13rem;
+    }
+}
+@media (max-width: 767px) {
+    .work-page .find-toolbar {
+        margin-bottom: 1rem;
+    }
+    .find-card.work-card {
+        font-size: 1.08rem;
+    }
+    .work-page .find-pages {
+        gap: 0.35rem;
+    }
+}
+@media (max-width: 420px) {
+    .work-panel header {
+        gap: 0.4rem;
+    }
+    .work-panel header h2,
+    .work-options legend,
+    .work-options .find-choice > span:first-child {
+        font-size: 1.08rem;
+    }
+    .work-options .find-check {
+        font-size: 1rem;
+    }
+}
+:root:not([data-text-size='100']) .work-panel,
+:root[data-spacing='true'] .work-panel {
+    padding-inline: min(3vw, 1rem);
+    overflow-wrap: anywhere;
+}
+:root:not([data-text-size='100']) .work-options .find-check {
+    line-height: 1.23;
+    padding-inline-start: 0;
+    gap: 0.35em;
+}
+:root:not([data-text-size='100']) .work-page .find-layout {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.work-page .work-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+
+/* Let longer translated prompts wrap. The native input retains the same
+   accessible label, and narrower containers use discovery's stacked field. */
+@container (width > 14em) {
+    .work-bar .find-subject .find-part {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+    .work-bar .find-subject :is(.find-subject-label, input) {
+        grid-area: 1/2;
+    }
+    .work-bar .find-subject .find-subject-label {
+        position: static;
+        z-index: 1;
+        pointer-events: none;
+        clip-path: none;
+        width: auto;
+        height: auto;
+        color: var(--muted-foreground);
+    }
+    .work-bar
+        .find-subject
+        .find-part:is(:focus-within, :not(:has(input:placeholder-shown)))
+        .find-subject-label {
+        clip-path: inset(50%);
+    }
+    .work-bar .find-subject input::placeholder {
+        color: transparent;
+    }
+}
+@media (min-width: 1090px) {
+    :root:is(:not([data-text-size='100']), [data-spacing='true'])
+        .work-bar
+        .find-primary {
+        grid-column: 1/-1;
+    }
+}

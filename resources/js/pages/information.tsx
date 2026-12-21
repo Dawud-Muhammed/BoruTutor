@@ -25,10 +25,7 @@ export default function Information({
         'find-work': f.findWork,
         'courses-books': f.courses,
     }[section];
-    const upcoming =
-        section === 'volunteer' ||
-        section === 'find-work' ||
-        section === 'courses-books';
+    const upcoming = section === 'volunteer' || section === 'courses-books';
     return (
         <article className="mx-auto w-full max-w-4xl px-5 py-10 text-lg leading-relaxed sm:px-10 sm:py-16 sm:text-xl">
             <Head title={preview ? t('sitePreview') : title} />
@@ -94,7 +91,7 @@ export default function Information({
                                         className="text-warning mb-1 block text-base font-bold"
                                     >
                                         {t(
-                                            i === 0
+                                            i <= 1
                                                 ? 'siteReady'
                                                 : 'siteUpcoming',
                                         )}

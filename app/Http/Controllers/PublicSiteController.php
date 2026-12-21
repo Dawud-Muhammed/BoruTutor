@@ -8,6 +8,7 @@ use App\Actions\Discovery\SearchTutors;
 use App\Data\ServiceAreas;
 use App\Queries\Branding;
 use App\Queries\ProfileData;
+use App\Queries\Work\FindWork;
 use App\Support\Localization\Languages;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,7 +22,7 @@ final readonly class PublicSiteController
         'find-work' => 'site.work', 'courses-books' => 'site.courses',
     ];
 
-    public function __construct(private ProfileData $profiles, private SearchTutors $search) {}
+    public function __construct(private ProfileData $profiles, private SearchTutors $search, private FindWork $work) {}
 
     public function show(Request $request, Branding $branding): Response
     {
@@ -63,6 +64,7 @@ final readonly class PublicSiteController
             }
             // Featured tutors are the first three eligible public offers in
             // directory order (display name, then public ID) on each request.
+            $props['work'] = $this->work->latest($request->user());
             $props['featured'] = $this->search->execute([], $request->user(), perPage: 3)['tutors'];
         }
 

@@ -311,3 +311,33 @@
         text-decoration: underline;
     }
 }
+
+@media (min-width: 1300px) {
+    .find-page h1 {
+        font-size: clamp(3rem, 4vw, 3.85rem);
+        line-height: 1.25;
+    }
+    .find-bar {
+        margin-top: 0.45rem;
+        font-size: 1.21rem;
+        padding: 0.55rem;
+    }
+    .find-bar .find-part svg:first-child {
+        color: currentColor;
+    }
+    .find-layout {
+        grid-template-columns: minmax(0, 21.8%) minmax(0, 1fr);
+        margin-inline: -1.25rem;
+        margin-top: 2.1rem;
+        gap: 1.2rem;
+    }
+    .find-toolbar h2 {
+        font-size: clamp(1.75rem, 2.4vw, 2.35rem);
+    }
+    .find-panel header h2 {
+        font-size: 1.55rem;
+    }
+    .find-panel {
+        padding: 1rem;
+    }
+}

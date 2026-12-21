@@ -8,14 +8,15 @@ use App\Exceptions\AiFailure;
 use App\Models\TranslationSource;
 use App\Queries\PublicTutor;
 use App\Queries\ReferenceData;
+use App\Queries\Work\FindWork;
 use App\Services\Ai\AiAccess;
 use App\Services\Ai\AiSafety;
 use App\Support\Localization\Languages;
 use Illuminate\Support\Str;
 
-final readonly class TutorPassage
+final readonly class PublicPassage
 {
-    public const FIELDS = ['bio' => 'biography', 'headline' => 'headline'];
+    public const FIELDS = ['tutor' => ['bio' => 'biography', 'headline' => 'headline'], 'work' => ['brief' => 'brief']];
 
     public string $reference;
 
@@ -24,22 +25,22 @@ final readonly class TutorPassage
     /** @var list<string> */
     public array $terms;
 
-    /** @param array<string,mixed> $profile */
-    public function __construct(array $profile, public string $field)
+    /** @param array<string,mixed> $item */
+    public function __construct(array $item, public string $kind, public string $field)
     {
-        abort_unless(isset(self::FIELDS[$field]), 422);
-        $this->reference = $profile['publicId'].':'.$profile['version'].':'.app(AiAccess::class)->mode();
-        $this->original = $profile[self::FIELDS[$field]];
+        abort_unless(isset(self::FIELDS[$kind][$field]), 422);
+        $this->reference = $item['publicId'].':'.$item['version'].':'.app(AiAccess::class)->mode();
+        $this->original = $item[self::FIELDS[$kind][$field]];
         AiSafety::question($this->original);
         if (mb_strlen($this->original) > 1800) {
             throw new AiFailure('invalid');
         }
 
         // Protect only terms already present in this passage. Never append a profile to the prompt.
-        $names = [$profile['display_name'], 'BoruTutor', 'Bahir Dar', 'Addis Ababa', ...array_merge(...array_values(ReferenceData::VALUES))];
-        foreach ($profile['qualifications'] as $item) {
-            $names[] = $item['title'];
-            $names[] = $item['institution'];
+        $names = [$item['display_name'] ?? null, 'BoruTutor', 'Bahir Dar', 'Addis Ababa', ...array_merge(...array_values(ReferenceData::VALUES))];
+        foreach ($item['qualifications'] ?? [] as $qualification) {
+            $names[] = $qualification['title'];
+            $names[] = $qualification['institution'];
         }
         foreach (array_keys(Languages::SUPPORTED) as $locale) {
             $labels = Languages::group('support', $locale);
@@ -59,24 +60,24 @@ final readonly class TutorPassage
     /** @return array{kind:string,reference:string,field:string} */
     public function identity(): array
     {
-        return ['kind' => 'tutor', 'reference' => $this->reference, 'field' => $this->field];
+        return ['kind' => $this->kind, 'reference' => $this->reference, 'field' => $this->field];
     }
 
     /** Jobs recheck the same public projection before and after the provider call. */
     public static function current(TranslationSource $source): bool
     {
         $id = Str::before($source->reference, ':');
-        if (! Str::isUuid($id) || ! isset(self::FIELDS[$source->field])
+        if (! Str::isUuid($id) || ! isset(self::FIELDS[$source->kind][$source->field])
             || ! in_array(app(AiAccess::class)->mode(), ['demo', 'test', 'developer'], true)
             || ! $source->public || ! $source->published || ! $source->allow_external) {
             return false;
         }
-        $profile = app(PublicTutor::class)->published($id);
-        if (! $profile) {
+        $item = $source->kind === 'work' ? app(FindWork::class)->detail($id) : app(PublicTutor::class)->published($id);
+        if (! $item) {
             return false;
         }
         try {
-            $current = new self($profile, $source->field);
+            $current = new self($item, $source->kind, $source->field);
         } catch (AiFailure) {
             return false;
         }

@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { createContext, useContext } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -41,11 +42,19 @@ type FieldProps = {
 type TextProps = FieldProps &
     Pick<
         ComponentProps<'input'>,
-        'type' | 'inputMode' | 'maxLength' | 'minLength' | 'list'
+        'type' | 'inputMode' | 'maxLength' | 'minLength' | 'list' | 'readOnly'
     > & { rows?: number };
 
-function useField(name: string, hint?: ReactNode) {
+// JSON editors keep field errors in the active form across language changes.
+export const FieldErrors = createContext<Record<string, string> | null>(null);
+
+function useFieldErrors() {
     const { errors } = usePage().props;
+    return useContext(FieldErrors) ?? errors;
+}
+
+function useField(name: string, hint?: ReactNode) {
+    const errors = useFieldErrors();
     const id = 'pr-' + name;
     const error = errors[name];
     return {
@@ -192,7 +201,7 @@ export function Choices({
     change: (next: LabelKey[]) => void;
 }) {
     const { t } = useLanguage();
-    const { errors } = usePage().props;
+    const errors = useFieldErrors();
     const related = Object.keys(errors).find(
         (key) => key === name || key.startsWith(name + '.'),
     );

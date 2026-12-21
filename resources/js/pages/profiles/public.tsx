@@ -1,3 +1,4 @@
+import '../../../css/discovery.css';
 import { useListingLink } from '@/components/discovery/profile-link';
 import Bookmark from '@/components/discovery/bookmark';
 import { Head, Link } from '@inertiajs/react';
@@ -12,11 +13,13 @@ import type { PublicTutor } from '@/types/profiles';
 export default function Public({
     tutor,
     privatePreview,
+    hireable,
     saveable,
     saved,
 }: {
     tutor: PublicTutor;
     privatePreview: boolean;
+    hireable?: boolean;
     saveable?: boolean;
     saved?: boolean;
 }) {
@@ -102,6 +105,27 @@ export default function Public({
                         )}
                     </div>
                 </header>
+                {profile && hireable && (
+                    <nav
+                        className="flex flex-wrap gap-3"
+                        aria-label={t('rqTitle')}
+                    >
+                        <Link
+                            data-test="hire-tutor"
+                            href={'/requests/create?tutor=' + profile}
+                            className="find-primary"
+                        >
+                            {t('rqDirect')}
+                        </Link>
+                        <Link
+                            data-test="invite-tutor"
+                            href={'/requests?invite=' + profile}
+                            className="action-link inline-flex min-h-11 items-center rounded-lg border px-4"
+                        >
+                            {t('rqInvite')}
+                        </Link>
+                    </nav>
+                )}
                 <section className="max-w-prose space-y-3">
                     <h2 className="workspace-heading">{t('prAbout')}</h2>
                     <div className="leading-relaxed whitespace-pre-wrap">

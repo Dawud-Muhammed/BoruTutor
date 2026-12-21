@@ -142,6 +142,17 @@ async function fixture(p, label) {
 }
 
 async function confirm(p, id) {
+    if (id.startsWith('submit-')) {
+        const missing = await p
+            .locator('#pr-submit a[href^="#pr-"]')
+            .evaluateAll((links) => links.map((link) => link.hash));
+        assert.deepEqual(
+            missing,
+            [],
+            'Saved profile must pass the readiness checks',
+        );
+        await p.locator('[data-test="' + id + '"]:enabled').waitFor();
+    }
     await enter(p, id);
     await p.getByRole('dialog').waitFor();
     return test(p, 'confirm-profile');

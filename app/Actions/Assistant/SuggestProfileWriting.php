@@ -7,9 +7,11 @@ namespace App\Actions\Assistant;
 use App\Enums\AccountCategory;
 use App\Exceptions\AiFailure;
 use App\Models\User;
+use App\Queries\TutorEligibility;
 use App\Services\Ai\AiGateway;
 use App\Services\Ai\AiSafety;
 use App\Services\Ai\AiScope;
+use App\Services\Requests\RequestTerms;
 use App\Support\Localization\Languages;
 use Illuminate\Contracts\Session\Session;
 
@@ -21,6 +23,13 @@ final readonly class SuggestProfileWriting
     {
         $sessionId = $this->session->getId();
         $this->checkActor($actor, $scope, $sessionId);
+        $market = in_array($field, ['request', 'proposal'], true);
+        if ($market && (RequestTerms::sensitive($selection) || preg_match('~\b(?:medical|support needs?|counteroffer|private invitation|confidential|competitor|diagnosis|disability|pupil|client name)\b~iu', $selection))) {
+            throw new AiFailure('private');
+        }
+        if ($field === 'proposal' && ! app(TutorEligibility::class)->discoverable()->where('member_profiles.user_id', $actor->id)->exists()) {
+            throw new AiFailure('restricted');
+        }
         AiSafety::question($selection);
         if (! preg_match('/\pL/u', $selection) || preg_match('~\b(?:certificate|evidence|notes?|passport|address|coordinates|latitude|longitude)\s*[:#=]~iu', $selection)) {
             throw new AiFailure('unsafe');
@@ -42,7 +51,7 @@ final readonly class SuggestProfileWriting
         }
         AiSafety::question($text);
         // Copyediting cannot add a title, delete a negation, reorder words or change a number.
-        if ($this->words($text) !== $this->words($selection)) {
+        if (($market && RequestTerms::sensitive($text)) || $this->words($text) !== $this->words($selection)) {
             throw new AiFailure('unsafe');
         }
 

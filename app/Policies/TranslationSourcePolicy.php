@@ -7,15 +7,15 @@ namespace App\Policies;
 use App\Models\TranslationSource;
 use App\Models\User;
 use App\Services\Translation\FixtureTranslations;
+use App\Services\Translation\PublicPassage;
 use App\Services\Translation\PublishedPassage;
-use App\Services\Translation\TutorPassage;
 
 final class TranslationSourcePolicy
 {
     public function view(?User $viewer, TranslationSource $source): bool
     {
-        if ($source->kind === 'tutor') {
-            return TutorPassage::current($source);
+        if (in_array($source->kind, ['tutor', 'work'], true)) {
+            return PublicPassage::current($source);
         }
         if ($source->kind === 'site') {
             return $viewer && $viewer->id === $source->owner_id && $viewer->privilegedReady() && PublishedPassage::current($source);

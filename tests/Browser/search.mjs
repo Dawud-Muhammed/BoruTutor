@@ -142,6 +142,20 @@ async function nearby(page, narrow, check) {
     await context.grantPermissions(['geolocation'], { origin });
     const latitude = 11.5936412,
         longitude = 37.3907781;
+    const leaks = [];
+    const audit = (request) => {
+        if (
+            [latitude, longitude].some((n) =>
+                (
+                    request.url() +
+                    (request.postData() ?? '') +
+                    JSON.stringify(request.headers())
+                ).includes(String(n)),
+            )
+        )
+            leaks.push(request.resourceType());
+    };
+    page.on('request', audit);
     await context.setGeolocation({ latitude, longitude, accuracy: 80 });
     await enter(page, 'locate');
     await enter(page, 'allow');
@@ -160,6 +174,7 @@ async function nearby(page, narrow, check) {
         JSON.stringify([
             location.href,
             history.state,
+            document.documentElement.outerHTML,
             localStorage,
             sessionStorage,
         ]),
@@ -181,6 +196,24 @@ async function nearby(page, narrow, check) {
             (tutor) => tutor.distance === null,
         ),
     );
+    if (!narrow) {
+        await page.clock.install();
+        await enter(page, 'locate');
+        await enter(page, 'allow');
+        await field(page, 'discard').waitFor();
+        await submit(page, 'search');
+        await page.clock.fastForward(290000);
+        assert.ok(await field(page, 'discard').isVisible());
+        const expired = page.waitForRequest('**/tutors/search');
+        await page.clock.fastForward(11000);
+        const reset = (await expired).postDataJSON();
+        assert.ok(!('lat' in reset) && !('lng' in reset));
+        await field(page, 'location-error')
+            .filter({ hasText: copy.en.discovery.findExpired })
+            .waitFor();
+    }
+    page.off('request', audit);
+    assert.deepEqual(leaks, []);
     await context.clearPermissions();
     await context.setGeolocation(null);
     await page.goto('/tutors?format=formatOnline');

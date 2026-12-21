@@ -135,6 +135,14 @@ final class FixtureTranslations
             return self::drafts($input);
         }
         $samples = self::SAMPLES;
+        $samples[] = ['brief', 'en', [
+            'en' => 'Please help with quadratic equations.',
+            'am' => 'እባክዎ በካሬ እኩልታዎች ላይ ይርዱኝ።',
+            'om' => 'Maaloo walqixxaattoo iskuweerii irratti na gargaaraa.',
+            'ti' => 'በጃኹም ኣብ ትርብዒታዊ ማዕርነታት ሓግዙኒ።',
+            'so' => 'Fadlan iga caawi isleegyada darajada labaad.',
+            'aa' => 'Nammahaytô caddoh qixxitteh yanin esserooral yoo cata.',
+        ]];
         if ($input['source'] === null && str_starts_with($input['text'], '[[T0]] teaches mathematics')) {
             foreach (self::SAMPLES['A'][2] as $locale => $translation) {
                 $samples['A'][2][$locale] = str_replace(['Hana', '250 ETB'], ['[[T0]]', '[[T1]]'], $translation);

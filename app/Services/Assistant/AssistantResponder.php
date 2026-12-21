@@ -33,6 +33,12 @@ final readonly class AssistantResponder
     public function __construct(private AiGateway $gateway) {}
 
     /** @return array{text:string,locale:string,tools:array<string,array<string,mixed>>,deltas:list<string>} */
+    public function work(?User $actor, string $topic, string $question, string $locale): array
+    {
+        return self::siteAnswer(app(WorkGuidance::class)->answer($actor, $topic, $question, $locale));
+    }
+
+    /** @return array{text:string,locale:string,tools:array<string,array<string,mixed>>,deltas:list<string>} */
     public function discovery(?User $actor, string $topic, string $question, string $locale): array
     {
         return self::siteAnswer((new AssistantTools($actor, $locale, $question))->discovery($topic));

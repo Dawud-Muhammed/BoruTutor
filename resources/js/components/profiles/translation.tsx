@@ -7,7 +7,7 @@ import { requestHeaders } from '@/lib/http';
 type Props = {
     profile?: string | null;
     revision: number;
-    field: 'bio' | 'headline';
+    field: 'bio' | 'headline' | 'brief';
     text: string;
 };
 
@@ -82,7 +82,9 @@ function Passage({ profile, revision, field, text }: Props) {
         setResult({ status: 'pending' });
         const params = { locale, field, version: String(revision) };
         const path =
-            '/tutors/' + encodeURIComponent(profile ?? '') + '/translation';
+            (field === 'brief' ? '/find-work/' : '/tutors/') +
+            encodeURIComponent(profile ?? '') +
+            '/translation';
         try {
             const response = await fetch(
                 poll ? path + '?' + new URLSearchParams(params) : path,

@@ -113,3 +113,47 @@
         width: 100%;
     }
 }
+
+.find-footer .find-primary {
+    background: transparent;
+    color: var(--link);
+    padding: 0.3rem 0;
+    gap: 0.3em;
+    font-size: 1.1rem;
+}
+.find-footer .find-primary:hover {
+    text-decoration: underline;
+}
+.find-rate {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.3em;
+}
+
+@media (min-width: 1300px) {
+    .find-page .find-grid {
+        column-gap: 0.7rem;
+    }
+    .find-page .find-card {
+        padding: 0.85rem 0.85rem 0.4rem;
+        gap: 0.4rem;
+    }
+    .find-page .find-details {
+        grid-template-columns: 36% minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+    .find-page .find-footer {
+        padding-top: 0.15rem;
+    }
+    .find-page .find-summary h3 {
+        font-size: 1.29rem;
+    }
+    .find-page .find-summary p {
+        font-size: 1rem;
+        color: var(--foreground);
+    }
+    .find-rate strong {
+        font-size: 1.38rem;
+    }
+}

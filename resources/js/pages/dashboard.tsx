@@ -19,6 +19,10 @@ import SharedLandscape from '@/components/shared/book-landscape';
 import SubmitButton from '@/components/shared/submit-button';
 import { useSettingsLinks } from '@/hooks/use-settings-links';
 import { useLanguage } from '@/hooks/use-language';
+import {
+    create as createRequest,
+    index as requestsIndex,
+} from '@/routes/requests';
 import { activity } from '@/routes/workspace';
 import { languages } from '@/lib/translations';
 
@@ -72,7 +76,9 @@ export default function Dashboard({
     security,
     profileSummary,
     participation,
+    requests,
 }: {
+    requests: { drafts: number; open: number; incoming: number };
     security: { google: boolean; twoFactor: boolean; passkeys: number };
     profileSummary?: ProfileSummary;
     participation: ParticipationSummary;
@@ -120,6 +126,45 @@ export default function Dashboard({
                 </div>
                 <SharedLandscape className="hidden w-44 shrink-0 xl:block" />
             </div>
+            <section
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4"
+                aria-labelledby="request-heading"
+            >
+                <div className="min-w-0">
+                    <h2 id="request-heading" className="workspace-heading">
+                        <Link
+                            className="action-link inline-flex min-h-11 items-center"
+                            href={requestsIndex.url()}
+                        >
+                            {t('rqTitle')}{' '}
+                            <ArrowUpRight
+                                aria-hidden
+                                className="ms-1 size-5 shrink-0"
+                            />
+                        </Link>
+                    </h2>
+                    <ul
+                        data-test="request-counts"
+                        className="flex flex-wrap gap-x-5 gap-y-2 text-sm"
+                    >
+                        <li>
+                            {t('prDraft')} · {format.number(requests.drafts)}
+                        </li>
+                        <li>
+                            {t('rqOpen')} · {format.number(requests.open)}
+                        </li>
+                        <li>
+                            {t('rqInbox')} · {format.number(requests.incoming)}
+                        </li>
+                    </ul>
+                </div>
+                <Link
+                    className="action-link inline-flex min-h-11 items-center rounded-lg border px-4"
+                    href={createRequest.url()}
+                >
+                    {t('rqCreate')}
+                </Link>
+            </section>
             <ParticipationOverview summary={participation} />
             {profileSummary && (
                 <div className="grid gap-4 sm:grid-cols-2">

@@ -9,6 +9,7 @@ use App\Queries\Access\AuditHistory;
 use App\Queries\Access\StaffDirectory;
 use App\Queries\Access\StaffReviews;
 use App\Queries\ParticipationSummary;
+use App\Queries\Requests\RequestSummary;
 use App\Queries\VerificationQueue;
 use App\Services\Access\MemberActivities;
 use App\Services\Ai\AiScope;
@@ -20,12 +21,12 @@ use Inertia\Response;
 
 final class DashboardController
 {
-    public function show(Request $request, StaffDirectory $staff, StaffReviews $reviews, AuditHistory $history, VerificationQueue $verification, ParticipationSummary $participation): Response
+    public function show(Request $request, StaffDirectory $staff, StaffReviews $reviews, AuditHistory $history, VerificationQueue $verification, ParticipationSummary $participation, RequestSummary $requests): Response
     {
         $actor = $request->user();
 
         return match ($actor->category) {
-            AccountCategory::Member => Inertia::render('dashboard', ['participation' => $participation->for($actor), 'profileSummary' => $verification->summary($actor), 'security' => [
+            AccountCategory::Member => Inertia::render('dashboard', ['requests' => $requests->for($actor), 'participation' => $participation->for($actor), 'profileSummary' => $verification->summary($actor), 'security' => [
                 'twoFactor' => $actor->hasEnabledTwoFactorAuthentication(),
                 'passkeys' => $actor->passkeys()->count(), 'google' => $actor->google_id_hash !== null,
             ]]),

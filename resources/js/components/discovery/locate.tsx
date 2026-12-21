@@ -149,7 +149,9 @@ export function Locate({ active, edit, area }: Props) {
                     </DialogTrigger>
                     <DialogContent>
                         <DialogTitle>{t('findLocate')}</DialogTitle>
-                        <DialogDescription>{t('findWhy')}</DialogDescription>
+                        <DialogDescription>
+                            {t('findWhy')} {t('jobsRound')}
+                        </DialogDescription>
                         <DialogFooter className="flex-wrap">
                             <DialogClose asChild>
                                 <Button variant="outline" type="button">
