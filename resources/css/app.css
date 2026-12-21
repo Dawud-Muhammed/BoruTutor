@@ -433,3 +433,6 @@ button:disabled {
 :root:not([data-text-size='100']) .workspace-page {
     padding-inline: min(4vw, 2rem);
 }
+:root:not([data-text-size='100']) .workspace-page .page-title {
+    line-height: 1.5;
+}

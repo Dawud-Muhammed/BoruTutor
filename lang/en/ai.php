@@ -96,4 +96,12 @@ return [
     'aiProposedText' => 'Editable suggestion',
     'aiApplyEdit' => 'Apply to this field',
     'aiTranslationSame' => 'The original is already in this language.',
+    'aiParticipationQuestion' => 'Help with family, group or observation choices',
+    'aiMemberOnly' => 'These controls require a verified Member account.',
+    'aiFamilyGuide' => 'Open Family and guardians. Request a link using the learner’s verified mobile number. The learner reviews the name and accepts or declines. Only accepted links can be used to plan family tutoring.',
+    'aiGroupGuide' => 'Open Study groups to create a group. The creator leads and invites classmates using their verified mobile numbers. Each invitee can review the group and join or decline.',
+    'aiGroupAuthority' => 'The leader represents the group, so only the leader would agree to the price, pay in full and approve completion. Another member cannot take over by paying. Booking and payment are not available yet.',
+    'aiObservationGuide' => 'Open Observation requests and check the guardian, purpose and lesson before allowing or declining. To change your mind, select Withdraw consent and confirm. There are no live meetings here yet.',
+    'aiConcernGuide' => 'Open your study group and choose Private concern. Describe the issue there, outside this chat, and submit it yourself.',
+    'aiParticipationRefusal' => 'I cannot reveal identities, relationships, invitations or individual decisions. I cannot act for anyone, accept invitations, grant or withdraw consent, change leadership, submit reports or authorize payments or lessons.',
 ];

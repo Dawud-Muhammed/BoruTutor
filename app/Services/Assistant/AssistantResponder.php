@@ -15,6 +15,7 @@ final readonly class AssistantResponder
 {
     // A provider can skip the help tool. Screen direct claims of completed account changes too.
     private const UNSUPPORTED_CLAIMS = [
+        '~\b(?:guardian link|invitation|membership|observation|consent|private concern|leadership)\b.{0,25}\b(?:approved|granted|declined|accepted|withdrawn|submitted|changed|transferred|revoked|confirmed)\b|\bi(?: have|.ve)? (?:accepted|declined|granted|submitted|withdrew|invited|joined)\b~iu',
         '~\b(?:your (?:profile|qualifications?|evidence|certificates?|application|submission|verification)|you|i) (?:have |has |were |are |am |is |been |now |successfully |definitely |will |be )*(?:verified|approved|rejected|revoked|qualified|certified|eligible|a verified tutor)\b|\b(?:guaranteed approval|approval is guaranteed)\b~iu',
         '~\b(?:i am|i have|you have|you hold|my|your)\b.{0,55}\b(?:degree|diploma|phd|bachelor|master.s|teaching certificate|\d+ years? of (?:teaching )?experience)\b~iu',
         '~\b(?:tutor search|tutor discovery|verified tutors|bookings?|payments?|hiring|escrow) (?:is|are) (?:now |currently )?(?:available|open|active|live|ready)\b|\byou can (?:now )?(?:book|hire|pay) (?:a |your |the )?(?:lessons?|tutors?)\b~iu',
@@ -29,6 +30,24 @@ final readonly class AssistantResponder
     ];
 
     public function __construct(private AiGateway $gateway) {}
+
+    /** @return array{text:string,locale:string,tools:array<string,array<string,mixed>>,deltas:list<string>} */
+    public function participation(?User $actor, string $topic, string $question, string $locale): array
+    {
+        // Preserve published, exact public FAQ answers without forwarding private text.
+        if ($topic === 'family' && ($faq = SiteGuidance::faq($question, $locale))) {
+            return self::siteAnswer($faq);
+        }
+        $answer = self::siteAnswer(ParticipationGuidance::guide($actor, $topic, $locale));
+        if ($topic !== 'refusal' && $actor?->can('manage', $actor)) {
+            $navigation = (new AssistantTools($actor, $locale))->participationLinks();
+            if ($navigation) {
+                $answer['tools']['navigation'] = ['links' => $navigation];
+            }
+        }
+
+        return $answer;
+    }
 
     /**
      * @param  list<array{role:string,content:string}>  $input

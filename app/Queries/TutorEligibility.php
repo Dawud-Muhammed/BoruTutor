@@ -17,7 +17,13 @@ final readonly class TutorEligibility
 
     public function group(User $member): bool
     {
-        return $this->approved('basic')->whereKey($member->id)->exists();
+        return $this->groupProfiles()->whereKey($member->id)->exists();
+    }
+
+    /** @return Builder<MemberProfile> */
+    public function groupProfiles(): Builder
+    {
+        return $this->approved('basic');
     }
 
     public function professional(User $member): bool
@@ -25,6 +31,37 @@ final readonly class TutorEligibility
         $profile = $this->approved('tutor')->whereKey($member->id)->first();
 
         return $profile !== null && $this->current($profile);
+    }
+
+    /**
+     * Same approved evidence check for a page of independent arrangements.
+     *
+     * @param  list<int>  $users
+     * @return list<int>
+     */
+    public function professionals(array $users): array
+    {
+        $approved = array_values($this->approved('tutor')->whereKey($users)->pluck('user_id')->all());
+        if (! $approved) {
+            return [];
+        }
+        $claims = ProfileSubmission::where('kind', 'tutor')->where('status', 'approved')
+            ->join('review_records as r', 'r.id', 'record_id')->whereIn('r.subject_id', $approved)
+            ->get(['r.subject_id', 'snapshot']);
+        $qualifications = $this->data->qualificationsByUser($approved);
+        $active = Media::whereIn('owner_id', $approved)->where('purpose', 'tutor_evidence')
+            ->where('status', 'active')->pluck('owner_id', 'public_id');
+        $current = [];
+        foreach ($claims as $submission) {
+            $owner = (int) $submission->getAttribute('subject_id');
+            $details = $qualifications[$owner] ?? [];
+            if ($details && $details === $submission->snapshot['qualifications']
+                && array_all($details, static fn (array $item) => $active->get($item['evidence_uuid']) === $owner)) {
+                $current[] = $owner;
+            }
+        }
+
+        return $current;
     }
 
     public function permits(User $member, string $operation): bool

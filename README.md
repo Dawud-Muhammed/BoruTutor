@@ -1,6 +1,6 @@
 # BoruTutor
 
-Use the primary development site on [localhost:8013](http://localhost:8013). Follow the [Phase 5 walkthrough](#member-profiles-and-tutor-verification) with fictional information or run the [browser regression suite](#browser-regression) on the isolated test connection. The suite stops its server on exit.
+Use the primary development site on [localhost:8013](http://localhost:8013). Try the [guardian, family and study group examples](docs/privileged-identities.md#try-the-participation-scenarios). Follow the [Phase 5 walkthrough](#member-profiles-and-tutor-verification) with fictional information or run the [browser regression suite](#browser-regression) on the isolated test connection. The suite stops its server on exit.
 
 For persistent setup, follow the [Platform Owner and Staff instructions](docs/privileged-identities.md). See [Staff permissions](docs/access-control.md) and [Member activities and future policies](docs/workspaces.md).
 
@@ -183,6 +183,8 @@ Use separate browser sessions for a fictional Member and a Staff reviewer. Uploa
 3. In [Tutor profile](http://localhost:8013/profile/tutor), follow the completion checklist. Include an ETB rate and unit, a subject and grade, and a time slot for each format. Choose Bahir Dar for in-person lessons. Save, attach evidence to each qualification and submit.
 4. As the reviewer, open the submission and each document. Try rejecting with a specific correction. The Member can read the reason, replace evidence and submit again. Reload the latest submission, inspect every file and approve that revision. An older review tab cannot approve its replacement. Check [Notifications](http://localhost:8013/notifications) after the worker runs.
 5. As the Member, open the [private preview](http://localhost:8013/profile/preview). Stop here to keep the profile private. To test visitor access, choose **Publish profile** on the tutor page and open its generated link in a signed-out window. The portrait is optional and needs consent for the current photo. Choose **Hide profile** to withdraw the page. Replacing credentials also hides it and requires a new review.
+
+See [participation and consent](docs/workspaces.md#guardians-study-groups-and-observation) for family plans, group invitations, private concerns and independent observation decisions. The dashboard uses the same Member identity throughout. Run forward migrations and restart the existing database worker after upgrading. Normal seeding creates no relationships. Only the [isolated demo](docs/privileged-identities.md#explore-isolated-demonstration-accounts) supplies example tutoring arrangements. Agreements, payments, lesson delivery and online meetings remain future work.
 
 ### Private evidence and PDF tools
 

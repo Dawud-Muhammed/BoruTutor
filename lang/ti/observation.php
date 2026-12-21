@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'observationTitle' => 'ትምህርቲ ንምዕዛብ ዝወሃብ ፍቓድ',
+    'observationHint' => 'ኣላዪ ነቲ ትምህርቲ ቅድሚ ምዕዛቡ ነፍሲ ወከፍ ተማሃራይን እቲ ኣጽናዕን ክሰማምዑ ኣለዎም። ኣላዪ ምዃን ወይ ክፍሊት ምፍጻም ጥራይ ፍቓድ ኣይህብን።',
+    'observationEmpty' => 'ኣብዚ እዋን ንምዕዛብ ዝቐረበ መደብ መጽናዕቲ የብልኩምን።',
+    'observationObserver' => 'ትምህርቲ ክዕዘብ ዝደሊ ኣላዪ',
+    'observationPurpose' => 'እቲ ኣላዪ ኣብ ገዛ ንመጽናዕቲ ብኸመይ ክድግፍ ከም ዝኽእል ንምፍላጥ ነዚ ትምህርቲ ክዕዘብ ይደሊ።',
+    'observationIndividual' => 'ውልቃዊ መጽናዕቲ',
+    'observationFamily' => 'ናይ ስድራ ቤት መጽናዕቲ',
+    'observationGroup' => 'ናይ ጉጅለ መጽናዕቲ',
+    'observationAvailable' => 'ገና ሕቶ ኣይቀረበን',
+    'observationPending' => 'ፍቓድ ይጽበ ኣሎ',
+    'observationApproved' => 'ኩሎም ተሰማሚዖም',
+    'observationDeclined' => 'ሕቶ ምዕዛብ ተነጺጉ',
+    'observationWithdrawn' => 'ፍቓድ ተሳሒቡ',
+    'observationCancelled' => 'ሕቶ ተሰሪዙ',
+    'observationAccepted' => 'ንምዕዛብ ፈቒድኩም ኢኹም።',
+    'observationRefused' => 'ነቲ ሕቶ ምዕዛብ ነጺግኩምዎ።',
+    'observationRevoked' => 'ፍቓድኩም ስሒብኩም።',
+    'observationRequest' => 'ንምዕዛብ ሕተቱ',
+    'observationRequestHint' => 'ነፍሲ ወከፍ ተማሃራይን እቲ ኣጽናዕን ስምኩም ርእዮም በበይኖም ይውስኑ። እቲ ሕቶ ነዚ ትምህርቲ ጥራይ እዩ።',
+    'observationCancel' => 'ሕቶ ሰርዙ',
+    'observationCancelHint' => 'እቲ ሕቶ ንኹሎም ይዕጾ። ትምህርቲ ይቕጽል።',
+    'observationAccept' => 'ንምዕዛብ ፍቐዱ',
+    'observationAcceptHint' => 'እዚ ኣላዪ ነዚ ትምህርቲ ጥራይ ክዕዘብ ትፈቕዱ። ፍቓድኩም ክትስሕቡ ትኽእሉ።',
+    'observationDecline' => 'ሕቶ ምዕዛብ ንጸጉ',
+    'observationDeclineHint' => 'እቲ ኣላዪ ክዕዘብ ኣይክእልን። ኩሎም ኣብቲ ትምህርቲ ምስታፎም ይቕጽሉ። ምኽንያት ምሃብ ኣየድልን።',
+    'observationWithdraw' => 'ፍቓድኩም ስሓቡ',
+    'observationWithdrawHint' => 'ፍቓድኩም ምስ እትስሕቡ እቲ ኣላዪ ነዚ ትምህርቲ ክዕዘብ ኣይክእልን፣ እቲ ኣጽናዒ ድማ ምልክታ ይበጽሖ። ተሳትፎን ሓላፍነት ክፍሊትን ኣይቕየሩን።',
+    'observationHost' => 'ነቲ ተዓዛቢ ኣይተእትዉዎ። ኣብ ካልእ መተግበሪ ናብ ኣኼባ ኣትዩ እንተሃልዩ ካብቲ ኣኼባ ከተውጽእዎ ኣለኩም።',
+    'observationSaved' => 'ኩነታት ፍቓድ ምዕዛብ ተሓዲሱ።',
+    'observationInvalid' => 'ናይ ሕጂ ኩነታት ፍቓድ ምዕዛብ ርኣዩ እሞ ግቡእ ስጉምቲ ኣረጋግጹ።',
+    'observationRetained' => 'ኣብዚ ትምህርቲ ምስታፍኩም ትቕጽሉ።',
+];

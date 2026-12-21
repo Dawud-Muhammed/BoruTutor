@@ -12,6 +12,9 @@ final class AiSafety
 {
     // A conservative local screen. Permission for external processing is a separate gate.
     private const PRIVATE_DATA = [
+        // Also cover pasted records in profile writing and eligible translation passages.
+        '~\b(?:learner|student|guardian|participant|observer)(?:[’\x27]s)?\s+(?:name|identity|mobile|address)\s*(?:is\b|[:#=])|\b(?:learner|student|guardian|participant|observer)\s+named\s+\pL~iu',
+        '~\b(?:guardian link|family roster|private concern|observation (?:request|decision)|group (?:roster|members|invitation)|invitation|consent status)(?:[ _-]?id)?\s*[:#=]|/(?:groups|family/links|observation)/(?:invitations/|request/)?\pN+~iu',
         '~[\w.+-]+@[\w.-]+\.[\pL]{2,}|(?:\pN[\s().+-]*){9,}|\b\d{6,8}\b~iu',
         '~(?:meet\.google|zoom\.us|teams\.microsoft|localhost|127\.0\.0\.1)|sk-[a-z0-9_-]{8,}|bearer\s+\S+|[a-z0-9_-]{32,}~iu',
         '~\b(?:my name is|i live at|my address is|my school is|my child|my daughter|my son|under 18|passport|id number|private address|medical record|diagnosis|disability|bank account|credit card|pin code|seed phrase)\b|ስሜ|ትምህርት ቤቴ|ስልኬ|ስመይ|maqaan koo|magacaygu|magacayga|yi migaq~iu',

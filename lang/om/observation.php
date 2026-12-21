@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'observationTitle' => 'Hayyama barnoota daawwachuu',
+    'observationHint' => 'Guddisaa tokko barnoota daawwachuu isaa dura barataan hundii fi barsiisaan dhuunfaa walii galuu qabu. Guddisaa taʼuun ykn kaffaluun qofti hayyama hin kennu.',
+    'observationEmpty' => 'Barnoonni daawwatamuu dandaʼu yeroo ammaa siif hin jiru.',
+    'observationObserver' => 'Guddisaa barnoota daawwachuu barbaadu',
+    'observationPurpose' => 'Guddisaanni kun barumsa mana keessatti akkamitti deeggaruu akka dandaʼu baruuf barnoota kana daawwachuu barbaada.',
+    'observationIndividual' => 'Barnoota dhuunfaa',
+    'observationFamily' => 'Barnoota maatii',
+    'observationGroup' => 'Barnoota garee',
+    'observationAvailable' => 'Gaaffiin ammatti hin dhihaanne',
+    'observationPending' => 'Hayyama eegaa jira',
+    'observationApproved' => 'Hundi walii galaniiru',
+    'observationDeclined' => 'Gaaffiin daawwachuu fudhatama dhabe',
+    'observationWithdrawn' => 'Hayyamni deebiʼee fudhatame',
+    'observationCancelled' => 'Gaaffiin haqame',
+    'observationAccepted' => 'Barnoonni akka daawwatamu hayyamteetta.',
+    'observationRefused' => 'Gaaffii daawwachuu fudhachuu diddeetta.',
+    'observationRevoked' => 'Hayyama kee deebiftee fudhatteetta.',
+    'observationRequest' => 'Daawwachuuf gaafadhu',
+    'observationRequestHint' => 'Barataan hundii fi barsiisaan dhuunfaa maqaa kee arganii dhuunfaatti murteessu. Gaaffiin kun barnoota kana qofaaf.',
+    'observationCancel' => 'Gaaffii haqi',
+    'observationCancelHint' => 'Gaaffiin kun hundaaf cufama. Barnoonni itti fufa.',
+    'observationAccept' => 'Daawwachuu hayyami',
+    'observationAcceptHint' => 'Guddisaanni kun barnoota kana qofa akka daawwatu hayyamta. Hayyama kee deebiftee fudhachuu dandeessa.',
+    'observationDecline' => 'Gaaffii daawwachuu didi',
+    'observationDeclineHint' => 'Guddisaanni daawwachuu hin dandaʼu. Hundi barnoota keessatti hirmaachuu itti fufu. Sababa kennuun hin barbaachisu.',
+    'observationWithdraw' => 'Hayyama kee deebiftee fudhadhu',
+    'observationWithdrawHint' => 'Yoo hayyama kee deebiftee fudhatte guddisaanni barnoota kana daawwachuu hin dandaʼu. Barsiisaaf beeksisni ni ergama. Hirmaannaa fi itti gaafatamummaan kaffaltii hin jijjiiraman.',
+    'observationHost' => 'Daawwataa hin galchin. Yoo duraan waltajjii biraatiin walgaʼii seene achirraa isa baasuu qabda.',
+    'observationSaved' => 'Haalli hayyama daawwachuu haaromfame.',
+    'observationInvalid' => 'Haala hayyama daawwachuu ammaa ilaaliitii tarkaanfii sirrii mirkaneessi.',
+    'observationRetained' => 'Barnoota kana keessatti hirmaachuu itti fufta.',
+];

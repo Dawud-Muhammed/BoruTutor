@@ -60,13 +60,13 @@ final readonly class AuditHistory
     public function listing(User $actor, string $term, string $outcome): array
     {
         $this->authority->owner($actor);
-        $query = DB::table('access_events')->orderByDesc('id');
+        $query = DB::table('access_events')->where('target', '<>', 'participation')->orderByDesc('id');
         if ($outcome !== '') {
             $query->where('outcome', $outcome);
         }
         if ($term !== '') {
             $pattern = Pages::search($term);
-            $localized = DB::table('access_events')->distinct()->pluck('action')->filter(
+            $localized = DB::table('access_events')->where('target', '<>', 'participation')->distinct()->pluck('action')->filter(
                 static function (string $action) use ($term): bool {
                     $group = match (strstr($action, '.', true)) {
                         'verification','profile','evidence' => 'verification','content' => 'publishing', 'commission' => 'commission', 'branding' => 'branding', default => 'governance',
@@ -90,7 +90,7 @@ final readonly class AuditHistory
     public function latest(User $actor, ?int $staff = null, bool $assignments = false): array
     {
         $this->authority->owner($actor);
-        $query = DB::table('access_events')->orderByDesc('id');
+        $query = DB::table('access_events')->where('target', '<>', 'participation')->orderByDesc('id');
         if ($staff !== null) {
             $query->where(static fn (Builder $b) => $b->where('target', 'staff')->where('reference', (string) $staff))
                 ->orWhere('actor_id', $staff)->orWhere('after->staff_id', $staff)->orWhere('before->staff_id', $staff);

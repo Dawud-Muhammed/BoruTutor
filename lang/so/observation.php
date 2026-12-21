@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'observationTitle' => 'Oggolaanshaha daawashada casharka',
+    'observationHint' => 'Arday kasta iyo macallinka gaarka ahi waa inay oggolaadaan ka hor inta aanu masuul daawan casharka. Masuulnimo ama bixinta kharashku kaligood ma bixiyaan oggolaansho.',
+    'observationEmpty' => 'Ma lihid casharro hadda loo furi karo daawasho.',
+    'observationObserver' => 'Masuulka doonaya inuu daawado',
+    'observationPurpose' => 'Masuulku wuxuu rabaa inuu daawado casharkan si uu u barto sida waxbarashada guriga looga taageero.',
+    'observationIndividual' => 'Cashar gaar ah',
+    'observationFamily' => 'Cashar qoys',
+    'observationGroup' => 'Cashar kooxeed',
+    'observationAvailable' => 'Weli codsi ma jiro',
+    'observationPending' => 'Oggolaansho ayaa la sugayaa',
+    'observationApproved' => 'Qof walba wuu oggolaaday',
+    'observationDeclined' => 'Daawashada waa la diiday',
+    'observationWithdrawn' => 'Oggolaanshaha waa laga noqday',
+    'observationCancelled' => 'Codsiga waa la joojiyey',
+    'observationAccepted' => 'Waad oggolaatay daawashada.',
+    'observationRefused' => 'Waad diidday daawashada.',
+    'observationRevoked' => 'Waad ka noqotay oggolaanshahaaga.',
+    'observationRequest' => 'Codso daawasho',
+    'observationRequestHint' => 'Arday kasta iyo macallinku waxay arki doonaan magacaaga, qof walbana gooni ayuu u goʼaansanayaa. Codsigu casharkan oo keliya ayuu khuseeyaa.',
+    'observationCancel' => 'Jooji codsiga',
+    'observationCancelHint' => 'Codsigu qof walba ayuu uga xirmayaa. Casharku wuu soconayaa.',
+    'observationAccept' => 'Oggolow daawashada',
+    'observationAcceptHint' => 'Waxaad oggolaanaysaa in masuulkani daawado casharkan oo keliya. Waad ka noqon kartaa oggolaanshahaaga.',
+    'observationDecline' => 'Diid daawashada',
+    'observationDeclineHint' => 'Tani waxay joojinaysaa daawashada. Qof walba wuu sii wadanayaa ka qaybgalka casharka. Sabab lagama rabo.',
+    'observationWithdraw' => 'Ka noqo oggolaanshaha',
+    'observationWithdrawHint' => 'Ka noqoshadu waxay joojinaysaa daawashada casharkan, macallinkana waa la ogeysiinayaa. Ka qaybgalka iyo waajibaadka lacag bixintu isma beddelaan.',
+    'observationHost' => 'Ha soo gelin daawadaha. Haddii uu hore uga qaybgalay kulan ka socda barnaamij kale, waa inaad halkaas ka saartaa.',
+    'observationSaved' => 'Xaaladda daawashada waa la cusboonaysiiyey.',
+    'observationInvalid' => 'Hubi xaaladda daawashada ee hadda oo xaqiiji tallaabo sax ah.',
+    'observationRetained' => 'Waxaad sii wadanaysaa ka qaybgalka casharkan.',
+];

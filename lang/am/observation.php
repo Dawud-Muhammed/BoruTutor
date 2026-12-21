@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'observationTitle' => 'ትምህርቱን ለመመልከት የሚሰጥ ፈቃድ',
+    'observationHint' => 'አሳዳጊ ትምህርቱን ከመመልከቱ በፊት እያንዳንዱ ተማሪና አስጠኚው መስማማት አለባቸው። አሳዳጊ መሆን ወይም ክፍያ መፈጸም ብቻውን ፈቃድ አይሰጥም።',
+    'observationEmpty' => 'በአሁኑ ጊዜ ለእይታ የቀረበ የጥናት ዝግጅት የለዎትም።',
+    'observationObserver' => 'ትምህርቱን ለመመልከት የሚፈልግ አሳዳጊ',
+    'observationPurpose' => 'አሳዳጊው በቤት ውስጥ ጥናትን እንዴት መደገፍ እንደሚችል ለማወቅ ይህን ትምህርት ለመመልከት ይፈልጋል።',
+    'observationIndividual' => 'የግል ጥናት',
+    'observationFamily' => 'የቤተሰብ ጥናት',
+    'observationGroup' => 'የቡድን ጥናት',
+    'observationAvailable' => 'ጥያቄ ገና አልቀረበም',
+    'observationPending' => 'ፈቃድ በመጠበቅ ላይ',
+    'observationApproved' => 'ሁሉም ተስማምተዋል',
+    'observationDeclined' => 'የመመልከት ጥያቄው ውድቅ ሆኗል',
+    'observationWithdrawn' => 'ፈቃዱ ተነስቷል',
+    'observationCancelled' => 'ጥያቄው ተሰርዟል',
+    'observationAccepted' => 'ትምህርቱ እንዲታይ ፈቅደዋል።',
+    'observationRefused' => 'የመመልከት ጥያቄውን አልተቀበሉም።',
+    'observationRevoked' => 'ፈቃድዎን አንስተዋል።',
+    'observationRequest' => 'ለመመልከት ይጠይቁ',
+    'observationRequestHint' => 'እያንዳንዱ ተማሪና አስጠኚው ስምዎን አይተው በተናጠል ይወስናሉ። ጥያቄው ለዚህ ትምህርት ብቻ ነው።',
+    'observationCancel' => 'ጥያቄውን ይሰርዙ',
+    'observationCancelHint' => 'ጥያቄው ለሁሉም ይዘጋል። ትምህርቱ ይቀጥላል።',
+    'observationAccept' => 'እንዲመለከቱ ይፍቀዱ',
+    'observationAcceptHint' => 'ለዚህ አሳዳጊ ይህን ትምህርት ብቻ እንዲመለከት ይፈቅዳሉ። ፈቃድዎን ማንሳት ይችላሉ።',
+    'observationDecline' => 'የመመልከት ጥያቄውን አይቀበሉ',
+    'observationDeclineHint' => 'አሳዳጊው መመልከት አይችልም። ሁሉም በትምህርቱ መሳተፋቸውን ይቀጥላሉ። ምክንያት መስጠት አያስፈልግም።',
+    'observationWithdraw' => 'ፈቃድዎን ያንሱ',
+    'observationWithdrawHint' => 'ፈቃድዎን ሲያነሱ አሳዳጊው ይህን ትምህርት መመልከት አይችልም። አስጠኚው ማሳወቂያ ይደርሰዋል። ተሳትፎና የክፍያ ኃላፊነት አይለወጡም።',
+    'observationHost' => 'ተመልካቹን አያስገቡ። በሌላ መተግበሪያ ስብሰባውን ቀድሞ ከተቀላቀለ ከዚያ ማስወጣት አለብዎት።',
+    'observationSaved' => 'የመመልከት ፈቃድ ሁኔታ ተዘምኗል።',
+    'observationInvalid' => 'የመመልከት ፈቃድን ወቅታዊ ሁኔታ ይፈትሹና ተገቢውን እርምጃ ያረጋግጡ።',
+    'observationRetained' => 'በዚህ ትምህርት መሳተፍዎን ይቀጥላሉ።',
+];

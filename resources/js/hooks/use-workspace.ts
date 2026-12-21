@@ -44,6 +44,7 @@ export function useWorkspace() {
             if (
                 !sensitive &&
                 !window.location.pathname.startsWith('/tutors/') &&
+                !window.location.pathname.startsWith('/groups/') &&
                 ![
                     '/profile',
                     '/profile/tutor',
@@ -53,6 +54,9 @@ export function useWorkspace() {
                     '/settings/support',
                     '/settings/appearance',
                     '/dashboard',
+                    '/family',
+                    '/groups',
+                    '/observation',
                 ].includes(window.location.pathname)
             )
                 return;

@@ -64,6 +64,9 @@ final class DemoAccounts
         do {
             $mobile = '+2519'.random_int(10000000, 99999999);
         } while (User::where('mobile', $mobile)->exists());
+        if ($category === AccountCategory::Member) {
+            $factory = $factory->fictionalMember(DemoScenarios::NAMES[$key], $mobile);
+        }
         $user = $factory->create([
             'name' => DemoScenarios::NAMES[$key], 'email' => self::email($key),
             'mobile' => $mobile, 'password' => $password, 'category' => $category,

@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'observationTitle' => 'Observation consent',
+    'observationHint' => 'Every learner and the tutor must agree before a guardian can observe. Being a guardian or paying for lessons gives no automatic permission.',
+    'observationEmpty' => 'You have no tutoring arrangements open for observation.',
+    'observationObserver' => 'Guardian who wants to observe',
+    'observationPurpose' => 'The guardian would watch this lesson to learn how to support learning at home.',
+    'observationIndividual' => 'Individual tutoring',
+    'observationFamily' => 'Family tutoring',
+    'observationGroup' => 'Group tutoring',
+    'observationAvailable' => 'No request yet',
+    'observationPending' => 'Waiting for consent',
+    'observationApproved' => 'Everyone agreed',
+    'observationDeclined' => 'Observation declined',
+    'observationWithdrawn' => 'Permission withdrawn',
+    'observationCancelled' => 'Request cancelled',
+    'observationAccepted' => 'You agreed to observation.',
+    'observationRefused' => 'You declined observation.',
+    'observationRevoked' => 'You withdrew your consent.',
+    'observationRequest' => 'Request observation',
+    'observationRequestHint' => 'Each learner and the tutor will see your name and decide for themselves. This request applies only to this lesson.',
+    'observationCancel' => 'Cancel request',
+    'observationCancelHint' => 'This closes the request for everyone. The lesson continues.',
+    'observationAccept' => 'Allow observation',
+    'observationAcceptHint' => 'You agree to this guardian observing this lesson only. You may withdraw your consent.',
+    'observationDecline' => 'Decline observation',
+    'observationDeclineHint' => 'This blocks observation. Everyone keeps their place in the lesson. No reason is required.',
+    'observationWithdraw' => 'Withdraw consent',
+    'observationWithdrawHint' => 'Withdrawing blocks observation for this lesson and alerts the tutor. Participation and payment responsibilities stay the same.',
+    'observationHost' => 'Do not admit the observer. If they have already joined an external call, you must remove them there.',
+    'observationSaved' => 'Observation status updated.',
+    'observationInvalid' => 'Check the latest observation status and confirm a valid action.',
+    'observationRetained' => 'Your place in this lesson is unchanged.',
+];

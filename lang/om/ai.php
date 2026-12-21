@@ -96,4 +96,12 @@ return [
     'aiProposedText' => 'Yaada gulaalamuu danda’u',
     'aiApplyEdit' => 'Dirree kanatti fayyadami',
     'aiTranslationSame' => 'Barruun jalqabaa afaan kanaan jira.',
+    'aiParticipationQuestion' => 'Gargaarsa filannoo maatii, garee ykn daawwannaa',
+    'aiMemberOnly' => 'Filannoowwan kanaaf herrega miseensaa mirkanaaʼe barbaachisa.',
+    'aiFamilyGuide' => 'Maatii fi guddistoota bani. Lakkoofsa bilbilaa barataa mirkanaaʼeen walitti hidhamiinsa gaafadhu. Barataan maqaa ilaalee fudhata ykn dida. Karoora maatiif walitti hidhamiinsa fudhatame qofa fayyadami.',
+    'aiGroupGuide' => 'Garee uumuuf Gareewwan qoʼannoo bani. Namni garee uume ni hooggana, lakkoofsa bilbilaa mirkanaaʼeen hiriyoota daree afeera. Namni afeerame ilaalee itti makama ykn dida.',
+    'aiGroupAuthority' => 'Hoogganaan garee bakka waan buʼuuf inni qofti gatii irratti walii gala, guutummaatti kaffala, xumuramuu mirkaneessa. Miseensi biraa kaffaluun aangoo kana hin fudhatu. Qabsiisuu fi kaffaluun ammatti hin jalqabne.',
+    'aiObservationGuide' => 'Gaaffilee daawwannaa bani. Hayyamuu ykn diduu dura guddisaa, kaayyoo fi barnoota ilaali. Yaada kee yoo jijjiirte Hayyama kee deebiftee fudhadhu filadhuutii mirkaneessi. Walgahiin kallattii ammatti hin jiru.',
+    'aiConcernGuide' => 'Garee qoʼannoo kee banii yaaddoo dhuunfaa filadhu. Rakkoo kee haasawa kanaan ala achitti ibsiitii ofuma kee galchi.',
+    'aiParticipationRefusal' => 'Eenyummaa, walitti hidhamiinsa, afeerraa ykn murtoo dhuunfaa ibsuu hin dandaʼu. Nama bakka buʼuu, afeerraa fudhachuu, hayyama kennuu ykn deebisuu, hoogganaa jijjiiruu, gabaasa dhiyeessuu, kaffaltii ykn barnoota raggaasisuu hin dandaʼu.',
 ];

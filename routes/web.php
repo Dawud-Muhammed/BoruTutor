@@ -53,6 +53,9 @@ require __DIR__.'/support.php';
 require __DIR__.'/profile-ai.php';
 require __DIR__.'/profile-media.php';
 require __DIR__.'/profiles.php';
+require __DIR__.'/family.php';
+require __DIR__.'/groups.php';
+require __DIR__.'/observation.php';
 require __DIR__.'/assistant.php';
 require __DIR__.'/translations.php';
 

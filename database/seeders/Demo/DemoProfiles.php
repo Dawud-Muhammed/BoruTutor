@@ -32,8 +32,11 @@ final readonly class DemoProfiles
     public function create(string $key, User $member, array $accounts): void
     {
         DemoEnvironment::credentialsPath();
-        if (in_array($key, ['member', 'no-profile'], true)) {
+        if (in_array($key, ['member', 'no-profile', 'guardian', 'second-guardian'], true)) {
             return;
+        }
+        if (isset(DemoScenarios::COMMUNITY[$key])) {
+            $key = 'basic-approved';
         }
         if (str_starts_with($key, 'basic-')) {
             $this->basic($key, $member, $accounts['basic-reviewer'] ?? null);

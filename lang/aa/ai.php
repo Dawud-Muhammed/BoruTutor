@@ -96,4 +96,12 @@ return [
     'aiProposedText' => 'Milaagimtu dudda cato',
     'aiApplyEdit' => 'Tama aracal mekmek',
     'aiTranslationSame' => 'Naharsi kutbe tama afal yan.',
+    'aiParticipationQuestion' => 'Buxah mara, ludda hinnay wagittuh cato',
+    'aiMemberOnly' => 'Ta dooritittel diggoysime awlaytih cisaab faxximta.',
+    'aiFamilyGuide' => 'Buxah mara kee xaylo dacrisit faki. Barteynah diggoysime mobiil limoh angaaraw essera. Barteyna migaq yubleek oggola hinnay cina. Buxah marih ekraaroh oggolsime angaaraw calli xoqoysim.',
+    'aiGroupGuide' => 'Barittô ludda bicisuh dirsa buttitte faki. Ludda bicise num miraaca, xaqu kinnuk diggoysime mobiil limo fanah barteenit yarcume. Yarcumen num ludda yubleek cula hinnay cina.',
+    'aiGroupAuthority' => 'Miraaci ludda bakka yamaateh yan. Usuk calli melleb oggola, inkih meklah, gaba kaltem diggossa. Gersi awlayti meklak ta dudda ma geya. Baritto xabbittam kee meklam away maqimbinna.',
+    'aiObservationGuide' => 'Wagittuh esseroora faki. Oggoltak hinnay cintak naharat dacayrih le num, hadaf kee baritto wagit. Ku miica milaagtek ku oggol derre fan geyis doorak diggoys. Away ta aracal fooca fan angaaraw mali.',
+    'aiConcernGuide' => 'Ku barittô ludda faki, baxsa le taqabi door. Ta yabak iroh tohut taqabi baxxaqis, ku iskiti rub.',
+    'aiParticipationRefusal' => 'Numih migaq, angaaraw, arcumiyya hinnay inki numih mekla baxxaqisam ma duuda. Gersi numih aracal taama abam, arcumiyya oggolam, oggol acayuk hinnay derre fan geysam, miraaci milaagam, gabaasa rubtam hinnay mekla kee baritto diggoysam ma duuda.',
 ];

@@ -9,6 +9,17 @@ use DomainException;
 
 final class DemoScenarios
 {
+    public const COMMUNITY = [
+        'guardian' => 'Almaz Example',
+        'second-guardian' => 'Berhanu Sample',
+        'hana' => 'Hana Sample',
+        'liya' => 'Liya Example',
+        'abel' => 'Abel Sample',
+        'sami' => 'Sami Example',
+        'ruth' => 'Ruth Sample',
+        'kebede' => 'Kebede Example',
+    ];
+
     /** Dependencies appear before the profiles that need them. */
     public const NAMES = [
         'owner' => 'Hirut Sample',
@@ -33,6 +44,7 @@ final class DemoScenarios
         'tutor-rejected' => 'Amare Example',
         'tutor-resubmitted' => 'Mihret Sample',
         'tutor-revoked' => 'Dawit Example',
+        ...self::COMMUNITY,
     ];
 
     public static function category(string $key): AccountCategory
@@ -57,6 +69,9 @@ final class DemoScenarios
             return array_keys(self::NAMES);
         }
         if (! $remove) {
+            if (array_intersect($selection, array_keys(self::COMMUNITY))) {
+                array_push($selection, 'hybrid', 'basic-pending', ...array_keys(self::COMMUNITY));
+            }
             if (array_intersect($selection, ['basic-approved', 'basic-pending', 'basic-rejected'])) {
                 $selection[] = 'basic-reviewer';
             }

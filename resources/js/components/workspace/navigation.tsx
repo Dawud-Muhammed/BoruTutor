@@ -1,7 +1,12 @@
+import { index as family } from '@/routes/family';
+import { index as groupsIndex } from '@/routes/groups';
+import { index as observation } from '@/routes/observation';
 import ProfileAvatar from '@/components/photo/profile-avatar';
 import owner from '@/routes/owner';
 import { Link, usePage } from '@inertiajs/react';
 import {
+    HeartHandshake,
+    Eye,
     FilePenLine,
     Calculator,
     ClipboardList,
@@ -68,6 +73,21 @@ export default function WorkspaceNavigation({
                       title: t('prTutor'),
                       url: '/profile/tutor',
                       icon: GraduationCap,
+                  },
+                  {
+                      title: t('participantFamily'),
+                      url: family.url(),
+                      icon: HeartHandshake,
+                  },
+                  {
+                      title: t('participantGroups'),
+                      url: groupsIndex.url(),
+                      icon: Users,
+                  },
+                  {
+                      title: t('participantObservation'),
+                      url: observation.url(),
+                      icon: Eye,
                   },
               ]
             : []),

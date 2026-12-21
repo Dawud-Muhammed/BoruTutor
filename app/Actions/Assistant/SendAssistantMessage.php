@@ -13,6 +13,7 @@ use App\Services\Ai\AiSafety;
 use App\Services\Ai\AiScope;
 use App\Services\Assistant\AssistantHistory;
 use App\Services\Assistant\AssistantResponder;
+use App\Services\Assistant\ParticipationGuidance;
 use Closure;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\Cache;
@@ -29,7 +30,12 @@ final readonly class SendAssistantMessage
      */
     public function execute(?User $actor, string $owner, ?AssistantConversation $conversation, array $turn, Closure $heartbeat): array
     {
-        AiSafety::question($turn['message']);
+        $topic = ParticipationGuidance::topic($turn['message'], $turn['page']);
+        if ($topic === null) {
+            AiSafety::question($turn['message']);
+        } else {
+            ParticipationGuidance::screen($turn['message']);
+        }
         $fresh = $actor?->fresh();
         if (($actor && (! $fresh?->isEligible() || $fresh->session_version !== $actor->session_version || $fresh->access_version !== $actor->access_version || $fresh->category !== $actor->category))
             || ! hash_equals(AiScope::forActor($fresh, $this->session->getId()), $owner)
@@ -45,16 +51,18 @@ final readonly class SendAssistantMessage
         }
         $pending = null;
         try {
-            if ($conversation) {
-                $input = AssistantHistory::input($conversation, $turn['message'], $provider);
-            } else {
+            $question = $turn['message'];
+            if ($topic !== null) {
+                // A private name or a pasted concern must never appear in titles or chat history.
+                $turn['message'] = __('ai.aiParticipationQuestion', [], $turn['locale']);
+            }
+            if (! $conversation) {
                 // A concurrent clear must invalidate even an in-flight first turn.
                 $conversation = AssistantConversation::forceCreate([
                     'owner' => $owner, 'user_id' => $actor?->id, 'title' => mb_substr($turn['message'], 0, 60),
                     'expires_at' => now()->addDays(config('ai.retention_days')),
                 ]);
                 $pending = $conversation;
-                $input = [['role' => 'user', 'content' => $turn['message']]];
             }
 
             $authorizeTool = function () use ($sessionId, $actor, $owner, $conversation): void {
@@ -65,7 +73,14 @@ final readonly class SendAssistantMessage
                     throw new AiFailure('expired');
                 }
             };
-            $response = $this->responder->respond($actor, $usage, $turn['requestId'], $turn['locale'], $turn['page'], $input, $heartbeat, $authorizeTool);
+            if ($topic !== null) {
+                $authorizeTool();
+                $response = $this->responder->participation($actor, $topic, $question, $turn['locale']);
+            } else {
+                $input = $pending ? [['role' => 'user', 'content' => $question]]
+                    : AssistantHistory::input($conversation, $question, $provider);
+                $response = $this->responder->respond($actor, $usage, $turn['requestId'], $turn['locale'], $turn['page'], $input, $heartbeat, $authorizeTool);
+            }
             $heartbeat();
             // Sign-out in a second tab can destroy just this session during model I/O.
             if (! $this->session->getHandler()->read($sessionId)) {

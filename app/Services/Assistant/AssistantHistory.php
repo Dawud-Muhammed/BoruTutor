@@ -30,7 +30,9 @@ final readonly class AssistantHistory
             }
             foreach ($row->executions as $execution) {
                 if ($execution->tool === 'navigation') {
-                    $message['links'] = $links ??= $tools->links();
+                    $message['links'] = $row->provider === 'site'
+                        ? $tools->participationLinks()
+                        : ($links ??= $tools->links());
                 }
                 if ($execution->confirmable($actor)) {
                     $message['proposal'] = ['id' => $execution->id, 'appearance' => $execution->appearance];
@@ -60,7 +62,7 @@ final readonly class AssistantHistory
             $content = self::text($answer, includeSettings: false);
             $prompt = $question->content;
             $remaining -= strlen($content) + strlen($prompt);
-            if ($remaining < 0) {
+            if ($remaining < 0 || ParticipationGuidance::topic($prompt) !== null || ParticipationGuidance::topic($content) !== null) {
                 break;
             }
             // A saved exchange may predate the current privacy rules. Keep only newer complete pairs.

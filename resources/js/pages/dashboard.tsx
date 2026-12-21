@@ -1,3 +1,6 @@
+import ParticipationOverview, {
+    type ParticipationSummary,
+} from '@/components/participation/overview';
 import ProfileAvatar from '@/components/photo/profile-avatar';
 import { VerificationStatus } from '@/components/profiles/history';
 import type { ProfileSummary } from '@/types/profiles';
@@ -68,9 +71,11 @@ function ActivityPicker() {
 export default function Dashboard({
     security,
     profileSummary,
+    participation,
 }: {
     security: { google: boolean; twoFactor: boolean; passkeys: number };
     profileSummary?: ProfileSummary;
+    participation: ParticipationSummary;
 }) {
     const { t, locale, format } = useLanguage();
     const { auth } = usePage().props;
@@ -115,6 +120,7 @@ export default function Dashboard({
                 </div>
                 <SharedLandscape className="hidden w-44 shrink-0 xl:block" />
             </div>
+            <ParticipationOverview summary={participation} />
             {profileSummary && (
                 <div className="grid gap-4 sm:grid-cols-2">
                     {(

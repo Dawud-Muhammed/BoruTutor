@@ -57,11 +57,18 @@ export function work() {
     );
 }
 
-export async function workspaceSession(browser, errors, accounts, key) {
+export async function workspaceSession(
+    browser,
+    errors,
+    accounts,
+    key,
+    hasTouch = false,
+) {
     const base = process.env.APP_URL;
     assert.equal(base, 'http://localhost:8014');
     const context = await browser.newContext({
         baseURL: base,
+        hasTouch,
         viewport: { width: 1440, height: 920 },
     });
     const p = await context.newPage();

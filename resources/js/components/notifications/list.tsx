@@ -15,6 +15,23 @@ export type Notice = {
     time: string;
     read: boolean;
 };
+function destination(title?: LabelKey) {
+    if (title?.startsWith('inboxGuardian'))
+        return { url: '/family', label: 'participantFamily' } as const;
+    if (title?.startsWith('inboxGroup') || title === 'inboxConcernReported')
+        return { url: '/groups', label: 'participantGroups' } as const;
+    if (title?.startsWith('inboxObservation'))
+        return {
+            url: '/observation',
+            label: 'participantObservation',
+        } as const;
+    if (title?.startsWith('inboxBasic'))
+        return { url: '/profile', label: 'prHistory' } as const;
+    if (title?.startsWith('inboxTutor'))
+        return { url: '/profile/tutor', label: 'prHistory' } as const;
+    return { url: edit.url(), label: 'inboxProfile' } as const;
+}
+
 type Props = {
     items: Notice[];
     unreadCount: number;
@@ -63,13 +80,7 @@ export default function NotificationList({
             if (open) {
                 close?.();
                 const title = items.find((item) => item.id === id)?.title;
-                router.visit(
-                    title?.startsWith('inboxBasic')
-                        ? '/profile'
-                        : title?.startsWith('inboxTutor')
-                          ? '/profile/tutor'
-                          : edit.url(),
-                );
+                router.visit(destination(title).url);
                 return;
             }
             afterRead?.(id, count);
@@ -158,11 +169,7 @@ export default function NotificationList({
                                     />
                                 </span>
                                 <span className="text-sm text-muted-foreground">
-                                    {t(
-                                        item.title.startsWith('inboxPhoto')
-                                            ? 'inboxProfile'
-                                            : 'prHistory',
-                                    )}
+                                    {t(destination(item.title).label)}
                                 </span>
                             </button>
                             {!item.read && (

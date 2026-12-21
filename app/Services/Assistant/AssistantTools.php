@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Policies\VerificationPolicy;
 use App\Queries\PublishedContent;
 use App\Services\Access\Authority;
+use App\Services\Participation\Participation;
 use JsonException;
 use stdClass;
 
@@ -100,6 +101,20 @@ final readonly class AssistantTools
         return ['appearance' => $target, 'requires_confirmation' => $target !== null];
     }
 
+    /** @return list<array{url:string,label:string}> */
+    public function participationLinks(): array
+    {
+        if (! $this->actor || ! Participation::member($this->actor) || ! $this->actor->can('manage', $this->actor)) {
+            return [];
+        }
+        $links = [];
+        foreach (ParticipationGuidance::PAGES as $route => $key) {
+            $links[] = ['url' => route($route, absolute: false), 'label' => __($key, [], $this->locale)];
+        }
+
+        return $links;
+    }
+
     /** @return list<array{url:string,label:string,locale?:string}> */
     public function links(): array
     {
@@ -115,6 +130,7 @@ final readonly class AssistantTools
         }
         if ($this->actor?->category === AccountCategory::Member && $this->actor->isEligible()) {
             $pages += ['profile.basic' => 'ai.aiMemberPage', 'profile.tutor' => 'ai.aiTutorPage'];
+            $pages += ParticipationGuidance::PAGES;
         }
         if ($this->actor?->privilegedReady()) {
             $authority = app(Authority::class);

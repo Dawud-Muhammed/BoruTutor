@@ -25,7 +25,7 @@ final class DemoDatabaseSeeder extends Seeder
         }
         $keys = DemoScenarios::keys($selection, $mode === 'remove');
         DemoEnvironment::credentialsPath();
-        if (! Schema::hasTable('profile_decisions')) {
+        if (! Schema::hasTable('observation_decisions')) {
             throw new DomainException('Apply the forward test migrations before loading demonstration data.');
         }
 
@@ -66,6 +66,9 @@ final class DemoDatabaseSeeder extends Seeder
                     app(DemoProfiles::class)->create($key, $user, $users);
                 }
                 $changes[$key] = 'Added';
+            }
+            if ($mode === 'apply' && isset($users['guardian'])) {
+                app(DemoParticipation::class)->create($users);
             }
             if (array_intersect($changes, ['Added', 'Removed'])) {
                 $accounts->save();

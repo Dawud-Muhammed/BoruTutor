@@ -50,9 +50,24 @@ final class ProfileData
     /** @return list<array<string,mixed>> */
     public function qualifications(int $user): array
     {
-        return array_values(DB::table('tutor_qualifications')->where('user_id', $user)->orderBy('id')
-            ->get(['id', 'title', 'institution', 'field', 'completed_on', 'evidence_uuid'])
-            ->map(static fn ($row) => ['evidence_uuid' => $row->evidence_uuid] + self::fields($row))->all());
+        return $this->qualificationsByUser([$user])[$user] ?? [];
+    }
+
+    /**
+     * @param  list<int>  $users
+     * @return array<int,list<array<string,mixed>>>
+     */
+    public function qualificationsByUser(array $users): array
+    {
+        $result = [];
+        foreach (DB::table('tutor_qualifications')->whereIn('user_id', $users)->orderBy('id')
+            ->get(['user_id', 'id', 'title', 'institution', 'field', 'completed_on', 'evidence_uuid']) as $row) {
+            $owner = $row->user_id;
+            unset($row->user_id);
+            $result[$owner][] = ['evidence_uuid' => $row->evidence_uuid] + self::fields($row);
+        }
+
+        return $result;
     }
 
     /** @return array<string,mixed> */

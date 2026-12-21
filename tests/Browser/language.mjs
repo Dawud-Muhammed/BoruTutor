@@ -18,7 +18,7 @@ export const copy = JSON.parse(
             '-r',
             `foreach (array_slice($argv, 1) as $locale) {
             $messages[$locale]['published'] = require "database/data/site/$locale.php";
-            foreach (['common','access','account','ai','workspace','privilege','governance','calendar','notifications','support','photo','cms','branding','publishing','commission','profiles','verification','site','auth','validation','google','mobile','sms','errors'] as $group) {
+            foreach (['common','access','account','ai','workspace','privilege','governance','calendar','notifications','support','photo','cms','branding','publishing','commission','profiles','verification','participation','groups','family','observation','site','auth','validation','google','mobile','sms','errors'] as $group) {
                 $messages[$locale][$group] = require "lang/$locale/$group.php";
             }
         }
@@ -179,6 +179,14 @@ export async function selectLanguage(
             const ai = { ...copy[locale].ai };
             delete ai.aiPublishingGuide;
             delete ai.aiCommissionGuide;
+            delete ai.aiParticipationQuestion;
+            delete ai.aiMemberOnly;
+            delete ai.aiFamilyGuide;
+            delete ai.aiGroupGuide;
+            delete ai.aiGroupAuthority;
+            delete ai.aiObservationGuide;
+            delete ai.aiConcernGuide;
+            delete ai.aiParticipationRefusal;
             assert.deepEqual(catalog.messages, {
                 ...copy[locale].common,
                 ...copy[locale].access,
@@ -198,6 +206,10 @@ export async function selectLanguage(
                 ...copy[locale].verification,
                 ...copy[locale].cms,
                 ...copy[locale].branding,
+                ...copy[locale].participation,
+                ...copy[locale].family,
+                ...copy[locale].groups,
+                ...copy[locale].observation,
             });
             const announcement = copy[locale].common.languageSaved.replace(
                 ':language',

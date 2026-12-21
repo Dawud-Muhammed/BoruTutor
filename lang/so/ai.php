@@ -96,4 +96,12 @@ return [
     'aiProposedText' => 'Talo la tafatiri karo',
     'aiApplyEdit' => 'Ku dabaq meeshan',
     'aiTranslationSame' => 'Qoraalka asalka ahi luqaddan ayuu ku qoran yahay.',
+    'aiParticipationQuestion' => 'Caawinta arrimaha qoyska, kooxda ama daawashada',
+    'aiMemberOnly' => 'Xulashooyinkani waxay u baahan yihiin akoon xubin oo la xaqiijiyey.',
+    'aiFamilyGuide' => 'Fur Qoyska iyo masuuliyiinta. Xiriir ku codso lambarka la xaqiijiyey ee ardayga. Ardaygu magaca ayuu eegaa, kadibna wuu aqbalaa ama diidaa. Qorshaha qoyska u isticmaal oo keliya xiriirrada la aqbalay.',
+    'aiGroupGuide' => 'Fur Kooxaha waxbarashada si aad koox u abuurto. Abuuraha ayaa hoggaamiya, wuxuuna ardayda kale ku martiqaadaa lambaradooda la xaqiijiyey. Qofka la casuumay kooxda ayuu eegi karaa oo ku biiri karaa ama diidi karaa.',
+    'aiGroupAuthority' => 'Hoggaamiyaha ayaa kooxda matala. Isaga oo keliya ayaa qiimaha ku heshiin kara, si buuxda u bixin kara oo xaqiijin kara dhammaadka. Xubin kale awooddaas kuma helayso bixinta lacagta. Boos celinta iyo lacag bixintu weli ma shaqeeyaan.',
+    'aiObservationGuide' => 'Fur Codsiyada daawashada oo hubi masuulka, ujeeddada iyo casharka kahor oggolaanshaha ama diidmada. Si aad u beddesho goʼaanka, dooro Ka noqo oggolaanshaha oo xaqiiji. Kulamo toos ah weli ma jiraan.',
+    'aiConcernGuide' => 'Fur kooxdaada waxbarasho oo dooro cabasho gaar ah. Halkaas ku sharax arrinta, meel ka baxsan sheekadan, adiguna gudbi.',
+    'aiParticipationRefusal' => 'Ma sheegi karo aqoonsi, xiriir, martiqaad ama goʼaan qofeed. Qof uma shaqayn karo wakiil ahaan, martiqaad ma aqbali karo, oggolaansho ma bixin karo mana kala noqon karo, hoggaanka ma beddeli karo, warbixin ma gudbin karo, lacag ama casharna ma ansixin karo.',
 ];

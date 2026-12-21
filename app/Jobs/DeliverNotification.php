@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Models\User;
+use App\Notifications\ParticipationChanged;
 use App\Notifications\ProfilePhotoChanged;
 use App\Notifications\ProfileReviewed;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -21,13 +22,16 @@ final class DeliverNotification implements ShouldBeEncrypted, ShouldQueue
     /** @var list<int> */
     public array $backoff = [2, 10, 30];
 
-    public function __construct(private readonly int $recipient, private readonly ProfilePhotoChanged|ProfileReviewed $notice) {}
+    public function __construct(private readonly int $recipient, private readonly ProfilePhotoChanged|ProfileReviewed|ParticipationChanged $notice) {}
 
     public function handle(): void
     {
         DB::transaction(function (): void {
             $user = User::query()->lockForUpdate()->find($this->recipient);
             if (! $user?->isEligible() || ($user->isPrivileged() && ! $user->privilegedReady())) {
+                return;
+            }
+            if ($this->notice instanceof ParticipationChanged && ! $this->notice->current($user)) {
                 return;
             }
             if ($this->notice instanceof ProfileReviewed && ! $this->notice->current($user->id)) {

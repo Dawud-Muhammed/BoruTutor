@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'observationTitle' => 'Baritto wagittuh oggol',
+    'observationHint' => 'Dacayrih le num baritto wagittak naharat kulli barteenayti kee barseyna oggolaanam faxximta. Dacayrih le num akkuk hinnay mekleem duudak oggol ma geytinta.',
+    'observationEmpty' => 'Away wagittuh fakimte barittô caagid mali.',
+    'observationObserver' => 'Baritto wagittam faxa dacayrih le num',
+    'observationPurpose' => 'Dacayrih le num buxal baritto mannal cataam duudam barituh ah baritto wagittam faxa.',
+    'observationIndividual' => 'Inki numih baritto',
+    'observationFamily' => 'Buxâ marih baritto',
+    'observationGroup' => 'Buttah baritto',
+    'observationAvailable' => 'Xaagu essero mali',
+    'observationPending' => 'Oggol qambaala',
+    'observationApproved' => 'Inkih oggolen',
+    'observationDeclined' => 'Wagittuh essero diggoysen',
+    'observationWithdrawn' => 'Oggol derre fan geysen',
+    'observationCancelled' => 'Essero bayseenih yan',
+    'observationAccepted' => 'Baritto wagittam toh oggolte.',
+    'observationRefused' => 'Wagittuh essero diggoyse.',
+    'observationRevoked' => 'Ku oggol derre fan geyse.',
+    'observationRequest' => 'Wagittuh essera',
+    'observationRequestHint' => 'Kulli barteenayti kee barseyna ku migaq yubleenik lakal baxsa le mekla aban. Ah essero takke ah barittô caddol calli.',
+    'observationCancel' => 'Essero bayis',
+    'observationCancelHint' => 'Ta essero inkih xintimta. Baritto siirat gexta.',
+    'observationAccept' => 'Wagittam oggol',
+    'observationAcceptHint' => 'Ta dacayrih le num ah baritto calli wagittam oggolta. Ku oggol derre fan geysam duuddah.',
+    'observationDecline' => 'Wagittuh essero diggoys',
+    'observationDeclineHint' => 'Dacayrih le num wagittam ma duuda. Inkih barittol yangaleenim siirat gexan. Sabab baxxaqsimtam mafaxximta.',
+    'observationWithdraw' => 'Ku oggol derre fan geyis',
+    'observationWithdrawHint' => 'Ku oggol derre fan geysa wak ah baritto wagittam duudan wayan. Barseynah xaagu rubsimta. Angaaraw kee meklih taama ma milaagimta.',
+    'observationHost' => 'Wagittah yan num ma culsin. Gersi angaaraw aracal naharat culeeh yanim tekkek, tohuk yayyaaqaanam faxximta.',
+    'observationSaved' => 'Wagittuh oggolih caalat cusboobet.',
+    'observationInvalid' => 'Away tan wagittuh oggolih caalat wagitak sirrih yan abto diggoys.',
+    'observationRetained' => 'Ta barittol ku angaaraw ma milaagimta.',
+];

@@ -129,7 +129,17 @@ final class DemoSeederTest extends TestCase
         $this->assertCount(count(DemoScenarios::NAMES), array_unique(array_column($credentials, 'password')));
         $this->assertTrue(Hash::check($credentials['owner']['password'], $this->account('owner')->password));
         $this->assertTrue(hash_equals(decrypt($this->account('owner')->two_factor_secret), $credentials['owner']['secret']));
-        $tables = ['users', 'roles', 'staff_grants', 'access_events', 'profile_submissions', 'profile_decisions', 'media', 'jobs', 'tutor_qualifications', 'public_content_revisions'];
+        $this->assertDatabaseCount('guardian_links', 6);
+        $this->assertDatabaseCount('family_rosters', 2);
+        $this->assertDatabaseCount('group_memberships', 4);
+        $this->assertDatabaseCount('group_invitations', 6);
+        $this->assertDatabaseCount('observation_requests', 3);
+        $this->assertDatabaseCount('observation_decisions', 7);
+        $this->assertDatabaseCount('participation_revisions', 6);
+        $this->assertDatabaseCount('participant_concerns', 1);
+        $tables = ['guardian_links', 'family_rosters', 'family_roster_members', 'study_groups', 'group_invitations',
+            'group_memberships', 'participation_revisions', 'participation_members', 'participant_concerns', 'observation_requests', 'observation_decisions',
+            'users', 'roles', 'staff_grants', 'access_events', 'profile_submissions', 'profile_decisions', 'media', 'jobs', 'tutor_qualifications', 'public_content_revisions'];
         $before = $this->snapshot(...$tables);
         $this->assertSame(0, Artisan::call('borututor:demo-seed --apply'));
         $this->assertStringNotContainsString($credentials['owner']['password'], Artisan::output());

@@ -29,11 +29,17 @@ final class MobileMigrationTest extends TestCase
         // Review history uses the access trigger and profiles reference the Member category.
         $profiles = glob(database_path('migrations/2026_12_24_*'));
         $this->assertCount(11, $profiles);
-        $files = [...$files, ...$publication, ...$profiles];
+        // Group eligibility references Member profiles. Unwind dependent tables first.
+        $participation = glob(database_path('migrations/2026_12_26_*'));
+        $this->assertCount(5, $participation);
+        $files = [...$files, ...$publication, ...$profiles, ...$participation];
         foreach (array_reverse($files) as $file) {
             (require $file)->down();
         }
         $this->assertFalse(Schema::hasColumn('users', 'mobile'));
+        $this->assertFalse(Schema::hasTable('observation_requests'));
+        $this->assertFalse(Schema::hasTable('study_groups'));
+        $this->assertFalse(Schema::hasTable('guardian_links'));
         $record = User::factory()->withTwoFactor()->make()->getAttributes();
         unset($record['mobile'],$record['mobile_verified_at'],$record['session_version'],$record['category'],$record['access_version']);
         $id = DB::table('users')->insertGetId($record);
@@ -64,6 +70,9 @@ final class MobileMigrationTest extends TestCase
         $this->assertDatabaseCount('member_profiles', 0);
         $this->assertDatabaseCount('profile_submissions', 0);
         $this->assertDatabaseCount('profile_decisions', 0);
+        foreach (['guardian_links', 'family_rosters', 'study_groups', 'participation_revisions', 'observation_requests'] as $table) {
+            $this->assertDatabaseCount($table, 0);
+        }
         User::factory()->create(['email' => null]);
         $this->expectException(\LogicException::class);
         (require $files[0])->down();

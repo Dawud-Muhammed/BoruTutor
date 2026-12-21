@@ -94,6 +94,7 @@ The [launcher](../tests/Browser/demo.sh) supplies the isolated configuration for
 bash tests/Browser/demo.sh --list
 bash tests/Browser/demo.sh --prepare
 bash tests/Browser/demo.sh --dry-run
+bash tests/Browser/demo.sh --apply
 bash tests/Browser/demo.sh --serve
 ```
 
@@ -117,6 +118,24 @@ bash tests/Browser/demo.sh --serve
 | `tutor-rejected`, `tutor-resubmitted`               | Fictional supporting evidence and a replacement awaiting a fresh decision.                                                                                                       |
 | `basic-reviewer`, `tutor-reviewer`                  | Separate scoped review queues. Only the credential reviewer can open the fictional submissions’ protected documents.                                                             |
 | `staff`, `other-reviewer`, `revoked-staff`          | No grant, queue A only and a revoked assignment.                                                                                                                                 |
+
+### Try the participation scenarios
+
+The full catalogue has 30 fictional accounts, including the original 22. Selecting `--scenario=guardian` brings in the connected family, classmates, the pending profile, the hybrid tutor and required reviewers. Use separate browser profiles for concurrent sign-ins. A second `--apply` preserves decisions already made. The normal application on port 8013 never receives these examples.
+
+| Key                                       | Walkthrough on [localhost:8014](http://localhost:8014/login)                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `guardian`, `hana`                        | Open **Family and guardians** as Almaz. Select Hana and reopen the individual draft. Almaz offers to pay. Hana approves or disputes. Open the family draft to compare three learners.                                                                                                                                                                                                  |
+| `guardian`, `member`                      | Enter the generated number for `member`. As Feven, review Almaz's name and accept or decline. After acceptance, refresh both pages and revoke from either side. Reload the earlier learner selection to check denial.                                                                                                                                                                  |
+| `ruth`, `kebede`, `second-guardian`       | Ruth has an outstanding request from Almaz and an independent link to Berhanu. Kebede's former link is revoked.                                                                                                                                                                                                                                                                        |
+| `guardian`, `hana`, `liya`, `abel`        | Start a new plan, select the three linked learners, choose different grades and subjects, select a teaching language and format, then name the payer and customer separately. Review, save and reopen the draft.                                                                                                                                                                       |
+| `sami`, `hana`, `liya`, `abel`            | Sami leads the physics circle. Only accepted members appear. Compare the leader's controls with Liya's private concern form. Members can leave. The leader can remove a participant or archive the group.                                                                                                                                                                              |
+| `sami`, `ruth`, `kebede`, `basic-pending` | Ruth's group invitation is pending and Kebede declined. Create a different group, invite two approved classmates, accept one and decline one. A pending basic profile cannot join.                                                                                                                                                                                                     |
+| `guardian`, `hana`, `hybrid`              | In **Observation requests**, pick the individual example with no request. Note its number. Ask as Almaz, allow as Hana, and check that the request is still waiting. Allow as Selam, the tutor. Reload as Almaz, then withdraw as Hana. Check the tutor's notifications, Hana's retained place and the other approved arrangement. Other examples already show refusal and withdrawal. |
+
+The observation decisions, records and notifications are real application operations. Only the underlying tutoring arrangements are fixtures. They involve no teaching, money movement or meeting links. A normal newly prepared plan has no live observation context until a later agreement integration.
+
+For browser verification use `--test-participation` or `--test-participation-disabled` instead of `--serve` after `--prepare`. Each exercise consumes its own initial decisions and needs a freshly initialized disposable test database. The second mode runs keyboard journeys with AI off, high contrast, reduced motion and 200% text. It throttles the connection for withdrawal and opens the host notice with an emulated tap. Stop any running test server first. The regular [browser runner](../README.md#browser-regression) rebuilds the test schema and discards prior test data, including demo edits.
 
 ### Select, repeat or remove examples
 
