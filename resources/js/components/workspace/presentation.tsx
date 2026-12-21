@@ -9,12 +9,25 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLanguage } from '@/hooks/use-language';
+import type { Translate } from '@/lib/translations';
 import { cn } from '@/lib/utils';
 import type { LabelKey, Page } from '@/types/workspace';
 
 // An Inertia error redirect may replace the editor with the latest revision.
 // Keep the conflict message outside that editor so it survives the remount.
 export const pageErrors = ['version', 'role_version', 'form'];
+
+const queueKeys = [
+    'queueProfileApproval',
+    'queueTutorCredentials',
+    'queueVoluntaryOffers',
+    'queueCases',
+] as const;
+
+export function queueName(t: Translate, name: string) {
+    const key = queueKeys.find((code) => code === name);
+    return key ? t(key) : name;
+}
 
 function AccessProblem() {
     const { errors } = usePage().props;

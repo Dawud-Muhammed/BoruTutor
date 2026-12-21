@@ -34,6 +34,14 @@ const change = 'Your next lesson.';
 const updatedFAQ =
     'Choose Get started, then verify your mobile number to continue.';
 const amharic = 'የእርስዎን አስተማሪ ይምረጡ።';
+const names = { en: 'Boru Learning', am: 'ቦሩ ትምህርት' };
+
+async function siteName(page, name) {
+    const brand = page.locator('header .brand');
+    assert.equal(await brand.textContent(), name);
+    const copyright = await page.locator('footer strong').textContent();
+    assert.ok(copyright.endsWith(' ' + name));
+}
 
 async function headline(page, text) {
     const heading = control(page, 'hero-headline');
@@ -86,7 +94,7 @@ async function changeVersion(owner, action, locale = 'en') {
         .waitFor();
 }
 
-async function preview(owner, guest) {
+async function preview(owner, guest, locale, title) {
     const trigger = control(owner, 'content-preview');
     const url = new URL(await trigger.getAttribute('href'), owner.url());
     const path = url.pathname;
@@ -97,7 +105,8 @@ async function preview(owner, guest) {
         maxRedirects: 0,
     });
     assert.equal(denied.status(), 401);
-    assert.ok(!(await denied.text()).includes(change));
+    const body = await denied.text();
+    assert.ok(!body.includes(title) && !body.includes(names[locale]));
 
     const [response] = await Promise.all([
         owner.waitForResponse(
@@ -111,15 +120,20 @@ async function preview(owner, guest) {
     assert.match(response.headers()['cache-control'], /no-store/);
     assert.match(response.headers()['x-robots-tag'], /noindex/);
     assert.equal(response.headers()['referrer-policy'], 'no-referrer');
-    await headline(owner, change);
+    await headline(owner, title);
+    await siteName(owner, names[locale]);
     assert.equal(await owner.getByTestId('assistant-open').count(), 0);
-    await checkTree(owner, 'en', 'draft-preview');
+    await checkTree(owner, locale, 'draft-preview');
     await owner
-        .locator('a[href="/owner/content?locale=en"]')
+        .locator(`a[href="/owner/content?locale=${locale}"]`)
         .first()
         .press('Enter');
-    await owner.waitForURL('**/owner/content?locale=en');
-    assert.equal(await control(owner, 'content-headline').inputValue(), change);
+    await owner.waitForURL('**/owner/content?locale=' + locale);
+    assert.equal(await control(owner, 'content-headline').inputValue(), title);
+    assert.equal(
+        await control(owner, 'content-name').inputValue(),
+        names[locale],
+    );
 }
 
 async function competingEdits(owner, heading) {
@@ -160,6 +174,7 @@ async function english(owner, guest) {
         );
     } else await competingEdits(owner, heading);
     await heading.fill(change);
+    await control(owner, 'content-name').fill(names.en);
     await control(owner, 'content-faq').locator('summary').press('Enter');
     await control(owner, 'content-faqAccountA').fill(updatedFAQ);
     await changeVersion(owner, 'draft');
@@ -171,10 +186,12 @@ async function english(owner, guest) {
     assert.equal(stale.status(), 422);
     assert.ok((await stale.json()).errors.version);
     const response = await guest.reload();
-    assert.ok(!(await response.text()).includes(updatedFAQ));
+    const body = await response.text();
+    assert.ok(!body.includes(updatedFAQ) && !body.includes(names.en));
     await headline(guest, copy.en.published.headline);
+    await siteName(guest, copy.en.published.name);
     if (simulated) {
-        await preview(owner, guest);
+        await preview(owner, guest, 'en', change);
         await beforePublication(guest, updatedFAQ);
     }
     await changeVersion(owner, 'publish');
@@ -188,6 +205,7 @@ async function english(owner, guest) {
     }
     await guest.reload();
     await headline(guest, change);
+    await siteName(guest, names.en);
     await guest.goto('/faq');
     await guest
         .locator('summary')
@@ -208,15 +226,18 @@ async function localized(owner, guest) {
     const title = control(owner, 'content-headline');
     assert.equal(await title.inputValue(), copy.am.published.headline);
     await title.fill('');
+    await control(owner, 'content-name').fill(names.am);
     await suggest(owner);
     await changeVersion(owner, 'draft', 'am');
     assert.equal(await control(owner, 'content-publish').isEnabled(), false);
     await selectLanguage(guest, 'am', { keyboard: true });
     await headline(guest, copy.am.published.headline);
+    await siteName(guest, copy.am.published.name);
     await selectLanguage(guest, 'en', { keyboard: true });
     await headline(guest, change);
     await title.fill(amharic);
     await changeVersion(owner, 'draft', 'am');
+    await preview(owner, guest, 'am', amharic);
     await changeVersion(owner, 'publish', 'am');
     await headline(guest, change);
     await guest.reload();
@@ -231,7 +252,15 @@ async function localized(owner, guest) {
                   ? change
                   : copy[code].published.headline,
         );
+        await siteName(guest, names[code] ?? copy[code].published.name);
     }
+    await changeVersion(owner, 'restore', 'am');
+    await selectLanguage(guest, 'am', { keyboard: true });
+    await headline(guest, copy.am.published.headline);
+    await siteName(guest, copy.am.published.name);
+    await selectLanguage(guest, 'en', { keyboard: true });
+    await headline(guest, change);
+    await siteName(guest, names.en);
     await locale.selectOption('en');
     await owner.waitForURL('**/owner/content?locale=en');
     await owner.locator('[data-test=content-headline][lang=en]').waitFor();
@@ -272,6 +301,7 @@ try {
     await changeVersion(owner, 'restore');
     await guest.reload();
     await headline(guest, copy.en.published.headline);
+    await siteName(guest, copy.en.published.name);
     await audit(owner, 'eventContentRestored');
     const staff = simulated ? await session('b') : null;
     await commission(owner, staff);

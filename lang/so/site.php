@@ -7,6 +7,8 @@ return [
     'siteFaq' => 'Su’aalaha inta badan la isweydiiyo',
     'siteAbout' => 'Nagu saabsan',
     'siteContact' => 'Nala soo xidhiidh',
+    'siteSellService' => 'Iibi adeeggaaga',
+    'sitePurchases' => 'Waxyaabihii aan iibsaday',
     'siteVolunteer' => 'Iskaa wax u qabso',
     'siteSubject' => 'Maaddo ama xirfad',
     'siteArea' => 'Goobta ama aagga adeegga',

@@ -1,6 +1,7 @@
 import {
     Filters,
     Frame,
+    queueName,
     SelectField,
 } from '@/components/workspace/presentation';
 import Reviews from '@/components/workspace/reviews';
@@ -31,7 +32,7 @@ export default function ReviewQueue({
                         <option value="">{t('all')}</option>
                         {queues.map((item) => (
                             <option key={item.id} value={item.id}>
-                                {item.name}
+                                {queueName(t, item.name)}
                             </option>
                         ))}
                     </SelectField>

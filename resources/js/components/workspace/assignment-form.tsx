@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { FormField } from '@/components/shared/form-field';
 import { Button } from '@/components/ui/button';
 import ConfirmChange from '@/components/workspace/confirm-change';
-import { SelectField } from '@/components/workspace/presentation';
+import { queueName, SelectField } from '@/components/workspace/presentation';
 import { useLanguage } from '@/hooks/use-language';
 import type { Permission, Ref, Role, Staff } from '@/types/workspace';
 
@@ -33,7 +33,10 @@ export default function AssignmentForm({
         queues.length ? 'queue' : 'record',
     );
     const [destination, setDestination] = useState('');
-    const choices = scope === 'queue' ? queues : records;
+    const choices =
+        scope === 'queue'
+            ? queues.map(({ id, name }) => ({ id, name: queueName(t, name) }))
+            : records;
     const options = roles.filter(
         (item) => !item.archived && item.abilities.length > 0,
     );

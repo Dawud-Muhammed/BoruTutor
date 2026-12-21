@@ -9,6 +9,7 @@ import {
     Empty,
     Frame,
     Pagination,
+    queueName,
     SelectField,
     Table,
 } from '@/components/workspace/presentation';
@@ -30,7 +31,7 @@ function Reassign({ record, people }: { record: Assignment; people: Ref[] }) {
     const preview = (
         <>
             <strong>
-                <bdi>{record.queue.name}</bdi> · {record.name}
+                <bdi>{queueName(t, record.queue.name)}</bdi> · {record.name}
             </strong>
             <div>
                 {t('before')} · <bdi>{record.staff?.name ?? t('none')}</bdi>
@@ -117,7 +118,7 @@ export default function Queues({
                             key={queue.id}
                             className="rounded-md border bg-card px-4 py-2 text-sm font-semibold"
                         >
-                            <bdi>{queue.name}</bdi>
+                            <bdi>{queueName(t, queue.name)}</bdi>
                         </li>
                     ))}
                 </ul>
@@ -143,7 +144,9 @@ export default function Queues({
                         },
                         {
                             title: t('queue'),
-                            cell: (record) => <bdi>{record.queue.name}</bdi>,
+                            cell: (record) => (
+                                <bdi>{queueName(t, record.queue.name)}</bdi>
+                            ),
                         },
                         {
                             title: t('staff'),

@@ -7,6 +7,8 @@ return [
     'siteFaq' => 'ብተደጋጋሚ ዝሕተቱ ሕቶታት',
     'siteAbout' => 'ብዛዕባና',
     'siteContact' => 'ምሳና ተራኸቡ',
+    'siteSellService' => 'ኣገልግሎትኩም ሽጡ',
+    'sitePurchases' => 'ዕድጊታተይ',
     'siteVolunteer' => 'ወለንታዊ ኣገልግሎት',
     'siteSubject' => 'ዓይነት ትምህርቲ ወይ ክእለት',
     'siteArea' => 'ቦታ ወይ ከባቢ ኣገልግሎት',

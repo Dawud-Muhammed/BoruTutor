@@ -1,7 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight, Folder } from 'lucide-react';
 import Grants from '@/components/workspace/grants';
-import { Empty, Frame, Status } from '@/components/workspace/presentation';
+import {
+    Empty,
+    Frame,
+    queueName,
+    Status,
+} from '@/components/workspace/presentation';
 import Reviews from '@/components/workspace/reviews';
 import type { ReviewList } from '@/components/workspace/reviews';
 import { useLanguage } from '@/hooks/use-language';
@@ -35,7 +40,7 @@ export default function StaffDashboard({
                                 >
                                     <Folder className="size-5 shrink-0 text-link" />
                                     <bdi className="flex-1 font-semibold">
-                                        {item.name}
+                                        {queueName(t, item.name)}
                                     </bdi>
                                     <span className="rounded-md bg-secondary px-2 py-1 font-bold text-link">
                                         {format.number(item.count)}

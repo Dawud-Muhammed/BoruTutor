@@ -47,6 +47,26 @@ final class ReferenceDataTest extends TestCase
         }
     }
 
+    public function test_review_queues_are_localized_idempotent_and_grant_no_access(): void
+    {
+        $codes = ['queueProfileApproval', 'queueTutorCredentials', 'queueVoluntaryOffers', 'queueCases'];
+        $queues = DB::table('review_queues')->orderBy('id')->pluck('id', 'name');
+        $this->assertEqualsCanonicalizing(['A', 'B', ...$codes], $queues->keys()->all());
+
+        $this->seed(ReferenceSeeder::class);
+        $this->assertSame($queues->all(), DB::table('review_queues')->orderBy('id')->pluck('id', 'name')->all());
+        $this->assertDatabaseCount('review_records', 0);
+        $this->assertDatabaseCount('staff_grants', 0);
+
+        foreach (array_keys(Languages::SUPPORTED) as $locale) {
+            $labels = require lang_path($locale.'/workspace.php');
+            foreach ($codes as $code) {
+                $this->assertNotEmpty(trim($labels[$code] ?? ''), $locale.'.'.$code);
+                $this->assertNotSame($code, $labels[$code]);
+            }
+        }
+    }
+
     public function test_search_filters_by_localized_label_and_category(): void
     {
         $refs = app(ReferenceData::class);

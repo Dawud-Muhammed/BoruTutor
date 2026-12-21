@@ -23,7 +23,7 @@ The owner category has no global policy override. No role can administer account
 | `tutor_credentials.review` | Reserved     | Requires a future qualification policy and evidence access rules.                                |
 | `disputes.review`          | Reserved     | Requires a future dispute policy. It grants no settlement authority.                             |
 
-The migration adds empty queues **A** and **B**. Fictional records, roles, and identities belong to the isolated demonstration or tests. The review check records a timestamp and increments a revision. It makes no approval decision.
+The migration adds empty queues **A** and **B**. `ReferenceSeeder` adds separate queues for profile approval, tutor credentials, voluntary offers and cases without granting access or creating records. Fictional records, roles, and identities belong to the isolated demonstration or tests. The review check records a timestamp and increments a revision. It makes no approval decision.
 
 The [permission seeder](../database/seeders/PermissionSeeder.php) upserts definitions by code. Its standalone command is `DB_PORT=55433 php artisan db:seed --class=PermissionSeeder`. The default seeder runs the same synchronization. Repeated runs preserve assignments and history. New codes enter no role automatically. A foreign key prevents a reserved definition from joining a role. Retiring a used code requires an explicit migration of existing role memberships.
 

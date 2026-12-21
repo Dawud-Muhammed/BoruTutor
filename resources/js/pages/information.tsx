@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Questions from '@/components/site/faq';
 import { useSite } from '@/components/site/site';
@@ -14,6 +14,7 @@ export default function Information({
 }) {
     const { fields: f, locale } = site;
     const { href, preview } = useSite();
+    const { workspace } = usePage().props;
     const { t, locale: ui } = useLanguage();
     const title = {
         'how-it-works': t('siteHow'),
@@ -41,6 +42,25 @@ export default function Information({
             >
                 {title}
             </h1>
+            {section === 'find-work' && (
+                <h2
+                    id="sell-your-service"
+                    tabIndex={-1}
+                    className="mb-2 text-2xl font-bold"
+                >
+                    {t('siteSellService')}
+                </h2>
+            )}
+            {section === 'courses-books' &&
+                workspace?.category === 'member' && (
+                    <h2
+                        id="my-purchases"
+                        tabIndex={-1}
+                        className="mb-2 text-2xl font-bold"
+                    >
+                        {t('sitePurchases')}
+                    </h2>
+                )}
             {upcoming && (
                 <p className="site-eyebrow mb-3">{t('siteUpcoming')}</p>
             )}

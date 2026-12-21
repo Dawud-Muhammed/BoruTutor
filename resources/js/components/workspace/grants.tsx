@@ -1,7 +1,7 @@
 import owner from '@/routes/owner';
 import { Link } from '@inertiajs/react';
 import ConfirmChange from '@/components/workspace/confirm-change';
-import { Table } from '@/components/workspace/presentation';
+import { queueName, Table } from '@/components/workspace/presentation';
 import { useLanguage } from '@/hooks/use-language';
 import type { Grant, Staff } from '@/types/workspace';
 
@@ -18,7 +18,11 @@ export default function Grants({
     const scope = (grant: Grant) => (
         <>
             {t(grant.queue ? 'queue' : 'record')} ·{' '}
-            <bdi>{(grant.queue ?? grant.record).name}</bdi>
+            <bdi>
+                {grant.queue
+                    ? queueName(t, grant.queue.name)
+                    : grant.record.name}
+            </bdi>
         </>
     );
     const revoke = (grant: Grant, staff: Staff) => (

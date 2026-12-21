@@ -13,6 +13,7 @@ import type {
 import ConfirmChange from '@/components/workspace/confirm-change';
 import { useLanguage } from '@/hooks/use-language';
 import { requestHeaders } from '@/lib/http';
+import { commission } from '@/routes/owner';
 import { preview, publish } from '@/routes/owner/commission';
 
 const invalid = {
@@ -36,7 +37,9 @@ export default function Calculator({
     const [rounding, setRounding] = useState('');
     const [amount, setAmount] = useState('');
     const [result, setResult] = useState<Quote>();
-    const [problem, setProblem] = useState<keyof typeof invalid | 'failed'>();
+    const [problem, setProblem] = useState<
+        keyof typeof invalid | 'failed' | 'confirmHint'
+    >();
     const [busy, setBusy] = useState(false);
     const feedback = useRef<HTMLDivElement>(null);
     const historical = policies.find((item) => String(item.id) === policy);
@@ -58,6 +61,10 @@ export default function Calculator({
                     ...(!historical && { rate, rounding }),
                 }),
             });
+            if (response.status === 423) {
+                setProblem('confirmHint');
+                return;
+            }
             const data = await response.json();
             if (!response.ok) {
                 const field = Object.keys(invalid).find(
@@ -206,9 +213,18 @@ export default function Calculator({
                             className="text-destructive-foreground"
                         >
                             {t(
-                                problem === 'failed'
-                                    ? 'failed'
+                                problem === 'failed' ||
+                                    problem === 'confirmHint'
+                                    ? problem
                                     : invalid[problem],
+                            )}
+                            {problem === 'confirmHint' && (
+                                <a
+                                    className="action-link block min-h-7"
+                                    href={commission.url()}
+                                >
+                                    {t('confirmPassword')}
+                                </a>
                             )}
                         </div>
                     )}

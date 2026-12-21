@@ -7,6 +7,8 @@ return [
     'siteFaq' => 'በተደጋጋሚ የሚነሱ ጥያቄዎች',
     'siteAbout' => 'ስለ እኛ',
     'siteContact' => 'ያግኙን',
+    'siteSellService' => 'አገልግሎትዎን ይሽጡ',
+    'sitePurchases' => 'ግዢዎቼ',
     'siteVolunteer' => 'በጎ ፈቃድ',
     'siteSubject' => 'የትምህርት ዓይነት ወይም ክህሎት',
     'siteArea' => 'ቦታ ወይም አገልግሎቱ የሚሰጥበት አካባቢ',

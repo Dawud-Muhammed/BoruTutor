@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { copy } from './language.mjs';
 import {
     audit,
     confirm,
@@ -56,6 +57,25 @@ export async function commission(owner, staff) {
     await owner.locator('[data-test=fee-active][data-version="0"]').waitFor();
     await field(owner, 'rate').fill('5');
     await field(owner, 'rounding').selectOption('half_up');
+    if (simulated) {
+        await owner.route(
+            '**' + path + '/preview',
+            (route) => route.fulfill({ status: 423, json: {} }),
+            { times: 1 },
+        );
+        await field(owner, 'amount').fill('800');
+        await field(owner, 'preview').press('Enter');
+        await owner.locator('[data-test=fee-error]:focus').waitFor();
+        const error = field(owner, 'error');
+        assert.ok(
+            (await error.innerText()).includes(copy.en.access.confirmHint),
+        );
+        const link = error.getByRole('link', {
+            name: copy.en.access.confirmPassword,
+        });
+        assert.equal(await link.getAttribute('href'), path);
+        assert.equal(await field(owner, 'publish').count(), 0);
+    }
     const token = await preview(owner, 1, 5, 4000);
     assert.ok(token);
     if (!simulated) {

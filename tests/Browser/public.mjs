@@ -11,7 +11,7 @@ import {
     checkReflow,
 } from './layout.mjs';
 import { illustrate } from './directory.mjs';
-import { recordTrees } from './semantics.mjs';
+import { checkTree, recordTrees } from './semantics.mjs';
 
 const { chromium } = createRequire(import.meta.url)(
     process.env.PLAYWRIGHT_PATH || 'playwright',
@@ -23,6 +23,57 @@ const dir = process.env.EVIDENCE_DIR;
 const session = (key = 'guest') =>
     workspaceSession(browser, errors, accounts, key);
 const full = { width: 1536, height: 1024 };
+
+async function homeReady(page) {
+    await page.locator('#headline[lang=en]').waitFor();
+    await page.locator('.student img').evaluate((image) => image.decode());
+}
+
+async function home(key, blockedArt = new Set()) {
+    const p = await session(key);
+    if (key === 'guest') await homeReady(p);
+    p.on('console', (message) => {
+        if (message.type() !== 'error') return;
+        const { url, lineNumber } = message.location();
+        if (blockedArt.has(url) && message.text().includes('ERR_FAILED'))
+            return;
+        errors.push([
+            key,
+            'console',
+            new URL(url, p.url()).pathname,
+            lineNumber,
+        ]);
+    });
+    p.on('requestfailed', (request) => {
+        if (!blockedArt.has(request.url()))
+            errors.push([key, 'failed', new URL(request.url()).pathname]);
+    });
+    p.on('response', (response) => {
+        if (response.status() >= 400 && response.status() < 500)
+            errors.push([
+                key,
+                response.status(),
+                new URL(response.url()).pathname,
+            ]);
+    });
+    // Observe a full homepage load, including resources fetched before hydration.
+    await p.goto('/');
+    await homeReady(p);
+    await p.locator('a[href="#main"]').press('Enter');
+    await p.locator('main:focus').waitFor();
+    await checkTree(p, 'en', key + '-home');
+    const purchases = p.locator('footer a[href="/courses-books#my-purchases"]');
+    assert.equal(await purchases.count(), Number(key === 'member'));
+    if (key === 'member') {
+        await purchases.press('Enter');
+        await p.waitForURL('**/courses-books#my-purchases');
+        await p.locator('h2#my-purchases').waitFor();
+        await p.getByText(copy.en.site.siteUpcoming, { exact: true }).waitFor();
+        await p.locator('header .brand').press('Enter');
+        await homeReady(p);
+    }
+    return p;
+}
 
 async function capture(page, name, viewport = full) {
     await page.setViewportSize(viewport);
@@ -69,7 +120,8 @@ async function directory() {
 }
 
 async function guest() {
-    const p = await session();
+    const blockedArt = new Set();
+    const p = await home('guest', blockedArt);
     await p.locator('[data-test=empty-directory]').waitFor();
     assert.equal(
         await p.locator('[data-test=tutor-card],a[href*="/tutors"]').count(),
@@ -120,11 +172,26 @@ async function guest() {
     await capture(p, 'amharic');
     await selectLanguage(p, 'en', { keyboard: true });
     await p.locator('h1[lang=en]').waitFor();
+    for (const id of ['online', 'inPerson']) {
+        await p.locator(`footer a[href="/#${id}"]`).press('Enter');
+        await p.locator(`h2#${id}:focus`).waitFor();
+    }
+    await p
+        .locator('footer a[href="/find-work#sell-your-service"]')
+        .press('Enter');
+    await p.waitForURL('**/find-work#sell-your-service');
+    await p.locator('h2#sell-your-service').waitFor();
+    await p.getByText(copy.en.site.siteUpcoming, { exact: true }).waitFor();
+    await p.locator('header .brand').press('Enter');
+    await homeReady(p);
     for (const route of [
         'how-it-works',
         'faq',
         'about',
         'contact',
+        'volunteer',
+        'find-work',
+        'courses-books',
         'login',
         'register',
     ]) {
@@ -133,6 +200,7 @@ async function guest() {
             .first()
             .press('Enter');
         await p.waitForURL('**/' + route);
+        await p.locator('#headline').waitFor({ state: 'detached' });
         await p.locator('main h1').first().waitFor();
         if (route === 'faq') {
             const summary = p.locator('summary').first();
@@ -141,12 +209,16 @@ async function guest() {
         }
         await p.locator('header .brand').press('Enter');
         await p.waitForURL(process.env.APP_URL + '/');
-        await p.locator('#headline[lang=en]').waitFor();
+        await homeReady(p);
     }
-    await p.route('**/images/student-*.webp', (r) => r.abort());
+    await p.route('**/images/student-*.webp', (route) => {
+        blockedArt.add(route.request().url());
+        return route.abort();
+    });
     await p.reload();
     await p.locator('.site-hero').waitFor();
     await p.locator('.student').waitFor({ state: 'detached' });
+    assert.ok(blockedArt.size);
     await p.locator('[data-subject=subjectPhysics]').press('Enter');
     assert.equal(await input.inputValue(), 'Physics');
     await p.context().close();
@@ -155,26 +227,51 @@ async function guest() {
     );
 }
 
-async function member() {
-    const p = await session('member');
-    await p.goto('/');
+async function signedIn(key) {
+    const p = await home(key);
     await p.locator('[data-test=notifications-button]').press('Enter');
-    await p.locator('[data-test=notifications-preview]').waitFor();
+    await p
+        .locator('[data-test=notifications-preview]')
+        .getByText(copy.en.notifications.inboxEmpty, { exact: true })
+        .waitFor();
     await p.keyboard.press('Escape');
     await p.locator('[data-test=notifications-button]:focus').waitFor();
     await p.getByRole('button', { name: 'Menu', exact: true }).press('Enter');
     await p.locator('[role=menu] a[href="/dashboard"]').press('Enter');
     await p.waitForURL('**/dashboard');
+    await p.locator('#headline').waitFor({ state: 'detached' });
     await p.locator('header .brand').press('Enter');
-    await p.locator('h1[lang=en]').waitFor();
+    await homeReady(p);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.locator('.site-mobile').press('Enter');
+    const drawer = p.getByRole('dialog');
+    const link = (path) => drawer.locator('a[href="' + path + '"]');
+    await link('/dashboard').waitFor();
+    assert.equal(await link('/owner/content').count(), Number(key === 'owner'));
+    assert.equal(
+        await link('/owner/commission').count(),
+        Number(key === 'owner'),
+    );
+    assert.equal(await link('/staff/reviews').count(), Number(key === 'b'));
+    if (key === 'owner') {
+        await link('/owner/content').press('Enter');
+        await p.locator('[data-test=content-headline]').waitFor();
+    } else if (key === 'b') {
+        await link('/staff/reviews').press('Enter');
+        await p.getByText('Sample B', { exact: true }).first().waitFor();
+        assert.equal(await p.getByText('Sample A', { exact: true }).count(), 0);
+    }
     await p.context().close();
-    console.log('Member notifications, account menu and dashboard passed');
+    console.log(
+        'Homepage notifications, dashboard and mobile navigation passed',
+        key,
+    );
 }
 
 try {
     await directory();
     await guest();
-    await member();
+    for (const key of ['member', 'b', 'owner']) await signedIn(key);
     const stress = await session();
     const cards = await illustrate(stress, true);
     assert.equal(

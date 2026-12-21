@@ -7,6 +7,8 @@ return [
     'siteFaq' => 'Frequently asked questions',
     'siteAbout' => 'About us',
     'siteContact' => 'Contact us',
+    'siteSellService' => 'Sell Your Service',
+    'sitePurchases' => 'My purchases',
     'siteVolunteer' => 'Volunteer',
     'siteSubject' => 'Subject or skill',
     'siteArea' => 'Location or service area',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Enums\AccountCategory;
 use App\Models\User;
 use App\Support\Localization\FieldMessages;
 use App\Support\VerificationFlow;
@@ -35,7 +36,11 @@ final class ProtectMemberSession
 
         if ($session->has('url.intended')) {
             $target = $session->pull('url.intended');
-            foreach (['dashboard', 'profile.edit', 'security.edit', 'appearance.edit', 'support.edit', 'notifications.index'] as $route) {
+            $destinations = ['dashboard', 'profile.edit', 'security.edit', 'appearance.edit', 'support.edit', 'notifications.index'];
+            if ($user?->category === AccountCategory::Owner && $user->privilegedReady()) {
+                $destinations[] = 'owner.commission';
+            }
+            foreach ($destinations as $route) {
                 if ($target === route($route) || $target === route($route, absolute: false)) {
                     $session->put('url.intended', route($route, absolute: false));
                     break;

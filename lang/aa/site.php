@@ -7,6 +7,8 @@ return [
     'siteFaq' => 'Mangoh esseriman esseroora',
     'siteAbout' => 'Nee wagitta oyti',
     'siteContact' => 'Nee lih angaaraw',
+    'siteSellService' => 'Ku ayfaafa bayis',
+    'sitePurchases' => 'Yi xammi',
     'siteVolunteer' => 'Kassah taamita',
     'siteSubject' => 'Barittoh qaynat hinnay dudda',
     'siteArea' => 'Arac hinnay ayfaafay elle geytimta baaxo',

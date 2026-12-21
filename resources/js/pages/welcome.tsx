@@ -89,7 +89,9 @@ export default function Welcome({ site, subjects, areas, directory }: Props) {
                     ] as const
                 ).map(([title, key]) => (
                     <div key={key}>
-                        <h2>{t(title)}</h2>
+                        <h2 id={key} tabIndex={-1}>
+                            {t(title)}
+                        </h2>
                         <p lang={locale}>{f[key]}</p>
                     </div>
                 ))}

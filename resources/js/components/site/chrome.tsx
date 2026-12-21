@@ -52,7 +52,7 @@ export function SiteStatus() {
 
 export function SiteFooter() {
     const { site, href, preview } = useSite();
-    const { auth } = usePage().props;
+    const { auth, workspace } = usePage().props;
     const { t } = useLanguage();
     if (!site) return null;
     const { fields: f, locale } = site;
@@ -65,6 +65,37 @@ export function SiteFooter() {
                     </strong>
                     <p className="mt-1 text-muted-foreground">{f.footer}</p>
                 </div>
+                <nav
+                    aria-label={t('siteExplore')}
+                    className="grid max-w-full min-w-0 gap-1"
+                >
+                    <a
+                        className="action-link py-1"
+                        href={href('home') + '#online'}
+                    >
+                        {t('formatOnline')}
+                    </a>
+                    <a
+                        className="action-link py-1"
+                        href={href('home') + '#inPerson'}
+                    >
+                        {t('formatInPerson')}
+                    </a>
+                    <Link
+                        className="action-link py-1"
+                        href={href('find-work') + '#sell-your-service'}
+                    >
+                        {t('siteSellService')}
+                    </Link>
+                    {workspace?.category === 'member' && (
+                        <Link
+                            className="action-link py-1"
+                            href={href('courses-books') + '#my-purchases'}
+                        >
+                            {t('sitePurchases')}
+                        </Link>
+                    )}
+                </nav>
                 <nav
                     aria-label={t('siteHelp')}
                     className="grid max-w-full min-w-0 gap-1"

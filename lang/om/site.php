@@ -7,6 +7,8 @@ return [
     'siteFaq' => 'Gaaffilee yeroo baayʼee gaafataman',
     'siteAbout' => 'Waaʼee keenya',
     'siteContact' => 'Nu qunnami',
+    'siteSellService' => 'Tajaajila kee gurguri',
+    'sitePurchases' => 'Bittaa koo',
     'siteVolunteer' => 'Tola oolummaa',
     'siteSubject' => 'Gosa barnootaa ykn ogummaa',
     'siteArea' => 'Bakka ykn naannoo tajaajilaa',

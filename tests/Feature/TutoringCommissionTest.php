@@ -11,6 +11,7 @@ use App\Enums\AccountCategory;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\User;
 use App\Queries\TutoringPolicies;
+use Database\Factories\UserFactory;
 use DomainException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -80,6 +81,36 @@ final class TutoringCommissionTest extends TestCase
         $this->postJson(self::URL.'/publish', $request)->assertForbidden();
         $this->assertDatabaseCount('tutoring_commission_policies', 0);
         $this->assertDatabaseHas('access_events', ['actor_id' => $staff->id, 'action' => 'access.denied']);
+    }
+
+    public function test_expired_preview_returns_the_owner_to_the_calculator_after_password_confirmation(): void
+    {
+        $this->login($this->owner->forceFill(['locale' => 'am']));
+        $this->travel(901)->seconds();
+        $this->postJson(self::URL.'/preview', self::EXAMPLE)
+            ->assertStatus(423)->assertJsonPath('message', __('access.confirmHint', [], 'am'));
+        $this->get(self::URL)->assertRedirectToRoute('password.confirm');
+        $this->get(route('password.confirm'))->assertOk();
+        $this->post(route('password.confirm.store'), ['password' => UserFactory::password()])
+            ->assertRedirectToRoute('owner.commission');
+        $this->get(self::URL)->assertOk();
+        $this->postJson(self::URL.'/preview', self::EXAMPLE)->assertOk()->assertJsonPath('commission', 4000);
+        $this->assertDatabaseCount('tutoring_commission_policies', 0);
+    }
+
+    public function test_commission_return_requires_the_exact_page_and_a_ready_owner(): void
+    {
+        foreach ([
+            [$this->owner, self::URL.'?page=2'],
+            [$this->owner, self::URL.'/publish'],
+            [User::factory()->withTwoFactor()->create(['category' => AccountCategory::Staff]), self::URL],
+            [User::factory()->create(['category' => AccountCategory::Owner]), self::URL],
+        ] as [$user, $target]) {
+            $this->withSession(['url.intended' => $target]);
+            $this->login($user);
+            $this->post(route('password.confirm.store'), ['password' => UserFactory::password()])
+                ->assertRedirectToRoute('dashboard');
+        }
     }
 
     public function test_financial_history_is_encrypted_and_reviews_are_bound_to_the_owner_session(): void
