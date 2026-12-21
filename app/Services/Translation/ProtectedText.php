@@ -14,7 +14,7 @@ final readonly class ProtectedText
     private array $terms;
 
     /** @param list<string> $protected */
-    public function __construct(string $original, array $protected)
+    public function __construct(string $original, array $protected, string $prefix = 'T')
     {
         if (str_contains($original, '[[') || str_contains($original, ']]')) {
             throw new AiFailure('invalid');
@@ -23,8 +23,8 @@ final readonly class ProtectedText
         $parts = array_map(static fn (string $term): string => preg_quote($term, '~'), $protected);
         $parts[] = '\pN+(?:[.,:/-]\pN+)*';
         $terms = [];
-        $this->text = preg_replace_callback('~'.implode('|', $parts).'~u', static function (array $match) use (&$terms): string {
-            $tag = '[[T'.count($terms).']]';
+        $this->text = preg_replace_callback('~'.implode('|', $parts).'~u', static function (array $match) use (&$terms, $prefix): string {
+            $tag = '[['.$prefix.count($terms).']]';
             $terms[$tag] = $match[0];
 
             return $tag;

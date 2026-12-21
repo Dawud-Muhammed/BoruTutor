@@ -8,6 +8,7 @@ use App\Models\PublicContentRevision;
 use App\Models\User;
 use App\Queries\Access\Pages;
 use App\Services\Access\Authority;
+use App\Support\Content\FieldReviews;
 use App\Support\Content\SiteFields;
 
 final readonly class ContentEditor
@@ -18,28 +19,46 @@ final readonly class ContentEditor
     public function show(User $actor, string $locale): array
     {
         $this->authority->owner($actor);
-        $query = PublicContentRevision::where('locale', $locale)->orderByDesc('version');
-        $current = (clone $query)->first();
-        $published = $query->whereNotNull('published_at');
-        $live = $current?->published_at ? $current : (clone $published)->first();
 
+        // Suggestion polls still require Owner access, but only need the requested props.
         return [
-            'edition' => [
-                'locale' => $locale, 'version' => $current->version ?? 0,
-                'id' => $current?->id, 'draft' => $current && ! $current->published_at,
-                'fields' => $current->fields ?? PublishedContent::initial($locale),
-                'popular' => $current->popular ?? [],
-                'live' => $live?->content(),
-            ],
-            'subjects' => array_column($this->references->search('subject'), 'code'),
+            'brandingEditor' => fn () => app(Branding::class)->editor(request()),
+            'edition' => fn () => $this->edition($locale),
+            'subjects' => fn () => array_column($this->references->search('subject'), 'code'),
             'sections' => SiteFields::sections(),
             'optional' => SiteFields::OPTIONAL,
-            'publishedLocales' => PublicContentRevision::whereNotNull('published_at')->distinct()->pluck('locale')->all(),
-            'history' => Pages::present($published->paginate(5), static fn (PublicContentRevision $item): array => [
-                'id' => $item->id, 'version' => $item->version, 'time' => $item->published_at?->toISOString(),
-                'publisher' => $item->publisher_id, 'fields' => $item->fields, 'popular' => $item->popular,
-            ]),
+            'publishedLocales' => fn () => PublicContentRevision::whereNotNull('published_at')->distinct()->pluck('locale')->all(),
+            'history' => fn () => $this->history($locale),
         ];
+    }
+
+    /** @return array<string,mixed> */
+    private function edition(string $locale): array
+    {
+        $query = PublicContentRevision::where('locale', $locale)->orderByDesc('version');
+        $current = $query->first();
+        $live = $current?->published_at ? $current : $query->whereNotNull('published_at')->first();
+
+        return [
+            'locale' => $locale, 'version' => $current->version ?? 0,
+            'id' => $current?->id, 'draft' => $current && ! $current->published_at,
+            'fields' => $current->fields ?? PublishedContent::initial($locale),
+            'popular' => $current->popular ?? [],
+            'live' => $live?->content(),
+        ];
+    }
+
+    /** @return array<string,mixed> */
+    private function history(string $locale): array
+    {
+        $published = PublicContentRevision::where('locale', $locale)->whereNotNull('published_at')->orderByDesc('version');
+        $english = $locale === 'en' ? null : (FieldReviews::english(true)->fields ?? PublishedContent::initial('en'));
+
+        return Pages::present($published->paginate(5), static fn (PublicContentRevision $item): array => [
+            'id' => $item->id, 'version' => $item->version, 'time' => $item->published_at?->toISOString(),
+            'publisher' => $item->publisher_id, 'outdated' => $english === null ? [] : array_keys(array_intersect(FieldReviews::states($item, $english), ['outdated', 'missing'])),
+            'reviews' => array_count_values(array_column($item->reviews ?? [], 'mode')), 'fields' => $item->fields, 'popular' => $item->popular,
+        ]);
     }
 
     /** @return array{locale:string, revision:int, fields:array<string,string>, popular:list<string>} */

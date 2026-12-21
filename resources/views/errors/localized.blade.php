@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $message }} · BoruTutor</title>
+    <title>{{ $message }} · {{ $branding['name'] ?? 'BoruTutor' }}</title>
+    <link rel="icon" href="{{ $branding['assets']['favicon'] ?? '/favicon.svg' }}">
     @include('display-head')
     <style>
         body { margin: 0; display: grid; place-items: center; min-height: 100svh; font: 1.1rem/1.7 system-ui, "Noto Sans Ethiopic", sans-serif; }
@@ -17,7 +18,8 @@
 </head>
 <body>
 <main>
-    <strong>BoruTutor · {{ $status }}</strong>
+    <img width="40" height="40" src="{{ $branding['assets']['logo'] ?? '/favicon.svg' }}" alt="{{ $branding['logoAlt'] ?? '' }}">
+    <strong>{{ $branding['name'] ?? 'BoruTutor' }} · {{ $status }}</strong>
     <h1>{{ $message }}</h1>
     <p>{{ $hint }}</p>
     <a href="/">{{ $messages['home'] }}</a>

@@ -6,6 +6,7 @@ namespace App\Http\Requests\Content;
 
 use App\Enums\AccountCategory;
 use App\Services\Access\AccessAudit;
+use App\Support\Content\SiteFields;
 use App\Support\Localization\FieldMessages;
 use App\Support\Localization\Languages;
 use Illuminate\Contracts\Validation\Validator;
@@ -25,14 +26,43 @@ final class ContentRequest extends FormRequest
         if ($this->isMethodSafe()) {
             return [
                 'locale' => ['sometimes', 'string', Rule::in(array_keys(Languages::SUPPORTED))],
+                'brandPage' => 'sometimes|integer|min:1|max:100000',
                 'page' => 'sometimes|integer|min:1|max:100000',
             ];
         }
 
-        return ['version' => 'required|integer|min:0|max:2147483646'] + match ($this->route()->getName()) {
+        $version = 'required|integer|min:0|max:2147483646';
+        $languages = array_keys(Languages::SUPPORTED);
+        if ($this->routeIs('owner.content.review')) {
+            return [
+                'locale' => ['required', 'string', Rule::in(array_diff($languages, ['en']))],
+                'sourceVersion' => $version, 'version' => $version,
+                'field' => ['required', 'string', Rule::in(array_keys(SiteFields::translatable()))],
+                'operation' => 'required|in:apply,keep,edit',
+                'text' => 'present_if:operation,edit|prohibited_unless:operation,edit|nullable|string|max:800',
+                'suggestion' => 'required_if:operation,apply|prohibited_unless:operation,apply|nullable|string|max:128',
+                'returnTo' => ['required', 'string', Rule::in($languages)],
+            ];
+        }
+        if ($this->routeIs('owner.content.release')) {
+            return [
+                'versions' => 'required|array:'.implode(',', $languages).'|min:1|max:6',
+                'versions.*' => 'required|integer:strict|min:1|max:2147483646',
+                'sourceVersion' => $version,
+                'brandingVersion' => 'nullable|integer:strict|min:1|max:2147483646',
+                'undo' => 'nullable|integer:strict|min:1',
+                'confirmed' => 'required|accepted',
+                'reason' => ['required', 'string', Rule::in(AccessAudit::REASONS)],
+                'returnTo' => ['required', 'string', Rule::in($languages)],
+            ];
+        }
+
+        $binding = ['sourceVersion' => ($this->route('locale') === 'en' ? 'sometimes' : 'required').'|integer:strict|min:0|max:2147483646'];
+
+        return $binding + ['version' => 'required|integer|min:0|max:2147483646'] + match ($this->route()->getName()) {
             'owner.content.draft' => ['fields' => 'required|array', 'popular' => 'present|array|list|max:3'],
-            'owner.content.publish' => ['reason' => ['required', 'string', Rule::in(AccessAudit::REASONS)]],
-            'owner.content.restore' => [
+            'owner.content.publish' => ['retain' => 'sometimes|boolean:strict', 'reason' => ['required', 'string', Rule::in(AccessAudit::REASONS)]],
+            'owner.content.restore' => ['retain' => 'sometimes|boolean:strict',
                 'reason' => ['required', 'string', Rule::in(AccessAudit::REASONS)],
                 'source' => 'required|integer|min:1|max:2147483647',
             ],
@@ -46,7 +76,7 @@ final class ContentRequest extends FormRequest
             if (array_diff_key($this->except('_token'), $this->rules())) {
                 $validator->errors()->add('form', __('publishing.contentInvalid'));
             }
-            foreach ($this->only('version', 'source', 'page') as $key => $value) {
+            foreach ($this->only('version', 'sourceVersion', 'source', 'page', 'brandPage') as $key => $value) {
                 if (! is_int($value) && ! (is_string($value) && ctype_digit($value))) {
                     $validator->errors()->add($key, __('publishing.contentInvalid'));
                 }

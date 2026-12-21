@@ -9,12 +9,16 @@
             <link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
         @endif
 
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <meta name="application-name" content="{{ $page['props']['branding']['name'] ?? config('app.name') }}">
+        <link rel="icon" id="site-icon" href="{{ $page['props']['branding']['assets']['favicon'] ?? '/favicon.svg' }}">
+        @if (isset($page['props']['branding']['assets']['favicon_small']))
+            <link rel="icon" id="site-icon-small" sizes="32x32" href="{{ $page['props']['branding']['assets']['favicon_small'] }}">
+        @endif
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
-            <title>{{ config('app.name', 'BoruTutor') }}</title>
+            <title>{{ $page['props']['branding']['name'] ?? config('app.name', 'BoruTutor') }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

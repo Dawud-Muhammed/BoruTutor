@@ -14,7 +14,7 @@ final class PruneMedia extends Command
 {
     protected $signature = 'media:prune {--dry-run : Only report the number of eligible files}';
 
-    protected $description = 'Remove expired, unreferenced photos and tutor evidence outside their retention period';
+    protected $description = 'Remove expired, unreferenced photos, branding and tutor evidence outside their retention period';
 
     public function handle(PhotoStorage $storage): int
     {

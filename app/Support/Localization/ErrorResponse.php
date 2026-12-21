@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Localization;
 
+use App\Queries\Branding;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -74,7 +75,9 @@ final class ErrorResponse
 
             $preferences = $request->attributes->get('preferences');
 
-            return response()->view('errors.localized', compact('preferences', 'status', 'locale', 'message', 'hint', 'reference', 'messages'), $status, $headers);
+            $branding = $status < 500 ? rescue(fn () => app(Branding::class)->publicRelease($locale, true)['branding'], report: false) : null;
+
+            return response()->view('errors.localized', compact('branding', 'preferences', 'status', 'locale', 'message', 'hint', 'reference', 'messages'), $status, $headers);
         } catch (Throwable) {
             // Last resort when translation files, views or storage are unavailable.
             return $json

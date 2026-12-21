@@ -6,9 +6,11 @@ namespace App\Actions\Content;
 
 use App\Models\PublicContentRevision;
 use App\Models\User;
+use App\Queries\PublishedContent;
 use App\Queries\ReferenceData;
 use App\Services\Access\AccessAudit;
 use App\Services\Access\Authority;
+use App\Support\Content\FieldReviews;
 use App\Support\Content\SiteFields;
 use App\Support\Localization\FieldMessages;
 use App\Support\Localization\Languages;
@@ -21,43 +23,67 @@ final readonly class ManagePublicContent
      * @param  array<array-key,mixed>  $fields
      * @param  array<array-key,mixed>  $popular
      */
-    public function draft(User $actor, string $locale, int $version, array $fields, array $popular): PublicContentRevision
+    public function draft(User $actor, string $locale, int $version, array $fields, array $popular, ?int $englishVersion = null): PublicContentRevision
     {
-        return $this->authority->admin($actor, function (User $owner) use ($locale, $version, $fields, $popular): PublicContentRevision {
+        return $this->authority->admin($actor, function (User $owner) use ($locale, $version, $fields, $popular, $englishVersion): PublicContentRevision {
+            if ($locale !== 'en' && $englishVersion !== null) {
+                $this->latest('en', $englishVersion);
+            }
             $current = $this->latest($locale, $version);
-            $new = ! $current || $current->published_at !== null;
-            $draft = $new ? new PublicContentRevision : $current;
-            $draft->forceFill([
-                'locale' => $locale,
-                'version' => $version + 1,
-                'fields' => SiteFields::validate($fields, complete: false),
-                'popular' => $this->subjects($popular),
-                'creator_id' => $draft->creator_id ?? $owner->id,
-                'editor_id' => $owner->id,
-            ])->saveOrFail();
-            $this->record($owner, $draft, $new ? 'content.drafted' : 'content.edited');
 
-            return $draft;
+            return $this->saveDraft($owner, $locale, $current, $fields, $popular);
         });
     }
 
-    public function publish(User $actor, string $locale, int $version, string $reason): PublicContentRevision
+    /**
+     * @param  array<array-key,mixed>  $fields
+     * @param  array<array-key,mixed>  $popular
+     * @param  array<string,array{hash:string,mode:string,version:int,actor:?int}>  $stamps
+     */
+    public function saveDraft(User $owner, string $locale, ?PublicContentRevision $current, array $fields, array $popular, array $stamps = []): PublicContentRevision
     {
-        return $this->authority->admin($actor, function (User $owner) use ($locale, $version, $reason): PublicContentRevision {
+        $values = SiteFields::validate($fields, complete: false);
+        $reviews = $locale === 'en' ? null : $stamps + FieldReviews::edited($current, $values, FieldReviews::english(), $owner->id);
+        $new = ! $current || $current->published_at !== null;
+        $draft = $new ? new PublicContentRevision : $current;
+        $draft->forceFill([
+            'locale' => $locale,
+            'version' => ($current->version ?? 0) + 1,
+            'fields' => $values,
+            'reviews' => $reviews,
+            'popular' => $this->subjects($popular),
+            'creator_id' => $draft->creator_id ?? $owner->id,
+            'editor_id' => $owner->id,
+        ])->saveOrFail();
+        $this->record($owner, $draft, $new ? 'content.drafted' : 'content.edited');
+
+        return $draft;
+    }
+
+    public function publish(User $actor, string $locale, int $version, string $reason, bool $retain = false, ?int $englishVersion = null): PublicContentRevision
+    {
+        return $this->authority->admin($actor, function (User $owner) use ($locale, $version, $reason, $retain, $englishVersion): PublicContentRevision {
             $draft = $this->latest($locale, $version);
             if (! $draft || $draft->published_at !== null) {
                 throw FieldMessages::failure('version', 'publishing.contentStale');
+            }
+
+            if ($locale !== 'en') {
+                if ($englishVersion !== null) {
+                    $this->latest('en', $englishVersion);
+                }
+                FieldReviews::ensureReady($draft, FieldReviews::english(true)->fields ?? PublishedContent::initial('en'), $retain);
             }
 
             return $this->release($owner, $draft, $version, $reason);
         });
     }
 
-    public function restore(User $actor, string $locale, int $version, int $source, string $reason): PublicContentRevision
+    public function restore(User $actor, string $locale, int $version, int $source, string $reason, bool $replaceDraft = false, ?int $englishVersion = null, bool $retain = false): PublicContentRevision
     {
-        return $this->authority->admin($actor, function (User $owner) use ($locale, $version, $source, $reason): PublicContentRevision {
+        return $this->authority->admin($actor, function (User $owner) use ($locale, $version, $source, $reason, $replaceDraft, $englishVersion, $retain): PublicContentRevision {
             $current = $this->latest($locale, $version);
-            if (! $current?->published_at) {
+            if (! $current || (! $current->published_at && ! $replaceDraft)) {
                 throw FieldMessages::failure('version', 'publishing.contentStale');
             }
             $previous = PublicContentRevision::where('locale', $locale)
@@ -65,9 +91,24 @@ final readonly class ManagePublicContent
             if (! $previous) {
                 throw FieldMessages::failure('version', 'publishing.contentStale');
             }
+            if ($locale !== 'en') {
+                if ($englishVersion !== null) {
+                    $this->latest('en', $englishVersion);
+                }
+                if (! $retain) {
+                    FieldReviews::ensureReady($previous, FieldReviews::english(true)->fields ?? PublishedContent::initial('en'), false);
+                }
+            }
+            if (! $current->published_at) {
+                // Coordinated rollback explicitly replaces the matching draft. Keep every published row immutable.
+                $current->forceFill(['fields' => $previous->fields, 'popular' => $previous->popular, 'reviews' => $previous->reviews, 'version' => ++$version, 'editor_id' => $owner->id])->saveOrFail();
+                $current->restored_from = $previous->id;
+
+                return $this->release($owner, $current, $version, $reason);
+            }
             $copy = (new PublicContentRevision)->forceFill([
                 'locale' => $locale,
-                'fields' => $previous->fields, 'popular' => $previous->popular,
+                'reviews' => $previous->reviews, 'fields' => $previous->fields, 'popular' => $previous->popular,
                 'creator_id' => $owner->id, 'editor_id' => $owner->id,
                 'restored_from' => $previous->id,
             ]);
@@ -91,7 +132,7 @@ final readonly class ManagePublicContent
         return $release;
     }
 
-    private function latest(string $locale, int $version): ?PublicContentRevision
+    public function latest(string $locale, int $version): ?PublicContentRevision
     {
         abort_unless(Languages::valid($locale) !== null, 404);
         $latest = PublicContentRevision::where('locale', $locale)->orderByDesc('version')->lockForUpdate()->first();

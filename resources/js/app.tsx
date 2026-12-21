@@ -4,11 +4,17 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'BoruTutor';
-
 void createInertiaApp({
-    title: (title) =>
-        title && title !== appName ? `${title} - ${appName}` : appName,
+    title: (title) => {
+        const appName =
+            (typeof document !== 'undefined' &&
+                document.querySelector<HTMLMetaElement>(
+                    'meta[name="application-name"]',
+                )?.content) ||
+            import.meta.env.VITE_APP_NAME ||
+            'BoruTutor';
+        return title && title !== appName ? title + ' - ' + appName : appName;
+    },
     layout: (name) => {
         switch (true) {
             case name.startsWith('auth/'):

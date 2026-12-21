@@ -20,7 +20,7 @@ All six read left to right. [Languages](../app/Support/Localization/Languages.ph
 3. At login the application consumes an explicit guest selection once, including after a second factor or a Google redirect. Otherwise it honors the stored member preference. A browser default or old cookie cannot change a member record. Logout refreshes the language cookie and discards the authenticated session.
 4. [ResolveLanguage](../app/Http/Middleware/ResolveLanguage.php) runs after session startup and before member checks, authorization, validation and Inertia sharing. Outside an explicit change, resolution is saved account, guest session, valid cookie, highest supported nonzero `Accept-Language` preference, then English. Regional browser tags map to their base language. Early error pages use the cookie and browser because a session may be unavailable. The middleware restores the prior application locale in `finally`.
 5. [HandleInertiaRequests](../app/Http/Middleware/HandleInertiaRequests.php) sends `common`, `site` and `support` for public pages, adds `access` on authentication pages and includes `account` for settings. Owners receive `publishing` and `commission` for their workspace. Signed-in pages include `workspace`. Dashboards and operational pages include `governance`. Invitations and security settings use `privilege`. Permission labels, audit actions and reasons use deterministic keys. Staff names, role names and descriptions remain as entered. Responses are private and uncached. Laravel resolves missing keys through English. The interface group loader merges missing entries from English on the server. Missing translations fail CI. Error pages work without Vite and can fall back to the status number alone.
-6. [LanguageProvider](../resources/js/hooks/use-language.tsx) serializes choices and keeps the latest pending selection. The response contains only the selected interface dictionary. A complete dictionary can be reused in memory while offline and saved on reconnect. Unvisited languages require a connection to the application. Failed saves restore the previous choice. Same-account tabs exchange only interface copy over `BroadcastChannel` when available. Navigation and refresh still work without that API. Account transitions reset the provider and invalidate encrypted Inertia history.
+6. [LanguageProvider](../resources/js/hooks/use-language.tsx) serializes choices and keeps the latest pending selection. The response includes the interface dictionary and the approved site name, language and logo description when available. A complete dictionary can be reused in memory while offline and saved on reconnect. Unvisited languages require a connection to the application. Failed saves restore the previous choice. Same-account tabs share this selection over `BroadcastChannel` when available. Navigation and refresh still work without that API. Account transitions reset the provider and invalidate encrypted Inertia history.
 
 ## Add a feature in all six languages
 
@@ -72,7 +72,28 @@ Keep the brand, Google, protocol identifiers, route names, database values, audi
 
 Use **Public content** in the Owner workspace to edit a selected language. The release includes the language’s public copy and popular subject codes. Drafts, previews and old releases never supply the public dictionary. [PublishedContent](../app/Queries/PublishedContent.php) prefers the latest published version in the requested language, then published English, then the bundled English release. The application tracks the effective passage language separately from the interface. Interface controls still use the static catalogues. [PublicContentSeeder](../database/seeders/PublicContentSeeder.php) initializes only languages with no existing revision.
 
-### Owner translation suggestions
+### Edit and review across languages
+
+The `publishing`, `cms` and `branding` catalogues supply the editor controls in all six interface languages. The public text has its own version history. For example, an Owner can switch the dashboard to Amharic, edit an English headline and review Somali wording without changing a visitor's language or a tutor's teaching languages.
+
+| Choice             | What it controls                                                                 |
+| ------------------ | -------------------------------------------------------------------------------- |
+| Interface language | Menus, buttons, dates, errors and status announcements                           |
+| Editing language   | The language edition being saved in **Public content**                           |
+| Source language    | The latest saved English wording for each field in **Translations**              |
+| Target language    | The edition receiving a review or suggestion, chosen independently of the editor |
+| Published language | The approved text actually displayed, including any fallback to English          |
+| Teaching languages | The languages a tutor lists on their profile                                     |
+
+1. Save the English changes. [SiteFields](../app/Support/Content/SiteFields.php) defines the translatable fields and length limits. Enter the name, email and phone directly. Images are shared across languages. Write descriptions of meaningful images in each language and leave decorative image descriptions empty.
+2. Expand **Translations** and choose a target. **Changed fields** includes missing and outdated wording. A missing translation has an English value and an empty target. [FieldReviews](../app/Support/Content/FieldReviews.php) compares each English field with the source fingerprint from the last review. Editing one headline or replacing artwork leaves unrelated reviews intact.
+3. Use **Compare and review** to compare saved English, live wording, any private draft and the proposed text. Manual review works with AI off. **Apply to private draft** marks machine wording as needing review. Correct it and choose **Save reviewed wording**, or explicitly **Keep and mark reviewed**. Check the meaning, names, numbers and appropriate tone for the audience before approving.
+4. Preview each selected edition. **Publish selected languages** checks the exact saved versions, required fields and reviews. The [group release](../app/Actions/Content/PublishContentRelease.php) commits the selected languages and any included branding in one transaction. Unselected languages retain their public wording and may fall behind. An independent release may explicitly retain unchanged older public wording. Missing translations and unreviewed machine drafts still block release.
+5. Compare the previous and current versions before restoring. **Restore previous group** replaces the listed drafts and requires the original group to remain current. Check the public pages and field status again after restoration.
+
+For optional generation, follow the [private draft demonstration](ai.md#private-website-translations). `POST /owner/content/translations` takes the selected fields for each target, the saved versions, explicit confirmation and optional protected terms. Only the Owner can see the resulting suggestions. The worker checks the current permissions and saved content before sending and before saving. No draft is added to the public assistant or translation examples.
+
+### Suggestions from published English
 
 The Owner can select any target language other than English, then expand **Translation suggestion**. Review the published English introduction, About us or public help before requesting a suggestion. Review the result and copy suitable text into the draft. Save, preview and publish through the ordinary editor. Suggestions never edit or publish the draft.
 
@@ -133,13 +154,13 @@ Open [the translation demo](http://localhost:8013/translation-demo). The demo re
 
 ### Integrate a new field
 
-Registered sources cover fictional examples and the three explicitly selected public passages above. Add a reviewed content type and field, a database reference, authorization rules and a retention policy before integrating a marketplace feature. Record the author's actual language when known. Update the source in the same transaction as edits or moderation. Keep private messages, protected materials and payment decisions outside automatic translation. Render plain text with its language and reuse the [accessibility patterns](accessibility.md).
+Registered sources cover fictional examples, eligible published tutor biographies and headlines, the three published website passages and explicitly selected private editorial fields. Keep public and private access rules separate. Add a reviewed content type and field, a database reference, authorization rules and a retention policy before integrating a marketplace feature. Record the author's actual language when known. Update the source in the same transaction as edits or moderation. Keep private messages, protected materials and payment decisions outside automatic translation. Render plain text with its language and reuse the [accessibility patterns](accessibility.md).
 
 Extend [the feature tests](../tests/Feature/Translations) and [browser journey](../tests/Browser/translation.mjs) for each integration. Cover simultaneous viewers, edits, revoked access, hostile input, failures and late responses after a language switch.
 
 ## Working glossary
 
-The six bundled public releases are starting translations. Before public launch, ask fluent speakers to review Afar terminology for lesson proposals, guardian participation and payment approval, and Tigrinya terms for rounding to santim and reporting disputes. Record reviewed public edits through the language-specific Owner history.
+The six bundled public releases are starting translations. Fluent human review of the new branding, review, publication, restoration and assistant instructions is still pending. Check the distinction between keeping a translation, applying an AI draft and publishing a release in each language. Before public launch, ask fluent speakers to review Afar terminology for lesson proposals, guardian participation and payment approval, and Tigrinya terms for rounding to santim and reporting disputes. Record reviewed public edits through the language-specific Owner history.
 
 These terms guide future copy. They create no new marketplace roles or actions. Technical tests measure coverage and behavior. Native-speaker review would help refine Afar, security guidance and payment terminology.
 

@@ -36,6 +36,18 @@ These checks come from source review. Use fictional accounts. Record browser and
 - With an isolated Owner, save a draft, check its preview language, compare it with the live text and cancel a publication. Verify focus returns to the trigger. Open the same draft twice and check the older tab keeps its text when the server refuses a stale save.
 - In the commission calculator, check that the result receives focus and states the total, rate, version, rounding, commission and net in text. Confirm an invalid rate hides the publication action.
 
+### Branding and translation review
+
+Use an isolated Owner account, fictional artwork and the [simulated website translation examples](ai.md#private-website-translations). Repeat with a keyboard, a screen reader and a touch device. Keep unpublished materials out of recordings.
+
+1. Expand **Branding**. Check that the asset selector, file input, permitted formats and size limits are announced. Select an invalid file and locate the error. Choose a valid image. Position and zoom it using the sliders with arrow keys and again by tapping. Check that the task can be completed without dragging. Cancel once, then save privately. Check progress, completion feedback and the light and dark previews.
+2. In each language, provide a short description for a meaningful illustration. Leave decorative images and logos that repeat the adjacent name with empty alternative text. Verify the home link still has the visible site name. Listen for duplicate announcements and check that useful information remains available if the image fails to load.
+3. Keep the interface in Amharic while editing English. Expand **Translations**, select Somali and inspect **Compare and review**. Check the selected language, revision, missing or outdated state and the pronunciation of each passage. The source, public text, draft and suggestion need distinct labels even when the columns stack at 320 CSS pixels.
+4. Choose multiple target languages and a subset of changed fields. Open the confirmation, check the selected names and English text, press Escape and verify focus returns. Confirm the simulated request. Listen for progress and failure feedback. Retry a failed field and confirm successful fields remain available. Apply a suggestion, then edit or explicitly keep it. Check that focus reaches the review status and that the status is clear without colour.
+5. Preview a saved edition and return to the editor. Open **Publish selected languages**, check the before and after text and cancel. Check the same focus behavior in history and restoration dialogs. Review warnings about excluded languages, affected drafts and branding before confirming any operation.
+
+The [CMS browser journey](../tests/Browser/cms.mjs) runs under the guarded browser runner's `cms` option. It inspects the Chromium accessibility tree in all six interface languages and checks reflow in three themes, including a separate 320-pixel check with enlarged English text. Treat these as automated checks. Human verification of spoken output, language switching, touch controls and the full keyboard journey remains pending.
+
 ## Shared behavior
 
 [AppLayout](../resources/js/layouts/app-layout.tsx) owns the main landmark. [Navigation focus](../resources/js/hooks/use-navigation-focus.ts) follows path changes. Keep focus in place for filters and other updates on the same path. Use links for destinations and buttons for actions. Support Enter on links and Enter or Space on buttons. Keep focus visible above panels and the on-screen keyboard. Aim for 44 by 44 CSS pixel targets. Provide a single-pointer alternative to gestures.

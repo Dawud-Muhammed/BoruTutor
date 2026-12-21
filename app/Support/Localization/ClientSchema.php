@@ -17,6 +17,9 @@ final class ClientSchema
         $keys = [];
         foreach (Languages::UI as $group) {
             foreach (require lang_path(Languages::DEFAULT.'/'.$group.'.php') as $key => $message) {
+                if (in_array($key, Languages::SERVER_GUIDES, true)) {
+                    continue;
+                }
                 if (array_key_exists($key, $keys)) {
                     throw new LogicException("Duplicate interface key $group.$key");
                 }

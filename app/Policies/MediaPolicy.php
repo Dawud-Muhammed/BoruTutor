@@ -15,6 +15,11 @@ final class MediaPolicy
         return $actor->isEligible() && (! $actor->isPrivileged() || $actor->privilegedReady());
     }
 
+    public function manageBranding(User $actor): bool
+    {
+        return $actor->category === AccountCategory::Owner && $actor->privilegedReady();
+    }
+
     public function attachEvidence(User $actor): bool
     {
         return $actor->category === AccountCategory::Member && $actor->isEligible();

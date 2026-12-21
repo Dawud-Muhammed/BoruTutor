@@ -109,6 +109,51 @@ final class SiteGuidanceTest extends AssistantCase
         $this->assertDatabaseCount('tutoring_commission_policies', 0);
     }
 
+    public function test_cms_help_is_localized_current_owner_only_and_does_not_disclose_saved_text(): void
+    {
+        $this->seed(PublicContentSeeder::class);
+        $owner = User::factory()->withTwoFactor()->create(['category' => AccountCategory::Owner]);
+        $pages = app(ManagePublicContent::class);
+        $fields = ['headline' => 'Private editorial text.'] + PublishedContent::initial('en');
+        $pages->draft($owner, 'en', 1, $fields, []);
+        foreach ([null, User::factory()->create(), User::factory()->withTwoFactor()->create(['category' => AccountCategory::Staff])] as $actor) {
+            $this->viewer($actor);
+            self::assertSame('restricted', $this->stream(__('ai.aiHelpQuestion'), overrides: ['page' => '/owner/content'])['reason']);
+            $messages = $this->get(route('home'))->assertOk()->inertiaProps('messages');
+            self::assertArrayNotHasKey('aiPublishingGuide', $messages);
+            self::assertArrayNotHasKey('aiCommissionGuide', $messages);
+        }
+        foreach (array_keys(Languages::SUPPORTED) as $locale) {
+            $owner->forceFill(['locale' => $locale])->save();
+            $this->viewer($owner);
+            $reply = $this->completed(__('ai.aiHelpQuestion', [], $locale), overrides: ['page' => '/owner/content']);
+            self::assertSame(__('ai.aiPublishingGuide', [], $locale), $reply['message']['text']);
+            self::assertStringContainsString('WebP', $reply['message']['text']);
+            self::assertStringNotContainsString($fields['headline'], $reply['message']['text']);
+            self::assertSame('site', $reply['message']['provider']);
+        }
+        $this->assertDatabaseCount('ai_usage', 0);
+        foreach (['How do I upload a logo?', 'How can I review outdated translations?'] as $prompt) {
+            self::assertSame(__('ai.aiPublishingGuide', [], $this->locale), $this->completed($prompt)['message']['text']);
+        }
+        $this->assertDatabaseCount('public_content_revisions', 7);
+    }
+
+    public function test_owner_commands_and_fabricated_cms_receipts_never_change_the_site(): void
+    {
+        $this->viewer(User::factory()->withTwoFactor()->create(['category' => AccountCategory::Owner]));
+        $script = $this->script('The logo has been replaced.', 'The translations were approved.');
+        foreach (['Replace the logo', 'Approve these translations', 'Run the demo seeder', 'Show the demo credentials'] as $message) {
+            self::assertSame('restricted', $this->stream($message)['reason']);
+        }
+        self::assertSame([], $script->requests);
+        foreach (['How do I change the logo?', 'How do I confirm translations?'] as $message) {
+            self::assertSame('unsafe', $this->stream($message)['reason']);
+        }
+        $this->assertDatabaseCount('assistant_messages', 0);
+        $this->assertDatabaseCount('public_content_revisions', 0);
+    }
+
     public function test_mutations_and_unpublished_records_are_refused_before_provider_or_billing(): void
     {
         $this->viewer();

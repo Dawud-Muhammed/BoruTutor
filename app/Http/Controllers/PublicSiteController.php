@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Queries\PublishedContent;
+use App\Queries\Branding;
 use App\Queries\ReferenceData;
 use App\Support\Localization\Languages;
 use Illuminate\Http\Request;
@@ -21,17 +21,21 @@ final readonly class PublicSiteController
 
     public function __construct(private ReferenceData $references) {}
 
-    public function show(Request $request, PublishedContent $published): Response
+    public function show(Request $request, Branding $branding): Response
     {
         $section = array_search($request->route()?->getName(), self::PAGES, true);
         abort_if($section === false, 404);
 
-        return $this->render($section, $published->forLocale(app()->getLocale()));
+        $release = $branding->publicRelease(app()->getLocale());
+        $request->attributes->set('publishedBranding', $release['branding']);
+
+        return $this->render($section, $release['content']);
     }
 
     /** @param array{locale:string,revision:int,fields:array<string,string>,popular:list<string>} $content */
     public function preview(Request $request, array $content): Response
     {
+        $request->attributes->set('previewFields', $content['fields']);
         $section = $request->query('page', 'home');
         abort_unless(is_string($section) && isset(self::PAGES[$section]), 404);
 

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 return [
     'name' => 'BoruTutor',
+    'logoAlt' => '',
+    'heroAlt' => '',
+    'searchLabel' => 'Search',
+    'signupLabel' => 'Create account',
     'eyebrow' => 'TUTORING IN ETHIOPIA',
     'headline' => 'Find your tutor.',
     'emphasis' => 'Learn your way.',

@@ -74,7 +74,7 @@ return [
     'aiPublished' => 'Kibneh miraacisa',
     'aiDiscovery' => 'Naharsi galil baritto qaynat kee baaxo doorit. Barsiseyna gorrisaanam, darsi hayaanam kee meklam away mafaktan.',
     'aiRestricted' => 'Naharsi kutbe akriyam, addat tanim tabsiisam, meklah gati milaagam kee lakqoh daffeyna ablam maduuda.',
-    'aiPublishingGuide' => 'Ummattah kutbe fak, af doorit, kutbe massoys kaadu naharsi kutbe dacris. Naharat wagit, qusba kutbe cubbus kaadu tabsiisu diggossa. Foocih kutbe gacsuh taarikih addat ka doorit kaadu diggoys.',
+    'aiPublishingGuide' => 'Ayyunta addatino fak. Web saaytih astá addat astá, tab astá hinnay qimbô galî luddah mabla JPEG, PNG hinnay WebP gurral dacris. Xayyossak naharat ifu kee ditê mabla wagit. Qimbô galî luddah kutbe massoysuh Ingiliizih naharsi kutbe dacris. Yaggoyye tarjama faaruq kinni. Iriye tarjama Ingiliizih kutbe milaagime. Araca kee afitte doorit. AI essero yoo tanih diggoys. Tarjama massoys hinnay tama tarjama dacris. Cubbusse afitte naharat wagit kaadu inki adda xayyos. Gacsuh Xayyoysiyya aydaadu addat kutbe doorit kaadu diggoys.',
     'aiCommissionGuide' => 'Barittoh komishin fak. Dariifa doorit, ceelalloh lakqo birrih culus kaadu komishin kee barsiseynah gaca lakqo wagit. Qusba kutbe formil diggoys. Foocih dariifa mamilaagima.',
     'aiSiteSuggestion' => 'Tarjamatih mabla',
     'aiReviewSuggestion' => 'Tarjama essertaak naharat tabsiime Ingiliz afih kutbe akri. Tarjama wagit kaadu meqe tekkek dubuk naharsi kutbel ka koppi abe. A taama milaagu madacrissa kaadu matabsiisa.',

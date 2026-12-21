@@ -198,7 +198,7 @@ export default function TutorSearch({ subjects, areas }: Props) {
                 </label>
                 <button type="submit">
                     <Search aria-hidden />
-                    {t('siteSearch')}
+                    {site?.fields.searchLabel ?? t('siteSearch')}
                 </button>
             </div>
             {popular.length > 0 && (

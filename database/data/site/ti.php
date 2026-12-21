@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 return [
     'name' => 'BoruTutor',
+    'logoAlt' => '',
+    'heroAlt' => '',
+    'searchLabel' => 'ድለዩ',
+    'signupLabel' => 'መለለዪ ይኽፈቱ',
     'eyebrow' => 'ውልቃዊ ትምህርቲ ኣብ ኢትዮጵያ',
     'headline' => 'ኣጽናዒኹም ርኸቡ።',
     'emphasis' => 'ብዝጥዕመኩም ተመሃሩ።',

@@ -10,10 +10,18 @@ import {
     regional,
     translator,
 } from '@/lib/translations';
-import type { Catalog, Locale, Translate } from '@/lib/translations';
+import type {
+    Catalog as BaseCatalog,
+    Locale,
+    Translate,
+} from '@/lib/translations';
 import { update } from '@/routes/language';
 
+type Catalog = BaseCatalog & {
+    identity?: { locale: Locale; name: string; logoAlt: string } | null;
+};
 type Language = {
+    identity?: Catalog['identity'];
     locale: Locale;
     savedLocale: Locale | null;
     changeLanguage: (locale: Locale) => void;
@@ -177,7 +185,15 @@ export function LanguageProvider({ children }: PropsWithChildren) {
 
     return (
         <LanguageContext.Provider
-            value={{ locale, savedLocale, changeLanguage, t, format }}
+            value={{
+                locale,
+                savedLocale,
+                changeLanguage,
+                t,
+                format,
+                identity:
+                    !site && initial !== locale ? selected?.identity : null,
+            }}
         >
             {children}
             <span className="sr-only" aria-live="polite" aria-atomic="true">

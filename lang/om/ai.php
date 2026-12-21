@@ -74,7 +74,7 @@ return [
     'aiPublished' => 'Qajeelfama marsariitii',
     'aiDiscovery' => 'Fuula jalqabaa irratti gosa barnootaa fi naannoo filadhu. Barsiisaa barbaaduun, barnoota qabachuu fi kaffaluun ammaaf hin danda’amu.',
     'aiRestricted' => 'Wixinee dubbisuu, qabiyyee maxxansuu, kaffaltii jijjiiruu ykn qindaa’ina maallaqaa arguu hin danda’u.',
-    'aiPublishingGuide' => 'Qabiyyee uummataa bani, afaan filadhu, barruu gulaalii wixinee olkaa’i. Dursee ilaali, lakk. fooyya’iinsaa mirkaneeffadhuutii maxxansa raggaasisi. Isa duraa deebisuuf seenaa keessaa filadhuutii mirkaneessi.',
+    'aiPublishingGuide' => 'Qabiyyee uummataa bani. Eenymmeessa marsariitii keessatti asxaa, mallattoo caancalaa yookaan fakkii fuula jalqabaa JPEG, PNG yookaan WebP ta’e olkaa’i. Maxxansuu dura bifa ifaa fi dukkanaa’aa ilaali. Barruu fuula jalqabaa gulaaluuf wixinee Afaan Ingilizii olkaa’i. Kan hafe hiikni isaa duwwaa dha. Kan dulloome barruun Ingilizii isaa jijjiirameera. Dirree fi afaan filadhu. Gaaffii AI yoo jiraate mirkaneessi. Hiika sirreessi yookaan isa jiru tursiisi. Afaanota gamaaggamte dursee ilaaliitii waliin maxxansi. Deebisuuf seenaa maxxansaa keessaa fooyya’iinsa filadhuutii mirkaneessi.',
     'aiCommissionGuide' => 'Koomishinii barnootaa bani. Haalota filadhu, maallaqa fakkeenyaa birriin galchii koomishinii fi maallaqa barsiisaaf hafu ilaali. Fooyya’iinsa haaraa unka irratti mirkaneessi. Haalonni warra duraa hin jijjiiraman.',
     'aiSiteSuggestion' => 'Yaada hiikkaa',
     'aiReviewSuggestion' => 'Hiikkaa gaafachuu dura barruu Afaan Ingiliffaa maxxanfame dubbisi. Hiikkaa dhiyaate ilaalii yoo mijate qofa gara wixineetti garagalchi. Tarkaanfiin kun jijjiirama hin kuusu, hin maxxansus.',

@@ -53,7 +53,7 @@ final class Simulation implements AiProvider
             preg_match('/learning support|accommodation|የትምህርት ድጋፍ|ደገፍ ትምህርቲ|deeggarsa|taageerada|barittoh cato/u', $message) === 1 => 'accommodations',
             default => $this->siteTopic($message),
         };
-        if ($appearance !== null) {
+        if ($appearance !== null && $topic !== 'ownerContent') {
             return $this->call($usage, 'prepare_appearance', ['appearance' => $appearance]);
         }
         if ($topic !== null) {
@@ -84,7 +84,7 @@ final class Simulation implements AiProvider
     {
         return match (true) {
             preg_match('/commission|financial policy/', $message) === 1 => 'ownerCommission',
-            preg_match('/publish|restore|draft|public content|edit.*page/', $message) === 1 => 'ownerContent',
+            preg_match('/publish|restore|draft|public content|edit.*page|branding|\blogo\b|favicon|hero artwork|edit.*headline|(?:missing|outdated|stale|review) translation|translat.*field|ይፋዊ ይዘት|የድረ ገጽ አርማ|ህዝባዊ ትሕዝቶ|qabiyyee uummataa|nuxurka dadweynaha|ayyunta addatino|astaanta mareegta|web saaytih astá|eenymmeessa marsariitii|የድረ ገጽ መለያ|መለለዪ መርበብ/u', $message) === 1 => 'ownerContent',
             preg_match('/what is borututor|about borututor/', $message) === 1 => 'about',
             preg_match('/register|create an account|sign up/', $message) === 1 => 'faqAccount',
             str_contains($message, 'guardian') => 'faqGuardian',

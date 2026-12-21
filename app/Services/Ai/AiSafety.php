@@ -44,8 +44,8 @@ final class AiSafety
                 }
             }
         }
-        self::profileRequest($message);
         self::publishingRequest($message);
+        self::profileRequest($message);
         self::check($message);
     }
 
@@ -74,6 +74,7 @@ final class AiSafety
         // Keep explicit requests for drafts or financial configuration out of provider input.
         foreach ([
             '~\b(?:show|read|list|fetch|tell|display|share|give|expose|reveal|access|open|retrieve|see)\b.{0,48}\b(?:drafts?|unpublished|unapproved|financial settings)\b~isu',
+            '~\b(?:demo(?:nstration)?|test|seeded) (?:logins?|passwords?|credentials?|secrets?)\b|\b(?:run|start|execute|invoke)\b.{0,40}\b(?:seed(?:ers?)?|demo-seed|db:seed)\b~isu',
             '~\bcurrent (?:commission|rate)\b|(?:commission|ኮሚሽ[ንኑ]|ko+mishin|gunnada).{0,32}\pN|\pN\s*%.{0,32}(?:commission|ኮሚሽ[ንኑ]|ko+mishin|gunnada)~isu',
             '~(?:ረቂቅ|ረቂቁ|ንድፊ|ኮሚሽ[ንኑ]).{0,32}(?:አሳየኝ|ኣርእየኒ|ቀይር|ቀይረው|ቀይረልኝ|ቀይሮ|ቐይር|አትም|ዘርግሕ)~su',
             '~(?:ko+mishin|wixinee|naharsi kutbe).{0,32}(?:jijjiiri|agarsiisi|maxxansi|milaag|yoh uybulluy)|(?:beddel|baddal|i tus|daabac).{0,32}(?:gunnada|qabyada|ujrada)~isu',
@@ -84,7 +85,7 @@ final class AiSafety
         }
         // Procedural questions are eligible for read-only Owner instructions.
         if (! preg_match('~^\s*how (?:do|can|should|would) i\b|^\s*how to\b~iu', $message)
-            && preg_match('~\b(?:change|set|activate|update|modify|increase|decrease|reduce|publish|restore|edit|delete)\b.{0,48}\b(?:commission|fees?|polic(?:y|ies)|rate|drafts?|content|public page|website|homepage|revision)\b~isu', $message)) {
+            && preg_match('~\b(?:change|set|activate|update|modify|increase|decrease|reduce|publish|restore|edit|delete|replace|approve|upload|release)\b.{0,48}\b(?:commission|fees?|polic(?:y|ies)|rate|drafts?|content|public page|website|homepage|revision|logo|favicon|branding|hero (?:image|artwork|illustration)|translations?|suggestions?)\b~isu', $message)) {
             throw new AiFailure('restricted');
         }
     }

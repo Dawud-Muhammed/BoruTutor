@@ -16,6 +16,10 @@ const topics = [
 ] as const;
 type Field =
     | 'name'
+    | 'searchLabel'
+    | 'signupLabel'
+    | 'logoAlt'
+    | 'heroAlt'
     | 'eyebrow'
     | 'headline'
     | 'emphasis'

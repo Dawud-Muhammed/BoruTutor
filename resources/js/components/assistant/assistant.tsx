@@ -15,6 +15,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { useBranding } from '@/hooks/use-branding';
 import { useLanguage } from '@/hooks/use-language';
 import type { Resume } from './transport';
 
@@ -35,6 +36,7 @@ class AssistantBoundary extends Component<{
 }
 
 function Launcher() {
+    const { logo } = useBranding();
     const { t } = useLanguage();
     const {
         ai: { mode },
@@ -195,11 +197,7 @@ function Launcher() {
                     }}
                 >
                     <div className="assistant-heading flex items-center gap-2">
-                        <img
-                            alt=""
-                            src="/favicon.svg"
-                            className="size-9 shrink-0"
-                        />
+                        <img alt="" src={logo} className="size-9 shrink-0" />
                         <div className="min-w-0">
                             <DialogTitle>
                                 <span id="assistant-title" tabIndex={-1}>

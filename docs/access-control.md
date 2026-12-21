@@ -14,7 +14,7 @@ The owner category has no global policy override. No role can administer account
 
 ## Permission catalogue
 
-[ReviewPermission](../app/Enums/ReviewPermission.php) defines the supported codes. Each code has a group, sensitivity, permitted scope types, and availability. Six language catalogues provide the names and explanations in `lang/{locale}/governance.php`. Role names and descriptions come from the owner. Renaming a role leaves its permissions unchanged.
+[ReviewPermission](../app/Enums/ReviewPermission.php) defines the supported codes. There are seven definitions as of Phase 5.1. Six are available for assignment. The five values in each seeder row describe one permission. They are its code, group, sensitivity, permitted scope types and availability. Six language catalogues provide the names and explanations in `lang/{locale}/governance.php`. Role names and descriptions come from the owner. Renaming a role leaves its permissions unchanged.
 
 | Code                       | Availability | Scope and effect                                                                                 |
 | -------------------------- | ------------ | ------------------------------------------------------------------------------------------------ |
@@ -26,9 +26,13 @@ The owner category has no global policy override. No role can administer account
 | `verification.revoke`      | Active       | Revoke a current approval with the corresponding decision permissions.                           |
 | `disputes.review`          | Reserved     | Requires a future dispute policy. It grants no settlement authority.                             |
 
+Branding, private content drafts, editorial translation, release and restoration remain Platform Owner operations. No combination of Staff review permissions unlocks them. Confirmation of a translation or credential inspection authorizes neither publication nor impersonation. An Owner managing Staff cannot use that authority to view an applicant’s private evidence.
+
+The [isolated demo](privileged-identities.md#explore-isolated-demonstration-accounts) includes a basic reviewer with profile review only, a separate tutor reviewer with scoped evidence, decision and revocation permissions, a reviewer assigned to queue A, a Staff account with a revoked grant and another without grants. Each active reviewer role also has `reviews.view`. Sign in as different people in distinct browser profiles to compare their queues.
+
 The migration adds empty queues **A** and **B**. `ReferenceSeeder` adds separate queues for profile approval, tutor credentials, voluntary offers and cases without granting access or creating records. Fictional records, roles, and identities belong to the isolated demonstration or tests. The review check records a timestamp and increments a revision. It makes no approval decision.
 
-The [permission seeder](../database/seeders/PermissionSeeder.php) upserts definitions by code. Its standalone command is `DB_PORT=55433 php artisan db:seed --class=PermissionSeeder`. The default seeder runs the same synchronization. Repeated runs preserve assignments and history. New codes enter no role automatically. A foreign key prevents a reserved definition from joining a role. Retiring a used code requires an explicit migration of existing role memberships.
+The [permission seeder](../database/seeders/PermissionSeeder.php) upserts definitions by code. Its standalone command is `php artisan db:seed --class=PermissionSeeder`. The default seeder runs the same synchronization. Repeated runs preserve assignments and history. New codes enter no role automatically. A foreign key prevents a reserved definition from joining a role. Retiring a used code requires an explicit migration of existing role memberships.
 
 ## Data relationships
 
@@ -97,7 +101,7 @@ Successful changes and their audit rows commit together. The administrative tran
 Run these checks on the isolated `borututor_test` database and role while other database-resetting suites are idle.
 
 ```bash
-DB_PORT=55433 php artisan test --filter='ScopedAccessTest|ConcurrentRevocationTest'
+php artisan test --filter='ScopedAccessTest|ConcurrentRevocationTest'
 ```
 
 [ScopedAccessTest](../tests/Feature/Access/ScopedAccessTest.php) holds a previously opened record, queues a real database job, revokes the grant, and retries with the original Staff identity. It runs the queued job and verifies that the check timestamp stays empty. It also checks the removal of the assistant's review link and the `grant.revoked`, `review.denied`, and `review.skipped` events. The queued and skipped events share a request ID. [ConcurrentRevocationTest](../tests/Feature/Access/ConcurrentRevocationTest.php) verifies that a concurrent retry waits, then rejects the stale version.
@@ -112,7 +116,7 @@ Run `bash tests/Browser/run.sh access` using the [browser regression setup](../R
 
 The initial implementation passed 380 tests and 9,048 assertions. Its measurements below describe the Phase 2 build at `6309c07`. The original local evidence is in `storage/app/phase1-screens/phase2`.
 
-`WORKSPACE_METRICS=true DB_PORT=55433 vendor/bin/phpunit tests/Feature/Access/WorkspaceHttpTest.php` reproduces the query and byte measurements on the isolated test database. This test resets its database. Counts use authenticated Inertia requests with test sessions and a simulated provider. They exclude the login process, production session I/O and network transfer.
+`WORKSPACE_METRICS=true vendor/bin/phpunit tests/Feature/Access/WorkspaceHttpTest.php` reproduces the query and byte measurements on the isolated test database. This test resets its database. Counts use authenticated Inertia requests with test sessions and a simulated provider. They exclude the login process, production session I/O and network transfer.
 
 | Page                 | Queries with 1 and 20 Staff | Uncompressed response bytes with 20 Staff |
 | -------------------- | --------------------------: | ----------------------------------------: |

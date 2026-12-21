@@ -1,17 +1,16 @@
 # Set up a Platform Owner and invite Staff
 
-Use this procedure to add persistent accounts to the local development database. Use fictional mobile numbers with [SMS Catcher](sms.md). The local adapter simulates delivery. It cannot verify possession of a real phone.
+For fictional examples use the [isolated demo](#explore-isolated-demonstration-accounts). The following procedure adds persistent accounts to the local development database. Use fictional mobile numbers with [SMS Catcher](sms.md). The local adapter simulates delivery. It cannot verify possession of a real phone.
 
 All three categories use [the same login](http://localhost:8013/login). Registration and Google signup create Members. Neither the first signup nor the invitation flow promotes an existing account.
 
 ## Prepare the local server
 
-Follow the [startup guide](../README.md) to start PostgreSQL and apply the forward migrations. On the configured machine, use port 55433 in each terminal. Verify that the database and role both identify `borututor`. Use the same local environment and private inbox settings for the server, worker, and bootstrap command.
+Follow the [startup guide](../README.md) to start PostgreSQL and apply the forward migrations. Use the running cluster’s actual port. The default user service listens on 55432. For the alternative server only, export `DB_PORT=55433` in each shell. Verify that the database and role both identify `borututor`. Use the same local environment and private inbox settings for the server, worker, and bootstrap command.
 
 If the development server and queue worker are already running the current code, leave them running. Otherwise start both from the project root.
 
 ```bash
-export DB_PORT=55433
 composer dev
 ```
 
@@ -22,7 +21,6 @@ Open [SMS Catcher](http://localhost:8013/sms-catcher) in a private window. Use t
 1. In a second terminal on the application host, run the interactive command.
 
     ```bash
-    export DB_PORT=55433
     php artisan borututor:bootstrap-owner
     ```
 
@@ -80,7 +78,62 @@ Privileged accounts use mobile login without persistent **Remember me** sessions
 Run these tests only with the isolated `borututor_test` database and role. Wait for other database-resetting suites to finish first. Build the current frontend so the new Inertia pages are in the Vite manifest.
 
 ```bash
-export DB_PORT=55433
 npm run build
 php artisan test --filter='PrivilegedIdentityTest|ConcurrentBootstrapTest|ConcurrentInvitationTest|GoogleSignInTest|MobileMigrationTest'
 ```
+
+## Explore isolated demonstration accounts
+
+Only use this opt-in workflow with the **disposable local test database**. The ordinary `php artisan db:seed` synchronizes permission definitions, reference values, queues and missing initial website content. It never creates demonstration identities. Real Owner onboarding and Staff invitations retain their verification and enrollment requirements.
+
+Use an existing PostgreSQL service and a prepared `.env.testing` with its own key, password and `borututor_test` database and role. Follow the [test setup](../README.md) for the required extensions and frontend build. Run the commands from the repository root with no active PHPUnit suite, test web server, Vite or test worker. Leave the development services on port 8013 running. The isolated data is temporary. Database-resetting tests can erase it. After a reset, run the full catalogue again, reread the private account file and enroll the new test authenticator keys. Previously generated credentials apply only to the original records.
+
+The [launcher](../tests/Browser/demo.sh) supplies the isolated configuration for `php artisan borututor:demo-seed`. It uses the test database on loopback, the database queue, local private media, simulated AI, array mail and no live Google sign-in or SMS. Each command checks the environment and connected PostgreSQL identity before any writes. The catalogue alone requires no connection. No cloud account, paid service or additional package is needed.
+
+```bash
+bash tests/Browser/demo.sh --list
+bash tests/Browser/demo.sh --prepare
+bash tests/Browser/demo.sh --dry-run
+bash tests/Browser/demo.sh --serve
+```
+
+`--prepare` checks the target and runs pending **forward test migrations**. Skip it on an up-to-date test database. `--serve` applies the examples, starts a temporary loopback server and a worker for the `demo` queue, then stops both on Ctrl+C. To use a different running PostgreSQL port, export `DB_PORT` before these commands. For a new private storage location, set `BORUTUTOR_DEMO_DIR` to an absolute, owner-only directory outside the project before the first run. Keep using the same directory for the life of that test dataset.
+
+### Sign in
+
+1. Open the private `~/.local/share/borututor/test-demo/accounts.json` file on the development machine. An explicit `BORUTUTOR_DEMO_DIR` replaces the parent directory. Its mode is 0700 and the file mode is 0600. Keep the whole directory out of source control, screenshots, chat, shared drives and web roots. It contains locally usable credentials.
+2. Choose a scenario key from the table. Enter its generated `mobile` and `password` at [the temporary sign-in page](http://localhost:8014/login). These are synthetic test identities. Never contact the generated numbers.
+3. For `owner` and Staff, add the generated `secret` as a time-based key in a local authenticator app. Enter the current six-digit code at the normal second-factor challenge. The isolated fixtures start enrolled using the existing test factory. Neither normal sign-in nor privileged session checks are disabled.
+4. Open a separate browser profile for each simultaneous sign-in. Explore [Owner content](http://localhost:8014/owner/content), [Member profiles](http://localhost:8014/profile), [tutor profiles](http://localhost:8014/profile/tutor) or [Staff verification](http://localhost:8014/staff/verifications) as the corresponding account. Try the same private review URL as a different role.
+
+| Scenario keys                                       | What to explore                                                                                                                                                                  |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `owner`                                             | The separate Platform Owner workspace, CMS, branding, role administration and audit history.                                                                                     |
+| `member`, `no-profile`, `basic-draft`               | Verified mobile sign-in, a blank profile and an incomplete introduction.                                                                                                         |
+| `basic-pending`, `basic-approved`, `basic-rejected` | The basic profile queue, approval and feedback.                                                                                                                                  |
+| `aspiring`, `tutor-draft`, `tutor-pending`          | Starting a tutor profile, supplying evidence and waiting for a reviewer.                                                                                                         |
+| `online`, `in-person`, `hybrid`                     | Published physics, biology and multi-subject tutors. Compare nationwide lessons, Bahir Dar sessions, grade pairs, hourly ETB rates, availability, captions and classroom access. |
+| `tutor-private`, `tutor-revoked`                    | Approved credentials with a private profile, or withdrawn approval and automatic removal from public view.                                                                       |
+| `tutor-rejected`, `tutor-resubmitted`               | Fictional supporting evidence and a replacement awaiting a fresh decision.                                                                                                       |
+| `basic-reviewer`, `tutor-reviewer`                  | Separate scoped review queues. Only the credential reviewer can open the fictional submissions’ protected documents.                                                             |
+| `staff`, `other-reviewer`, `revoked-staff`          | No grant, queue A only and a revoked assignment.                                                                                                                                 |
+
+### Select, repeat or remove examples
+
+```bash
+bash tests/Browser/demo.sh --dry-run --scenario=hybrid --scenario=basic-pending
+bash tests/Browser/demo.sh --apply --scenario=hybrid --scenario=basic-pending
+bash tests/Browser/demo.sh --serve --scenario=hybrid --scenario=basic-pending
+```
+
+Selecting a reviewed example automatically includes the required reviewers and Owner. Omitting `--scenario` loads the entire catalogue on `--apply` or `--serve`. Running it again keeps existing examples and subsequent edits. The dry run identifies entries to keep or add. Random credentials are bound to account IDs, test key and password hashes. A mismatch or a different Owner stops the operation. Inspect the isolated records and restore the original private file if necessary. No unrelated account is adopted, reset or promoted.
+
+```bash
+bash tests/Browser/demo.sh --remove --scenario=no-profile
+```
+
+Removal requires explicit names. It only accepts untouched `member`, `no-profile` and `staff` examples without links, authentication history or review records. It leaves edited, privileged review, media and audit records in place. There is no bulk cleanup command. Keep the private directory while any of its records remain in use. Once a later test suite has discarded the dataset, its old local files can be retired separately after checking that they are no longer needed.
+
+The [PHP checks](../tests/Feature/DemoSeederTest.php) exercise the guards, retained data, domain decisions, scopes and retry behaviour. On a freshly prepared isolated database, run `bash tests/Browser/demo.sh --test` with the [browser regression prerequisites](../README.md#browser-regression) to check six sign-ins through the normal browser flow. This uses the full set of examples and stops its temporary processes on exit. Run separately from destructive tests.
+
+When extending the [catalogue](../database/seeders/Demo/DemoScenarios.php), add a scenario only after the corresponding domain exists. Keep fixture identity generation inside the guarded optional seeder. Reuse the domain Actions for lifecycle transitions, document prerequisites and test repeat execution, denied access and side effects. Extend removal checks before supporting new dependent records.

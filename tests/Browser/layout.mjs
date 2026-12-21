@@ -27,7 +27,8 @@ async function layout(page) {
             document;
         const visible = (selector) =>
             [...surface.querySelectorAll(selector)].filter(
-                (el) => el.offsetWidth > 1,
+                // A closed details element can keep cached geometry for hidden descendants.
+                (el) => el.offsetWidth > 1 && el.checkVisibility(),
             );
         const controls = visible(
             'button,a[href],[role="alert"],h1,h2,h3,label,#password-hint li',

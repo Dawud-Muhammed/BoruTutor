@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Content\BrandAssets;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $disk
  * @property string $storage_key
  * @property string $sha256
+ * @property int $width
+ * @property int $height
+ * @property string $mime_type
  * @property int $byte_size
  */
 #[Hidden(['disk', 'storage_key', 'owner_id', 'sha256'])]
@@ -33,9 +37,22 @@ final class Media extends Model
     }
 
     /** @return Builder<self> */
+    public static function unreferencedBranding(): Builder
+    {
+        return self::where('purpose', 'branding')->whereNotExists(function ($query): void {
+            $query->selectRaw('1')->from('branding_revisions');
+            foreach (array_keys(BrandAssets::OUTPUTS) as $key) {
+                $query->orWhereColumn('branding_revisions.'.$key, 'media.public_id');
+            }
+        });
+    }
+
+    /** @return Builder<self> */
     public static function eligibleForRemoval(): Builder
     {
-        return self::query()->whereIn('purpose', ['profile_photo', 'tutor_evidence'])->where('visibility', 'private')
+        return self::query()->where('visibility', 'private')
+            ->where(fn ($rows) => $rows->whereIn('purpose', ['profile_photo', 'tutor_evidence'])
+                ->orWhereIn('id', self::unreferencedBranding()->select('id')))
             ->where(fn ($rows) => $rows->whereNull('owner_id')->orWhere('delete_after', '<=', now()))
             ->where(fn ($rows) => $rows->whereNull('retain_until')->orWhere('retain_until', '<=', now()))
             ->whereNotExists(fn ($users) => $users->selectRaw('1')->from('users')->whereColumn('photo_uuid', 'media.public_id'))

@@ -16,6 +16,8 @@ export type Release = Values & {
     id: number;
     time: string;
     publisher: number | null;
+    outdated: string[];
+    reviews: Partial<Record<'reviewed' | 'manual', number>>;
 };
 
 type Props = {
@@ -24,6 +26,8 @@ type Props = {
     history: Page<Release>;
     blocked: boolean;
     incomplete: boolean;
+    sourceVersion: number;
+    states: Record<string, string>;
 };
 
 const destinations = {
@@ -43,12 +47,16 @@ export default function Publication({
     history,
     blocked,
     incomplete,
+    sourceVersion,
+    states,
 }: Props) {
     const { t, format } = useLanguage();
     const [page, setPage] = useState('home');
     const label = useFieldLabel(sections);
     const { locale, live, version, draft, id } = edition;
 
+    const stale = Object.keys(states).filter((k) => states[k] === 'outdated');
+    const unreviewed = Object.values(states).includes('unreviewed');
     function changes(next: Values) {
         const rows = Object.entries(next.fields)
             .filter(([key, value]) => value !== live?.fields[key])
@@ -131,11 +139,32 @@ export default function Publication({
                         {draft && (
                             <ConfirmChange
                                 title={t('contentPublish')}
-                                hint={t('contentReleaseHint')}
+                                hint={
+                                    t('contentReleaseHint') +
+                                    ' ' +
+                                    t('cmsIndependent')
+                                }
+                                disabled={unreviewed}
                                 test="content-publish"
-                                payload={{ version }}
+                                payload={{
+                                    version,
+                                    sourceVersion,
+                                    retain: stale.length > 0,
+                                }}
                                 url={publish.url(locale)}
-                                preview={changes(edition)}
+                                preview={
+                                    <>
+                                        {stale.length > 0 && (
+                                            <p>
+                                                {t('cmsOutdated')} ·{' '}
+                                                {stale
+                                                    .map((k) => label(k))
+                                                    .join(', ')}
+                                            </p>
+                                        )}
+                                        {changes(edition)}
+                                    </>
+                                }
                             />
                         )}
                     </div>
@@ -143,6 +172,7 @@ export default function Publication({
             )}
             <section className="section">
                 <h2 className="workspace-heading">{t('contentHistory')}</h2>
+                {unreviewed && <p>{t('cmsMachine')}</p>}
                 {history.data.map((item) => (
                     <div
                         key={item.id}
@@ -160,11 +190,42 @@ export default function Publication({
                                     ? t('owner') + ' #' + item.publisher
                                     : t('systemActor')}
                             </p>
+                            {!!item.outdated.length && (
+                                <p>
+                                    {t('cmsOutdated')} ·{' '}
+                                    {item.outdated
+                                        .map((k) => label(k))
+                                        .join(', ')}
+                                </p>
+                            )}
+                            {item.reviews.manual && (
+                                <p>
+                                    {t('cmsManual')} ·{' '}
+                                    {format.number(item.reviews.manual)}
+                                </p>
+                            )}
+                            {item.reviews.reviewed && (
+                                <p>
+                                    {t('cmsReviewed')} ·{' '}
+                                    {format.number(item.reviews.reviewed)}
+                                </p>
+                            )}
                             {item.version !== live?.revision && (
                                 <details>
                                     <summary className="action-link cursor-pointer py-2">
                                         {t('reviewChanges')}
                                     </summary>
+                                    <a
+                                        className="action-link"
+                                        href={preview.url(item.id, {
+                                            query: {
+                                                page: 'home',
+                                                version: item.version,
+                                            },
+                                        })}
+                                    >
+                                        {t('contentPreview')}
+                                    </a>
                                     {changes(item)}
                                 </details>
                             )}
@@ -177,7 +238,12 @@ export default function Publication({
                                     hint={t('contentRestoreHint')}
                                     test="content-restore"
                                     danger
-                                    payload={{ version, source: item.id }}
+                                    payload={{
+                                        version,
+                                        source: item.id,
+                                        sourceVersion,
+                                        retain: item.outdated.length > 0,
+                                    }}
                                     url={restore.url(locale)}
                                     preview={
                                         <>
@@ -185,6 +251,14 @@ export default function Publication({
                                                 {t('revision')}{' '}
                                                 {format.number(item.version)}
                                             </strong>
+                                            {!!item.outdated.length && (
+                                                <p>
+                                                    {t('cmsOutdated')} ·{' '}
+                                                    {item.outdated
+                                                        .map((k) => label(k))
+                                                        .join(', ')}
+                                                </p>
+                                            )}
                                             {changes(item)}
                                         </>
                                     }

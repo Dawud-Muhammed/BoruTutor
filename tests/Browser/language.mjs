@@ -18,7 +18,7 @@ export const copy = JSON.parse(
             '-r',
             `foreach (array_slice($argv, 1) as $locale) {
             $messages[$locale]['published'] = require "database/data/site/$locale.php";
-            foreach (['common','access','account','ai','workspace','privilege','governance','calendar','notifications','support','photo','publishing','commission','profiles','verification','site','auth','validation','google','mobile','sms','errors'] as $group) {
+            foreach (['common','access','account','ai','workspace','privilege','governance','calendar','notifications','support','photo','cms','branding','publishing','commission','profiles','verification','site','auth','validation','google','mobile','sms','errors'] as $group) {
                 $messages[$locale][$group] = require "lang/$locale/$group.php";
             }
         }
@@ -176,11 +176,14 @@ export async function selectLanguage(
             assert.ok(response.headers()['cache-control'].includes('no-store'));
             const catalog = await response.json();
             assert.equal(catalog.locale, locale);
+            const ai = { ...copy[locale].ai };
+            delete ai.aiPublishingGuide;
+            delete ai.aiCommissionGuide;
             assert.deepEqual(catalog.messages, {
                 ...copy[locale].common,
                 ...copy[locale].access,
                 ...copy[locale].account,
-                ...copy[locale].ai,
+                ...ai,
                 ...copy[locale].workspace,
                 ...copy[locale].governance,
                 ...copy[locale].privilege,
@@ -193,6 +196,8 @@ export async function selectLanguage(
                 ...copy[locale].commission,
                 ...copy[locale].profiles,
                 ...copy[locale].verification,
+                ...copy[locale].cms,
+                ...copy[locale].branding,
             });
             const announcement = copy[locale].common.languageSaved.replace(
                 ':language',

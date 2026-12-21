@@ -4,10 +4,9 @@ BoruTutor has two independent features. The [assistant](assistant.md) explains t
 
 ## Run a local demonstration without credits
 
-Start with the existing [database and development setup](../README.md#start-on-the-configured-omarchy-machine). Set the verified database port in **every** shell. The following commands use the local cluster on 55433. Preserve the application key and check the migration list before applying forward migrations. Stop any listener that uses a different set of AI flags on the same queue before starting the demonstration.
+Start with the existing [database and development setup](../README.md#start-on-the-configured-omarchy-machine). Verify the configured development database and role. Use the same private `.env` settings in every shell, including the database port. Preserve the application key and check the migration list before applying forward migrations. Stop any listener that uses a different set of AI flags on the same queue before starting the demonstration.
 
 ```bash
-export DB_PORT=55433
 export AI_FAKE=true AI_DEMO_ENABLED=true
 export AI_ASSISTANT_ENABLED=true AI_TRANSLATION_ENABLED=true
 export AI_LIVE_TESTS_ENABLED=false
@@ -24,6 +23,24 @@ Use these environment variables for a fresh development session. An existing ser
 - Try `simulate failure` and retry, then send `slow reply` and stop it. Use the history, deletion and clear controls. Sign out with a second tab open to check that the old tab cannot reload the chat.
 - Open [translation examples](http://localhost:8013/translation-demo). Switch through English, Amharic, Afaan Oromoo, Tigrinya, Somali and Afar. Open the original, restore the translation and refresh. Compare `php artisan ai:usage` before and after. Four fictional passages across six languages require at most 20 successful generations for a fresh simulation cache. The remaining four views show originals.
 - Close the demonstration processes and shell to discard the temporary flags. Simulation is unavailable in production. Keep live and simulated traffic separate. The demo adapter recognizes only the provided samples and uses fictional token counts.
+
+## Private website translations
+
+An authorized Owner can edit, review and publish manually with AI disabled. The assistant can explain **Public content**, branding, missing and outdated translations, coordinated publication and restoration. Its Owner guide uses procedural instructions. The assistant has no access to private editorial text, uploaded artwork or CMS actions. Public site guidance follows the published language revision.
+
+To try suggestions locally, use the simulation settings above and a current Owner session with two-factor authentication. Confirm your password when prompted.
+
+1. In **Public content**, save `Discover the right tutor.` as the English headline and `Learn with confidence.` as its highlighted phrase. Select both fields and the five other languages. Check the selection and confirm the request. During authorized live development the selected unpublished text can leave the device.
+2. Review each suggestion alongside the source and current translation. Repeating the same selection should leave `php artisan ai:usage` unchanged. Accepting one field leaves other suggestions available. A separate publication step makes reviewed text public.
+3. Save `Meet your next tutor.` as the new English headline. Only the changed field needs a fresh review. Simulation recognizes these samples and selected built-in passages. Unknown text can fail in simulation. Enter a translation manually or retry just the failed fields after addressing the cause.
+
+The [request](../app/Http/Requests/Content/DraftTranslationRequest.php) identifies saved versions and an allowed list of fields per target language. The server reads the selected English fields and excludes the contact fields and site name. It masks the brand, recognized identifiers, numeric values and up to 12 selected protected terms. Never put private records or credentials in editorial text. Only masked passages, field identifiers, length limits and language instructions go to the translation provider.
+
+The [preparation action](../app/Actions/Translation/PrepareDraftTranslations.php) groups up to eight short fields per target and queues encrypted jobs after commit. Each job checks current authority, expiry, source revision and target field state before the call and before storing the response. Network activity runs outside the transaction. The developer queue also requires active local consent. Production and verification modes cannot send private drafts.
+
+The [worker](../app/Jobs/TranslateDraftFields.php) checks the language and matches results by field name. Invalid mappings fail the batch. A bad placeholder, unsafe text or excessive length fails the affected field. Good results remain private and available for human review. Source text, protected terms and suggestions use encrypted columns. Reuse is scoped to the Owner, mode, model, field, source text, protected terms and target language. A manual edit invalidates the old suggestion ID. Another explicit request can reuse matching text without another provider call.
+
+Refresh the editor to resume review. Unfinished jobs expire after three minutes. Retry failed fields explicitly. After three failed attempts on an unchanged field, wait ten minutes before retrying. Account and application limits still apply. Check the queue, consent and usage report first. [Draft translation tests](../tests/Feature/Translations/DraftTranslationTest.php) use simulated responses and spend no credits.
 
 ## Profile assistance
 
@@ -69,7 +86,6 @@ AI_TRANSLATION_DAILY_CENTS=2
 After verifying the database and applying the forward migration, use these commands in the project directory. Skip starting a service that is already running. The compiled assets work without a Vite development server. When developing with Vite, run `npm run dev` in a separate shell instead of serving an old build. Do not put secrets in `VITE_*`.
 
 ```bash
-export DB_PORT=55433
 unset OPENAI_API_KEY
 php artisan config:clear
 php artisan migrate:status
@@ -81,7 +97,7 @@ php artisan serve --host=127.0.0.1 --port=8013
 Reuse a running worker if it serves both queues. Otherwise, for this local setup run one worker in a separate terminal. The `default` queue handles account jobs including photo cleanup and notifications. The `ai-developer` queue handles explicit developer requests. Keep server and worker environment settings aligned.
 
 ```bash
-env -u OPENAI_API_KEY DB_PORT=55433 php artisan queue:work database --queue=default,ai-developer --sleep=1 --timeout=65 --tries=3
+env -u OPENAI_API_KEY php artisan queue:work database --queue=default,ai-developer --sleep=1 --timeout=65 --tries=3
 ```
 
 1. Open [localhost:8013](http://localhost:8013). Sign in with a fictional member to test writes. Guests can ask questions.
@@ -119,7 +135,6 @@ OpenAI’s [data controls](https://developers.openai.com/api/docs/guides/your-da
 Run the probe only for deliberate paid verification. It sends one fictional question through the real assistant. Tool rounds may add requests. It refuses simulation and missing or mismatched configuration. A normal developer session does not require the probe.
 
 ```bash
-export DB_PORT=55433
 env -u OPENAI_API_KEY AI_LIVE_TESTS_ENABLED=true php artisan ai:verify --live
 php artisan ai:usage
 php artisan ai:usage --verification --json

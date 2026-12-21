@@ -25,23 +25,26 @@ export default function CropControls({
     crop,
     onChange,
     disabled,
+    branding,
 }: {
     selection: Selection;
     crop: Crop;
     onChange: (value: Crop) => void;
     disabled: boolean;
+    branding?: 'square' | 'hero';
 }) {
     const { t, format } = useLanguage();
     const drag = useRef<{ x: number; y: number; start: Crop } | null>(null);
     const { width, height } = selection;
     const { x, y, zoom, rotation } = crop;
+    const ratio = branding === 'hero' ? 6 / 5 : 1;
     const side = Math.max(
         1,
-        Math.round((Math.min(width, height) * 100) / zoom),
+        Math.round((Math.min(width, height * ratio) * 100) / zoom),
     );
     const rotated = rotation % 180 !== 0;
     const horizontal = (rotated ? height : width) / side - 1;
-    const vertical = (rotated ? width : height) / side - 1;
+    const vertical = ((rotated ? width : height) * ratio) / side - 1;
     const sliders = [
         { key: 'zoom', title: t('photoZoom'), enabled: true },
         { key: 'x', title: t('photoHorizontal'), enabled: horizontal > 0 },
@@ -52,8 +55,14 @@ export default function CropControls({
         <div className="flex flex-wrap items-center justify-center gap-6">
             <div
                 data-test="photo-preview"
-                className="relative aspect-square w-full max-w-[240px] touch-none overflow-hidden rounded-full bg-white ring-2 ring-border select-none"
-                style={{ cursor: disabled ? 'auto' : 'grab' }}
+                className={
+                    'relative w-full max-w-[240px] min-w-0 touch-none overflow-hidden bg-white ring-2 ring-border select-none ' +
+                    (branding ? 'rounded-md' : 'rounded-full')
+                }
+                style={{
+                    aspectRatio: ratio,
+                    cursor: disabled ? 'auto' : 'grab',
+                }}
                 onPointerDown={(event) => {
                     if (disabled || !event.isPrimary || event.button !== 0)
                         return;
@@ -84,7 +93,7 @@ export default function CropControls({
                         y: pan(
                             origin.start.y,
                             event.clientY - origin.y,
-                            vertical * size,
+                            (vertical * size) / ratio,
                         ),
                     });
                 }}
@@ -94,7 +103,7 @@ export default function CropControls({
             >
                 <img
                     src={selection.url}
-                    alt={t('photoPreview')}
+                    alt={t(branding ? 'brandPreview' : 'photoPreview')}
                     draggable={false}
                     className="pointer-events-none absolute max-w-none"
                     style={{
@@ -111,7 +120,7 @@ export default function CropControls({
                     id="photo-controls-hint"
                     className="text-sm text-muted-foreground"
                 >
-                    {t('photoCropHint')}
+                    {t(branding ? 'brandCrop' : 'photoCropHint')}
                 </p>
                 {sliders.map(({ key, title, enabled }) => (
                     <div key={key}>
@@ -145,23 +154,25 @@ export default function CropControls({
                     </div>
                 ))}
                 <div className="flex flex-wrap gap-2">
-                    <Button
-                        type="button"
-                        disabled={disabled}
-                        variant="outline"
-                        data-test="photo-rotate"
-                        onClick={() =>
-                            onChange({
-                                ...crop,
-                                rotation: (rotation + 90) % 360,
-                                x: -y,
-                                y: x,
-                            })
-                        }
-                    >
-                        <RotateCw aria-hidden />
-                        {t('photoRotate')}
-                    </Button>
+                    {!branding && (
+                        <Button
+                            type="button"
+                            disabled={disabled}
+                            variant="outline"
+                            data-test="photo-rotate"
+                            onClick={() =>
+                                onChange({
+                                    ...crop,
+                                    rotation: (rotation + 90) % 360,
+                                    x: -y,
+                                    y: x,
+                                })
+                            }
+                        >
+                            <RotateCw aria-hidden />
+                            {t('photoRotate')}
+                        </Button>
+                    )}
                     <Button
                         type="button"
                         disabled={disabled}

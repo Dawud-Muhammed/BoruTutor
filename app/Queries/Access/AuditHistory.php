@@ -69,7 +69,7 @@ final readonly class AuditHistory
             $localized = DB::table('access_events')->distinct()->pluck('action')->filter(
                 static function (string $action) use ($term): bool {
                     $group = match (strstr($action, '.', true)) {
-                        'verification','profile','evidence' => 'verification','content' => 'publishing', 'commission' => 'commission', default => 'governance',
+                        'verification','profile','evidence' => 'verification','content' => 'publishing', 'commission' => 'commission', 'branding' => 'branding', default => 'governance',
                     };
 
                     if ($action === 'content.suggestion') {

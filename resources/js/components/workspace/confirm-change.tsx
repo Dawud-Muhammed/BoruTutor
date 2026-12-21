@@ -20,7 +20,10 @@ type Props = {
     title: string;
     hint: string;
     test: string;
-    payload: Record<string, number | string | boolean | string[] | null>;
+    payload: Record<
+        string,
+        number | string | boolean | string[] | Record<string, number> | null
+    >;
     preview: ReactNode;
     danger?: boolean;
     disabled?: boolean;

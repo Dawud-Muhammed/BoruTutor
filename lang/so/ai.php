@@ -74,7 +74,7 @@ return [
     'aiPublished' => 'Hagaha bogga',
     'aiDiscovery' => 'Bogga hore ka dooro maaddo iyo degaan. Raadinta macallin, qabsashada casharro iyo lacag bixintu weli ma furna.',
     'aiRestricted' => 'Ma akhrin karo qabyo, ma daabici karo qoraal, mana beddeli karo khidmadaha ama ma arki karo dejimaha maaliyadda.',
-    'aiPublishingGuide' => 'Fur qoraalka dadweynaha, dooro luqad, tafatir qoraalka oo kaydi qabyada. Horay u eeg, hubi nuqulka oo xaqiiji daabacaadda. Si aad u soo celiso nuqul hore, taariikhda ka dooro oo xaqiiji.',
+    'aiPublishingGuide' => 'Fur Nuxurka dadweynaha. Astaanta mareegta ku kaydi summad, astaanta biraawsarka ama sawirka bogga hore oo ah JPEG, PNG ama WebP. Hubi muuqaalka iftiinka iyo mugdiga ka hor daabacaadda. Si aad u beddesho qoraalka bogga hore, kaydi qabyada Ingiriisiga. Tarjumaad maqan waa meel bannaan. Mid duugoobay waxaa is beddelay qoraalkii Ingiriisiga. Dooro qaybaha iyo luqadaha. Xaqiiji codsiga AI haddii aad adeegsanayso. Sax ama hay tarjumaad kasta. Horay u eeg luqadaha aad hubisay oo wada daabac. Si aad u soo celiso, dooro nuqulka ku jira Taariikhda daabacaadda oo xaqiiji.',
     'aiCommissionGuide' => 'Fur ujrada waxbaridda. Dooro shuruudaha, geli tusaale lacag ah oo birr ah, eeg ujrada iyo lacagta macallinka u hadhay. Foomka ku xaqiiji nuqulka cusub. Shuruudihii hore isma beddelaan.',
     'aiSiteSuggestion' => 'Talo turjumaad',
     'aiReviewSuggestion' => 'Akhriso qoraalka Ingiriisiga ah ee la daabacay ka hor intaadan dalban turjumaad. Hubi turjumaadda oo keliya haddii ay ku habboon tahay u guuri qabyada. Tallaabadani ma kaydiso mana daabacdo wax ka beddel.',

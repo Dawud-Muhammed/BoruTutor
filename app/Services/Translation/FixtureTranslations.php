@@ -131,6 +131,9 @@ final class FixtureTranslations
     public static function respond(array $payload): array
     {
         $input = json_decode($payload['input'], true, flags: JSON_THROW_ON_ERROR);
+        if (($payload['text']['format']['name'] ?? null) === 'draft_translations') {
+            return self::drafts($input);
+        }
         $samples = self::SAMPLES;
         if ($input['source'] === null && str_starts_with($input['text'], '[[T0]] teaches mathematics')) {
             foreach (self::SAMPLES['A'][2] as $locale => $translation) {
@@ -154,5 +157,45 @@ final class FixtureTranslations
             }
         }
         throw new AiFailure('unavailable');
+    }
+
+    /**
+     * Simulated examples deliberately cover known copy only. An unscripted
+     * field gets an empty result to exercise manual editing and failure UI.
+     *
+     * @param  array<string,mixed>  $input
+     * @return array<string,mixed>
+     */
+    private static function drafts(array $input): array
+    {
+        $examples = [
+            'Discover the right tutor.' => [
+                'am' => 'ተስማሚ አስጠኚ ያግኙ።', 'om' => 'Barsiisaa siif malu argadhu.',
+                'ti' => 'ዝሰማማዕ ኣጽናዒ ርኸቡ።', 'so' => 'Hel macallinka kugu habboon.', 'aa' => 'Koh meqe barseyna gey.',
+            ],
+            'Learn with confidence.' => [
+                'am' => 'በራስ መተማመን ይማሩ።', 'om' => 'Ofitti amanamummaadhaan baradhu.',
+                'ti' => 'ብምትእምማን ተመሃሩ።', 'so' => 'Si kalsooni leh wax u baro.', 'aa' => 'Amanat barit.',
+            ],
+            'Meet your next tutor.' => [
+                'am' => 'ከሚቀጥለው አስጠኚዎ ጋር ይተዋወቁ።', 'om' => 'Barsiisaa kee itti aanu waliin wal bari.',
+                'ti' => 'ምስ ቀጻሊ ኣጽናዒኹም ተላለዩ።', 'so' => 'La kulan macallinkaaga xiga.', 'aa' => 'Ku ciggiila barseyna bar.',
+            ],
+        ];
+        $target = $input['target'];
+        $english = PublishedContent::initial('en');
+        $localized = PublishedContent::initial($target);
+        $rows = [];
+        foreach ($input['fields'] as $row) {
+            $field = $row['field'];
+            $text = $examples[$row['text']][$target] ?? ($row['text'] === ($english[$field] ?? null) ? $localized[$field] : '');
+            $rows[] = compact('field', 'text');
+        }
+        $output = json_encode(['source' => 'en', 'target' => $target, 'translations' => array_reverse($rows)], JSON_THROW_ON_ERROR);
+
+        return [
+            'output' => [['type' => 'message', 'role' => 'assistant', 'content' => [['type' => 'output_text', 'text' => $output]]]],
+            'usage' => ['input_tokens' => 100, 'output_tokens' => 50],
+        ];
     }
 }

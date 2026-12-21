@@ -74,7 +74,7 @@ return [
     'aiPublished' => 'Site guidance',
     'aiDiscovery' => 'Choose a subject and an area on the home page. Tutor search, bookings and payments are unavailable.',
     'aiRestricted' => 'I cannot read drafts, publish content, change fees or access financial settings.',
-    'aiPublishingGuide' => 'Open Public content, choose a language, edit the text and save a draft. Preview it, check the revision and confirm publication. To bring back an earlier version, select it in the history and confirm restoration.',
+    'aiPublishingGuide' => 'Open Public content. In Branding, save a JPEG, PNG or WebP logo, tab icon or homepage illustration. Check both themes before publishing. To edit the homepage, save the English draft. Missing means a translation is empty. Outdated means the English wording changed. Select fields and languages, confirm any AI request, then correct or keep each translation. Preview the reviewed languages and confirm publication together. To restore a version, select it in Publication history and confirm.',
     'aiCommissionGuide' => 'Open Tutoring commission. Choose the terms, enter a sample amount in ETB and review the commission and tutor net. Confirm the new version in the form. Earlier versions keep their terms.',
     'aiSiteSuggestion' => 'Translation suggestion',
     'aiReviewSuggestion' => 'Review the published English text before requesting a translation. Check the suggestion and copy it into the draft only if suitable. This step does not save or publish changes.',

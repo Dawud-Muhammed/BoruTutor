@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { useBranding } from '@/hooks/use-branding';
 import { home } from '@/routes';
 
 export default function AppLogo({
@@ -10,6 +11,8 @@ export default function AppLogo({
     lang?: string;
     href?: string;
 }) {
+    const branding = useBranding();
+    const display = name ?? branding.name;
     return (
         <Link
             href={href ?? home()}
@@ -19,11 +22,24 @@ export default function AppLogo({
                 width={40}
                 height={40}
                 className="size-8 sm:size-10"
-                alt=""
-                src="/favicon.svg"
+                alt={branding.logoAlt}
+                lang={branding.locale}
+                src={branding.logo}
+                onError={(event) => {
+                    if (
+                        event.currentTarget.getAttribute('src') !==
+                        '/favicon.svg'
+                    )
+                        event.currentTarget.src = '/favicon.svg';
+                }}
             />
-            <span lang={lang}>
-                {name ?? (
+            <span
+                lang={lang ?? branding.locale}
+                className="min-w-0 wrap-anywhere"
+            >
+                {name || display !== 'BoruTutor' ? (
+                    display
+                ) : (
                     <>
                         Boru<span className="text-link">Tutor</span>
                     </>

@@ -20,6 +20,7 @@ foreach (PublicSiteController::PAGES as $path => $name) {
 }
 require __DIR__.'/commission.php';
 require __DIR__.'/content.php';
+require __DIR__.'/branding.php';
 require __DIR__.'/identity.php';
 require __DIR__.'/access.php';
 

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 return [
     'name' => 'BoruTutor',
+    'logoAlt' => '',
+    'heroAlt' => '',
+    'searchLabel' => 'ይፈልጉ',
+    'signupLabel' => 'መለያ ይፍጠሩ',
     'eyebrow' => 'የግል ትምህርት በኢትዮጵያ',
     'headline' => 'አስጠኚዎን ያግኙ።',
     'emphasis' => 'በሚመችዎ መንገድ ይማሩ።',

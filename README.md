@@ -12,7 +12,12 @@ A Member can use one account for a basic profile and a tutor profile. The two re
 
 The [homepage](http://localhost:8013) accepts a subject and service area. Choosing a popular subject uses the same form. Discovery, hiring and payments are unavailable. The navigation opens information about each service. The footer links to help, FAQs, About and Contact.
 
-After [Owner enrolment](docs/privileged-identities.md), open **Public content** in the dashboard. Choose a language, edit the structured fields, save and preview. Publishing requires confirmation. Restore a previous release from history to create a new release. Finish the current draft before restoring. Contact details are optional. The public content seeder initializes missing languages and preserves existing edits.
+After [Owner enrolment](docs/privileged-identities.md), open [Public content](http://localhost:8013/owner/content?locale=en) in the dashboard. The language of the page being edited is separate from the interface language. Edit the structured fields, save and preview. Contact details and decorative image descriptions can be left blank. The ordinary `php artisan db:seed` initializes permissions, reference data and missing releases, preserves existing edits and creates no demonstration accounts. Use the [isolated examples](docs/privileged-identities.md#explore-isolated-demonstration-accounts) to practise without changing the development homepage.
+
+1. **Branding** lets the Owner save a logo, tab icon and homepage illustration one at a time, including optional dark variants. Use JPEG, PNG or WebP up to 2 MiB. Check the crop and both previews. Publish the branding on its own, or leave the draft for a multilingual release. Discard unpublished changes before restoring an earlier image set or choosing **Restore original artwork**.
+2. Save the English headline. In **Translations**, inspect the outdated counts. Choose the affected fields and languages. For [optional AI suggestions](docs/ai.md), review the destination and any cost warning before confirming. Apply a suggestion to a private draft and explicitly review it, save corrected wording or keep an existing translation. Manual review works with AI off. Retry failed fields separately.
+3. In **Publish selected languages**, choose the drafts to release. Include English when changing the source. Include the branding draft if appropriate. Preview each language and check the proposed changes. Choose a reason and confirm. One invalid version stops the entire publication. Independent publication leaves all other languages as they were.
+4. **Publication history** supports comparing, previewing and restoring an earlier language release once its current draft is finished. **Restore previous group** reverses an intact coordinated release. Check the languages, branding and any drafts it will replace. Both actions create new published versions. See [translation review](docs/localization.md) and [media handling](docs/architecture.md).
 
 **Tutoring commission** lets the Owner calculate a sample in ETB, review the rate and rounding, then explicitly confirm a new policy. There is no initial rate. Previewing has no financial effect. Leave policies unpublished until the business terms are approved.
 
@@ -41,8 +46,7 @@ composer install
 php artisan config:clear
 php artisan migrate:status
 php artisan migrate
-php artisan db:seed --class=ReferenceSeeder
-php artisan db:seed --class=PublicContentSeeder
+php artisan db:seed
 npm ci
 npm run build
 ```
@@ -151,8 +155,7 @@ php artisan key:generate
 php artisan key:generate --env=testing
 php artisan config:clear
 php artisan migrate
-php artisan db:seed --class=ReferenceSeeder
-php artisan db:seed --class=PublicContentSeeder
+php artisan db:seed
 php artisan migrate --env=testing
 npm ci
 npm run build
@@ -248,7 +251,7 @@ bash tests/Browser/run.sh profile-ai
 
 The [profiles check](tests/Browser/profiles.mjs) runs with AI disabled and covers the two reviews, rejection, resubmission, stale decisions, private evidence and public visibility. The [profile AI check](tests/Browser/profile-ai.mjs) uses simulated responses for writing proposals, refusals, reviewer help and on-demand translation. Neither requires an OpenAI key.
 
-Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. The runner removes temporary media, inbox captures and screenshots on exit. Set `EVIDENCE_DIR` to a private output directory to keep selected evidence. Use `member` to run the account workflow separately from the `accessibility` and `localization` groups. The `translation` group repeats the translation portion of `ai` independently. The `public` group substitutes illustrative tutor cards only in a Playwright tab. The `publication` and `publication-disabled` groups exercise publishing and commission with simulated AI and disabled AI respectively. Use the `localization` argument for account journeys in six languages, `features` for the AI-disabled photo, calendar, notification and support journeys, `guidance` for simulated help or `access` for the four workspace identities. The suite checks all six languages, seven viewport widths, Light, Dark and System, zoom, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. It verifies the four SMS purposes in the local inbox, including enrolment of an email-only test member. It intercepts Google authorization and simulates cancellation. A real external Google sign-in needs a separate manual check. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
+Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. The runner removes temporary media, inbox captures and screenshots on exit. Set `EVIDENCE_DIR` to a private output directory to keep selected evidence. Use `member` to run the account workflow separately from the `accessibility` and `localization` groups. The `translation` group repeats the translation portion of `ai` independently. The `public` group substitutes illustrative tutor cards only in a Playwright tab. The `cms` group stages branding, reviews five simulated suggestions, publishes and restores all six languages, and checks access controls. The `publication` and `publication-disabled` groups exercise publishing and commission with simulated AI and disabled AI respectively. Use the `localization` argument for account journeys in six languages, `features` for the AI-disabled photo, calendar, notification and support journeys, `guidance` for simulated help or `access` for the four workspace identities. The suite checks all six languages, seven viewport widths, Light, Dark and System, zoom, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. It verifies the four SMS purposes in the local inbox, including enrolment of an email-only test member. It intercepts Google authorization and simulates cancellation. A real external Google sign-in needs a separate manual check. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
 
 ## Release limits
 

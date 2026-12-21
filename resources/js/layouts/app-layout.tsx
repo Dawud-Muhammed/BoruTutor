@@ -5,6 +5,7 @@ import Assistant from '@/components/assistant/assistant';
 import type { PropsWithChildren } from 'react';
 import { usePage } from '@inertiajs/react';
 import { AppearanceProvider } from '@/hooks/use-appearance';
+import { useBrandMetadata } from '@/hooks/use-branding';
 import { useNavigationFocus } from '@/hooks/use-navigation-focus';
 import AppHeader from '@/components/app-header';
 import RequestFeedback from '@/components/shared/request-feedback';
@@ -17,6 +18,7 @@ function Shell({ children }: PropsWithChildren) {
     const { workspace } = usePage().props;
     const { site, preview } = useSite();
     useWorkspace();
+    useBrandMetadata();
     const { t } = useLanguage();
     return (
         <div

@@ -8,7 +8,7 @@ use App\Support\Localization\FieldMessages;
 
 final class SiteFields
 {
-    public const OPTIONAL = ['email', 'phone'];
+    public const OPTIONAL = ['email', 'phone', 'logoAlt', 'heroAlt'];
 
     private const TOPICS = ['Account', 'Eligibility', 'Online', 'InPerson', 'Guardian', 'Languages', 'Access', 'Photo', 'Calendar', 'Availability'];
 
@@ -22,7 +22,8 @@ final class SiteFields
         }
 
         return [
-            'home' => ['name' => 45, 'eyebrow' => 60, 'headline' => 90, 'emphasis' => 90, 'description' => 300],
+            'home' => ['name' => 45, 'eyebrow' => 60, 'headline' => 90, 'emphasis' => 90, 'description' => 300,
+                'searchLabel' => 60, 'signupLabel' => 80, 'logoAlt' => 140, 'heroAlt' => 200],
             'services' => [
                 'findTutor' => 60, 'findWork' => 60, 'courses' => 60, 'volunteer' => 60,
                 'online' => 800, 'inPerson' => 800, 'inclusion' => 800,
@@ -32,6 +33,12 @@ final class SiteFields
             'faq' => $faq,
             'identity' => ['about' => 800, 'help' => 800, 'footer' => 300, 'email' => 254, 'phone' => 16],
         ];
+    }
+
+    /** @return array<string,int> */
+    public static function translatable(): array
+    {
+        return array_diff_key(array_merge(...array_values(self::sections())), array_flip(['name', 'phone', 'email']));
     }
 
     /**
@@ -74,7 +81,7 @@ final class SiteFields
         return $values;
     }
 
-    private static function plainText(string $value): bool
+    public static function plainText(string $value): bool
     {
         // Editable prose is never a URL, HTML fragment or active template.
         return preg_match('~[<>\p{Cc}\p{Cf}\p{Zl}\p{Zp}]|\{\{|\}\}|\b(?:javascript|vbscript|data|file|mailto|tel|https?)\s*:|//|www\.|&(?:lt|gt|#)~iu', $value) === 0;

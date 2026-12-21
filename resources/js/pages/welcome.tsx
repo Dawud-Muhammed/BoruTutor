@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
-import { useState } from 'react';
+import HeroImage from '@/components/site/hero-image';
 import Questions from '@/components/site/faq';
 import TutorSearch from '@/components/site/search';
 import { useSite } from '@/components/site/site';
@@ -22,7 +22,6 @@ export default function Welcome({ site, subjects, areas, directory }: Props) {
     const { auth } = usePage().props;
     const { href, preview } = useSite();
     const { t } = useLanguage();
-    const [failed, setFailed] = useState(false);
     const cards = directory?.tutors;
     return (
         <div className="site-width">
@@ -41,20 +40,7 @@ export default function Welcome({ site, subjects, areas, directory }: Props) {
                     </p>
                     <TutorSearch subjects={subjects} areas={areas} />
                 </div>
-                {!failed && (
-                    <div className="student" aria-hidden="true">
-                        <img
-                            alt=""
-                            src="/images/student-768.webp"
-                            srcSet="/images/student-480.webp 480w, /images/student-768.webp 768w, /images/student-1374.webp 1374w"
-                            sizes="(min-width: 1560px) 682px, (min-width: 800px) 44vw, 90vw"
-                            fetchPriority="high"
-                            width={1374}
-                            height={1145}
-                            onError={() => setFailed(true)}
-                        />
-                    </div>
-                )}
+                <HeroImage alt={f.heroAlt} />
             </section>
             <section className="featured" aria-labelledby="featured">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -110,7 +96,7 @@ export default function Welcome({ site, subjects, areas, directory }: Props) {
                     className="site-action rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground"
                     href={auth.user ? '/dashboard' : '/register'}
                 >
-                    {t(auth.user ? 'account' : 'create')}
+                    {auth.user ? t('account') : f.signupLabel}
                 </Link>
                 <Link className="site-link" href={href('contact')}>
                     {t('siteContact')} <ArrowRight aria-hidden />

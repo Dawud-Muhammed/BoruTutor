@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 return [
     'name' => 'BoruTutor',
+    'logoAlt' => '',
+    'heroAlt' => '',
+    'searchLabel' => 'Barbaadi',
+    'signupLabel' => 'Herrega bani',
     'eyebrow' => 'BARNOOTA DHUUNFAA ITOOPHIYAATTI',
     'headline' => 'Barsiisaa kee argadhu.',
     'emphasis' => 'Akka siif tolutti baradhu.',

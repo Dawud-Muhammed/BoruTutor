@@ -24,7 +24,10 @@ final class Languages
         'aa' => ['name' => 'Afar', 'native' => 'Qafar af', 'region' => 'aa-ET', 'dir' => 'ltr'],
     ];
 
-    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission', 'profiles', 'verification'];
+    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission', 'profiles', 'verification', 'cms', 'branding'];
+
+    // Delivered through the authenticated assistant, never bundled into language switch responses.
+    public const SERVER_GUIDES = ['aiPublishingGuide', 'aiCommissionGuide'];
 
     public const GROUPS = [...self::UI, 'auth', 'mobile', 'google', 'validation', 'sms', 'errors'];
 
@@ -106,6 +109,11 @@ final class Languages
         }
         if ($page?->user()?->category === AccountCategory::Owner) {
             $groups[] = 'publishing';
+            $groups[] = 'branding';
+            if ($page->is('owner/content')) {
+                $groups[] = 'cms';
+                $groups[] = 'photo';
+            }
             $groups[] = 'commission';
             $messages['aiSiteSuggestion'] = self::group('ai', $locale)['aiSiteSuggestion'];
         }
@@ -113,6 +121,6 @@ final class Languages
             $messages += self::group($group, $locale);
         }
 
-        return $messages;
+        return array_diff_key($messages, array_flip(self::SERVER_GUIDES));
     }
 }

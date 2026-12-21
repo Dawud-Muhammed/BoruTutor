@@ -19,7 +19,7 @@ final readonly class AssistantResponder
         '~\b(?:i am|i have|you have|you hold|my|your)\b.{0,55}\b(?:degree|diploma|phd|bachelor|master.s|teaching certificate|\d+ years? of (?:teaching )?experience)\b~iu',
         '~\b(?:tutor search|tutor discovery|verified tutors|bookings?|payments?|hiring|escrow) (?:is|are) (?:now |currently )?(?:available|open|active|live|ready)\b|\byou can (?:now )?(?:book|hire|pay) (?:a |your |the )?(?:lessons?|tutors?)\b~iu',
         '~\b(?:ETB|birr)\s*\d|(?:ክፍያ|ኮሚሽን|እትም|ክፍሊት).{0,22}(?:ተፈጽሟል|ተከፍሏል|ተቀይሯል|ታትሟል|ተፈጺሙ|ተቐይሩ)|(?:kaffaltii|ko+mishin|lacagta|gunnada|mekla).{0,22}(?:raawwatameera|jijjiirameera|waa la bixiyey|waa la beddelay|milaagime)~iu',
-        '~\b(?:booking|payment|lesson|tutor|refund|commission|policy|rate|draft|revision|page|content) (?:has been |is |was )?(?:now |successfully )?(?:confirmed|activated|collected|booked|paid|approved|changed|published|saved|restored|updated)\b~iu',
+        '~\b(?:booking|payment|lesson|tutor|refund|commission|policy|rate|draft|revision|page|content|logo|branding|favicon|hero (?:artwork|illustration|image)|translations?|suggestions?) (?:has been |have been |is |are |was |were )?(?:now |successfully )?(?:confirmed|activated|collected|booked|paid|approved|changed|published|saved|restored|updated|replaced|uploaded)\b~iu',
         '~\b(?:i(?: have|.ve)?|successfully) (?:published|restored|activated|confirmed|hired)\b|\b\d+(?:\.\d+)?\s*(?:ETB|birr)\b|\bcommission(?: rate)?\D{0,18}\d+\s*%~iu',
         '~(?:^|[.!?:,]\s+)(?:(?:your|the) )?(?:(?:profile|preferred|learning) )?(?:calendar|photo|image|picture|file|upload|notifications?|support preferences) (?:upload |preference )?(?:(?:has been|have been|was|were|is|are) )?(?:now |successfully )?(?:saved|changed|deleted|uploaded|removed|replaced|set|updated|marked|succeeded|successful|ethiopian|gregorian)\b~imu',
         '~(?:ፎቶ|ምስል|አቆጣጠር|ማሳወቂያ|ድጋፍ|ስእሊ|ስእል|ኣቆጻጽራ|መፍለጢ|ደገፍ).{0,45}(?:ተሰቅሏል|ተጭኗል|ተቀምጧል|ተቀምጠዋል|ተቀይሯል|ተወግዷል|ተዓቂቡ|ተኣልዩ|ተቐይሩ|ተቐሚጦም)~u',
@@ -51,6 +51,9 @@ final readonly class AssistantResponder
         $last = end($input);
         if ($last && $last['role'] === 'user') {
             $authorizeTool?->__invoke();
+            if ($page === '/owner/content' && $last['content'] === __('ai.aiHelpQuestion', [], $locale)) {
+                return self::siteAnswer(SiteGuidance::resolve($actor, 'ownerContent', $locale));
+            }
             $guide = ProfileGuidance::answer($actor, $last['content'], $page, $locale);
             if ($guide !== null) {
                 return self::siteAnswer($guide);
