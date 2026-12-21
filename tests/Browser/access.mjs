@@ -357,19 +357,22 @@ async function run() {
     await field(owner, 'description').fill('Check the assigned examples');
     const search = owner.locator('#permission-search');
     await search.fill('View assigned');
-    await owner
-        .getByRole('checkbox', { name: copy.en.workspace.selectVisible })
-        .check();
+    const groupToggle = (code) =>
+        owner
+            .locator('fieldset')
+            .filter({ has: owner.locator('[data-permission="' + code + '"]') })
+            .getByRole('checkbox', { name: copy.en.workspace.selectVisible });
+    const reviewToggle = groupToggle('reviews.view');
+    await reviewToggle.check();
     await search.clear();
     assert.equal(
         await owner.locator('[data-permission="reviews.review"]').isChecked(),
         false,
     );
-    assert.ok(
-        await owner
-            .getByRole('checkbox', { name: copy.en.workspace.selectVisible })
-            .evaluate((el) => el.indeterminate),
-    );
+    assert.ok(await reviewToggle.evaluate((el) => el.indeterminate));
+    const credentials = groupToggle('tutor_credentials.review');
+    assert.equal(await credentials.isChecked(), false);
+    assert.equal(await credentials.evaluate((el) => el.indeterminate), false);
     await owner.locator('[data-permission="reviews.review"]').press('Space');
     await inspect(owner, 'role-editor', 'en', widths);
     await screen(owner, 'role-editor');

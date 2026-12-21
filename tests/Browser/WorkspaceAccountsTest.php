@@ -10,10 +10,13 @@ use App\Enums\AccountCategory;
 use App\Enums\ReviewPermission;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\ProfileFixtures;
 use Tests\TestCase;
 
 final class WorkspaceAccountsTest extends TestCase
 {
+    use ProfileFixtures;
+
     public function test_create_browser_accounts_on_the_verified_test_connection(): void
     {
         $rows = json_decode((string) getenv('BROWSER_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR);
@@ -39,6 +42,12 @@ final class WorkspaceAccountsTest extends TestCase
                 ]);
             }
 
+            if (getenv('PROFILE_ACCOUNTS') === '1') {
+                $this->grantVerification($people['owner'], $people['b'], 'basic');
+                $this->grantVerification($people['owner'], $people['b'], 'tutor');
+
+                return;
+            }
             $queues = DB::table('review_queues')->pluck('id', 'name');
             foreach (['A', 'B'] as $name) {
                 DB::table('review_records')->insert([

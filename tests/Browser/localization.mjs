@@ -310,7 +310,9 @@ async function logout(page, locale) {
     await button(page, copy[locale].common.menu).click();
     await page.locator('[data-test=logout-button]').click();
     await arrived(page, '/', locale);
-    await page.getByText(copy[locale].common.about, { exact: true }).waitFor();
+    await page
+        .getByText(copy[locale].published.description, { exact: true })
+        .waitFor();
 }
 
 async function login(page, locale, member, invalidFirst = false) {
@@ -467,7 +469,9 @@ async function navigation(page) {
     // URL changes precede Inertia rendering. Both screens have an h1 and a language switcher.
     async function traverseHistory() {
         await page.goBack();
-        await page.getByText(copy.om.common.about, { exact: true }).waitFor();
+        await page
+            .getByText(copy.om.published.description, { exact: true })
+            .waitFor();
         await arrived(page, '/', 'om');
         await page.goForward();
         await heading(page, copy.om.access.welcome);
@@ -536,6 +540,7 @@ export async function checkLocalization({
         });
         const page = await context.newPage();
         page.setDefaultTimeout(10000);
+        page.setDefaultNavigationTimeout(30000);
         const writes = [];
         const member = {
             name: 'Browser Member ' + locale,
@@ -590,7 +595,9 @@ export async function checkLocalization({
         await selectLanguage(page, locale, { keyboard: true });
         await page.reload();
         await currentLanguage(page, locale);
-        await page.getByText(common.about, { exact: true }).waitFor();
+        await page
+            .getByText(copy[locale].published.description, { exact: true })
+            .waitFor();
         await inspectLocalized(page, locale, 'welcome');
         const missing = await context.newPage();
         assert.equal(

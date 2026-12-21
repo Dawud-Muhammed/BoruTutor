@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 return [
     'photoTitle' => 'Suuraa dhuunfaa',
-    'photoPrivacy' => 'Suuraa kana kan arguu danda\'u si qofa.',
+    'photoPrivacy' => 'Suuraa kana fuula barsiisaa kee irratti uummataaf agarsiisuuf yoo filatte malee si qofatu arga.',
+    'evidenceFileHint' => 'JPEG, PNG yookaan PDF dhaabbataa (hanga fuula 3). Hanga MiB 2 fi meegaa piikselii 12.',
+    'evidenceFileInvalid' => 'Faayilii dubbifamuu danda’u, gosa hayyamamee fi qabiyyee walqunnamtii hin qabne filadhu.',
     'photoAdd' => 'Suuraa dabali',
     'photoChange' => 'Suuraa jijjiiri',
     'photoRemove' => 'Suuraa haqi',

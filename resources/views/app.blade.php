@@ -5,6 +5,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         @include('display-head')
+        @if (in_array($page['component'], ['welcome', 'information'], true))
+            <link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+        @endif
 
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 

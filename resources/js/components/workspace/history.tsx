@@ -65,7 +65,10 @@ export default function History({
                         title: t('operation'),
                         cell: (event) => (
                             <div className="space-y-1">
-                                <div className="font-semibold">
+                                <div
+                                    className="font-semibold"
+                                    data-event={event.action}
+                                >
                                     {t(event.action)}
                                 </div>
                                 <div className="text-muted-foreground">

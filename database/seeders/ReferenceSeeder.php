@@ -19,5 +19,12 @@ final class ReferenceSeeder extends Seeder
             }
         }
         DB::table('reference_values')->insertOrIgnore($rows);
+
+        DB::table('review_queues')->insertOrIgnore([
+            ['name' => 'queueProfileApproval'],
+            ['name' => 'queueTutorCredentials'],
+            ['name' => 'queueVoluntaryOffers'],
+            ['name' => 'queueCases'],
+        ]);
     }
 }

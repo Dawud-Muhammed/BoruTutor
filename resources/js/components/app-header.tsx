@@ -2,6 +2,8 @@ import {
     ThemeSwitcher,
     AccessibilityButton,
 } from '@/components/shared/display-controls';
+import { useSite } from '@/components/site/site';
+import Navigation from '@/components/site/navigation';
 import LanguageSwitcher from '@/components/shared/language-switcher';
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronDown, LogOut, Menu } from 'lucide-react';
@@ -35,6 +37,7 @@ export default function AppHeader() {
     } = usePage();
     const { t } = useLanguage();
     const [open, setOpen] = useState(false);
+    const { site, href, preview } = useSite();
     const settings = useSettingsLinks();
     const guestLinks = [
         { title: t('signIn'), href: login(), page: 'auth/login' },
@@ -49,7 +52,7 @@ export default function AppHeader() {
           ]
         : guestLinks;
     return (
-        <header className="border-b bg-card">
+        <header className={cn('border-b bg-card', site && 'site-header')}>
             <nav
                 aria-label={t('mainNavigation')}
                 className={cn(
@@ -58,8 +61,18 @@ export default function AppHeader() {
                     workspace?.ready && 'with-inbox',
                 )}
             >
-                <AppLogo />
-                <LanguageSwitcher className="ml-auto min-w-0 gap-1.5 px-1.5 has-[>svg]:px-1.5" />
+                <AppLogo
+                    name={site?.fields.name}
+                    lang={site?.locale}
+                    href={site ? href('home') : undefined}
+                />
+                {site && <Navigation />}
+                {!preview && (
+                    <LanguageSwitcher
+                        compact={!!site}
+                        className="ml-auto min-w-0 gap-1.5 px-1.5 has-[>svg]:px-1.5"
+                    />
+                )}
                 <ThemeSwitcher />
                 <AccessibilityButton />
                 {auth.user && workspace?.ready && <NotificationButton />}
@@ -69,7 +82,11 @@ export default function AppHeader() {
                         <DropdownMenuTrigger asChild>
                             <Button
                                 variant="ghost"
-                                className="hidden lg:inline-flex"
+                                className={
+                                    site
+                                        ? 'site-account hidden xl:inline-flex'
+                                        : 'hidden lg:inline-flex'
+                                }
                                 aria-label={t('menu')}
                                 aria-description={auth.user.name}
                             >
@@ -117,7 +134,10 @@ export default function AppHeader() {
                             variant={
                                 item.page === 'auth/login' ? 'ghost' : 'default'
                             }
-                            className="hidden sm:inline-flex"
+                            className={cn(
+                                'hidden sm:inline-flex',
+                                site && 'site-action',
+                            )}
                             asChild
                         >
                             <Link href={item.href}>{item.title}</Link>
@@ -131,9 +151,11 @@ export default function AppHeader() {
                             size="icon"
                             aria-label={t('menu')}
                             className={
-                                workspace
-                                    ? 'display-trigger lg:hidden'
-                                    : 'display-trigger sm:hidden'
+                                site
+                                    ? 'display-trigger site-mobile'
+                                    : workspace
+                                      ? 'display-trigger lg:hidden'
+                                      : 'display-trigger sm:hidden'
                             }
                         >
                             <Menu className="size-6" />
@@ -144,12 +166,15 @@ export default function AppHeader() {
                         aria-describedby={undefined}
                     >
                         <SheetTitle className="pr-10">{t('menu')}</SheetTitle>
+                        {site && <Navigation close={() => setOpen(false)} />}
                         {workspace && (
                             <WorkspaceNavigation
                                 onNavigate={() => setOpen(false)}
                             />
                         )}
-                        <LanguageSwitcher className="w-full justify-start" />
+                        {!preview && (
+                            <LanguageSwitcher className="w-full justify-start" />
+                        )}
                         <ThemeSwitcher expanded />
                         <AccessibilityButton expanded />
                         <div className="grid gap-1">

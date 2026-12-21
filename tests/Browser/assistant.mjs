@@ -116,13 +116,24 @@ async function ask(page, text, locale = 'en', keyboard = false) {
     await page.waitForFunction(() => !!window.assistantEvents);
     const events = await page.evaluate(() => window.assistantEvents);
     assert.ok(events?.deltas > 0 && events.complete);
+    const registration =
+        text === copy[locale].ai.aiStartQuestion ||
+        text === 'How do I register?';
+    const expected = registration
+        ? copy[locale].published.faqAccountA
+        : copy[locale].ai.aiSample;
     await replies(page)
         .nth(before)
-        .getByText(copy[locale].ai.aiSample, { exact: true })
+        .getByText(expected, { exact: true })
         .waitFor();
     await replies(page)
         .nth(before)
-        .getByText(copy[locale].ai.aiSimulated, { exact: true })
+        .getByText(
+            registration
+                ? copy[locale].ai.aiPublished
+                : copy[locale].ai.aiSimulated,
+            { exact: true },
+        )
         .waitFor();
     await panel(page)
         .getByRole('status')

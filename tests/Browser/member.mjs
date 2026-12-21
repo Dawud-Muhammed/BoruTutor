@@ -58,6 +58,8 @@ const dev = await browser.newContext({
 });
 const inbox = await dev.newPage();
 page.setDefaultTimeout(10000);
+// A full document redirect also waits for the assets served by PHP's single worker.
+page.setDefaultNavigationTimeout(30000);
 const errors = [],
     writes = [],
     links = new Set(),
@@ -233,6 +235,7 @@ async function cancelGoogleSignIn(context, locale) {
     // from the unexpected errors collected on the main page.
     const oauth = await context.newPage();
     oauth.setDefaultTimeout(10000);
+    oauth.setDefaultNavigationTimeout(30000);
     await oauth.route('https://accounts.google.com/**', async (route) => {
         const url = new URL(route.request().url());
         assert.equal(url.pathname, '/o/oauth2/v2/auth');
@@ -286,27 +289,41 @@ async function runSuite() {
     );
     assert.equal((await ctx.request.get('/sms-catcher')).status(), 401);
     assert.equal((await messages()).length, 0);
-    if (process.argv[2] === 'ai') {
+    if (process.argv[2] === 'ai' || process.argv[2] === 'translation') {
         assert.equal(process.env.AI_FAKE, 'true');
         assert.equal(process.env.OPENAI_API_KEY, '');
-        const { checkAssistant } = await import('./assistant.mjs');
-        await checkAssistant({
-            browser,
-            base,
-            dir,
-            deliverCode,
-            freshPassword,
-            number,
-        });
+        if (process.argv[2] === 'ai') {
+            const { checkAssistant } = await import('./assistant.mjs');
+            await checkAssistant({
+                browser,
+                base,
+                dir,
+                deliverCode,
+                freshPassword,
+                number,
+            });
+        }
         const { checkTranslations } = await import('./translation.mjs');
         await checkTranslations({ page, artisan, dir });
         return;
     }
     assert.equal(await page.getByTestId('assistant-open').count(), 0);
     if (process.argv[2] === 'localization') return localizedJourneys();
-    await checkAccessibility({ browser, base, dir });
+    if (process.argv[2] !== 'member')
+        await checkAccessibility({ browser, base, dir });
     if (process.argv[2] === 'accessibility') return;
     await inspect('welcome');
+    for (const path of [
+        '/how-it-works',
+        '/about',
+        '/faq',
+        '/contact',
+        '/find-work',
+        '/courses-books',
+        '/volunteer',
+    ])
+        await go(path);
+    await go('/');
     await cancelGoogleSignIn(ctx, 'en');
     await go('/dashboard');
     await arrived('/login');
@@ -431,6 +448,8 @@ async function runSuite() {
         1,
     );
     await inspect('account');
+    await go('/profile');
+    await go('/profile/tutor');
     await go('/settings/support');
     await checkTree(page, 'en', 'support-settings');
     const captions = page.locator('input[value=supportCaptions]');
@@ -602,7 +621,7 @@ async function runSuite() {
         [],
     );
     assert.deepEqual(errors, []);
-    await localizedJourneys();
+    if (process.argv[2] !== 'member') await localizedJourneys();
 }
 
 async function localizedJourneys() {

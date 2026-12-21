@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Queries;
+
+use App\Enums\AccountCategory;
+use App\Models\Media;
+use App\Models\MemberProfile;
+use App\Models\ProfileSubmission;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+
+final readonly class TutorEligibility
+{
+    public function __construct(private ProfileData $data) {}
+
+    public function group(User $member): bool
+    {
+        return $this->approved('basic')->whereKey($member->id)->exists();
+    }
+
+    public function professional(User $member): bool
+    {
+        $profile = $this->approved('tutor')->whereKey($member->id)->first();
+
+        return $profile !== null && $this->current($profile);
+    }
+
+    public function permits(User $member, string $operation): bool
+    {
+        return match ($operation) {
+            'discovery','invitation' => $this->visible($member),
+            'application','proposal','hire' => $this->professional($member),
+            default => false,
+        };
+    }
+
+    private function visible(User $member): bool
+    {
+        $profile = $this->approved('tutor')->whereKey($member->id)->where('published', true)->first();
+
+        return $profile !== null && $this->current($profile);
+    }
+
+    public function published(string $publicId): ?MemberProfile
+    {
+        $profile = $this->approved('tutor')->where('public_id', $publicId)->where('published', true)->first();
+
+        return $profile && $this->current($profile) ? $profile : null;
+    }
+
+    /** @return Builder<MemberProfile> */
+    private function approved(string $kind): Builder
+    {
+        return MemberProfile::whereHas('member', fn ($member) => $member->where('category', AccountCategory::Member->value)
+            ->whereNotNull('mobile')->whereNotNull('mobile_verified_at')->whereNull('suspended_at'))
+            ->whereExists(static fn ($query) => $query->selectRaw('1')->from('profile_submissions as s')
+                ->join('review_records as r', 'r.id', '=', 's.record_id')
+                ->join('profile_decisions as d', 's.id', '=', 'd.submission_id')
+                ->whereColumn('r.subject_id', 'member_profiles.user_id')->whereColumn('r.profile_kind', 's.kind')
+                ->where('s.kind', $kind)->where('s.status', 'approved')->where('d.decision', 'approved')
+                ->whereColumn('d.actor_id', '<>', 'r.subject_id'));
+    }
+
+    /** Pending and approved checks use the very same evidence comparison. */
+    public function matches(MemberProfile $profile, ProfileSubmission $submission): bool
+    {
+        $claimed = $submission->snapshot['qualifications'];
+        if (! $claimed || $claimed !== $this->data->qualifications($profile->user_id)) {
+            return false;
+        }
+
+        return Media::where('owner_id', $profile->user_id)->where('purpose', 'tutor_evidence')
+            ->where('status', 'active')->whereIn('public_id', array_column($claimed, 'evidence_uuid'))->count() === count($claimed);
+    }
+
+    private function current(MemberProfile $profile): bool
+    {
+        $approved = ProfileSubmission::where('kind', 'tutor')->where('status', 'approved')
+            ->whereHas('record', fn ($q) => $q->where('subject_id', $profile->user_id))->first();
+
+        return $approved !== null && $this->matches($profile, $approved);
+    }
+}

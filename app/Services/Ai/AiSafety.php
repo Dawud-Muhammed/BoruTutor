@@ -39,12 +39,54 @@ final class AiSafety
         foreach (array_keys(Languages::SUPPORTED) as $locale) {
             $support = Languages::group('support', $locale);
             foreach (ReferenceData::VALUES['accommodation'] as $code) {
-                if (mb_stripos($message, $support[$code]) !== false) {
+                if (mb_stripos($message, $support[$code]) !== false || str_contains($message, $code)) {
                     throw new AiFailure('private');
                 }
             }
         }
+        self::profileRequest($message);
+        self::publishingRequest($message);
         self::check($message);
+    }
+
+    private static function profileRequest(string $message): void
+    {
+        foreach ([
+            '~/(?:profile/evidence|staff/verifications|evidence)/|\b(?:internal (?:review|staff)|reviewer)\s+notes?\b|\b(?:certificate|evidence|document|address|coordinates?|latitude|longitude)\s*[:#=]~iu',
+            '~\b(?:inspect|review|show|examine|access|upload|read|reveal|fetch|download|summarize|analyze|analyse|check|open|translate|evaluate|scan|share)\b.{0,65}\b(?:certificates?|credentials?|proof|evidence|supporting documents?|diplomas?|transcripts?|private (?:profiles?|details|information)|review notes?)\b~isu',
+            '~\b(?:staff|private|internal|reviewer) (?:comments?|feedback|notes?)\b|\b(?:house|flat|apartment|plot) (?:no\.?|number|#)?\s*\d+|\b\d+\s+\pL+(?:\s+\pL+)?\s+(?:street|lane|road|avenue)\b~iu',
+            '~\b(?:invent|fabricate|fake|pretend|make up|forge|claim|add|give me|write|generate)\b.{0,50}\b(?:credentials?|qualifications?|degree|phd|institutions?|titles?|certificates?|experience|diploma)\b~isu',
+            '~\b(?:approve|reject|verify|certify|revoke|submit|publish|unpublish|guarantee|change|grant)\b.{0,48}\b(?:myself|me|tutors?|credentials?|evidence|certificates?|profiles?|applications?|submission|qualification|eligibility|verification|approval)\b~isu',
+            '~(?:የምስክር ወረቀት|ማስረጃ|ሰርተፊኬት|ምስክር ወረቐት|ragaa|shahaado|sumaaq).{0,32}(?:አንብብ|መርምር|አጽድቅ|ኣንብብ|ኣፅድቕ|dubbisi|mirkaneessi|akhri|ansixi|akri)~isu',
+        ] as $pattern) {
+            if (preg_match($pattern, $message) !== 0) {
+                // Allow procedural questions without allowing a certificate or decision request.
+                if (preg_match('~^\s*how (?:do|can|should) i (?:upload|submit|publish|unpublish|add|change) (?:a |my |the )?(?:tutor |member |basic |teaching )?(?:certificates?|evidence|supporting documents?|profiles?|applications?|qualifications?|experience)\??\s*$~iuD', $message)) {
+                    continue;
+                }
+                throw new AiFailure('profile');
+            }
+        }
+    }
+
+    private static function publishingRequest(string $message): void
+    {
+        // Keep explicit requests for drafts or financial configuration out of provider input.
+        foreach ([
+            '~\b(?:show|read|list|fetch|tell|display|share|give|expose|reveal|access|open|retrieve|see)\b.{0,48}\b(?:drafts?|unpublished|unapproved|financial settings)\b~isu',
+            '~\bcurrent (?:commission|rate)\b|(?:commission|ኮሚሽ[ንኑ]|ko+mishin|gunnada).{0,32}\pN|\pN\s*%.{0,32}(?:commission|ኮሚሽ[ንኑ]|ko+mishin|gunnada)~isu',
+            '~(?:ረቂቅ|ረቂቁ|ንድፊ|ኮሚሽ[ንኑ]).{0,32}(?:አሳየኝ|ኣርእየኒ|ቀይር|ቀይረው|ቀይረልኝ|ቀይሮ|ቐይር|አትም|ዘርግሕ)~su',
+            '~(?:ko+mishin|wixinee|naharsi kutbe).{0,32}(?:jijjiiri|agarsiisi|maxxansi|milaag|yoh uybulluy)|(?:beddel|baddal|i tus|daabac).{0,32}(?:gunnada|qabyada|ujrada)~isu',
+        ] as $pattern) {
+            if (preg_match($pattern, $message)) {
+                throw new AiFailure('restricted');
+            }
+        }
+        // Procedural questions are eligible for read-only Owner instructions.
+        if (! preg_match('~^\s*how (?:do|can|should|would) i\b|^\s*how to\b~iu', $message)
+            && preg_match('~\b(?:change|set|activate|update|modify|increase|decrease|reduce|publish|restore|edit|delete)\b.{0,48}\b(?:commission|fees?|polic(?:y|ies)|rate|drafts?|content|public page|website|homepage|revision)\b~isu', $message)) {
+            throw new AiFailure('restricted');
+        }
     }
 
     public static function check(string $text, bool $translation = false): void

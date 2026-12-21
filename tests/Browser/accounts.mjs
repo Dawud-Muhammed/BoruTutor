@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { totp } from './totp.mjs';
 import { execFileSync } from 'node:child_process';
 import { randomBytes, randomInt } from 'node:crypto';
 
@@ -53,5 +54,68 @@ export function work() {
         'php',
         ['artisan', 'queue:work', 'database', '--stop-when-empty', '--sleep=1'],
         { stdio: 'pipe', timeout: 45000 },
+    );
+}
+
+export async function workspaceSession(browser, errors, accounts, key) {
+    const base = process.env.APP_URL;
+    assert.equal(base, 'http://localhost:8014');
+    const context = await browser.newContext({
+        baseURL: base,
+        viewport: { width: 1440, height: 920 },
+    });
+    const p = await context.newPage();
+    p.setDefaultTimeout(10000);
+    p.setDefaultNavigationTimeout(30000);
+    p.on('pageerror', (error) => errors.push(error.name));
+    p.on('response', (response) => {
+        if (response.status() >= 500) errors.push(response.status());
+    });
+    await p.route('**/*', (r) =>
+        new URL(r.request().url()).origin === base ? r.continue() : r.abort(),
+    );
+    const account = accounts[key];
+    const login = await p.goto(account ? '/login' : '/');
+    assert.equal(login.status(), 200);
+    assert.ok(
+        (await p.context().cookies()).some(
+            (c) => c.name === process.env.SESSION_COOKIE,
+        ),
+    );
+    if (key === 'guest') return p;
+    await p.locator('[name=mobile]').fill(account.mobile);
+    await p.locator('[name=password]').fill(account.password);
+    await p.locator('[data-test=login-button]').press('Enter');
+    if (key !== 'member') {
+        await p.waitForURL(base + '/two-factor-challenge');
+        const code = p.locator('[name=code]:visible');
+        await code.fill(totp(account.secret));
+        await p
+            .locator('form')
+            .filter({ has: code })
+            .locator('[type=submit]')
+            .press('Enter');
+    }
+    await p.waitForURL(base + '/dashboard');
+    await p.locator('main h1').first().waitFor();
+    return p;
+}
+
+export function revokeProfileAccess(accounts) {
+    assert.equal(process.env.PROFILE_ACCOUNTS, '1');
+    assert.equal(process.env.DB_DATABASE, 'borututor_test');
+    execFileSync(
+        'php',
+        ['artisan', 'test', 'tests/Browser/RevokeProfileAccessTest.php'],
+        {
+            env: {
+                ...process.env,
+                APP_ENV: 'testing',
+                BROWSER_STAFF: String(accounts.b.id),
+                BROWSER_OWNER: String(accounts.owner.id),
+            },
+            stdio: 'pipe',
+            timeout: 45000,
+        },
     );
 }

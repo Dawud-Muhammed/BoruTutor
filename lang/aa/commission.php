@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'commission' => 'Barittoh komishin',
+    'eventCommissionCreated' => 'Komishin madqah qusba gexso bicimte',
+    'eventCommissionPublished' => 'Komishin madqa ixxime',
+    'eventCommissionDenied' => 'Komishin madqah milaagu cine',
+    'feeHint' => 'Maysiisi keenik afal boolih caddo gibbat. A cisabti lac ma gaaboysa, ma mexxata.',
+    'feeUnavailable' => 'Taamitah tan madqa matan. Lacal barittok sittin gey aamite.',
+    'feePolicy' => 'Madqah gexso',
+    'feeNew' => 'Qusba gexso',
+    'feeHistory' => 'Ixxime gexsoosa',
+    'feeEffective' => 'Tamoomih qimbó',
+    'feeCalculator' => 'Komishin cisabti',
+    'feeFormat' => 'Tikki kee tikki lakal namma ixximak gaba kal haysit.',
+    'feeRate' => 'Komishin boolih caddo (%)',
+    'feeRounding' => 'Santiimih xayyoysa',
+    'feeHalfUp' => 'Xayiinoh, garil daga',
+    'feeFloor' => 'Gubah',
+    'feeCeiling' => 'Dagah',
+    'feeChoose' => 'Xayyoysih madqa door',
+    'feeSample' => 'Misilih bookingi inkih (ETB)',
+    'feePreview' => 'Misila cisab',
+    'feeBreakdown' => 'Cisaabih misila',
+    'feePayer' => 'Meklá inkih',
+    'feePlatform' => 'Madarih komishin',
+    'feeTutor' => 'Barsaasah raaqe lac',
+    'feeBasis' => 'Boolih caddo bookingih inkih yan lacal inki adda cisab. Xayyoowte komishin kaak kalteek barsaasah raaqa lac geyta.',
+    'feeRoute' => 'Ekraarime M-PESA gita. Meklé abeyti C2B madaral mekla. Oggol lakal barsaasa B2C raaqe lac geyta.',
+    'feeFree' => 'Isih oggoluh baritto meklá mali. Komishin kee lakqo matan.',
+    'feePublish' => 'Madqa maysiis',
+    'feeConfirm' => 'A gexso away yamaate qaddossah taamaysi. Kalah sugte gexsoosa kee sittin geyte lakqo ma milaagima.',
+    'feeInvalidAmount' => 'Zeero daga ETB culus. Tikkik afal 13 ixximi, lakal namma kinni.',
+    'feeInvalidRate' => '0 kee 100 fanat yan caddo culus. Tikki lakal namma ixximak gaba kal.',
+    'feeStale' => 'Madqa milaagime hinnay misilih wakti dhume. Qagisak fak kee cisab.',
+];

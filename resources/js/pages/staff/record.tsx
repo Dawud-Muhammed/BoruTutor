@@ -2,7 +2,7 @@ import { Form } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import SubmitButton from '@/components/shared/submit-button';
 import { Timestamp } from '@/components/shared/timestamp';
-import { Frame } from '@/components/workspace/presentation';
+import { Frame, queueName } from '@/components/workspace/presentation';
 import { useLanguage } from '@/hooks/use-language';
 import { check, reviews } from '@/routes/staff';
 import type { Review } from '@/types/workspace';
@@ -24,7 +24,7 @@ export default function RecordDetail({ record }: { record: Review }) {
                             {t('queue')}
                         </dt>
                         <dd>
-                            <bdi>{record.queue.name}</bdi>
+                            <bdi>{queueName(t, record.queue.name)}</bdi>
                         </dd>
                     </div>
                     <div>

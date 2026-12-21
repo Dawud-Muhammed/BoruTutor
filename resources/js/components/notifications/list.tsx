@@ -7,10 +7,11 @@ import { useLanguage } from '@/hooks/use-language';
 import { requestHeaders } from '@/lib/http';
 import { all, read } from '@/routes/notifications';
 import { edit } from '@/routes/profile';
+import type { LabelKey } from '@/types/workspace';
 
 export type Notice = {
     id: string;
-    title: 'inboxPhotoUpdated' | 'inboxPhotoRemoved';
+    title: LabelKey;
     time: string;
     read: boolean;
 };
@@ -61,7 +62,14 @@ export default function NotificationList({
             if (controller.signal.aborted) return;
             if (open) {
                 close?.();
-                router.visit(edit.url());
+                const title = items.find((item) => item.id === id)?.title;
+                router.visit(
+                    title?.startsWith('inboxBasic')
+                        ? '/profile'
+                        : title?.startsWith('inboxTutor')
+                          ? '/profile/tutor'
+                          : edit.url(),
+                );
                 return;
             }
             afterRead?.(id, count);
@@ -150,7 +158,11 @@ export default function NotificationList({
                                     />
                                 </span>
                                 <span className="text-sm text-muted-foreground">
-                                    {t('inboxProfile')}
+                                    {t(
+                                        item.title.startsWith('inboxPhoto')
+                                            ? 'inboxProfile'
+                                            : 'prHistory',
+                                    )}
                                 </span>
                             </button>
                             {!item.read && (

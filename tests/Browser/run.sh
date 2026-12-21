@@ -4,8 +4,8 @@ umask 077
 cd "$(dirname "$0")/../.."
 
 case "${1:-all}" in
-    all|accessibility|localization|ai|access|features|guidance) ;;
-    *) echo 'Usage: bash tests/Browser/run.sh [all|accessibility|localization|ai|access|features|guidance]' >&2; exit 1 ;;
+    all|member|accessibility|localization|ai|translation|access|features|guidance|profiles|profile-ai|public|publication|publication-disabled) ;;
+    *) echo 'Usage: bash tests/Browser/run.sh [all|member|accessibility|localization|ai|translation|access|features|guidance|profiles|profile-ai|public|publication|publication-disabled]' >&2; exit 1 ;;
 esac
 
 if [[ -e public/hot || ! -f public/build/manifest.json ]]; then
@@ -65,6 +65,9 @@ run_browser_suite() {
     export MEDIA_ROOT="$scratch/media-$1"
     APP_ENV=testing php artisan test --filter='test_required_extensions_survive_a_database_refresh'
     APP_ENV=testing php artisan db:seed --class=ReferenceSeeder --quiet
+    if [[ $1 != publication-disabled ]]; then
+        APP_ENV=testing php artisan db:seed --class=PublicContentSeeder --quiet
+    fi
     (cd public && exec php -S 127.0.0.1:8014 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) >/dev/null 2>&1 &
     server=$!
     for ((attempt = 0; attempt < 50; attempt++)); do
@@ -74,6 +77,9 @@ run_browser_suite() {
     done
     kill -0 "$server" 2>/dev/null || exit 1
     case "$1" in
+        profiles|profile-ai) PROFILE_ACCOUNTS=1 node "tests/Browser/$1.mjs" ;;
+        public) node tests/Browser/public.mjs ;;
+        publication|publication-disabled) node tests/Browser/publication.mjs ;;
         access) node tests/Browser/access.mjs ;;
         features|guidance) node tests/Browser/features.mjs "$1" ;;
         *) node tests/Browser/member.mjs "$1" ;;
@@ -82,14 +88,22 @@ run_browser_suite() {
     php artisan sms:clear
 }
 suite="${1:-all}"
-if [[ $suite == accessibility || $suite == localization || $suite == all ]]; then
+if [[ $suite == member || $suite == accessibility || $suite == localization || $suite == all ]]; then
     run_browser_suite "$suite"
 fi
 if [[ $suite == features || $suite == all ]]; then
     run_browser_suite features
 fi
+for check in profiles public publication-disabled; do
+    if [[ $suite == "$check" || $suite == all ]]; then
+        run_browser_suite "$check"
+    fi
+done
 export AI_ASSISTANT_ENABLED=true AI_TRANSLATION_ENABLED=true AI_DEMO_ENABLED=true
-for check in ai access guidance; do
+if [[ $suite == translation ]]; then
+    run_browser_suite translation
+fi
+for check in profile-ai ai access guidance publication; do
     if [[ $suite == "$check" || $suite == all ]]; then
         run_browser_suite "$check"
     fi

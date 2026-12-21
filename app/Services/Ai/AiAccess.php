@@ -56,6 +56,12 @@ final class AiAccess
             && ($this->mode() !== 'verification' || config('ai.live_test_cents') > 0);
     }
 
+    public function siteTranslation(Request $request): bool
+    {
+        return in_array($this->mode(), ['demo', 'test', 'developer'], true)
+            && self::loopback($request) && $this->available('translation');
+    }
+
     public static function loopback(Request $request): bool
     {
         return in_array($request->server('REMOTE_ADDR'), ['127.0.0.1', '::1'], true)

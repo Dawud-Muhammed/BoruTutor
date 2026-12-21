@@ -125,7 +125,7 @@ export async function checkTree(page, locale, screen, existingSession) {
                         '[role=dialog] [role=status] [lang="' + locale + '"]',
                     )
                     .textContent(),
-                copy[locale].ai.aiSample,
+                copy[locale].published.faqAccountA,
             );
         }
         if (screen === 'translation') {

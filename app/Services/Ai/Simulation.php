@@ -21,6 +21,17 @@ final class Simulation implements AiProvider
             return FixtureTranslations::respond($payload);
         }
         $input = $payload['input'];
+        if (is_string($input) && str_starts_with($payload['instructions'], 'Copyedit the selected tutoring')) {
+            $text = mb_ucfirst(trim(preg_replace('/\h+/u', ' ', $input) ?? ''));
+            if (str_starts_with($payload['instructions'], 'Copyedit the selected tutoring bio') && ! preg_match('/[.?!።፧]$/u', $text)) {
+                $text .= preg_match('/\p{Ethiopic}/u', $text) ? '።' : '.';
+            }
+
+            return [
+                'output' => [['type' => 'message', 'role' => 'assistant', 'content' => [['type' => 'output_text', 'text' => $text]]]],
+                'usage' => ['input_tokens' => 12, 'output_tokens' => 9],
+            ];
+        }
         $last = is_array($input) ? end($input) : null;
         $message = mb_strtolower((string) ($last['content'] ?? ''));
         if (str_contains($message, 'simulate failure') && Cache::add('ai-simulation:'.session()->getId(), true, 120)) {
@@ -34,12 +45,13 @@ final class Simulation implements AiProvider
             'simulate defaults' => 'resetPreferences',
             default => str_contains($message, 'dark mode') ? 'dark' : null,
         };
+        $locale = substr($payload['instructions'], 8, 2);
         $topic = match (true) {
             preg_match('/photo|avatar|picture|ፎቶ|ስእሊ|suuraa|sawir|mabla/u', $message) === 1 => 'photo',
             preg_match('/calendar|ቀን አቆጣጠር|ዘመን አቆጣጠር|ኣቆጻጽራ|lakkoofsa|kalandar|ayroh/u', $message) === 1 => 'calendar',
             preg_match('/notification|inbox|ማሳወቂያ|መፍለጢ|beeksis|ogeysiis|kassiisi/u', $message) === 1 => 'notifications',
             preg_match('/learning support|accommodation|የትምህርት ድጋፍ|ደገፍ ትምህርቲ|deeggarsa|taageerada|barittoh cato/u', $message) === 1 => 'accommodations',
-            default => null,
+            default => $this->siteTopic($message),
         };
         if ($appearance !== null) {
             return $this->call($usage, 'prepare_appearance', ['appearance' => $appearance]);
@@ -50,7 +62,6 @@ final class Simulation implements AiProvider
         if (str_contains($message, 'navigation') || ($last['call_id'] ?? null) === 'fixture_help') {
             return $this->call($usage, 'navigation', []);
         }
-        $locale = substr($payload['instructions'], 8, 2);
         $text = __('ai.aiSample', [], $locale);
         foreach ($input as $item) {
             if (($item['type'] ?? null) === 'function_call_output' && $item['call_id'] === 'fixture_help') {
@@ -67,6 +78,26 @@ final class Simulation implements AiProvider
         }
 
         return ['usage' => $usage, 'output' => [['type' => 'message', 'role' => 'assistant', 'content' => [['type' => 'output_text', 'text' => $text]]]]];
+    }
+
+    private function siteTopic(string $message): ?string
+    {
+        return match (true) {
+            preg_match('/commission|financial policy/', $message) === 1 => 'ownerCommission',
+            preg_match('/publish|restore|draft|public content|edit.*page/', $message) === 1 => 'ownerContent',
+            preg_match('/what is borututor|about borututor/', $message) === 1 => 'about',
+            preg_match('/register|create an account|sign up/', $message) === 1 => 'faqAccount',
+            str_contains($message, 'guardian') => 'faqGuardian',
+            str_contains($message, 'language') => 'faqLanguages',
+            preg_match('/appearance|accessibility/', $message) === 1 => 'faqAccess',
+            str_contains($message, 'find work') => 'work',
+            preg_match('/courses?|books/', $message) === 1 => 'courses',
+            str_contains($message, 'volunteer') => 'volunteer',
+            preg_match('/tutoring methods|online|in.person/', $message) === 1 => 'methods',
+            preg_match('/find.*tutor|book.*tutor|hire|payment|marketplace|tutor search/', $message) === 1 => 'faqAvailability',
+            preg_match('/find help|contact|support team/', $message) === 1 => 'help',
+            default => null,
+        };
     }
 
     /** @param array<string, int> $usage

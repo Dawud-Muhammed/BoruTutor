@@ -39,7 +39,9 @@ final class ResolveLanguage
             if ($response->isRedirect()) {
                 FieldMessages::flash($request);
             }
-            $response->headers->set('Content-Language', $request->routeIs('language.update') && $response->isSuccessful() ? $request->input('locale') : $locale);
+            if (! $response->headers->has('Content-Language')) {
+                $response->headers->set('Content-Language', $request->routeIs('language.update') && $response->isSuccessful() ? $request->input('locale') : $locale);
+            }
             $response->headers->set('Cache-Control', 'private, no-store');
 
             return $response;

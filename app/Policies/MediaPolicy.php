@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\AccountCategory;
 use App\Models\Media;
 use App\Models\User;
 
@@ -12,6 +13,11 @@ final class MediaPolicy
     public function create(User $actor): bool
     {
         return $actor->isEligible() && (! $actor->isPrivileged() || $actor->privilegedReady());
+    }
+
+    public function attachEvidence(User $actor): bool
+    {
+        return $actor->category === AccountCategory::Member && $actor->isEligible();
     }
 
     public function view(User $actor, Media $media): bool

@@ -14,7 +14,7 @@ return [
     'abilityReview' => 'መርመራ መዝገብ ምሕታት',
     'abilityReviewHint' => 'መርመራ ፍቓድ ኣብ ሪጋ ኣእትዉ። ስልጣን ምጽዳቕ ኣይህብን።',
     'abilityTutorCredentials' => 'መረዳእታ መምህር ምምርማር',
-    'abilityTutorCredentialsHint' => 'ንመጻኢ ግምገማ ብቕዓት ዝተሓዝአ።',
+    'abilityTutorCredentialsHint' => 'ነዚ ኣጽናዒ ቅድሚ ምጽዳቕኩም ኩሎም እዞም ሰነዳት ከፊትኩም መርምሩ።',
     'abilityDisputes' => 'ግርጭታት ምምርማር',
     'abilityDisputesHint' => 'ንመጻኢ ግምገማ ግርጭት ዝተሓዝአ።',
     'qualifications' => 'ብቕዓት',

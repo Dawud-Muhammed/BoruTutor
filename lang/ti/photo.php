@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 return [
     'photoTitle' => 'ስእሊ መግለጺ',
-    'photoPrivacy' => 'ነዚ ስእሊ ክትርእዩ እትኽእሉ ንስኹም ጥራይ ኢኹም።',
+    'photoPrivacy' => 'እዚ ስእሊ ኣብ ገጽ መምህርነትኩም ንህዝቢ ክርአ እንተ ዘይመሪጽኩም ንስኹም ጥራይ ኢኹም ትርእይዎ።',
+    'evidenceFileHint' => 'JPEG፣ PNG ወይ ዘይንቀሳቐስ PDF (ክሳብ 3 ገጻት)። ክሳብ 2 ሜጋባይትን 12 ሜጋፒክሰልን።',
+    'evidenceFileInvalid' => 'ክንበብ ዝኽእል፣ ዝተፈቕደን ተግባቦታዊ ትሕዝቶ ዘይብሉን ፋይል ምረጹ።',
     'photoAdd' => 'ስእሊ ወስኹ',
     'photoChange' => 'ስእሊ ቀይሩ',
     'photoRemove' => 'ስእሊ ኣወግዱ',

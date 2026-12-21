@@ -1,8 +1,8 @@
 # BoruTutor assistant
 
-The assistant explains available account features and links to authorized screens. An eligible signed-in user can request one display change and confirm it with a separate button. Only an adult developer using fictional information should enable local OpenAI access.
+The assistant explains available account features, quotes published site information and links to authorized screens. An eligible signed-in user can request one display change and confirm it with a separate button. Only an adult developer using fictional information should enable local OpenAI access.
 
-A reply uses the current interface language by default. A request such as "Answer in Somali" applies to that turn. It leaves the account language unchanged. The model marks a language override with a two-letter code. The server strips the marker, checks the code against the six supported languages, and stores the reply language. It requires Ethiopic text for Amharic and Tigrinya. This check cannot establish fluency or identify every wrong-language answer.
+A reply uses the current interface language by default. A request such as "Answer in Somali" applies to that turn. It leaves the account language unchanged. Published passages use the interface language or the indicated English fallback. For generated answers the model marks a language override with a two-letter code. The server strips the marker, checks the code against the six supported languages, and stores the reply language. It requires Ethiopic text for Amharic and Tigrinya. This check cannot establish fluency or identify every wrong-language answer.
 
 See the [AI operations guide](ai.md) for provider configuration, privacy controls, budgets, monitoring, and live verification. The [account architecture](architecture.md) describes the application operations that the assistant can explain.
 
@@ -16,15 +16,21 @@ The model can request only three tools. [AssistantTools](../app/Services/Assista
 
 | Tool                 | Who can use it       | Accepted input                                                                                  | Result                                                                        |
 | -------------------- | -------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `help`               | All eligible viewers | One `topic` from `AssistantKnowledge::TOPICS`                                                   | A short account guide.                                                        |
+| `help`               | All eligible viewers | One authorized account, site or Owner topic                                                     | An account guide, published passage or Owner instructions.                    |
 | `navigation`         | All eligible viewers | Empty object                                                                                    | Authorized links with translated labels. The destination still checks access. |
 | `prepare_appearance` | Signed-in viewers    | One `appearance` from [DisplayProposal::OPTIONS](../app/Services/Assistant/DisplayProposal.php) | A display proposal for separate confirmation.                                 |
 
 Guest links cover sign-in, registration, password recovery, and mobile enrollment. Member links cover the dashboard, profile, security, appearance, notifications and learning support. Help explains cropping and replacing a private photo, choosing a calendar, reading notifications and changing support preferences. The server sends no media, upload names, inbox contents or support choices to the provider. The assistant has no tools to retrieve these records, edit photos, read or mark notifications, or select a calendar or accommodations. A help call for one of these topics returns the approved guide in the reply language. Safety checks exclude an older private exchange and all preceding turns from new model context without deleting the conversation. Keep personal details out of questions.
 
+### Published information
+
+[SiteGuidance](../app/Services/Assistant/SiteGuidance.php) reads the latest release through [PublishedContent](../app/Queries/PublishedContent.php). An exact FAQ question or the registration starter is answered locally. Other phrasing can use the read-only help tool. Try “What is BoruTutor?”, “How do I find a tutor?” or the text of a current FAQ question. A discovery answer also states the current product limits. Navigation includes Home, How it works, FAQs, About us, Contact us and the three planned services. Only server-defined paths go back to the provider. The browser gets the published service labels separately.
+
+A public passage ends the tool round. Laravel screens it and the browser renders plain text in the passage language. The server never attaches editable copy to instructions, tool outputs sent to the model, or later model context. Past chats keep the answer seen at the time. Asking again reads the current release even inside that conversation. A refusal may return `restricted` for attempts to access drafts or change financial configuration.
+
 ### Workspace changes
 
-A Staff member with at least one current view grant can get **My reviews**. Owners can get Staff accounts, roles, permissions, review queues, and access history. The server sends the provider only generic page purposes, category guidance, the selected activity where relevant, and approved navigation. It omits role names, assignments, IDs, Staff details, and audit records. Keep private data out of free text. The local screen can catch common secrets but cannot identify every personal name.
+A Staff member with at least one current view grant can get **My reviews**. Owners can get Staff accounts, roles, permissions, review queues, access history, Public content and Tutoring commission. Only a currently eligible Owner can retrieve guidance about the two publishing forms. Those topics contain procedural instructions only. The assistant cannot access drafts, policy versions or amounts. The server sends the provider only generic page purposes, category guidance, the selected activity where relevant, and approved navigation. It omits role names, assignments, IDs, Staff details, and audit records. Keep private data out of free text. The local screen can catch common secrets but cannot identify every personal name.
 
 The browser sends the current authorization scope with each assistant request. The original Member overview keeps its conversation key. A changed activity selection or eligibility set rotates a per-session nonce. Privileged keys include category, readiness and access version. Suspension and security changes also invalidate sessions. A previous key cannot retrieve history or confirm a pending proposal. Account usage accounting remains tied to the same identity. A scope change gives no extra spend allowance.
 
@@ -58,7 +64,7 @@ A request to start a conversation uses a fresh UUID for the send operation. For 
 }
 ```
 
-The server marks each reply as `live`, `simulated`, or `unknown` for older records. A historical label describes that reply even if the current provider has changed. An OpenAI failure never switches to a sample reply.
+The server marks each reply as `live`, `simulated`, `site` for server-supplied guidance, or `unknown` for older records. A historical label describes that reply even if the current provider has changed. An OpenAI failure never switches to a sample reply.
 
 The message limit is 1,200 characters. The locale must match the server's current language. Use the pathname alone. Extra fields fail validation.
 

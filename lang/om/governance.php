@@ -14,7 +14,7 @@ return [
     'abilityReview' => 'Sakatta’iinsa galmee gaafachuu',
     'abilityReviewHint' => 'Sakatta’iinsa hayyamaa tarreessi. Aangoo raggaasisuu hin kennu.',
     'abilityTutorCredentials' => 'Ragaa barsiisaa madaaluu',
-    'abilityTutorCredentialsHint' => 'Gara fuulduraatti madaallii gahumsaaf kan eegame.',
+    'abilityTutorCredentialsHint' => 'Barsiisaa kana mirkaneessuu dura sanadoota armaan gadii hunda baniitii ilaali.',
     'abilityDisputes' => 'Falmiiwwan sakatta’uu',
     'abilityDisputesHint' => 'Gara fuulduraatti sakatta’iinsa falmiif kan eegame.',
     'qualifications' => 'Gahumsa',

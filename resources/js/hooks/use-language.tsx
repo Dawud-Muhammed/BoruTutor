@@ -15,6 +15,7 @@ import { update } from '@/routes/language';
 
 type Language = {
     locale: Locale;
+    savedLocale: Locale | null;
     changeLanguage: (locale: Locale) => void;
     t: Translate;
     format: ReturnType<typeof regional>;
@@ -41,16 +42,27 @@ async function save(locale: Locale, scope: string): Promise<Catalog> {
 }
 
 export function LanguageProvider({ children }: PropsWithChildren) {
-    const { locale: initial, messages, auth } = usePage().props;
+    const {
+        locale: initial,
+        messages,
+        auth,
+        site,
+        preview,
+    } = usePage<{ site?: unknown; preview?: boolean }>().props;
     const [selected, setSelected] = useState<Catalog | null>(null);
-    const [bootLocale] = useState(initial);
+    // A draft's locale is independent of the owner's saved preference.
+    const [savedLocale, setSavedLocale] = useState<Locale | null>(
+        preview ? null : initial,
+    );
     // Back after a refresh can restore an older Inertia snapshot in a new provider.
+    // SiteStatus refreshes public copy and interface labels together on site pages.
     useEffect(() => {
-        if (!selected && initial !== bootLocale) {
+        if (!site && !selected && savedLocale && initial !== savedLocale) {
             router.reload({ only: ['locale', 'messages'] });
         }
-    }, [initial, bootLocale, selected]);
-    const catalog = selected ?? { locale: initial, messages };
+    }, [initial, savedLocale, selected, site]);
+    const catalog =
+        !preview && selected ? selected : { locale: initial, messages };
     const { locale } = catalog;
     const format = regional(locale);
     const t = translator(catalog, format);
@@ -78,6 +90,7 @@ export function LanguageProvider({ children }: PropsWithChildren) {
             if (!isCompleteCatalog(data) || saving.current) return;
             cache.current.set(data.locale, data);
             committed.current = data;
+            setSavedLocale(data.locale);
             setSelected(data);
         };
         return () => {
@@ -100,6 +113,7 @@ export function LanguageProvider({ children }: PropsWithChildren) {
                     committed.current = result;
                     cache.current.set(next, result);
                     if (pending.current) continue;
+                    setSavedLocale(result.locale);
                     setSelected(result);
                     channel.current?.postMessage(result);
                     setAnnouncement(
@@ -109,6 +123,8 @@ export function LanguageProvider({ children }: PropsWithChildren) {
                     );
                 } catch {
                     if (!pending.current) {
+                        if (committed.current)
+                            setSavedLocale(committed.current.locale);
                         setSelected(committed.current);
                         toast.error(
                             <LanguageNotice message="languageFailed" />,
@@ -160,7 +176,9 @@ export function LanguageProvider({ children }: PropsWithChildren) {
     }
 
     return (
-        <LanguageContext.Provider value={{ locale, changeLanguage, t, format }}>
+        <LanguageContext.Provider
+            value={{ locale, savedLocale, changeLanguage, t, format }}
+        >
             {children}
             <span className="sr-only" aria-live="polite" aria-atomic="true">
                 {announcement}

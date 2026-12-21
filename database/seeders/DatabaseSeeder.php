@@ -10,6 +10,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([PermissionSeeder::class, ReferenceSeeder::class]);
+        $this->call([PermissionSeeder::class, ReferenceSeeder::class, PublicContentSeeder::class]);
     }
 }

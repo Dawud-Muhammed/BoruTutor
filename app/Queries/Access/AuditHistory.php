@@ -20,6 +20,10 @@ final readonly class AuditHistory
 
     private static function key(string $action): string
     {
+        if ($action === 'content.suggestion') {
+            return 'aiSiteSuggestion';
+        }
+
         return 'event'.str_replace('.', '', ucwords($action, '.'));
     }
 
@@ -46,7 +50,7 @@ final readonly class AuditHistory
     {
         return ['id' => $event->id, 'actor' => $event->category ?? 'systemActor', 'actorId' => $event->actor_id,
             'action' => self::key($event->action), 'target' => match ($event->target) {
-                'review' => 'record','access' => 'permissions',default => $event->target
+                'basic' => 'prBasic','tutor' => 'prTutor','evidence' => 'prEvidence','content' => 'publicContent', 'review' => 'record','access' => 'permissions',default => $event->target
             },
             'reference' => $event->reference, 'reason' => $event->reason, 'outcome' => $event->outcome === 'failed' ? 'operationFailed' : $event->outcome,
             'before' => self::changes($event->before), 'after' => self::changes($event->after), 'time' => Date::parse($event->created_at)->toISOString()];
@@ -63,7 +67,17 @@ final readonly class AuditHistory
         if ($term !== '') {
             $pattern = Pages::search($term);
             $localized = DB::table('access_events')->distinct()->pluck('action')->filter(
-                static fn (string $action) => mb_stripos(__('governance.'.self::key($action)), $term) !== false
+                static function (string $action) use ($term): bool {
+                    $group = match (strstr($action, '.', true)) {
+                        'verification','profile','evidence' => 'verification','content' => 'publishing', 'commission' => 'commission', default => 'governance',
+                    };
+
+                    if ($action === 'content.suggestion') {
+                        $group = 'ai';
+                    }
+
+                    return mb_stripos(__($group.'.'.self::key($action)), $term) !== false;
+                }
             );
             $query->where(static fn (Builder $b) => $b->where('action', 'ilike', $pattern)->orWhereIn('action', $localized)
                 ->orWhere('target', 'ilike', $pattern)->orWhere('reference', $term)->orWhereRaw('actor_id::text = ?', [$term]));

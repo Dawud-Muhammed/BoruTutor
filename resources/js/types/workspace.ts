@@ -13,6 +13,7 @@ export type Workspace = {
     activities: LabelKey[];
     activity: LabelKey | null;
     canReview: boolean;
+    canVerify: boolean;
     notice: LabelKey | null;
 };
 

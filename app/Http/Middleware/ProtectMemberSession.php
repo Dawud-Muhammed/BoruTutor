@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Enums\AccountCategory;
 use App\Models\User;
 use App\Support\Localization\FieldMessages;
 use App\Support\VerificationFlow;
@@ -35,7 +36,11 @@ final class ProtectMemberSession
 
         if ($session->has('url.intended')) {
             $target = $session->pull('url.intended');
-            foreach (['dashboard', 'profile.edit', 'security.edit', 'appearance.edit', 'support.edit', 'notifications.index'] as $route) {
+            $destinations = ['dashboard', 'profile.edit', 'security.edit', 'appearance.edit', 'support.edit', 'notifications.index'];
+            if ($user?->category === AccountCategory::Owner && $user->privilegedReady()) {
+                $destinations[] = 'owner.commission';
+            }
+            foreach ($destinations as $route) {
                 if ($target === route($route) || $target === route($route, absolute: false)) {
                     $session->put('url.intended', route($route, absolute: false));
                     break;
@@ -49,7 +54,7 @@ final class ProtectMemberSession
         }
 
         if (! $request->isMethodSafe()) {
-            $limit = $request->routeIs('photo.store') ? config('media.max_bytes') + 65536 : 65536;
+            $limit = $request->routeIs('photo.store', 'evidence.store') ? config('media.max_bytes') + 65536 : 65536;
             abort_if((int) $request->header('Content-Length') > $limit, 413);
             if ($request->hasAny(['id', 'user_id', 'photo_uuid', 'photo_revision', 'google_id', 'google_id_hash', 'role', 'roles', 'staff', 'is_admin', 'category', 'account_type', 'account_category', 'access_version', 'permissions', 'mobile_verified_at', 'verified', 'suspended_at', 'session_version', 'email_verified_at', 'two_factor_secret'])) {
                 throw FieldMessages::failure('mobile', 'auth.invalid_request');

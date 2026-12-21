@@ -43,7 +43,11 @@ export function useWorkspace() {
             if ('persisted' in event && !event.persisted) return;
             if (
                 !sensitive &&
+                !window.location.pathname.startsWith('/tutors/') &&
                 ![
+                    '/profile',
+                    '/profile/tutor',
+                    '/profile/preview',
                     '/notifications',
                     '/settings/profile',
                     '/settings/support',

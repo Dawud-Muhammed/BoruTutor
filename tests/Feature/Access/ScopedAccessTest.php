@@ -266,7 +266,7 @@ final class ScopedAccessTest extends TestCase
         $this->denied(fn () => $this->assign($role, null, $this->first));
         $this->seed(PermissionSeeder::class);
         $this->seed(PermissionSeeder::class);
-        $this->assertDatabaseCount('permissions', 4);
+        $this->assertDatabaseCount('permissions', 7);
         $this->assertDatabaseCount('role_permissions', 1);
         $this->assertDatabaseCount('staff_grants', 1);
         self::assertSame([$grant], $this->access->grants($this->staff)->pluck('staff_grants.id')->all());
@@ -312,7 +312,7 @@ final class ScopedAccessTest extends TestCase
         foreach ([[], ['queue_id' => null], ['record_id' => $this->first], ['staff_id' => $this->owner->id], ['category' => 'owner']] as $invalid) {
             $this->denied(fn () => DB::transaction(fn () => DB::table('staff_grants')->insert($invalid + $valid)), QueryException::class);
         }
-        foreach (['reviews.view', 'tutor_credentials.review', 'financial.complete'] as $code) {
+        foreach (['reviews.view', 'disputes.review', 'financial.complete'] as $code) {
             $this->denied(fn () => DB::transaction(fn () => DB::table('role_permissions')->insert([
                 'role_id' => $role, 'permission_code' => $code,
             ])), QueryException::class);

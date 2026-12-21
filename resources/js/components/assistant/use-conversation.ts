@@ -59,7 +59,13 @@ export function useConversation(resume?: Resume) {
             if (controller.signal.aborted) return;
             const key = problem(error, operation === 'send');
             if (key === 'expired') reset();
-            if (key === 'aiUnsafe' || key === 'aiPrivate') setDraft('');
+            if (
+                key === 'aiUnsafe' ||
+                key === 'aiPrivate' ||
+                key === 'aiProfileRefusal' ||
+                key === 'aiRestricted'
+            )
+                setDraft('');
             setFailure({
                 key,
                 retry:

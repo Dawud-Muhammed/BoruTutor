@@ -11,12 +11,17 @@ const test = (p, id) => p.locator('[data-test="photo-' + id + '"]');
 const avatar = '[data-test=profile-avatar] img';
 const endpoint = '/settings/profile/photo';
 
-async function choose(p, file) {
+async function choose(p, file, expectPreview = true) {
     const [picker] = await Promise.all([
         p.waitForEvent('filechooser'),
         test(p, 'open').press('Enter'),
     ]);
     await picker.setFiles(file);
+    // File selection resolves before the browser has decoded the image.
+    if (expectPreview) {
+        await test(p, 'preview').waitFor();
+        await p.locator('[data-test="photo-save"]:enabled').waitFor();
+    }
 }
 
 async function save(p, previous = null) {
@@ -148,11 +153,15 @@ async function edit(p, file, dir) {
 }
 
 async function replace(p, file, url) {
-    await choose(p, {
-        ...file,
-        name: 'not-an-image.png',
-        buffer: Buffer.from('invalid'),
-    });
+    await choose(
+        p,
+        {
+            ...file,
+            name: 'not-an-image.png',
+            buffer: Buffer.from('invalid'),
+        },
+        false,
+    );
     const error = test(p, 'error');
     await error.filter({ hasText: copy.en.photo.photoInvalid }).waitFor();
     await selectLanguage(p, 'am', { keyboard: true });
@@ -212,7 +221,28 @@ export async function photos(p, other, id, dir) {
     work();
     for (const path of ['/', '/dashboard', '/settings/profile']) {
         await p.goto(path);
+        // On the public page the second identity is inside the account menu.
+        // Verify both locations and make sure no private avatar becomes a listing.
+        if (path === '/') {
+            await p.setViewportSize({ width: 1440, height: 920 });
+            await p.locator('header ' + avatar).waitFor();
+            await p.locator('header .site-account').press('Enter');
+            await p.locator('[role=menu] ' + avatar).waitFor();
+            assert.equal(await p.locator('main ' + avatar).count(), 0);
+        }
         await checkAvatars(p, url);
+        if (path === '/') {
+            await p.keyboard.press('Escape');
+            await p.locator('.site-account:focus').waitFor();
+            await p.setViewportSize({ width: 390, height: 844 });
+            await p.locator('.site-mobile').press('Enter');
+            const photo = p.locator('[role=dialog] ' + avatar);
+            await photo.waitFor();
+            assert.equal(await photo.getAttribute('src'), url);
+            await p.keyboard.press('Escape');
+            await p.locator('.site-mobile:focus').waitFor();
+            await p.setViewportSize({ width: 1440, height: 920 });
+        }
     }
     assert.equal((await other.request.get(url)).status(), 404);
     assert.equal(

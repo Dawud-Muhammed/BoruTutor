@@ -1,7 +1,11 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import { Timestamp } from '@/components/shared/timestamp';
-import { Pagination, Table } from '@/components/workspace/presentation';
+import {
+    Pagination,
+    queueName,
+    Table,
+} from '@/components/workspace/presentation';
 import { useLanguage } from '@/hooks/use-language';
 import { record } from '@/routes/staff';
 import type { Grant, Page, Ref, Review } from '@/types/workspace';
@@ -34,7 +38,9 @@ export default function Reviews({ records }: { records: Page<Review> }) {
                     },
                     {
                         title: t('queue'),
-                        cell: (item) => <bdi>{item.queue.name}</bdi>,
+                        cell: (item) => (
+                            <bdi>{queueName(t, item.queue.name)}</bdi>
+                        ),
                     },
                     {
                         title: t('eventReviewChecked'),

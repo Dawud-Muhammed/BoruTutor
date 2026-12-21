@@ -25,6 +25,16 @@ Use these environment variables for a fresh development session. An existing ser
 - Open [translation examples](http://localhost:8013/translation-demo). Switch through English, Amharic, Afaan Oromoo, Tigrinya, Somali and Afar. Open the original, restore the translation and refresh. Compare `php artisan ai:usage` before and after. Four fictional passages across six languages require at most 20 successful generations for a fresh simulation cache. The remaining four views show originals.
 - Close the demonstration processes and shell to discard the temporary flags. Simulation is unavailable in production. Keep live and simulated traffic separate. The demo adapter recognizes only the provided samples and uses fictional token counts.
 
+## Profile assistance
+
+Profile editing, evidence upload, human review and publication work with both AI features off. The optional controls use the existing local provider mode, consent and usage limits. In simulation, try the following with fictional data.
+
+- On [Tutor profile](http://localhost:8013/profile/tutor), enter `i teach mathematics` in the biography. Choose **Polish biography**, remove anything private in the selection box and request a proposal. The assistant receives only that passage, the field type and language instructions. The app rejects additions, removals or changes to the sequence of words and numbers. Edit the result or cancel. Applying a proposal replaces the field in the unsaved draft. Saving, submitting and publishing each require a separate action.
+- Ask how to become a tutor or how to correct a rejection. On the verification screen, authorized reviewers can ask for procedural help. The assistant has no tool for reading evidence or deciding an application. Keep documents, contact details, accessibility needs and private review notes out of chat.
+- For the simulated public example, use the display name `Hana` and biography `Hana teaches mathematics. A lesson costs 250 ETB.` After human approval and deliberate publication, open the public page, switch to Amharic and request the biography translation. Check that the name and amount survive. Switch between the original and the translated text. Other fictional wording may have no simulated translation.
+
+Visitors request one public headline or biography at a time. The server resolves the current published revision, masks recognized names, institutions, qualification titles and amounts, and queues an encrypted job. Publication and eligibility are checked before sending, after the provider responds and when serving a result. Editing the profile or withdrawing publication removes obsolete translations. Private previews have no translation controls. Run `bash tests/Browser/run.sh profile-ai` with the isolated browser test setup for the simulated workflow.
+
 ## Run OpenAI locally
 
 Use this mode only on a private development machine controlled by an adult developer. Use fictional messages. Do not expose port 8013 through a proxy or tunnel. An adult declaration on localhost cannot establish the ages of public users.

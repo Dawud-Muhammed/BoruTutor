@@ -10,11 +10,11 @@ use Throwable;
 
 final class PhotoStorage
 {
-    public function write(Media $media, string $jpeg): void
+    public function write(Media $media, string $contents): void
     {
         try {
             $disk = Storage::disk($media->disk);
-            $written = ! $disk->fileExists($media->storage_key) && $disk->put($media->storage_key, $jpeg);
+            $written = ! $disk->fileExists($media->storage_key) && $disk->put($media->storage_key, $contents);
         } catch (Throwable) {
             abort(503);
         }

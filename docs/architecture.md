@@ -1,4 +1,4 @@
-# BoruTutor account architecture
+# BoruTutor application architecture
 
 BoruTutor keeps one Laravel application, one PostgreSQL database and one session guard. A member keeps the same `users.id` across mobile changes, password resets and legacy enrolment. A verified mobile number and an unsuspended account are required for member access.
 
@@ -50,7 +50,7 @@ Page names below are relative to `resources/js/pages` with the `.tsx` suffix omi
 | `settings/support`          | `GET` or `PATCH /settings/support`                                                                                          | Choose optional practical accommodations.                                                                                                            |
 | `notifications`             | `GET /notifications`, `GET /notifications/preview`, `PATCH /notifications/{notification}/read`, `PATCH /notifications/read` | Read the current recipient's history and preview, mark one or all read.                                                                              |
 
-The future public navigation order is **Find a tutor**, **Find work**, **Courses & books**, then **Volunteer**. Publish each link only when the destination works.
+The public navigation order is **Find a tutor**, **Find work**, **Courses & books**, then **Volunteer**. The [public pages](../app/Http/Controllers/PublicSiteController.php) at `/how-it-works`, `/faq`, `/about`, `/contact`, `/find-work`, `/courses-books` and `/volunteer` explain current availability. The homepage retains the chosen subject and area. Tutor matching and public profiles remain future work.
 
 Fortify and the SMS package supply additional endpoints used by these screens.
 
@@ -61,6 +61,16 @@ Fortify and the SMS package supply additional endpoints used by these screens.
 | Passkey login and confirmation  | `GET /passkeys/login/options`, `POST /passkeys/login`, `GET /passkeys/confirm/options`, `POST /passkeys/confirm` | Guests log in. Members confirm their own session.                                                     |
 | Passkey management              | `GET /user/passkeys/options`, `POST /user/passkeys`, `DELETE /user/passkeys/{passkey}`                           | Recently confirmed owner. Public `GET /.well-known/passkey-endpoints` advertises the settings URL.    |
 | SMS Catcher                     | `GET DELETE /sms-catcher`, `GET /sms-catcher/api/messages`, `GET DELETE /sms-catcher/messages/{id}`              | Opt-in local environment, loopback and separate developer authentication through `ProtectSmsCatcher`. |
+
+## Public content and tutoring commission
+
+Only an active, verified Platform Owner with two-factor authentication and recent password confirmation may open [content settings](../routes/content.php) or [commission settings](../routes/commission.php). Both use encrypted Inertia history. [Authority](../app/Services/Access/Authority.php) serializes changes, rechecks the actor and commits each change together with its redacted administrative audit record.
+
+- `GET /owner/content?locale=am` opens Amharic content independently of the interface language. [ManagePublicContent](../app/Actions/Content/ManagePublicContent.php) checks the expected locale version on each draft save, publication and restoration. The `public_content_revisions` table allows one draft per language. Each save advances its version. Publishing checks the complete field set and up to three active subject codes. Restoring an older publication creates a new release when no draft is open. The protected `/owner/content/{revision}/preview` route uses the public layout.
+- [PublicContentSeeder](../database/seeders/PublicContentSeeder.php) initializes only languages with no revisions. [PublishedContent](../app/Queries/PublishedContent.php) reads the latest published version on each request, falling back to published English and finally the bundled English copy. [Assistant guidance](../app/Services/Assistant/SiteGuidance.php) uses this same query. [Translation suggestions](../app/Services/Translation/PublishedPassage.php) use selected published English passages and require separate Owner review and publication.
+- `GET /owner/commission` shows the newest policy and its history. [PublishTutoringCommission](../app/Actions/Tutoring/PublishTutoringCommission.php) returns an encrypted review for a proposed policy from `POST /owner/commission/preview`. It expires after 15 minutes and is bound to the Owner, session, quote and next version. `POST /owner/commission/publish` verifies the review and recomputes the amounts before inserting a policy. The highest published version in `tutoring_commission_policies` is active immediately. [Pricing rules](decisions.md#pricing-and-escrow-design) describe historical calculations.
+
+PostgreSQL triggers protect both publication histories. The Phase 4 migrations refuse rollback after an Owner creates content or publishes a policy. Use forward corrections on populated databases.
 
 ## Private photos and notifications
 
@@ -201,6 +211,24 @@ Rollback runs in reverse order. The migrations refuse to drop populated security
 
 [TestCase](../tests/TestCase.php) checks the isolated PostgreSQL database and role before a refresh. [MobileMigrationTest](../tests/Feature/MobileMigrationTest.php) exercises the legacy upgrade and rollback refusal. [ChallengeTest](../tests/Feature/Auth/ChallengeTest.php) exercises the Actions directly. [ConcurrencyTest](../tests/Feature/Auth/ConcurrencyTest.php) waits for PostgreSQL to report blocking between independent connections. It covers duplicate registration, proof consumption, reset grants and competing mobile changes. The [HTTP tests](../tests/Feature/Auth) cover authorization, redirects, retries and factor preservation. [SmsCatcherTest](../tests/Feature/Auth/SmsCatcherTest.php) checks inbox isolation and duplicate capture.
 
+## Profiles and human verification
+
+The `2026_12_24` migrations add eight tables. `member_profiles` uses the Member's user ID as its primary key, with a category-constrained foreign key. The public route uses a random UUID. `tutor_qualifications`, `tutor_experience`, `tutor_subjects`, `tutor_references` and `tutor_availability` store editable teaching data. `profile_submissions` and `profile_decisions` preserve the review history. The immutable encrypted snapshot records exactly what was submitted. The searchable display name is also stored as text. Staff use [scoped human review](access-control.md#member-and-tutor-review).
+
+[ProfileLock](../app/Actions/Profiles/ProfileLock.php) checks the current account and editor version on every write. The same Member can prepare both sections without a category change. A basic submission needs a display name and private introduction. The tutor editor checks qualifications, private evidence, teaching options, pricing and availability before submission. Subject and grade are paired. The editor preserves the distinction between the tutor's advertised accommodations and the account holder's encrypted support needs.
+
+- Store ETB in integer santim with a session, hour, week or month unit. No agreement or payment is created.
+- General availability uses local weekday and minute ranges in an IANA time zone, initially Africa/Addis_Ababa. Adjacent windows are valid. Overlapping periods conflict even across formats. The model has no dated bookings or exceptions. The calendar preference controls how dates are displayed.
+- Service references give nationwide online coverage and Bahir Dar for in-person tutoring. No private location, PostGIS point or device coordinates are required. The text validator rejects common contact and coordinate patterns. Authors and reviewers must still check prose for indirect disclosures.
+
+[ProfileChanges](../app/Actions/Profiles/ProfileChanges.php) invalidates pending submissions affected by an edit. Changing the display name affects both decisions. Changing only the introduction affects basic approval. As a conservative policy, changing a qualification, evidence or experience requires new professional review. Ordinary presentation changes such as availability or price preserve professional approval but withdraw the listing until the Member explicitly republishes it. Only the selected private photo revision may appear as a portrait. Replacement or removal ends that consent.
+
+Each evidence replacement gets a new private media ID. The normalized review copy is encrypted. Submitted copies have an indefinite hold pending an approved retention and disposal policy. Removing a link or deleting an account does not release a held file. Old revisions cannot be opened through the current review route. No document is served from a public disk. PDF input is restricted to static documents and flattened in a separate process with resource and network restrictions. See [local requirements](../README.md).
+
+[TutorEligibility](../app/Queries/TutorEligibility.php) checks current account status and the corresponding human approval. Professional checks match the current qualification and active evidence revisions. A Member can preview with professional approval. Publication is an explicit choice. [PublicTutor](../app/Queries/PublicTutor.php) supplies the same allowlist to preview and visitor pages. Neither page includes the private introduction or review history. See [AI boundaries](ai.md) for optional assistance and translation.
+
+Phase 6 can reuse `group()` to check the separate basic approval whenever a group action is attempted. It must establish its own relationships, authority and consent. Future discovery and invitations require publication. Applications, proposals and hiring require current professional approval. These checks authorize only the profile prerequisite. Agreements, conflicts, voluntary offers and bookings still need their own domain rules.
+
 ## Proposed relationships for later phases
 
-Future permissions, member profiles, tutor evidence, volunteer offers and creator records should reference the existing user ID. Mobile verification proves control of a number. Each approval remains a separate decision. Future bookings should identify participants, tutor, payer, approver and consent records explicitly. Funding and settlement records should reference the booking and its agreed terms. The [decision register](decisions.md) defines the authority and financial rules. Marketplace tables, payment services and Reverb broadcasting remain outside Phase 1.
+Volunteer offers and creator records should reference the existing user ID. Mobile verification proves control of a number. Each approval remains a separate decision. Future bookings should identify participants, tutor, payer, approver and consent records explicitly. Funding and settlement records should reference the booking and its agreed terms. The [decision register](decisions.md) defines the authority and financial rules. Marketplace tables, payment services and Reverb broadcasting remain outside Phase 1.

@@ -1,0 +1,283 @@
+.site-search {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.76fr);
+    align-items: stretch;
+    padding: 0.32em;
+    margin-top: 1.3em;
+    max-width: 97%;
+    border: 1px solid var(--border);
+    border-radius: 1em;
+    box-shadow: 0 0.38em 0.8em rgb(22 33 55 / 0.09);
+    background: var(--card);
+    font-size: clamp(1rem, 1.46vw, 1.4rem);
+}
+.site-search :is(.subject-field, .area-field, button) {
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    position: relative;
+    min-width: 0;
+    min-height: 2.67em;
+}
+.site-search svg {
+    flex: none;
+    width: 1.33em;
+    height: 1.33em;
+    stroke-width: 1.8;
+}
+.subject-field {
+    padding-inline: 0.72em;
+}
+.subject-entry {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    align-items: center;
+    line-height: 1.25;
+}
+.subject-entry > * {
+    grid-area: 1 / 1;
+}
+.subject-label {
+    pointer-events: none;
+    min-width: 0;
+}
+.subject-entry:focus-within .subject-label[data-empty='false'] {
+    visibility: hidden;
+}
+.subject-entry:not(:focus-within) input {
+    color: transparent;
+}
+@media (forced-colors: active) {
+    .subject-entry:not(:focus-within) input {
+        opacity: 0;
+    }
+}
+.subject-entry input:focus-visible {
+    outline-offset: 2px;
+}
+.subject-field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75em;
+}
+.site-search .area-field {
+    padding-inline: 0.9em 0.5em;
+    cursor: pointer;
+    line-height: 1.28;
+}
+.area-field::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    height: 58%;
+    width: 1px;
+    background: var(--input);
+}
+.area-field span {
+    min-width: 0;
+}
+.area-field svg:last-of-type {
+    width: 1.06em;
+    margin-left: 0.08em;
+}
+.area-field select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    opacity: 0;
+}
+.site-search:focus-within {
+    border-color: var(--input);
+}
+.area-field:focus-within {
+    outline: 3px solid var(--link);
+    outline-offset: -3px;
+    border-radius: 8px;
+}
+.site-options {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    top: 100%;
+    width: max(100%, min(75vw, 18rem));
+    max-height: min(42vh, 19rem);
+    overflow-y: auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 0.35rem;
+    border-radius: 0.85rem;
+    box-shadow: 0 8px 20px rgb(15 35 70 / 0.12);
+    font-size: 1rem;
+}
+.site-options li {
+    cursor: pointer;
+    padding: 0.65rem 1rem;
+    border-radius: 0.5rem;
+}
+.site-options li:is(:hover, [aria-selected='true']) {
+    background: var(--tint);
+    color: var(--link);
+}
+.site-search button {
+    color: var(--paper);
+    background: var(--blue);
+    border-radius: 0.76em;
+    justify-content: center;
+    font-weight: 600;
+    padding: 0.5em;
+}
+.site-search button:hover,
+.site-action.bg-primary:hover {
+    filter: brightness(0.94);
+}
+.popular {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8em;
+    font-size: clamp(1rem, 1.44vw, 1.375rem);
+    margin-top: 1.12em;
+}
+.popular strong {
+    margin-right: 0.45em;
+}
+.popular button {
+    min-height: 2.05em;
+    font-size: 0.88em;
+    border: 1px solid
+        color-mix(in srgb, var(--foreground) 24%, var(--background));
+    border-radius: 0.6em;
+    padding: 0.18em 1em;
+    line-height: 1.25;
+}
+.popular button:is(:hover, [aria-pressed='true']) {
+    background: var(--tint);
+    color: var(--link);
+    border-color: currentColor;
+}
+.tutor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.85rem, 1.3vw, 1.25rem);
+    margin-top: clamp(1rem, 1.35vw, 1.3rem);
+}
+.tutor-card {
+    background: var(--card);
+    border: 1px solid
+        color-mix(in srgb, var(--foreground) 19%, var(--background));
+    border-radius: 0.85em;
+    font-size: clamp(1rem, 1.43vw, 1.375rem);
+    line-height: 1.35;
+    padding: 0.75em 0.75em 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.tutor-info {
+    display: grid;
+    grid-template-columns: minmax(0, 34.5fr) minmax(0, 60.5fr);
+    gap: 4.5%;
+    align-items: start;
+}
+.tutor-info img {
+    border-radius: 0.75em;
+    aspect-ratio: 0.9;
+    width: 100%;
+    object-fit: cover;
+}
+.tutor-card h3 {
+    font-weight: 750;
+    font-size: 1.21em;
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+    margin-block: 0.18em 0.12em;
+}
+.tutor-price {
+    font-size: 1.3em;
+    letter-spacing: -0.022em;
+    font-weight: 800;
+}
+.tutor-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6em;
+    margin-block: 0.29em 0.42em;
+    font-size: 0.94em;
+}
+.tutor-meta strong {
+    color: var(--warning);
+}
+.tutor-meta strong + span {
+    padding-inline-start: 0.65em;
+    border-left: 1px solid var(--border);
+}
+.tutor-profile {
+    display: flex;
+    align-items: center;
+    min-height: 2.62em;
+    gap: 0.3em;
+    border-top: 1px solid var(--border);
+    margin-top: 0.48em;
+    color: var(--link);
+    font-weight: 650;
+    font-size: 0.94em;
+    padding: 0.52em 0.42em;
+}
+@media (max-width: 1080px) {
+    .tutor-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 700px) {
+    .tutor-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 1000px) and (min-width: 800px), (max-width: 580px) {
+    .site-search {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 100%;
+        gap: 0.35rem;
+    }
+    .site-search .area-field {
+        border-top: 1px solid var(--border);
+        padding: 0.55rem 0.72em;
+    }
+    .area-field::before {
+        display: none;
+    }
+    .area-field svg:last-of-type {
+        margin-left: auto;
+    }
+    .site-search button {
+        min-height: 3em;
+    }
+    .popular {
+        gap: 0.55em;
+    }
+}
+:root:is([data-spacing='true'], :not([data-text-size='100']))
+    :is(.tutor-grid, .site-search) {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 100%;
+}
+:root:is([data-spacing='true'], :not([data-text-size='100']))
+    .area-field::before {
+    display: none;
+}
+@media (max-width: 560px) {
+    :root:is([data-spacing='true'], :not([data-text-size='100'])) .tutor-info {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+    :root:is([data-spacing='true'], :not([data-text-size='100']))
+        .tutor-info
+        img {
+        max-width: 7rem;
+    }
+}

@@ -14,7 +14,7 @@ return [
     'abilityReview' => 'Codso hubinta diiwaanka',
     'abilityReviewHint' => 'Safka geli hubinta gelitaanka. Ma bixiso awood ansixin.',
     'abilityTutorCredentials' => 'Dib u eeg shahaadooyinka macallinka',
-    'abilityTutorCredentialsHint' => 'Waxaa loo hayaa qiimeynta aqoonta ee mustaqbalka.',
+    'abilityTutorCredentialsHint' => 'Fur oo eeg dukumenti kasta oo hoose ka hor inta aadan ansixin macallinkan.',
     'abilityDisputes' => 'Dib u eeg khilaafaadka',
     'abilityDisputesHint' => 'Waxaa loo hayaa dib u eegista khilaafaadka mustaqbalka.',
     'qualifications' => 'Aqoon iyo xirfad',

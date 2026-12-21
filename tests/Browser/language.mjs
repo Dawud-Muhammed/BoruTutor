@@ -17,7 +17,8 @@ export const copy = JSON.parse(
         [
             '-r',
             `foreach (array_slice($argv, 1) as $locale) {
-            foreach (['common','access','account','ai','workspace','privilege','governance','calendar','notifications','support','photo','auth','validation','google','mobile','sms','errors'] as $group) {
+            $messages[$locale]['published'] = require "database/data/site/$locale.php";
+            foreach (['common','access','account','ai','workspace','privilege','governance','calendar','notifications','support','photo','publishing','commission','profiles','verification','site','auth','validation','google','mobile','sms','errors'] as $group) {
                 $messages[$locale][$group] = require "lang/$locale/$group.php";
             }
         }
@@ -134,17 +135,25 @@ export function switchTimings() {
 export async function selectLanguage(
     page,
     locale,
-    { keyboard = false, offline = false } = {},
+    { keyboard = false, offline = false, translationSources = [] } = {},
 ) {
     const url = page.url();
     const started = await page.evaluate(() => performance.timeOrigin);
     const writes = [];
+    const translations = [];
     let start;
     const record = (request) => {
         if (new URL(request.url()).pathname === '/language')
             start = performance.now();
-        if (request.method() !== 'GET')
-            writes.push(new URL(request.url()).pathname);
+        if (request.method() === 'GET') return;
+        const path = new URL(request.url()).pathname;
+        // Visible simulated passages can request their next language before
+        // the language menu finishes returning focus. Verify those separately.
+        const source = translationSources.find(
+            (item) => path === '/translations/' + item.id,
+        );
+        if (source) translations.push({ request, source });
+        else writes.push(path);
     };
     page.on('request', record);
     try {
@@ -155,6 +164,8 @@ export async function selectLanguage(
                       (r) =>
                           r.request().method() === 'POST' &&
                           new URL(r.url()).pathname === '/language',
+                      // Include opening and traversing the menu before the POST.
+                      { timeout: 30000 },
                   ),
             choose(page, locale, keyboard),
         ]);
@@ -177,6 +188,11 @@ export async function selectLanguage(
                 ...copy[locale].notifications,
                 ...copy[locale].support,
                 ...copy[locale].photo,
+                ...copy[locale].site,
+                ...copy[locale].publishing,
+                ...copy[locale].commission,
+                ...copy[locale].profiles,
+                ...copy[locale].verification,
             });
             const announcement = copy[locale].common.languageSaved.replace(
                 ':language',
@@ -196,6 +212,19 @@ export async function selectLanguage(
             started,
         );
         assert.deepEqual(writes, offline ? [] : ['/language']);
+        const seen = new Set();
+        for (const { request, source } of translations) {
+            assert.equal(new URL(url).pathname, '/translation-demo');
+            assert.equal(process.env.AI_FAKE, 'true');
+            assert.equal(request.method(), 'POST');
+            assert.notEqual(source.language, locale);
+            assert.deepEqual(request.postDataJSON(), {
+                locale,
+                revision: source.revision,
+            });
+            assert.ok(!seen.has(source.id));
+            seen.add(source.id);
+        }
     } finally {
         page.off('request', record);
     }

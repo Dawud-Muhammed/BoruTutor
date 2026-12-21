@@ -49,6 +49,7 @@
             "composer install",
             "@php artisan migrate",
             "@php artisan db:seed --class=ReferenceSeeder",
+            "@php artisan db:seed --class=PublicContentSeeder",
             "npm ci",
             "npm run build"
         ],

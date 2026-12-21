@@ -7,11 +7,19 @@ namespace App\Policies;
 use App\Models\TranslationSource;
 use App\Models\User;
 use App\Services\Translation\FixtureTranslations;
+use App\Services\Translation\PublishedPassage;
+use App\Services\Translation\TutorPassage;
 
 final class TranslationSourcePolicy
 {
     public function view(?User $viewer, TranslationSource $source): bool
     {
+        if ($source->kind === 'tutor') {
+            return TutorPassage::current($source);
+        }
+        if ($source->kind === 'site') {
+            return $viewer && $viewer->id === $source->owner_id && $viewer->privilegedReady() && PublishedPassage::current($source);
+        }
         if (! app()->environment('local', 'testing') || config('ai.demo') !== true || ! $source->published) {
             return false;
         }
@@ -27,6 +35,10 @@ final class TranslationSourcePolicy
 
     public function external(TranslationSource $source): bool
     {
+        if ($source->kind === 'site') {
+            return PublishedPassage::current($source);
+        }
+
         return $source->public && $source->allow_external && $this->view(null, $source);
     }
 }
