@@ -1,6 +1,14 @@
 import { useCommunication } from '@/hooks/use-communication';
 import { index as messages } from '@/routes/messages';
-import { MessagesSquare } from 'lucide-react';
+import {
+    CalendarDays,
+    ClipboardList,
+    FileSignature,
+    MessagesSquare,
+    Plus,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { index as bookingIndex } from '@/routes/bookings';
 import { states as agreementStates } from '@/components/agreements/types';
 import ParticipationOverview, {
@@ -77,6 +85,47 @@ function ActivityPicker() {
     );
 }
 
+function ActivityRow({
+    id,
+    href,
+    title,
+    icon: Icon,
+    counts,
+}: {
+    id: string;
+    href: string;
+    title: string;
+    icon: LucideIcon;
+    counts: { label: string; count?: number; action?: boolean }[];
+}) {
+    const { format } = useLanguage();
+    return (
+        <section className="workspace-row" aria-labelledby={id + '-heading'}>
+            <span className="workspace-row-icon mt-1">
+                <Icon aria-hidden className="size-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+                <h2 className="workspace-heading" id={id + '-heading'}>
+                    <Link
+                        className="action-link inline-flex min-h-11 items-center gap-1"
+                        href={href}
+                    >
+                        {title}
+                        <ArrowUpRight aria-hidden className="size-4 shrink-0" />
+                    </Link>
+                </h2>
+                <ul data-test={id + '-counts'} className="workspace-counts">
+                    {counts.map(({ label, count, action }) => (
+                        <li key={label} data-action={!!count && !!action}>
+                            {label} <strong>{format.number(count ?? 0)}</strong>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+    );
+}
+
 export default function Dashboard({
     bookings,
     agreements,
@@ -136,135 +185,101 @@ export default function Dashboard({
                 </div>
                 <SharedLandscape className="hidden w-44 shrink-0 xl:block" />
             </div>
-            <Link
-                href={messages.url()}
-                className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 hover:bg-secondary"
-            >
-                <MessagesSquare
-                    aria-hidden
-                    className="size-5 shrink-0 text-link"
-                />
-                <span className="workspace-heading text-link">
+            <div className="flex flex-wrap items-center gap-3">
+                <Button asChild>
+                    <Link href={createRequest.url()}>
+                        <Plus />
+                        {t('rqCreate')}
+                    </Link>
+                </Button>
+                {profileSummary?.eligible && (
+                    <Button asChild variant="outline">
+                        <Link href="/find-work">
+                            {t('jobsFind')}
+                            <ArrowUpRight />
+                        </Link>
+                    </Button>
+                )}
+                <Link
+                    href={messages.url()}
+                    className="motion-card workspace-surface inline-flex min-h-11 flex-wrap items-center gap-2 px-4 py-2 text-sm font-semibold sm:ms-auto"
+                >
+                    <MessagesSquare
+                        className="size-5 shrink-0 text-link"
+                        aria-hidden
+                    />
                     {t('msgTitle')}
-                </span>
-                <span className="text-sm">
-                    {t('msgUnread', { count: unreadMessages })}
-                </span>
-                <ArrowUpRight
-                    aria-hidden
-                    className="ms-auto size-5 shrink-0 text-link"
-                />
-            </Link>
-            {bookings && (
-                <section
-                    aria-labelledby="booking-heading"
-                    className="rounded-xl border bg-card p-4"
-                >
-                    <h2 id="booking-heading" className="workspace-heading">
-                        <Link
-                            href={bookingIndex.url()}
-                            className="action-link inline-flex min-h-11 items-center gap-1"
-                        >
-                            {t('bkTitle')}
-                            <ArrowUpRight
-                                aria-hidden
-                                className="size-5 shrink-0"
-                            />
-                        </Link>
-                    </h2>
-                    <ul
-                        className="flex flex-wrap gap-x-5 gap-y-2 text-sm"
-                        data-test="booking-counts"
-                    >
-                        <li>
-                            {t('bkUpcoming')} ·{' '}
-                            {format.number(bookings.upcoming)}
-                        </li>
-                        <li>
-                            {t('bkReserved')} ·{' '}
-                            {format.number(bookings.reserved)}
-                        </li>
-                        <li>
-                            {t('bkPending')} · {format.number(bookings.pending)}
-                        </li>
-                    </ul>
-                </section>
-            )}
-            {Object.keys(agreements).length > 0 && (
-                <section
-                    aria-labelledby="agreement-heading"
-                    className="rounded-xl border bg-card p-4 wrap-anywhere"
-                >
-                    <h2 id="agreement-heading" className="workspace-heading">
-                        <Link
-                            href="/agreements"
-                            className="action-link inline-flex min-h-11 items-center gap-1"
-                        >
-                            {t('agTitle')}
-                            <ArrowUpRight
-                                aria-hidden
-                                className="size-5 shrink-0"
-                            />
-                        </Link>
-                    </h2>
-                    <ul
-                        data-test="agreement-counts"
-                        className="flex flex-wrap gap-x-5 gap-y-2 text-sm"
-                    >
-                        {(
+                    <span className="font-medium text-muted-foreground">
+                        {t('msgUnread', { count: unreadMessages })}
+                    </span>
+                </Link>
+            </div>
+            <div className="workspace-surface divide-y">
+                {bookings && (
+                    <ActivityRow
+                        id="booking"
+                        href={bookingIndex.url()}
+                        title={t('bkTitle')}
+                        icon={CalendarDays}
+                        counts={[
+                            {
+                                label: t('bkPending'),
+                                count: bookings.pending,
+                                action: true,
+                            },
+                            {
+                                label: t('bkUpcoming'),
+                                count: bookings.upcoming,
+                            },
+                            {
+                                label: t('bkReserved'),
+                                count: bookings.reserved,
+                            },
+                        ]}
+                    />
+                )}
+                {Object.keys(agreements).length > 0 && (
+                    <ActivityRow
+                        id="agreement"
+                        href="/agreements"
+                        title={t('agTitle')}
+                        icon={FileSignature}
+                        counts={(
                             Object.keys(
                                 agreementStates,
                             ) as (keyof typeof agreementStates)[]
-                        ).map((status) =>
-                            agreements[status] ? (
-                                <li key={status}>
-                                    {t(agreementStates[status])} ·{' '}
-                                    {format.number(agreements[status])}
-                                </li>
-                            ) : null,
-                        )}
-                    </ul>
-                </section>
-            )}
-            <section
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4"
-                aria-labelledby="request-heading"
-            >
-                <div className="min-w-0">
-                    <h2 id="request-heading" className="workspace-heading">
-                        <Link
-                            className="action-link inline-flex min-h-11 items-center"
-                            href={requestsIndex.url()}
-                        >
-                            {t('rqTitle')}{' '}
-                            <ArrowUpRight
-                                aria-hidden
-                                className="ms-1 size-5 shrink-0"
-                            />
-                        </Link>
-                    </h2>
-                    <ul
-                        data-test="request-counts"
-                        className="flex flex-wrap gap-x-5 gap-y-2 text-sm"
-                    >
-                        <li>
-                            {t('prDraft')} · {format.number(requests.drafts)}
-                        </li>
-                        <li>
-                            {t('rqOpen')} · {format.number(requests.open)}
-                        </li>
-                        <li>
-                            {t('rqInbox')} · {format.number(requests.incoming)}
-                        </li>
-                    </ul>
-                </div>
-                <Link
-                    className="action-link inline-flex min-h-11 items-center rounded-lg border px-4"
-                    href={createRequest.url()}
-                >
-                    {t('rqCreate')}
-                </Link>
-            </section>
+                        )
+                            .filter((status) => agreements[status])
+                            .map((status) => ({
+                                label: t(agreementStates[status]),
+                                count: agreements[status],
+                                action: [
+                                    'review',
+                                    'prepare',
+                                    'changes',
+                                ].includes(status),
+                            }))
+                            .sort(
+                                (a, b) => Number(b.action) - Number(a.action),
+                            )}
+                    />
+                )}
+                <ActivityRow
+                    id="request"
+                    href={requestsIndex.url()}
+                    title={t('rqTitle')}
+                    icon={ClipboardList}
+                    counts={[
+                        {
+                            label: t('rqInbox'),
+                            count: requests.incoming,
+                            action: true,
+                        },
+                        { label: t('rqOpen'), count: requests.open },
+                        { label: t('prDraft'), count: requests.drafts },
+                    ]}
+                />
+            </div>
             <ParticipationOverview summary={participation} />
             {profileSummary && (
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -288,7 +303,7 @@ export default function Dashboard({
                     ).map(([kind, url, Icon, key]) => (
                         <section
                             key={kind}
-                            className="space-y-3 rounded-xl border bg-card p-5 shadow-xs"
+                            className="workspace-surface space-y-3 p-[var(--surface-gap)]"
                         >
                             <h2 className="workspace-heading">
                                 <Link
@@ -340,12 +355,12 @@ export default function Dashboard({
                     ))}
                 </div>
             )}
-            <div className="divide-y rounded-xl border bg-card shadow-xs">
+            <div className="workspace-surface divide-y">
                 {links.map(({ key, title, href, icon: Icon, hint }) => (
                     <Link
                         key={href.url}
                         href={href}
-                        className="flex items-start gap-3 p-4 transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-secondary sm:gap-5 sm:p-6"
+                        className="motion-select flex items-start gap-3 p-4 first:rounded-t-xl last:rounded-b-xl hover:bg-secondary sm:gap-5 sm:p-6"
                     >
                         <span className="hidden rounded-lg bg-secondary p-3 text-link sm:inline-flex">
                             <Icon className="size-6" />

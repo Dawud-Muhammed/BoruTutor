@@ -8,6 +8,7 @@ import { Pagination } from '@/components/discovery/pagination';
 import { SearchBar } from '@/components/discovery/search-bar';
 import TutorCard from '@/components/discovery/tutor-card';
 import { hasOrigin, useSearch } from '@/components/discovery/use-search';
+import { useResultFocus } from '@/hooks/use-result-focus';
 import { useLanguage } from '@/hooks/use-language';
 import type { DiscoveryProps } from '@/types/discovery';
 import type { LabelKey } from '@/types/workspace';
@@ -26,6 +27,7 @@ function focusInput(field: string) {
 
 export default function Discovery(props: DiscoveryProps) {
     const { t, format } = useLanguage();
+    useResultFocus();
     const { draft, applied, results, edit, run, busy, cancel, fault } =
         useSearch(props);
     const choices = props.choices;

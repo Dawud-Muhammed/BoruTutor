@@ -1,12 +1,14 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
+    CalendarDays,
     FileText,
     GraduationCap,
     MapPin,
     Monitor,
     UsersRound,
 } from 'lucide-react';
+import { AvailabilitySummary } from '@/components/requests/availability';
 import Bookmark from '@/components/discovery/bookmark';
 import { useLanguage } from '@/hooks/use-language';
 import { languages } from '@/lib/translations';
@@ -170,6 +172,10 @@ export default function Card({
                 {item.area && item.count > 1 && (
                     <span className="sr-only">{t('findInPerson')}</span>
                 )}
+            </p>
+            <p className="work-place work-availability">
+                <CalendarDays aria-hidden />
+                <AvailabilitySummary availability={item.availability} compact />
             </p>
             <Budget item={item} />
             <div className="find-footer">

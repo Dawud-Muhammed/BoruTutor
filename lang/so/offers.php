@@ -48,4 +48,6 @@ return [
     'ofAccept' => 'Aqbal martiqaadka',
     'ofCancel' => 'Jooji martiqaadka',
     'ofUnavailable' => 'Macallinka uma diyaar aha shuruudahan',
+    'ofUseTimes' => 'Adeegso waqtiyada la doorbiday',
+    'ofMatch' => 'Waxaan wax bari karaa waqtiyada aad dooratay. Taariikhaha waan isla go’aamin karnaa.',
 ];

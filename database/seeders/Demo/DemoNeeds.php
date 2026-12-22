@@ -22,7 +22,7 @@ final class DemoNeeds
         ['self', 'Physics', 'Twelve', 'Electric circuits', 'I need feedback on my circuit diagrams.', false, 600, 'session'],
         ['linked', 'History', 'Eleven', 'Modern Ethiopian history', 'Help organise cause and effect in a timeline.', false, 2100, 'month'],
         ['self', 'Math', 'Ten', 'Exam preparation', 'I need practice with simultaneous equations.', false, 350, 'hour'],
-        ['linked', 'Chemistry', 'Twelve', 'Reaction rates', 'Practise interpreting experimental data.', false, 400, 'hour'],
+        ['linked', 'Chemistry', 'Twelve', 'Reaction rates', 'Practise interpreting experimental data. የሙከራ ውጤቶችን ከሰንጠረዥ ወደ ግራፍ በመቀየር የኬሚካላዊ ለውጥ ፍጥነትን ማነጻጸር እፈልጋለሁ። የሙቀት መጠንና የትኩረት ለውጦች በውጤቱ ላይ የሚኖራቸውን ተጽዕኖ በምሳሌዎች እንወያይ።', false, 400, 'hour'],
         ['self', 'Physics', 'Eleven', 'Forces and motion', 'Help me understand free body diagrams.', true, 600, 'session'],
         ['linked', 'Math', 'Nine', 'Algebra foundations', 'Explain factorisation using examples.', false, 950, 'week'],
         ['self', 'English', 'Nine', 'Reading practice', 'I want to discuss a short story every week.', true, 520, 'hour'],

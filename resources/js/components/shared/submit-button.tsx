@@ -17,8 +17,26 @@ export default function SubmitButton({
             disabled={processing || disabled}
             aria-busy={processing}
         >
-            {processing && <Spinner />}
-            {processing && processingLabel ? processingLabel : children}
+            <span className="grid min-w-0 place-items-center">
+                <span
+                    className="col-start-1 row-start-1 inline-flex min-w-0 items-center justify-center gap-2"
+                    style={{ opacity: processing ? 0 : 1 }}
+                    aria-hidden={processing && !!processingLabel}
+                >
+                    {children}
+                </span>
+                {(processing || processingLabel) && (
+                    <span
+                        className="col-start-1 row-start-1 inline-flex min-w-0 items-center gap-2"
+                        style={{
+                            visibility: processing ? 'visible' : 'hidden',
+                        }}
+                    >
+                        <Spinner />
+                        {processingLabel}
+                    </span>
+                )}
+            </span>
         </Button>
     );
 }

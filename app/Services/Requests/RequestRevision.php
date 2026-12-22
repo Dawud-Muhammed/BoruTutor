@@ -32,6 +32,7 @@ final class RequestRevision
             'study_group_id' => $data['kind'] === 'group' ? $data['source'] : null,
             'amount_santim' => $amount, 'days' => json_encode($data['days'], JSON_THROW_ON_ERROR),
             'starts' => RequestTerms::minutes($data['start']), 'ends' => RequestTerms::minutes($data['end']),
+            'availability' => isset($data['availability']) ? json_encode($data['availability'], JSON_THROW_ON_ERROR) : null,
             'support' => json_encode($data['support'], JSON_THROW_ON_ERROR),
             'private_support' => $data['private_support'] === null ? null : Crypt::encryptString($data['private_support']),
         ]);
@@ -76,18 +77,15 @@ final class RequestRevision
         $single = in_array($row->kind, ['self', 'linked'], true);
         $pair = $single ? DB::table('request_requirements')->where('revision_id', $row->id)->firstOrFail() : null;
 
-        return array_intersect_key((array) $row, array_flip(self::FIELDS)) + [
+        $extra = isset($row->availability) ? ['availability' => json_decode($row->availability, true, flags: JSON_THROW_ON_ERROR)] : [];
+
+        return array_intersect_key((array) $row, array_flip(self::FIELDS)) + $extra + [
             'target' => $target, 'source' => $row->family_roster_id ?? $row->study_group_id ?? $pair?->guardian_link_id,
             'grade' => $pair?->grade, 'subject' => $pair?->subject, 'days' => json_decode($row->days, true, flags: JSON_THROW_ON_ERROR),
-            'start' => self::time($row->starts), 'end' => self::time($row->ends),
+            'start' => RequestAvailability::time($row->starts), 'end' => RequestAvailability::time($row->ends),
             'amount' => $row->amount_santim === null ? null : Hundredths::format($row->amount_santim),
             'support' => json_decode($row->support, true, flags: JSON_THROW_ON_ERROR),
             'private_support' => $reader === $row->author_id && $row->private_support !== null ? Crypt::decryptString($row->private_support) : null,
         ];
-    }
-
-    private static function time(int $minutes): string
-    {
-        return sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
     }
 }

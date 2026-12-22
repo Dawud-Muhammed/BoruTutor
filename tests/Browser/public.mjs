@@ -1,3 +1,4 @@
+import { checkBook } from './lake.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -184,6 +185,7 @@ async function guest() {
         /Dawit Alemu|Sara Ahmed|Samuel Bekele|450 ETB/,
     );
     await capture(p, 'public-light');
+    await checkBook(p);
     await p.emulateMedia({ colorScheme: 'dark' });
     await p.locator('html.dark').waitFor();
     await capture(p, 'public-dark');

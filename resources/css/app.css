@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import './site.css';
+@import './motion.css';
+@import './workspace.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -8,7 +10,7 @@
 
 @theme inline {
     --font-sans:
-        'Avenir Next', 'Segoe UI', 'Noto Sans', 'Noto Sans Ethiopic', 'Nyala',
+        Outfit, 'Noto Sans Ethiopic', 'Segoe UI', 'Noto Sans', 'Nyala',
         system-ui, sans-serif;
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -58,8 +60,22 @@
     --warning: var(--clay);
     --tint: #ebf1ff;
     --radius: 0.875rem;
+    --target: 44px;
+    --control: 3rem;
+    --focus-width: 3px;
+    --focus-offset: 3px;
+    --surface-gap: clamp(0.875rem, 2vw, 1.5rem);
+    --shadow-surface:
+        0 1px 2px rgb(14 43 93 / 4%), 0 5px 18px -10px rgb(14 43 93 / 12%);
+    --shadow-hover:
+        0 2px 4px rgb(14 43 93 / 4%), 0 8px 24px -10px rgb(20 85 255 / 17%);
+    --shadow-floating:
+        0 4px 14px rgb(14 43 93 / 6%), 0 18px 48px -12px rgb(14 43 93 / 23%);
 }
 .dark {
+    --shadow-surface: 0 4px 14px -8px rgb(0 0 0 / 45%);
+    --shadow-hover: 0 8px 20px -8px rgb(0 0 0 / 60%);
+    --shadow-floating: 0 16px 48px -12px rgb(0 0 0 / 65%);
     --background: #101827;
     --card: #17243a;
     --foreground: #f6f8fc;
@@ -108,9 +124,32 @@
     }
 }
 [data-slot='dialog-content'] {
-    max-height: calc(100dvh - 2rem);
+    overscroll-behavior: contain;
+    box-shadow: var(--shadow-floating);
+    padding: min(1.5rem, 5vw);
+    max-height: calc(
+        var(--viewport-height, 100dvh) - 24px - env(safe-area-inset-top) -
+            env(safe-area-inset-bottom)
+    );
     overflow-y: auto;
     grid-template-columns: minmax(0, 1fr);
+}
+:root[data-keyboard] [data-slot='dialog-content'] {
+    top: calc(var(--viewport-top) + var(--viewport-height) / 2);
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    translate: -50% -50%;
+}
+:root[data-keyboard] [data-slot='sheet-content'] {
+    max-height: var(--viewport-height);
+    top: var(--viewport-top);
+    bottom: auto;
+    overflow-y: auto;
+}
+:root[data-keyboard] [data-slot='sheet-content'][data-side='bottom'] {
+    top: auto;
+    bottom: calc(100% - var(--viewport-top) - var(--viewport-height));
 }
 [data-slot='dialog-title'] {
     padding-inline-end: 1.5rem;
@@ -119,17 +158,6 @@
 :is(:lang(am), :lang(ti)) {
     letter-spacing: normal;
 }
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-    }
-}
-
 @theme inline {
     --color-success: var(--success);
     --color-overlay: var(--overlay);
@@ -199,8 +227,8 @@
 }
 :is(a, button, summary, select, textarea, input, [tabindex]):focus-visible,
 .otp-active {
-    outline: 3px solid var(--link);
-    outline-offset: 3px;
+    outline: var(--focus-width) solid var(--link);
+    outline-offset: var(--focus-offset);
 }
 :is(input, select, textarea, summary, a, button, [tabindex]) {
     scroll-margin-block: 5rem;
@@ -213,10 +241,6 @@ button:disabled {
     min-width: min(8rem, 80vw);
     max-width: calc(100vw - 20px);
     overflow-y: auto;
-}
-[data-slot='dialog-content'] {
-    padding: min(1.5rem, 5vw);
-    max-height: calc(100dvh - 24px);
 }
 [data-slot='dialog-footer'] {
     flex-wrap: wrap;
@@ -272,14 +296,6 @@ button:disabled {
 }
 :root[data-spacing='true'] p + p {
     margin-block-start: 2em;
-}
-:root[data-reduced-motion='true'] *,
-:root[data-reduced-motion='true'] *::before,
-:root[data-reduced-motion='true'] *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
 }
 @media (forced-colors: active) {
     :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible,
@@ -362,7 +378,21 @@ button:disabled {
 }
 
 .assistant-heading {
-    padding-inline-end: 40px;
+    padding-inline-end: 44px;
+    min-height: 44px;
+}
+.assistant-dialog > button:last-child {
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 8px;
+}
+.assistant-dialog > button:last-child svg {
+    width: 24px;
+    height: 24px;
 }
 .assistant-heading [data-slot='dialog-title'] {
     padding-inline-end: 0;
@@ -379,11 +409,6 @@ button:disabled {
     :root:not([data-text-size='100']) .assistant-heading img {
         display: none;
     }
-    :root:not([data-text-size='100']) .assistant-dialog > button:last-child {
-        top: 8px;
-        right: 8px;
-        padding: 8px;
-    }
     :root:not([data-text-size='100']) .assistant-dialog button:has(svg) {
         gap: 6px;
         padding-inline: 8px;
@@ -392,15 +417,17 @@ button:disabled {
 
 @layer components {
     .workspace-page {
-        @apply mx-auto w-full max-w-7xl space-y-6 px-4 py-7 sm:px-8 sm:py-10 xl:px-12;
+        @apply mx-auto w-full max-w-7xl space-y-5 px-4 py-6 sm:space-y-6 sm:px-8 sm:py-9 xl:px-12;
     }
     .workspace-heading {
         @apply text-xl leading-snug font-semibold tracking-tight;
     }
     .workspace-input {
-        @apply min-h-12 w-full max-w-full min-w-0 rounded-md border border-input bg-card px-3 py-1 text-base text-foreground shadow-xs aria-invalid:border-destructive;
+        min-height: var(--control);
+        @apply w-full max-w-full min-w-0 rounded-md border border-input bg-card px-3 py-1 text-base text-foreground shadow-xs aria-invalid:border-destructive;
     }
     .workspace-table {
+        box-shadow: var(--shadow-surface);
         container-type: inline-size;
     }
     .workspace-table :is(td, th) {
@@ -417,13 +444,20 @@ button:disabled {
             @apply sr-only;
         }
         .workspace-table tr {
-            @apply space-y-3 p-4;
+            @apply space-y-3;
+            padding: var(--surface-gap);
         }
         .workspace-table td {
             @apply p-0;
         }
         .workspace-table .mobile-label {
             @apply mb-1 block text-sm font-medium text-muted-foreground;
+        }
+        .workspace-table td:first-child {
+            @apply border-b pb-3 font-semibold;
+        }
+        .workspace-table tbody tr:nth-child(even) {
+            background: var(--muted);
         }
     }
 }

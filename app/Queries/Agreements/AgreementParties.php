@@ -7,6 +7,7 @@ namespace App\Queries\Agreements;
 use App\Data\AgreementState;
 use App\Services\Offers\OfferTerms;
 use App\Services\Participation\SealedRoster;
+use App\Services\Requests\RequestAvailability;
 use Illuminate\Support\Facades\DB;
 
 final readonly class AgreementParties
@@ -62,6 +63,7 @@ final readonly class AgreementParties
             'learners' => array_values($learners), 'language' => $v->language, 'format' => $v->format, 'method' => $v->method, 'area' => $v->area,
             'timezone' => $v->timezone, 'direct' => $state->request->target_id !== null, 'start' => $v->start_date, 'rosterVersion' => $v->source_version,
             'days' => json_decode($v->days, true, flags: JSON_THROW_ON_ERROR), 'time' => sprintf('%02d:%02d', intdiv($v->starts, 60), $v->starts % 60),
+            'availability' => RequestAvailability::summary($v),
         ] + array_intersect_key($terms, array_flip(['schedule', 'unit', 'amount', 'per_person', 'sessions', 'minutes', 'frequency']));
     }
 }

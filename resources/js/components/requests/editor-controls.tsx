@@ -24,6 +24,8 @@ export function RequestErrors({
             const field =
                 document.getElementById(id) ??
                 document.getElementById('rq-panel');
+            const disclosure = field?.closest('details');
+            if (disclosure) disclosure.open = true;
             field?.focus();
         });
     }

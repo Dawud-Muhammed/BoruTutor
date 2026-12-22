@@ -14,13 +14,12 @@ type Props = {
 export function PriceFields({ terms, desk, patch }: Props) {
     const { t } = useLanguage();
     const { unit, lessons } = terms;
-    const single = lessons.length === 1;
+    const single = terms.pattern
+        ? terms.pattern.kind === 'single'
+        : lessons.length === 1;
     return (
         <section className={card + ' space-y-4'}>
             <h2 className="workspace-heading">{t('agPrice')}</h2>
-            <p className="text-sm">
-                {t('ofSchedule')} · <bdi>{desk.source.schedule}</bdi>
-            </p>
             <div className={grid}>
                 <label className="grid min-w-0 content-start gap-2 text-sm font-medium">
                     {t('prUnit')}

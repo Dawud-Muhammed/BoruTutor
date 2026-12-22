@@ -16,7 +16,7 @@ function Snapshot({ title, changes }: { title: string; changes: Changes }) {
     const { t } = useLanguage();
     if (!Object.keys(changes).length) return null;
     return (
-        <div className="mt-2 space-y-2">
+        <div className="mt-3 space-y-2 border-s-2 border-link ps-2">
             <strong>{title}</strong>
             <dl className="space-y-2">
                 {(Object.keys(changes) as LabelKey[]).map((field) => (
@@ -49,7 +49,7 @@ export default function History({
             {!all && (
                 <h2 className="workspace-heading">
                     <Link
-                        className="inline-flex items-center gap-2 hover:underline"
+                        className="inline-flex min-h-11 items-center gap-2 hover:underline"
                         href={owner.audit()}
                     >
                         {t('audit')}{' '}
@@ -103,7 +103,7 @@ export default function History({
                         title: t('details'),
                         cell: (event) => (
                             <details>
-                                <summary className="action-link min-h-7 cursor-pointer">
+                                <summary className="action-link min-h-11 cursor-pointer">
                                     {t('details')} #{event.id}
                                 </summary>
                                 <div>

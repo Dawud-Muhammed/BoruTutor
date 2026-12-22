@@ -36,7 +36,7 @@ function Updates() {
         <div data-live-workspace className="flex flex-wrap items-center gap-3">
             <span
                 role="status"
-                className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground"
+                className="motion-select inline-flex items-center gap-2 text-sm font-medium text-muted-foreground data-[state=live]:text-success data-[state=offline]:text-destructive-foreground"
                 data-test="thread-connection"
                 data-state={connection}
             >
@@ -99,14 +99,18 @@ export default function Messages({ publicId }: { publicId?: string }) {
                                 active ? 'hidden @min-[48rem]:block' : 'min-w-0'
                             }
                         >
-                            <Threads selected={publicId} revoked={revoked} />
+                            <Threads
+                                selected={publicId}
+                                revoked={revoked}
+                                revoke={revoke}
+                            />
                         </div>
                         {active ? (
                             <div className="min-w-0 space-y-2">
                                 <Link
                                     href={index.url()}
                                     data-test="thread-back"
-                                    className="action-link inline-flex min-h-11 items-center gap-1 hyphens-auto @max-[12rem]:text-sm"
+                                    className="action-link inline-flex min-h-11 items-center gap-1 hyphens-auto @max-[12rem]:text-sm @min-[48rem]:hidden"
                                 >
                                     <ArrowLeft
                                         aria-hidden

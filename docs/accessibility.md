@@ -66,6 +66,16 @@ Keep saved preferences out of public profiles, search, analytics and AI requests
 
 [The stylesheet](../resources/css/app.css) maps white `#FFFFFF`, electric blue `#1455FF` and terracotta `#B83E1B` to semantic colours. Use `bg-card` with `text-foreground`, `bg-primary` with `text-primary-foreground`, and `text-link` for links. Reuse input, focus ring, overlay, warning, success, assistant and translation tokens. Preserve forced colours, increased contrast and reduced motion. Pair colour with a label, icon or border.
 
+[Workspace styles](../resources/css/workspace.css) use Outfit and Noto Sans Ethiopic. Reading, editing and message surfaces are opaque. Menus have a solid fallback for simplified mode, higher contrast and browsers without backdrop blur. On smaller screens the administrative table keeps its column headers for assistive technology and repeats each column name beside the value for sighted readers.
+
+### Motion and focus
+
+[Shared motion rules](../resources/css/motion.css) set feedback to 100 ms, presses to 120 ms, selection and menus to 180 ms, page entrances to 220 ms and dialogs and sheets to 260 ms. Exits take 140 ms. Apply `.motion-select` to state controls and `.motion-card` to interactive surfaces. Use `.motion-enter` for newly mounted content. Keep authoritative prices and counts readable throughout an update. Never retain an outgoing copy of a private page for animation.
+
+- Turn on reduced motion at the operating system level, then through Accessibility. Repeat with simplified display. Check that pressing a button, changing pages, opening a menu and jumping to the latest message work immediately. The current page remains marked with text and a rail indicator.
+- Test the mobile menu, confirmation dialog and assistant with Tab, Shift+Tab and Escape. Verify focus returns after dismissal. At normal zoom, the [dialog viewport hook](../resources/js/hooks/use-dialog-viewport.ts) fits dialogs and sheets to the space above the virtual keyboard when the browser reports its bounds. Repeat on a phone and test pinch zoom separately. If a permission changes, check that the old content and actions disappear when the server denies access.
+- Change languages during validation. Check that the labels stay attached to the same inputs and the first invalid field is visible. Try again with enlarged text and extra spacing.
+
 ## Profile and account checks
 
 The browser runner's `features` suite checks these operations with the assistant disabled. Repeat them on a physical device with a keyboard and screen reader.
@@ -80,11 +90,17 @@ The browser runner's `features` suite checks these operations with the assistant
 Use the [messaging scenarios](privileged-identities.md#try-private-messages-and-notices) with a keyboard and screen reader. Repeat with enlarged text and the phone keyboard open.
 
 1. Choose a conversation. On narrow screens use **Conversations** to return to the list. Check the sender, date, local time and read state in the focusable history.
-2. Load earlier messages and scroll up. Have another member send a message. Check that the new-message indicator leaves focus and reading position alone. Activate **Jump to latest**. Reconnect and listen for duplicate announcements.
-3. Send an empty draft and check that focus returns to the text area. Change language, attach a file, remove it and retry. Check that the assistant launcher and keyboard leave the controls usable. Have the group leader remove the participant and check that focus reaches the access alert.
+2. Scroll up and load earlier messages. While the page loads, have another member send a message. Check that **New messages available** appears, leaves focus and reading position alone, and returns focus to history when activated. Near the bottom, verify that replies follow the latest message. Reconnect and listen for duplicate announcements.
+3. Send an empty draft and check that focus returns to the text area. Change language, attach several files, check the file count and progress, remove a file and retry. Check that the assistant launcher and keyboard leave the controls usable. Have the group leader remove the participant and check that focus reaches the access alert.
 4. Open the bell, go to the full history, filter unread notices and toggle a preference with Space. Compare the bell and conversation counts after reading a single notice and then marking messages read.
 
 The [browser journey](../tests/Browser/messaging.mjs) checks Chromium layout and semantics. Spoken feedback, touch targets and virtual keyboards still need device testing. Flattened downloads lose selectable text. Include a text explanation of the material in the message.
+
+## Availability and lesson planning
+
+1. Select Monday and Wednesday as possible days on a request. Check that the summary describes availability and still allows a single lesson. Change one day’s time and check the keyboard focus stays on the field.
+2. Choose repeating lessons in an agreement. Check selected weekdays and generated dates with a keyboard. Exclude a date, restore it and verify the count, times and total. Compare both calendars and check how the summary wraps at 320 pixels.
+3. Change the terms from another authorized session. Verify that a stale review cannot complete the agreement and that recovery guidance is available in the current language.
 
 ## Booking and calendar checks
 

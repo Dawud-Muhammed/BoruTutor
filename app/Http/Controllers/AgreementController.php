@@ -76,7 +76,8 @@ final class AgreementController
         } catch (DomainException $failure) {
             $key = $failure->getMessage();
             $field = match ($key) {
-                'comCoverage','comAllocation' => 'lessons',
+                'comCoverage','comAllocation' => $request->has('pattern') ? 'pattern' : 'lessons',
+                'agNoDates','agPickDays','agCheckTime','agChooseSplit' => 'pattern',
                 'comAmount' => 'amount',
                 default => 'form',
             };

@@ -5,6 +5,7 @@ import { CompareBar, useComparison } from '@/components/discovery/compare';
 import { Pagination } from '@/components/discovery/pagination';
 import TutorCard from '@/components/discovery/tutor-card';
 import { Frame } from '@/components/workspace/presentation';
+import { useResultFocus } from '@/hooks/use-result-focus';
 import { useLanguage } from '@/hooks/use-language';
 import { index } from '@/routes/bookmarks';
 import { index as discover } from '@/routes/discovery';
@@ -23,6 +24,7 @@ export default function Saved({
     lastPage,
 }: Props) {
     const { t, format } = useLanguage();
+    useResultFocus();
     const selection = useComparison();
     useEffect(() => {
         function changed() {

@@ -29,7 +29,16 @@ export async function checkTree(page, locale, screen, existingSession) {
         existingSession ?? (await page.context().newCDPSession(page));
     try {
         const { nodes } = await session.send('Accessibility.getFullAXTree');
-        const exposed = nodes.filter((node) => !node.ignored);
+        // CDP sends a flat list by depth. Follow childIds in reading order,
+        // including through ignored wrappers around named regions.
+        const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+        const exposed = [];
+        function visit(node) {
+            if (!node.ignored) exposed.push(node);
+            for (const id of node.childIds ?? []) visit(byId.get(id));
+        }
+        for (const node of nodes) if (!byId.has(node.parentId)) visit(node);
+        assert.equal(exposed.length, nodes.filter((n) => !n.ignored).length);
         const role = (value) =>
             exposed.filter((node) => node.role.value === value);
         const interactive = exposed.filter((node) =>

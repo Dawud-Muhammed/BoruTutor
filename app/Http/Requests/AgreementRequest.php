@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Data\AgreementPrice;
+use App\Data\LessonPattern;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
@@ -17,6 +18,7 @@ final class AgreementRequest extends ProfileRequest
         $id = 'required|integer:strict|between:0,9007199254740991';
         $version = 'required|integer:strict|between:0,2147483646';
         $confirm = ['confirmed' => 'required|boolean:strict|accepted'];
+        $terms = $this->has('pattern') ? LessonPattern::rules() : AgreementPrice::rules();
         $operations = match ($this->route()?->getName()) {
             'agreements.accept' => ['accept'],
             'agreements.preview' => ['preview'],
@@ -28,9 +30,9 @@ final class AgreementRequest extends ProfileRequest
             'share' => $confirm + ['consent' => $id, 'arrangements' => 'required|array|list|between:1,3',
                 'arrangements.*' => 'required|string|distinct:strict|in:written,reading,breaks'],
             'revoke' => ['consent' => $id],
-            'preview' => AgreementPrice::rules(),
-            'draft' => AgreementPrice::rules() + ['consent' => $id],
-            'submit' => AgreementPrice::rules() + ['consent' => $id, 'active' => $version, 'policy' => $version, 'conditions' => $version, 'destination' => $version],
+            'preview' => $terms,
+            'draft' => $terms + ['consent' => $id],
+            'submit' => $terms + ['consent' => $id, 'active' => $version, 'policy' => $version, 'conditions' => $version, 'destination' => $version],
             default => [],
         };
     }

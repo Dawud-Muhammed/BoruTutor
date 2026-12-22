@@ -60,16 +60,19 @@ export function Preferences({
         }
     }
     return (
-        <details className="rounded-xl border bg-card px-[min(4vw,1.25rem)] py-1">
+        <details className="workspace-surface group px-[min(4vw,1.25rem)] py-1.5">
             <summary
                 className="flex min-h-11 cursor-pointer items-center justify-between gap-2 font-bold text-link"
                 data-test="notifications-preferences"
             >
                 {t('inboxPreferences')}
-                <ChevronDown aria-hidden className="size-4 shrink-0" />
+                <ChevronDown
+                    aria-hidden
+                    className="size-4 shrink-0 transition-transform group-open:rotate-180"
+                />
             </summary>
             <fieldset
-                className="min-w-0 space-y-2 py-3"
+                className="motion-enter min-w-0 space-y-2 py-3"
                 aria-busy={state === 'busy'}
             >
                 <legend className="text-sm text-muted-foreground">
@@ -79,7 +82,7 @@ export function Preferences({
                     {(Object.keys(optional) as Category[]).map((key) => (
                         <label
                             key={key}
-                            className="flex min-h-11 items-center gap-2 rounded-lg bg-muted px-3 font-medium"
+                            className="motion-select flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 font-medium hover:bg-muted has-checked:bg-secondary"
                         >
                             <input
                                 className="size-5 shrink-0 accent-primary"

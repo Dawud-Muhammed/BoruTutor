@@ -13,7 +13,7 @@ final readonly class AgreementPrice
     private function __construct(public int $rate, public int $total, public array $allocations) {}
 
     /** @return array<string,string> */
-    public static function rules(): array
+    public static function baseRules(): array
     {
         return [
             'currency' => 'required|string|in:ETB',
@@ -23,6 +23,13 @@ final readonly class AgreementPrice
             'grouping' => 'required|string|in:together,separate',
             'start' => 'required|date_format:Y-m-d',
             'end' => 'required|date_format:Y-m-d',
+        ];
+    }
+
+    /** @return array<string,string> */
+    public static function rules(): array
+    {
+        return self::baseRules() + [
             'frequency' => 'required|integer:strict|between:1,'.LessonPlan::MAX_LESSONS,
             'lessons' => 'required|array|list|min:1|max:'.LessonPlan::MAX_LESSONS,
             'lessons.*' => 'required|array:date,time,minutes,allocation',
@@ -31,6 +38,28 @@ final readonly class AgreementPrice
             'lessons.*.minutes' => LessonPlan::MINUTES_RULE,
             'lessons.*.allocation' => 'nullable|string|max:16',
         ];
+    }
+
+    /**
+     * Offer a new fixed split in whole santim. The earliest lessons receive
+     * any remaining santim. The same validation as a manual split follows.
+     *
+     * @param  array<string,mixed>  $terms
+     * @param  non-empty-list<array{date:string,time:string,minutes:int}>  $lessons
+     * @return non-empty-list<array{date:string,time:string,minutes:int,allocation:string}>
+     */
+    public static function equalShares(array $terms, array $lessons, int $learners): array
+    {
+        $total = TutoringQuote::gross(self::money($terms['amount']), $terms['per_person'] ? $learners : 1);
+        $count = count($lessons);
+        $base = intdiv($total, $count);
+        $remainder = $total % $count;
+        $result = [];
+        foreach ($lessons as $index => $lesson) {
+            $result[] = $lesson + ['allocation' => Hundredths::format($base + ($index < $remainder ? 1 : 0))];
+        }
+
+        return $result;
     }
 
     /** @param array<string,mixed> $terms */

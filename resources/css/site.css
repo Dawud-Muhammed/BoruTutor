@@ -1,4 +1,5 @@
 @import './tutors.css';
+@import './lake.css';
 
 @font-face {
     font-family: Outfit;
@@ -20,7 +21,7 @@
     --gutter: clamp(1rem, 2.8vw, 2.75rem);
 }
 :root:not(.dark):not([data-contrast='true']) .site-shell {
-    --foreground: #0b0c12;
+    --foreground: #071535;
 }
 .site-shell :is(.site-width, .main-navigation) {
     width: 100%;
@@ -173,12 +174,12 @@
     position: relative;
     pointer-events: none;
 }
-.student img {
+.student:not(.living-book) img {
     width: 100%;
     height: auto;
     mask-image: linear-gradient(black 95%, transparent);
 }
-.student::before {
+.student:not(.living-book)::before {
     content: '';
     position: absolute;
     inset: 91% 2% 0;
@@ -318,7 +319,8 @@
 :root:is([data-spacing='true'], :not([data-text-size='100'])) .site-hero {
     grid-template-columns: minmax(0, 1fr);
 }
-:root:is([data-spacing='true'], :not([data-text-size='100'])) .student {
+:root:is([data-spacing='true'], :not([data-text-size='100']))
+    .student:not(.living-book) {
     max-width: 34rem;
     margin-inline: auto;
     margin-top: 2rem;

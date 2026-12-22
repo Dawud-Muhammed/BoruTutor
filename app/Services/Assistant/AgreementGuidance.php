@@ -30,12 +30,13 @@ final readonly class AgreementGuidance
         $text = __('ai.agHelpBoundary', [], $locale);
         if ($actor && Participation::member($actor) && $this->explanation($question)) {
             $record = $this->current($actor, $page);
+            $planning = WorkGuidance::planning($question) || preg_match('~\b(?:availability|weekdays?|duration)\b~iu', $question);
             if ($record) {
                 $links[] = ['url' => $page, 'label' => __('agreements.agOpen', [], $locale)];
-                $text = $this->summary($record, $locale);
+                $text = $planning ? __('marketplace.jobsSchedule', [], $locale) : $this->summary($record, $locale);
             } elseif (! str_starts_with($page, '/agreements/')) {
                 $links[] = ['url' => '/agreements', 'label' => __('agreements.agTitle', [], $locale)];
-                $text = __('ai.agHelpChoose', [], $locale).' '.__('marketplace.jobsUnits', [], $locale);
+                $text = __('ai.agHelpChoose', [], $locale).' '.__($planning ? 'marketplace.jobsSchedule' : 'marketplace.jobsUnits', [], $locale);
             }
         }
 

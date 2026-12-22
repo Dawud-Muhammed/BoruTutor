@@ -23,7 +23,8 @@ return [
     'inboxRequestHired' => 'Macallin ayaa la doortay. Heshiis ayaa la sugayaa.',
     'jobsBoundary' => 'Adiga keliya ayaa daabici kara, qiime soo jeedin kara ama macallin dooran kara. Ma wadaagi karo dalabyo ama casuumaado gaar ah, mana aqbali karo shuruudo.',
     'jobsUnits' => 'Qiimaha go’an waa hal cashar. Saacaddii waxaa lagu xisaabiyaa daqiiqado. Qiimaha toddobaadka ama bisha wuxuu daboolaa casharrada muddadaas. Hubi wadarta iyo qiimaha ardaygiiba.',
-    'jobsDraft' => 'Sharax hadafka, maadada, fasalka, qaabka iyo jadwalka. Adeegso caawinta qoraalka foomka. Hubi qiimaha iyo faahfaahinta ka hor dirista. Ka reeb xogta gaarka ah.',
+    'jobsSchedule' => 'Codsiga dhexdiisa, Isniin ama Arbaco waxay ka dhigan tahay inaad labadaa maalmood midkood firaaqo leedahay, xataa haddii aad rabto hal cashar. Heshiiska ka dooro hal cashar, casharro soo noqnoqda ama taariikho gaar ah. Hubi saacadda bilowga iyo dhammaadka, taariikhaha iyo wadarta qiimaha. Casharrada soo noqnoqda waxaad ka boodi kartaa taariikh ama dib u soo celin kartaa ka hor dib u eegista.',
+    'jobsDraft' => 'Sharax hadafka, maadada, fasalka, qaabka iyo goorta aad firaaqada leedahay. Adeegso caawinta qoraalka foomka. Hubi qiimaha iyo faahfaahinta ka hor dirista. Ka reeb xogta gaarka ah.',
     'jobsReview' => 'Fur codsiyadaada iyo dalabyadaada. Isbarbar dhig qiimaha, waxa ku jira iyo jadwalka. Dalab celin waxay u baahan tahay jawaab macallin ka hor doorashada. Heshiisku weli waa sugayaa.',
     'jobsEligibility' => 'Hubi ansixinta xirfadda iyo boggaaga dadweynaha. Codsigu waa inuu furan yahay oo waafaqo maadooyinka, fasallada, luqadda, qaabka, goobta iyo taageeradaada. Wax ka beddel dalabka jira.',
 ];

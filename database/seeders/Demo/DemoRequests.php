@@ -74,6 +74,20 @@ final readonly class DemoRequests
                     'session' => 1,'week' => 2,'month' => 8,default => 4
                 },
                 'start' => $local ? '09:00' : '16:00', 'end' => $local ? '12:00' : '18:00'];
+            if ($index === 0) {
+                // Either afternoon suits this learner. Only one lesson is requested.
+                $values['frequency'] = $values['sessions'] = 1;
+            } elseif ($index === 1) {
+                $values['availability'] = ['flexible' => false, 'times' => [
+                    ['day' => 2, 'start' => '09:00', 'end' => '12:00'],
+                    ['day' => 4, 'start' => '16:00', 'end' => '18:00'],
+                ]];
+            } elseif ($index === 4) {
+                $values['days'] = range(1, 7);
+                $values['start'] = '00:00';
+                $values['end'] = '23:59';
+                $values['availability'] = ['flexible' => true, 'times' => []];
+            }
             $r = $this->open($actor, $values);
             $this->offers->examples($index, $r, $accounts);
             if ($index === 8) {

@@ -14,7 +14,7 @@ final readonly class SimulateCollection
 
     public function execute(int $attemptId, string $credit): string
     {
-        abort_unless(app()->environment('testing') && DB::scalar("select current_database()='borututor_test' and current_user='borututor_test'", [], false), 403);
+        abort_unless(app()->environment('testing') && DB::scalar("select current_database()='borututor_test' and current_user='borututor_test' and session_user='borututor_test'", [], false), 403);
 
         return DB::transaction(function () use ($attemptId, $credit) {
             DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ['demo.credit.'.$credit]);

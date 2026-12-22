@@ -22,7 +22,7 @@ abstract class TestCase extends BaseTestCase
             || filled(config('database.connections.pgsql.url'))
             || config('database.connections.pgsql.database') !== 'borututor_test'
             || config('database.connections.pgsql.username') !== 'borututor_test'
-            || DB::scalar("select current_database() = 'borututor_test' and current_user = 'borututor_test'", [], false) !== true
+            || DB::scalar("select current_database() = 'borututor_test' and current_user = 'borututor_test' and session_user = 'borututor_test'", [], false) !== true
         ) {
             throw new RuntimeException('Unsafe test database. Clear the configuration cache and check .env.testing. Tests require the borututor_test database and role.');
         }

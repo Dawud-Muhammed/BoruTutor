@@ -88,7 +88,16 @@ export function Filters({
                     {t('findReset')}
                 </button>
             </header>
-            <Suspense fallback={<p role="status">{t('loading')}</p>}>
+            <Suspense
+                fallback={
+                    <p
+                        role="status"
+                        className="grid aspect-[1.68] w-full place-items-center rounded-xl border bg-muted"
+                    >
+                        {t('loading')}
+                    </p>
+                }
+            >
                 <DiscoveryMap
                     area={applied.area}
                     radius={applied.radius ?? 5}

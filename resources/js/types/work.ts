@@ -1,9 +1,11 @@
 import type { Site } from '@/components/site/site';
+import type { Availability } from '@/components/requests/availability';
 import type { Unit } from '@/components/profiles/lessons';
 import type { LabelKey } from '@/types/workspace';
 
 export type RequestCard = {
     publicId: string;
+    availability: Availability;
     title: string;
     brief: string;
     guardian: boolean;

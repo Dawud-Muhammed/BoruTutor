@@ -1,4 +1,10 @@
-import { usePage } from '@inertiajs/react';
+import PreferenceDetails from '@/components/requests/preference-details';
+import { FieldErrors } from '@/components/profiles/fields';
+import {
+    changeBasis,
+    LessonPreference,
+} from '@/components/requests/lesson-preference';
+import { AvailabilitySummary } from '@/components/requests/availability';
 import { useEffect, useId, useRef, useState } from 'react';
 import { units } from '@/components/profiles/lessons';
 import type { Unit } from '@/components/profiles/lessons';
@@ -56,7 +62,6 @@ export function OfferEditor({
     proposal?: Proposal;
 }) {
     const { t } = useLanguage();
-    const { maxMinutes } = usePage().props.lessonLimits;
     const { desk, clear, submit, busy, fault } = controls;
     const [open, toggle] = useState(false);
     const [terms, set] = useState(() => defaults(desk, proposal));
@@ -115,11 +120,6 @@ export function OfferEditor({
             </span>
         ) : null;
     }
-    const counts = [
-        ['minutes', 'ofDuration', 1, maxMinutes],
-        ['frequency', 'workFrequency', 1, 7],
-        ['sessions', 'workSessions', 1, 32767],
-    ] as const;
     const textFields: [
         'message' | 'approach' | 'schedule' | 'clarification',
         LabelKey,
@@ -251,7 +251,10 @@ export function OfferEditor({
                                     onChange={(e) =>
                                         set({
                                             ...terms,
-                                            unit: e.target.value as Unit,
+                                            ...changeBasis(
+                                                e.target.value as Unit,
+                                                terms,
+                                            ),
                                         })
                                     }
                                 >
@@ -263,27 +266,35 @@ export function OfferEditor({
                                 </select>
                                 {issue('unit')}
                             </label>
-                            {counts.map(([name, label, min, max]) => (
-                                <label key={name}>
-                                    {t(label)}
-                                    <input
-                                        {...attrs(name)}
-                                        value={terms[name] || ''}
-                                        type="number"
-                                        inputMode="numeric"
-                                        min={min}
-                                        max={max}
-                                        onChange={(e) =>
-                                            set({
-                                                ...terms,
-                                                [name]: Number(e.target.value),
-                                            })
-                                        }
-                                    />
-                                    {issue(name)}
-                                </label>
-                            ))}
                         </div>
+                        <FieldErrors
+                            value={Object.fromEntries(
+                                Object.entries(fault?.fields ?? {}).map(
+                                    ([name, key]) => [
+                                        name === 'minutes' ? 'duration' : name,
+                                        t(key),
+                                    ],
+                                ),
+                            )}
+                        >
+                            <LessonPreference
+                                prefix={id}
+                                lesson={{
+                                    unit: terms.unit,
+                                    duration: terms.minutes,
+                                    frequency: terms.frequency,
+                                    sessions: terms.sessions,
+                                }}
+                                update={({ duration, frequency, sessions }) =>
+                                    set({
+                                        ...terms,
+                                        minutes: duration,
+                                        frequency,
+                                        sessions,
+                                    })
+                                }
+                            />
+                        </FieldErrors>
                         {desk.request.learner_count > 1 && (
                             <label className="flex min-h-11 items-center gap-2">
                                 <input
@@ -303,38 +314,91 @@ export function OfferEditor({
                             </label>
                         )}
                         <p className="font-normal text-muted-foreground">
-                            {t('ofBasis')} {t('ofCoverage')}
+                            {t(
+                                terms.unit === 'week' ||
+                                    terms.unit === 'session'
+                                    ? 'ofCoverage'
+                                    : 'ofBasis',
+                            )}
                         </p>
                         <p>{t('rqPrivacy')}</p>
-                        {textFields.map(([name, label, max]) => (
-                            <div key={name}>
-                                <label>
-                                    {t(label)}
-                                    <textarea
-                                        {...attrs(name)}
-                                        rows={2}
-                                        value={terms[name] ?? ''}
-                                        maxLength={max}
-                                        onChange={(e) =>
-                                            set({
-                                                ...terms,
-                                                [name]: e.target.value,
-                                            })
-                                        }
-                                    />
-                                    {issue(name)}
-                                </label>
-                                {name === 'message' && !desk.customer && (
-                                    <WritingHelp
-                                        kind="proposal"
-                                        value={terms.message}
-                                        apply={(message) =>
-                                            set((old) => ({ ...old, message }))
-                                        }
-                                    />
-                                )}
-                            </div>
-                        ))}
+                        {textFields.map(([name, label, max]) => {
+                            const field = (
+                                <div key={name} className="space-y-2">
+                                    {name === 'schedule' &&
+                                        !desk.customer &&
+                                        !desk.request.availability.flexible && (
+                                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted p-3">
+                                                <AvailabilitySummary
+                                                    availability={
+                                                        desk.request
+                                                            .availability
+                                                    }
+                                                />
+                                                {!terms.schedule && (
+                                                    <Button
+                                                        variant="outline"
+                                                        type="button"
+                                                        data-test="offer-times"
+                                                        onClick={() =>
+                                                            set({
+                                                                ...terms,
+                                                                schedule:
+                                                                    t(
+                                                                        'ofMatch',
+                                                                    ),
+                                                            })
+                                                        }
+                                                    >
+                                                        {t('ofUseTimes')}
+                                                    </Button>
+                                                )}
+                                            </div>
+                                        )}
+                                    <label>
+                                        {t(label)}
+                                        <textarea
+                                            {...attrs(name)}
+                                            rows={2}
+                                            value={terms[name] ?? ''}
+                                            maxLength={max}
+                                            onChange={(e) =>
+                                                set({
+                                                    ...terms,
+                                                    [name]: e.target.value,
+                                                })
+                                            }
+                                        />
+                                        {issue(name)}
+                                    </label>
+                                    {name === 'message' && !desk.customer && (
+                                        <WritingHelp
+                                            kind="proposal"
+                                            value={terms.message}
+                                            apply={(message) =>
+                                                set((old) => ({
+                                                    ...old,
+                                                    message,
+                                                }))
+                                            }
+                                        />
+                                    )}
+                                </div>
+                            );
+                            if (name !== 'clarification') return field;
+                            return (
+                                <PreferenceDetails
+                                    key={name}
+                                    initial={!!terms.clarification}
+                                    invalid={!!fault?.fields?.clarification}
+                                >
+                                    <summary className="cursor-pointer py-2 font-semibold text-link">
+                                        {t(label)}
+                                    </summary>
+                                    {field}
+                                </PreferenceDetails>
+                            );
+                        })}
                         <div className="flex flex-wrap gap-2">
                             <Button
                                 type="button"

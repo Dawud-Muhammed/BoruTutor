@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { copy } from './language.mjs';
 import {
     drain,
     enter,
@@ -64,6 +65,22 @@ export async function history({ session, inspect }) {
         drain();
         assert.ok((await listing).ok());
         assert.ok(echo.counts().thread > 0);
+        // A paused request for earlier rows cannot delay a live reply
+        // or the permission check on the latest page.
+        await row(page, newest).waitFor({ timeout: 10000 });
+        const locale = await page.locator('html').getAttribute('lang');
+        await page
+            .getByRole('button', {
+                name: copy[locale].communication.msgNew,
+                exact: true,
+            })
+            .waitFor();
+        assert.equal(
+            await item(page, 'thread-older').getAttribute('aria-disabled'),
+            'true',
+        );
+        assert.ok(Math.abs(prior - (await offset())) <= 2);
+        assert.ok(await list.evaluate((el) => el === document.activeElement));
     } finally {
         clearTimeout(timeout);
         gate.resolve();
@@ -91,6 +108,7 @@ export async function history({ session, inspect }) {
     save('history', {
         rows: ids.length,
         shiftPixels: shift,
+        liveWhileEarlierPending: true,
         retainedFocus: true,
         uniqueOrderedRows: true,
     });

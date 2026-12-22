@@ -1,0 +1,224 @@
+/* Only the sky overlaps the search. A custom publication keeps its own aspect ratio. */
+.site-shell .site-hero:has(.living-book) {
+    display: block;
+    max-width: none;
+    padding: clamp(1rem, 1.52vw, 1.7rem) 0 0;
+    isolation: isolate;
+}
+.site-hero .hero-content:has(+ .living-book) {
+    position: relative;
+    z-index: 1;
+    padding: 0;
+    text-align: center;
+    .site-eyebrow {
+        letter-spacing: 0.14em;
+        justify-content: center;
+        font-size: clamp(0.75rem, 0.94vw, 0.92rem);
+        gap: 0.65rem;
+    }
+    .site-eyebrow::before,
+    .site-eyebrow::after {
+        content: '';
+        width: 1.7em;
+        height: 2px;
+        background: currentColor;
+    }
+    h1 {
+        max-width: 15em;
+        margin-inline: auto;
+        padding-bottom: 0.21em;
+        text-wrap: balance;
+        letter-spacing: -0.032em;
+        color: var(--foreground);
+    }
+    h1:lang(en) {
+        line-height: 0.934;
+        font-size: clamp(2rem, 7.38vw, 7.08rem);
+        font-weight: 800;
+        margin-top: 0.075em;
+    }
+    h1:is(:lang(am), :lang(ti)) {
+        letter-spacing: normal;
+    }
+    .site-description {
+        margin: 0.25em auto 0;
+        font-size: clamp(1.05rem, 1.64vw, 1.57rem);
+        text-wrap: balance;
+        max-width: 63%;
+    }
+    form {
+        width: min(52vw, 48rem);
+        margin: auto;
+    }
+    .site-search {
+        margin: 1.15em auto 0;
+        max-width: none;
+        border-radius: 0.77em;
+        border-color: color-mix(in srgb, var(--input) 62%, var(--card));
+        text-align: start;
+        box-shadow:
+            0 8px 14px -5px rgb(13 37 84/0.19),
+            0 2px 4px rgb(19 34 71/0.05);
+        transition:
+            box-shadow var(--motion-menu),
+            border-color var(--motion-menu);
+    }
+    .site-search:focus-within {
+        border-color: var(--link);
+        box-shadow:
+            0 0 0 3px var(--tint),
+            var(--shadow-surface);
+    }
+    .site-search :is(.subject-field, .area-field) > svg:first-child {
+        color: var(--link);
+    }
+    .site-search button {
+        border-radius: 0.5em;
+    }
+    .popular {
+        justify-content: center;
+        margin-top: 0.36em;
+        gap: 0 0.93em;
+        font-size: clamp(1rem, 1.4vw, 1.35rem);
+    }
+    .popular strong {
+        font-weight: 500;
+        margin: 0;
+    }
+    .popular a {
+        min-height: 44px;
+        font-weight: 550;
+        font-size: 1em;
+        padding: 0.16em 0.15em;
+        border: 0;
+        color: var(--link);
+    }
+    .popular a:is(:hover, :focus-visible) {
+        text-decoration: underline;
+        text-underline-offset: 0.24em;
+    }
+    @media (max-width: 1279px) {
+        form {
+            width: min(73vw, 43rem);
+        }
+        .site-description {
+            max-width: 80%;
+        }
+    }
+    @media (max-width: 1000px) and (min-width: 800px) {
+        .site-search {
+            grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr) minmax(
+                    0,
+                    0.78fr
+                );
+        }
+        .area-field {
+            border: 0;
+        }
+    }
+    @media (max-width: 799px) {
+        h1:lang(en) {
+            font-size: clamp(2rem, 10.4vw, 4.65rem);
+            line-height: 1.01;
+            margin-top: 0.24em;
+        }
+        form {
+            width: 100%;
+        }
+        .site-description {
+            max-width: 100%;
+        }
+        .popular {
+            gap: 0 0.59em;
+        }
+    }
+}
+.site-hero .student.living-book {
+    position: relative;
+    margin: calc(-13.45 * var(--unit)) calc(-1 * var(--gutter)) -0.55rem;
+    width: calc(100% + 2 * var(--gutter));
+    max-width: none;
+    aspect-ratio: 16/6.64;
+    @media (max-width: 1279px) {
+        margin-top: calc(-9 * var(--unit));
+    }
+    @media (max-width: 799px) {
+        margin-top: 0.45rem;
+        margin-bottom: 1.3rem;
+    }
+}
+.living-book :is(img, canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.living-book canvas {
+    opacity: 0;
+}
+.living-book canvas[data-ready] {
+    opacity: 1;
+}
+.living-book:has([data-ready]) img {
+    opacity: 0;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .living-book canvas[data-ready] {
+        opacity: 0;
+    }
+    .living-book:has([data-ready]) img {
+        opacity: 1;
+    }
+}
+:root:is(
+        [data-spacing='true'],
+        :not([data-text-size='100']),
+        [data-simplified='true']
+    )
+    .site-hero
+    .student.living-book {
+    margin-top: 1rem;
+}
+:root:is([data-spacing='true'], :not([data-text-size='100']))
+    .hero-content:has(+ .living-book)
+    :is(form, .site-description) {
+    width: 100%;
+    max-width: 100%;
+}
+:root[data-simplified='true'] .site-hero:has(.living-book) {
+    padding-bottom: 1.5rem;
+}
+.site-shell .site-header .main-navigation {
+    padding-inline: var(--gutter);
+}
+.site-header .site-nav [aria-current] {
+    position: relative;
+    text-decoration: none;
+}
+.site-nav [aria-current]::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.2em -2px;
+    height: 3px;
+    background: var(--link);
+    border-radius: 1em;
+    animation: site-current var(--motion-select) var(--ease-enter);
+}
+@keyframes site-current {
+    from {
+        opacity: 0.2;
+        transform: scaleX(0.25);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    :root:not([data-reduced-motion='true'], [data-simplified='true'])
+        .hero-content {
+        animation: site-copy var(--motion-page) var(--ease-enter);
+    }
+    @keyframes site-copy {
+        from {
+            opacity: 0.7;
+            transform: translateY(5px);
+        }
+    }
+}

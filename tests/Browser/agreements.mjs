@@ -16,6 +16,7 @@ import {
     interrupted,
     wallet,
 } from './agreement-integrity.mjs';
+import { monthly } from './agreement-pattern.mjs';
 import { hourly, roster, support, weekly } from './agreement-journeys.mjs';
 
 assert.equal(process.env.APP_ENV, 'testing');
@@ -79,10 +80,10 @@ async function session(name) {
 async function inspect(page, name) {
     const locale = await page.locator('html').getAttribute('lang');
     if (dir) {
-        await page.evaluate(async () => {
+        await page.evaluate(async (scroll) => {
             await document.fonts.ready;
-            window.scrollTo(0, 0);
-        });
+            if (scroll) window.scrollTo(0, 0);
+        }, !name.startsWith('repeat-'));
         await page.screenshot({
             path: join(dir, 'agreement-' + name + '.png'),
             animations: 'disabled',
@@ -125,6 +126,10 @@ try {
     await hourly(context);
     console.log(
         'A, B, F: selected hire, 90 minutes at 400 ETB, draft, confirmation, linked guardian refusal',
+    );
+    await monthly(context, browser, errors, dir);
+    console.log(
+        'Repeating Mondays and Wednesdays, eight lessons, seven after exclusion and eight on restoration, server amounts checked',
     );
     const b17 = await weekly(context);
     console.log(

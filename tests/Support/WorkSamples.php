@@ -37,10 +37,10 @@ final class WorkSamples
             ), versions AS (
                 INSERT INTO request_revisions(id,request_id,revision,author_id,operation_id,fingerprint,kind,source_version,
                     family_roster_id,study_group_id,learner_count,title,brief,objective,language,method,format,area,days,
-                    starts,ends,start_date,duration,frequency,sessions,calendar,unit,amount_santim,per_person,support)
+                    starts,ends,start_date,duration,frequency,sessions,calendar,unit,amount_santim,per_person,support,availability)
                 SELECT revision_id,copy,1,v.author_id,gen_random_uuid(),v.fingerprint,v.kind,v.source_version,
                     v.family_roster_id,v.study_group_id,v.learner_count,v.title,v.brief,v.objective,v.language,v.method,v.format,v.area,v.days,
-                    v.starts,v.ends,v.start_date,v.duration,v.frequency,v.sessions,v.calendar,v.unit,v.amount_santim,v.per_person,v.support
+                    v.starts,v.ends,v.start_date,v.duration,v.frequency,v.sessions,v.calendar,v.unit,v.amount_santim,v.per_person,v.support,v.availability
                 FROM sample JOIN tutoring_requests r ON r.id=original JOIN request_revisions v ON v.request_id=r.id AND v.revision=r.revision
             ), subjects AS (
                 INSERT INTO request_requirements(revision_id,user_id,guardian_link_id,subject,grade)

@@ -35,21 +35,54 @@ final readonly class DemoBookingPlans
         DemoEnvironment::credentialsPath();
         $this->monday = CarbonImmutable::now('Africa/Addis_Ababa')->startOfWeek(CarbonImmutable::MONDAY)->addWeek();
         if ($additionalGroup === null) {
-            $this->hours($users['hybrid'], [1, 2, 3, 4, 5], true);
-            $this->hours($users['math-03'], [2, 4, 5], false);
+            self::hours($users['hybrid'], [1, 2, 3, 4, 5], true);
+            self::hours($users['math-03'], [2, 4, 5], false);
             app(RegisterTutorPayoutDestination::class)->execute($users['math-03'], 0, '07'.str_repeat('0', 6).'18');
         }
         $this->rosters = $this->rosters($additionalGroup ?? 'Physics revision team');
     }
 
+    /** The monthly agreement needs Monday even when the booking examples are omitted. */
+    public static function agreementHours(User $tutor): void
+    {
+        DemoEnvironment::credentialsPath();
+        if (! DB::transactionLevel()) {
+            throw new DomainException('Use the isolated demonstration launcher.');
+        }
+        self::hours($tutor, [1], true);
+    }
+
+    /** @return list<array{day:int,start:string,end:string,format:string}> */
+    private static function teachingDay(int $day): array
+    {
+        return [
+            ['day' => $day, 'start' => '08:00', 'end' => '12:00', 'format' => 'formatOnline'],
+            ['day' => $day, 'start' => '12:00', 'end' => '13:00', 'format' => 'formatInPerson'],
+            ['day' => $day, 'start' => '13:00', 'end' => '19:00', 'format' => 'formatOnline'],
+        ];
+    }
+
     /** Add only the extra windows for the fictional teaching week, preserving prior ones.
      * @param list<int> $days */
-    private function hours(User $tutor, array $days, bool $local): void
+    private static function hours(User $tutor, array $days, bool $local): void
     {
         $profile = MemberProfile::findOrFail($tutor->id);
         $data = app(ProfileData::class)->editor($tutor, $profile);
-        if (! $profile->published || count($data['availability']) !== ($local ? 2 : 1)) {
+        $original = $data['availability'];
+        // Older agreement catalogues only advertised Wednesday. Newly seeded
+        // catalogues already have the exact Monday windows used for bookings.
+        if ($local && array_slice($original, 0, 3) === self::teachingDay(1)) {
+            $days = array_diff($days, [1]);
+            $original = array_slice($original, 3);
+        }
+        if (! $profile->published || ($local ? $original !== [
+            ['day' => 3, 'start' => '10:30', 'end' => '12:30', 'format' => 'formatInPerson'],
+            ['day' => 3, 'start' => '16:00', 'end' => '18:00', 'format' => 'formatOnline'],
+        ] : count($original) !== 1)) {
             throw new DomainException('The original demo tutor settings changed. Use a fresh isolated catalogue for the calendar examples.');
+        }
+        if (! $days) {
+            return;
         }
         foreach ($data['experience'] as &$row) {
             $row['ends_on'] = $row['ends_on'] ?: null;
@@ -61,10 +94,10 @@ final readonly class DemoBookingPlans
 
                 continue;
             }
-            $data['availability'][] = ['day' => $day, 'start' => '08:00', 'end' => $local ? '12:00' : '19:00', 'format' => 'formatOnline'];
             if ($local) {
-                $data['availability'][] = ['day' => $day, 'start' => '12:00', 'end' => '13:00', 'format' => 'formatInPerson'];
-                $data['availability'][] = ['day' => $day, 'start' => '13:00', 'end' => '19:00', 'format' => 'formatOnline'];
+                array_push($data['availability'], ...self::teachingDay($day));
+            } else {
+                $data['availability'][] = ['day' => $day, 'start' => '08:00', 'end' => '19:00', 'format' => 'formatOnline'];
             }
         }
         $updated = app(UpdateTutorDetails::class)->execute($tutor, $data);

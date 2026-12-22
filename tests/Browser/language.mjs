@@ -231,6 +231,7 @@ export async function selectLanguage(
             for (const key of [
                 'jobsBoundary',
                 'jobsUnits',
+                'jobsSchedule',
                 'jobsDraft',
                 'jobsReview',
                 'jobsEligibility',

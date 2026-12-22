@@ -28,7 +28,7 @@ export function LinkedNames({
                                 ? owner.role(item.id)
                                 : owner.person(item.id)
                         }
-                        className="action-link inline-flex min-h-7 items-center"
+                        className="action-link inline-flex min-h-11 items-center"
                     >
                         <bdi>{item.name}</bdi>
                     </Link>
@@ -54,7 +54,7 @@ function GroupSelection({
         selection.values.includes(value),
     ).length;
     return (
-        <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold">
+        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
             <input
                 type="checkbox"
                 className="size-5 shrink-0 accent-primary"
@@ -90,14 +90,14 @@ function PermissionRow({
     const id = useId();
     const checked = selection?.values.includes(item.code);
     return (
-        <div className="flex items-start gap-3 py-4">
+        <div className="motion-select flex items-start gap-3 px-2 py-4 focus-within:bg-muted has-checked:bg-secondary">
             {selection && (
                 <input
                     id={id}
                     type="checkbox"
                     disabled={!item.available}
                     data-permission={item.code}
-                    className="mt-1 size-5 shrink-0 cursor-pointer accent-primary"
+                    className="mt-3 size-5 shrink-0 cursor-pointer accent-primary"
                     checked={checked}
                     aria-describedby={id + '-details'}
                     onChange={(event) =>
@@ -116,7 +116,7 @@ function PermissionRow({
                     {selection ? (
                         <label
                             htmlFor={id}
-                            className="cursor-pointer font-semibold"
+                            className="inline-flex min-h-11 cursor-pointer items-center font-semibold"
                         >
                             {t(item.name)}
                         </label>
@@ -206,7 +206,7 @@ export default function PermissionList({
                     tabIndex={error ? -1 : undefined}
                     aria-invalid={!!error}
                     aria-describedby={error ? 'permission-error' : undefined}
-                    className="rounded-xl border bg-card px-4 sm:px-6"
+                    className="workspace-surface px-[var(--surface-gap)]"
                 >
                     <legend className="sr-only">{t(group)}</legend>
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b py-3">
@@ -222,7 +222,7 @@ export default function PermissionList({
                             />
                         )}
                     </div>
-                    <div className="divide-y">
+                    <div className="-mx-2 divide-y">
                         {items.map((item) => (
                             <PermissionRow
                                 key={item.code}

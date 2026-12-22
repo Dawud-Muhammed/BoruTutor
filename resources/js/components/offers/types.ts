@@ -1,4 +1,5 @@
 import type { Source as MessageSource } from '@/components/messages/types';
+import type { Availability } from '@/components/requests/availability';
 import type { Unit } from '@/components/profiles/lessons';
 import type { TutorSummary } from '@/types/discovery';
 import type { LabelKey } from '@/types/workspace';
@@ -17,6 +18,7 @@ export type Need = {
     area: LabelKey | null;
     support: LabelKey[];
     days: number[];
+    availability: Availability;
     hours: string;
     start_date: string;
     duration: number;

@@ -67,6 +67,9 @@ final class DemoAccounts
         if ($category === AccountCategory::Member) {
             $factory = $factory->fictionalMember(DemoScenarios::NAMES[$key], $mobile);
         }
+        if ($key === 'local-12') {
+            $factory = $factory->withReadingPreferences();
+        }
         $user = $factory->create([
             'name' => DemoScenarios::NAMES[$key], 'email' => self::email($key),
             'mobile' => $mobile, 'password' => $password, 'category' => $category,

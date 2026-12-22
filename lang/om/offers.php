@@ -48,4 +48,6 @@ return [
     'ofAccept' => 'Affeerraa fudhadhu',
     'ofCancel' => 'Affeerraa haqi',
     'ofUnavailable' => 'Barsiisaan ulaagaalee kanaaf hin jiru',
+    'ofUseTimes' => 'Yeroo filatame fayyadami',
+    'ofMatch' => 'Yeroo filatte keessatti barsiisuu nan danda’a. Guyyoota irratti waliin walii galuu dandeenya.',
 ];

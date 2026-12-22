@@ -139,17 +139,17 @@ export default function NotificationList({
                 </p>
             )}
             {!items.length ? (
-                <p className="rounded-xl border border-dashed p-5 text-center text-muted-foreground">
+                <p className="workspace-surface p-6 text-center text-muted-foreground">
                     {t(filtered ? 'empty' : 'inboxEmpty')}
                 </p>
             ) : (
-                <ul className="divide-y rounded-xl border bg-card">
+                <ul className="workspace-surface @container divide-y">
                     {items.map((item) => (
                         <li
                             key={item.id}
                             data-test="notification-item"
                             data-read={item.read}
-                            className="grid min-w-0 gap-2 p-4"
+                            className="notice-row motion-select motion-enter grid min-w-0 gap-3 p-4 first:rounded-t-xl last:rounded-b-xl"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
                                 <span

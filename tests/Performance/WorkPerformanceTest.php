@@ -34,6 +34,11 @@ final class WorkPerformanceTest extends TestCase
                 1 => ['kind' => 'linked', 'source' => $links[0], 'unit' => 'week', 'sessions' => 2],
                 2 => ['grade' => 'gradeEleven', 'subject' => 'subjectPhysics', 'format' => 'formatInPerson', 'area' => 'areaBahirDar'],
                 3 => ['kind' => 'family', 'source' => $family->id, 'source_version' => $family->version, 'subject' => null, 'grade' => null],
+                4 => ['availability' => ['flexible' => false, 'times' => [
+                    ['day' => 1, 'start' => '16:00', 'end' => '18:00'],
+                    ['day' => 3, 'start' => '09:00', 'end' => '11:00'],
+                ]]],
+                5 => ['days' => range(1, 7), 'start' => '00:00', 'end' => '23:59', 'availability' => ['flexible' => true, 'times' => []]],
                 default => [],
             });
             if ($n < 6) {

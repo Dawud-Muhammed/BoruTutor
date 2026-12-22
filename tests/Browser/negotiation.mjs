@@ -75,13 +75,22 @@ async function offer(
 ) {
     await trigger.press('Enter');
     await field(page, 'unit').selectOption(unit);
+    await field(page, 'length').selectOption('90');
+    if (unit !== 'session') {
+        assert.equal(await field(page, 'frequency').inputValue(), '1');
+        assert.equal(await field(page, 'sessions').inputValue(), '1');
+    }
+    if (assist) {
+        await enter(page, 'offer-times');
+        assert.equal(
+            await field(page, 'schedule').inputValue(),
+            copy.en.offers.ofMatch,
+        );
+    }
     for (const [name, value] of Object.entries({
         amount: price,
-        minutes: '90',
-        frequency: '1',
-        sessions: '1',
         message,
-        schedule: 'Wednesday at four in the afternoon',
+        ...(assist ? {} : { schedule: 'Wednesday at four in the afternoon' }),
         approach: 'A worked example, independent practice and feedback.',
     })) {
         const input = field(page, name);
@@ -91,7 +100,12 @@ async function offer(
     if (assist) await write(page);
     await enter(page, 'offer-preview');
     await item(page, 'offer-send').waitFor();
-    return submit(page, 'offer-send');
+    const response = await submit(page, 'offer-send');
+    const submitted = response.request().postDataJSON();
+    assert.equal(submitted.minutes, 90);
+    assert.equal(submitted.frequency, 1);
+    assert.equal(submitted.sessions, 1);
+    return response;
 }
 
 async function profile(customer) {

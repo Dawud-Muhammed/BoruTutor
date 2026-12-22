@@ -1,78 +1,13 @@
-import { ArrowDown, Check, Download } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown, Check } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
-import { useCommunication } from '@/hooks/use-communication';
 import { useLanguage } from '@/hooks/use-language';
 import { localDate } from '@/lib/translations';
 import { cn } from '@/lib/utils';
-import { download } from '@/routes/messages';
-import type { LabelKey } from '@/types/workspace';
-import { request } from './transport';
 import { seenByMe } from './timeline';
-import type { Attachment, History } from './types';
-
-type Access = { publicId: string; revoke: () => void };
-
-function AttachmentLink({
-    publicId,
-    file,
-    revoke,
-    number,
-}: Access & { file: Attachment; number: number }) {
-    const { scope } = useCommunication();
-    const { t, format } = useLanguage();
-    const pending = useRef<AbortController | null>(null);
-    const [busy, start] = useState(false);
-    const [error, fail] = useState<LabelKey>();
-    useEffect(() => () => pending.current?.abort(), []);
-    async function save() {
-        if (pending.current) return;
-        const controller = new AbortController();
-        pending.current = controller;
-        start(true);
-        fail(undefined);
-        const { data, error } = await request<Blob>(
-            download({ publicId, attachment: file.id }),
-            scope,
-            controller.signal,
-        );
-        if (controller.signal.aborted) return;
-        pending.current = null;
-        start(false);
-        if (error === 'msgExpired') return revoke();
-        if (!data) return fail(error);
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(data);
-        link.download = 'BoruTutor-' + number + '.jpg';
-        try {
-            link.click();
-        } finally {
-            URL.revokeObjectURL(link.href);
-        }
-    }
-    return (
-        <div className="space-y-2">
-            <Button
-                variant="outline"
-                className="max-w-full text-foreground"
-                disabled={busy}
-                data-test="thread-download"
-                data-attachment={file.id}
-                type="button"
-                onClick={() => void save()}
-            >
-                <Download aria-hidden />
-                <span>
-                    {t(busy ? 'loading' : 'msgDownload')}{' '}
-                    {format.number(number)} · JPEG ·{' '}
-                    {format.number(Math.ceil(file.size / 1024))} KiB
-                </span>
-            </Button>
-            {error && <p role="alert">{t(error)}</p>}
-        </div>
-    );
-}
+import { AttachmentLink, type Access } from './attachment';
+import type { History } from './types';
 
 type Props = Access & {
     history: History;
@@ -99,36 +34,43 @@ export function Timeline({
     const { thread, items, readThrough } = history;
     const scroll = useRef<HTMLDivElement>(null);
     const atEnd = useRef(true);
-    const position = useRef<{ first: string; last: string; height: number }>(
-        null,
-    );
+    const position = useRef<{ first: string; last: string }>(null);
+    const anchor = useRef<{ bubble: HTMLElement; top: number }>(null);
     const [away, setAway] = useState(false);
     const [missed, setMissed] = useState(false);
     const first = items[0]?.id,
         last = items.at(-1)?.id;
+    const [initial] = useState(() => BigInt(last ?? 0));
+
     function latest() {
         const el = scroll.current;
         if (!el) return;
-        el.scrollTop = el.scrollHeight;
-        atEnd.current = true;
-        setAway(false);
-        setMissed(false);
         el.focus({ preventScroll: true });
+        // The scroll region's CSS honors both reduced motion settings.
+        el.scrollTo({ top: el.scrollHeight });
+        if (history.newer) more();
     }
 
     useLayoutEffect(() => {
         const el = scroll.current;
         if (!el || !first || !last) return;
         const prior = position.current;
-        if (!prior || (atEnd.current && prior.last !== last))
-            el.scrollTop = el.scrollHeight;
-        else if (prior.first !== first) {
-            el.scrollTop += el.scrollHeight - prior.height;
+        if (!prior) el.scrollTo({ top: el.scrollHeight, behavior: 'instant' });
+        else if (prior.first !== first && anchor.current) {
+            // Compare the actual bubble, excluding date dividers and any
+            // replies that arrived independently at the other end.
+            const { bubble, top } = anchor.current;
+            el.scrollBy({ top: bubble.offsetTop - top, behavior: 'instant' });
+            anchor.current = null;
             atEnd.current = false;
             setAway(true);
-        } else if (prior.last !== last) setMissed(true);
-        position.current = { first, last, height: el.scrollHeight };
-    }, [first, last, calendar, t]);
+            if (prior.last !== last) setMissed(true);
+        } else if (prior.last !== last) {
+            if (atEnd.current) el.scrollTo({ top: el.scrollHeight });
+            else setMissed(true);
+        }
+        position.current = { first, last };
+    }, [first, last]);
 
     let day = '';
     return (
@@ -159,13 +101,14 @@ export function Timeline({
                 role="region"
                 aria-label={t('msgHistory')}
                 data-test="thread-history"
-                className="h-[clamp(12rem,38dvh,32rem)] space-y-3 overflow-y-auto overscroll-y-contain p-[min(3vw,1rem)] [overflow-anchor:none] focus-visible:-outline-offset-4"
+                className="message-log relative h-[clamp(12rem,38dvh,32rem)] space-y-3 overflow-y-auto overscroll-y-contain p-[min(3vw,1rem)] [overflow-anchor:none] focus-visible:-outline-offset-4"
                 onScroll={(event) => {
                     const el = event.currentTarget;
-                    atEnd.current =
-                        el.scrollHeight - el.scrollTop - el.clientHeight < 12;
-                    setAway(!atEnd.current);
-                    if (atEnd.current) setMissed(false);
+                    const remaining =
+                        el.scrollHeight - el.scrollTop - el.clientHeight;
+                    atEnd.current = remaining < 12;
+                    setAway(remaining >= 2);
+                    if (remaining < 2) setMissed(false);
                 }}
             >
                 {history.older && (
@@ -177,9 +120,15 @@ export function Timeline({
                             aria-disabled={loading}
                             onClick={() => {
                                 if (!loading) {
-                                    if (position.current && scroll.current)
-                                        position.current.height =
-                                            scroll.current.scrollHeight;
+                                    const bubble =
+                                        scroll.current?.querySelector<HTMLElement>(
+                                            '[data-bubble]',
+                                        );
+                                    if (bubble)
+                                        anchor.current = {
+                                            bubble,
+                                            top: bubble.offsetTop,
+                                        };
                                     scroll.current?.focus({
                                         preventScroll: true,
                                     });
@@ -208,17 +157,23 @@ export function Timeline({
                                 data-test="thread-row"
                                 data-id={item.id}
                                 data-mine={item.mine}
+                                className={
+                                    BigInt(item.id) > initial
+                                        ? 'message-arrival'
+                                        : undefined
+                                }
                             >
                                 {heading && (
-                                    <p className="mb-4 text-center text-sm font-semibold text-muted-foreground">
+                                    <p className="mb-4 flex items-center gap-3 text-center text-sm font-medium text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
                                         <time dateTime={date}>
                                             {format.date(date, calendar, t)}
                                         </time>
                                     </p>
                                 )}
                                 <div
+                                    data-bubble
                                     className={cn(
-                                        'w-fit max-w-[95%] space-y-1.5 rounded-2xl p-[min(3vw,0.875rem)] sm:max-w-[84%]',
+                                        'w-fit max-w-[95%] space-y-2 rounded-2xl p-[min(3vw,1rem)] sm:max-w-[84%]',
                                         item.mine
                                             ? 'ms-auto rounded-se-sm bg-secondary'
                                             : 'rounded-ss-sm bg-muted',
@@ -242,7 +197,7 @@ export function Timeline({
                                     </div>
                                     {item.body && (
                                         <p
-                                            className="whitespace-pre-wrap"
+                                            className="leading-relaxed whitespace-pre-wrap"
                                             translate="no"
                                             dir="auto"
                                         >
@@ -272,22 +227,25 @@ export function Timeline({
                     })}
                 </ol>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-                <span role="status" className="text-sm font-medium">
+            <div className="flex min-h-11 flex-wrap items-center justify-center gap-2 px-3">
+                <span role="status" className="sr-only">
                     {(missed || history.newer) && t('msgNew')}
                 </span>
                 {history.newer || away ? (
                     <Button
-                        variant="ghost"
+                        variant={missed ? 'secondary' : 'ghost'}
                         type="button"
                         data-test="thread-latest"
-                        onClick={() => {
-                            latest();
-                            if (history.newer) more();
-                        }}
+                        onClick={latest}
                     >
                         <ArrowDown aria-hidden />
-                        {t(history.newer ? 'msgMore' : 'msgLatest')}
+                        {t(
+                            history.newer
+                                ? 'msgMore'
+                                : missed
+                                  ? 'msgNew'
+                                  : 'msgLatest',
+                        )}
                     </Button>
                 ) : null}
             </div>

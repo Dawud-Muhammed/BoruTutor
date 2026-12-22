@@ -19,24 +19,62 @@ import {
 import { holdSubscription, observeEcho } from './message-wire.mjs';
 
 async function interrupted(page, path, text) {
-    let stored = false;
+    const committed = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    const button = item(page, 'thread-send');
+    const attempts = [];
+    const capture = (request) => {
+        if (
+            request.method() === 'POST' &&
+            new URL(request.url()).pathname === path + '/send'
+        )
+            attempts.push(request.postDataJSON().operationId);
+    };
+    page.on('request', capture);
     await page.route(
         '**' + path + '/send',
         async (route) => {
-            const result = await route.fetch();
-            stored = result.ok();
-            await route.abort('failed');
+            try {
+                const result = await route.fetch();
+                committed.resolve(result.ok());
+                await release.promise;
+            } finally {
+                await route.abort('failed');
+            }
         },
         { times: 1 },
     );
-    await item(page, 'thread-body').fill(text);
-    await enter(page, 'thread-send');
-    await item(page, 'thread-error').waitFor();
-    assert.ok(stored, 'The server committed before the reply was dropped');
-    assert.equal(await item(page, 'thread-body').inputValue(), text);
-    await enter(page, 'thread-send');
-    await row(page, text).waitFor();
-    assert.equal(await row(page, text).count(), 1);
+    const timeout = setTimeout(() => committed.resolve(false), 15000);
+    try {
+        await item(page, 'thread-body').fill(text);
+        await button.press('Enter');
+        assert.ok(
+            await committed.promise,
+            'The server committed before the reply was dropped',
+        );
+        // A busy send stays focusable. Activate it again before the browser
+        // learns the result, then verify the retry uses the same operation.
+        assert.equal(await button.getAttribute('aria-busy'), 'true');
+        assert.equal(await button.getAttribute('aria-disabled'), 'true');
+        await button.press('Enter');
+        await button.press('Space');
+        assert.equal(await item(page, 'thread-sent').count(), 0);
+        assert.equal(await item(page, 'thread-body').inputValue(), text);
+        release.resolve();
+        await item(page, 'thread-error').waitFor();
+        assert.equal(attempts.length, 1);
+        assert.equal(await item(page, 'thread-body').inputValue(), text);
+        await button.press('Enter');
+        await item(page, 'thread-sent').waitFor();
+        await row(page, text).waitFor();
+        assert.equal(await row(page, text).count(), 1);
+        assert.equal(attempts.length, 2);
+        assert.ok(attempts[0] && attempts[0] === attempts[1]);
+    } finally {
+        clearTimeout(timeout);
+        release.resolve();
+        page.off('request', capture);
+    }
 }
 
 async function toggle(page, enabled) {
@@ -71,6 +109,36 @@ async function count(page, value) {
         )
         .first()
         .waitFor();
+}
+
+async function stallStatus(page) {
+    // Let the protected read reach the server, then stall delivery to the
+    // app. Only observe cancellation, never record the response or headers.
+    await page.evaluate(() => {
+        const original = window.fetch;
+        window.fetch = async (...args) => {
+            const path = new URL(args[0]?.url ?? args[0], location.href)
+                .pathname;
+            if (path !== '/notifications/status') return original(...args);
+            window.fetch = original;
+            const result = await original(...args);
+            if (!result.ok) return result;
+            const signal = args[1].signal;
+            return new Promise((_, reject) => {
+                window.statusProbe = 'pending';
+                signal.addEventListener(
+                    'abort',
+                    () => {
+                        window.statusProbe = 'cancelled';
+                        reject(signal.reason);
+                    },
+                    { once: true },
+                );
+            });
+        };
+    });
+    await enter(page, 'thread-refresh');
+    await page.waitForFunction(() => window.statusProbe === 'pending');
 }
 
 export async function recovery({ session, inspect, record, watch }) {
@@ -135,10 +203,14 @@ export async function recovery({ session, inspect, record, watch }) {
     );
     for (let pass = 1; pass <= 2; pass++) {
         if (pass === 2) {
+            await stallStatus(page);
             await page.context().setOffline(true);
             await connection(page, 'offline').waitFor();
+            assert.equal(
+                await page.evaluate(() => window.statusProbe),
+                'cancelled',
+            );
             mark('offlineAgain');
-            if (directory) await pause(1200);
         }
         await page.context().setOffline(false);
         await connection(page, 'live').waitFor();

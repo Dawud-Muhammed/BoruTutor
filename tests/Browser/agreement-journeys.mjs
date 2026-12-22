@@ -52,7 +52,16 @@ export async function hourly({ hana, tutor, guardian, inspect, accounts }) {
     assert.match(await item(hana, 'agreement-payer').innerText(), /Almaz/);
     await enter(hana, 'agreement-edit');
     assert.equal(await field(hana, 'unit').inputValue(), 'hour');
-    assert.equal(await field(hana, 'lessons.0.minutes').inputValue(), '90');
+    const minute = async (name) => {
+        const [hours, minutes] = (
+            await field(hana, 'pattern.' + name).inputValue()
+        )
+            .split(':')
+            .map(Number);
+        return 60 * hours + minutes;
+    };
+    assert.equal((await minute('to')) - (await minute('from')), 90);
+    assert.equal(await field(hana, 'lessons.0.minutes').count(), 0);
     await field(hana, 'amount').fill('400.001');
     await item(hana, 'agreement-error').waitFor();
     const invalid = await item(hana, 'agreement-error').innerText();
@@ -109,7 +118,7 @@ export async function weekly({ hana, tutor, inspect, narrow }) {
     await values();
     for (const width of narrow
         ? [320]
-        : [320, 375, 390, 768, 1024, 1280, 1536, 1920]) {
+        : [320, 375, 390, 430, 768, 1024, 1280, 1536, 1920]) {
         await hana.setViewportSize({ width, height: width < 768 ? 860 : 1024 });
         await inspect(hana, 'b17-' + width);
         const lines = await item(hana, 'fee-total').evaluate((node) => {

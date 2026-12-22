@@ -46,14 +46,14 @@ export default function PasswordStrength({
 }: ReturnType<typeof passwordFeedback>) {
     const { t } = useLanguage();
     return (
-        <div className="grid gap-1.5">
-            <div className="flex items-center gap-3">
-                <div className="flex flex-1 gap-1" aria-hidden="true">
+        <div className="grid gap-2.5 rounded-lg bg-muted p-3">
+            <div className="flex flex-wrap items-center gap-3">
+                <div className="flex min-w-12 flex-1 gap-1" aria-hidden="true">
                     {[1, 2, 3, 4].map((step) => (
                         <span
                             key={step}
                             className={cn(
-                                'h-1 flex-1 rounded-full bg-border transition-colors',
+                                'motion-select h-1.5 flex-1 rounded-full bg-border',
                                 step <= level &&
                                     (level === 1
                                         ? 'bg-destructive-foreground'
@@ -85,7 +85,10 @@ export default function PasswordStrength({
                                 met && 'text-link',
                             )}
                         >
-                            <Icon aria-hidden="true" className="size-3.5" />
+                            <Icon
+                                aria-hidden="true"
+                                className="size-4 shrink-0"
+                            />
                             {label === 'passwordMinimum'
                                 ? t(label, { min: minimum })
                                 : t(label)}

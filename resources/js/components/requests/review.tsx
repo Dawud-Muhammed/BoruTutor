@@ -1,4 +1,5 @@
-import { units, weekdays } from '@/components/profiles/lessons';
+import { LessonSummary, AvailabilitySummary, preferred } from './availability';
+import { units } from '@/components/profiles/lessons';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useLanguage } from '@/hooks/use-language';
 import { People } from './roster';
@@ -91,22 +92,15 @@ export function Preview({
                     )}
                 </div>
                 <div className="space-y-1 text-sm">
-                    <h4 className="font-semibold">{t('workSchedule')}</h4>
+                    <h4 className="font-semibold">{t('rqOption')}</h4>
                     <p>
                         {t('workStart')} ·{' '}
                         {format.date(data.start_date, data.calendar, t)} (
                         {t(data.calendar)})
                     </p>
+                    <AvailabilitySummary availability={preferred(data)} />
                     <p>
-                        {data.days
-                            .map((day) => t(weekdays[day - 1]))
-                            .join(' · ')}{' '}
-                        · {data.start}–{data.end}
-                    </p>
-                    <p>
-                        {t('workSessions')} {format.number(data.sessions)} ×{' '}
-                        {t('workMinutes', { count: data.duration })} ·{' '}
-                        {t('workFrequency')} {format.number(data.frequency)}
+                        <LessonSummary lesson={data} />
                     </p>
                 </div>
                 <Price data={data} count={count} />

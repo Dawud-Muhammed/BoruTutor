@@ -40,6 +40,25 @@ final class WorkAssistantTest extends AssistantCase
         }
     }
 
+    public function test_scheduling_help_distinguishes_availability_from_a_repeating_plan_without_creating_either(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $this->viewer(User::factory()->create());
+        $provider = $this->script();
+        foreach ([
+            '/requests/create' => 'Does preferred availability mean I need two lessons?',
+            '/agreements' => 'Can I skip a date in repeating lessons?',
+            '/' => 'How do I schedule repeating lessons?',
+        ] as $page => $question) {
+            $answer = $this->completed($question, null, compact('page'))['message'];
+            self::assertStringContainsString(__('marketplace.jobsSchedule'), $answer['text']);
+            self::assertSame('site', $answer['provider']);
+            self::assertArrayNotHasKey('proposal', $answer);
+        }
+        self::assertSame([], $provider->requests);
+        $this->assertDatabaseCount('tutoring_requests', 0);
+    }
+
     public function test_guidance_never_publishes_submits_or_negotiates_for_a_member(): void
     {
         $this->seed(DatabaseSeeder::class);

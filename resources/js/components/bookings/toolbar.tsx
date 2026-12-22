@@ -101,6 +101,7 @@ export function Toolbar({ selected, range, today, choose }: Props) {
                     {(Object.keys(views) as CalendarView[]).map((v) => (
                         <Button
                             key={v}
+                            className="motion-select min-h-11"
                             type="button"
                             variant={view === v ? 'default' : 'ghost'}
                             data-test={'booking-' + v}
@@ -139,6 +140,8 @@ export function Toolbar({ selected, range, today, choose }: Props) {
                             variant="outline"
                             size="icon"
                             aria-label={t('previous')}
+                            className="motion-select size-11"
+                            data-test="booking-previous"
                             disabled={!previous}
                             onClick={() =>
                                 previous && choose({ date: previous })
@@ -151,6 +154,8 @@ export function Toolbar({ selected, range, today, choose }: Props) {
                             variant="outline"
                             size="icon"
                             aria-label={t('next')}
+                            className="motion-select size-11"
+                            data-test="booking-next"
                             disabled={!next}
                             onClick={() => next && choose({ date: next })}
                         >
@@ -163,7 +168,9 @@ export function Toolbar({ selected, range, today, choose }: Props) {
                         aria-live="polite"
                         className="text-lg font-bold"
                     >
-                        {label}
+                        <span key={label} className="motion-enter inline-block">
+                            {label}
+                        </span>
                     </h2>
                 </div>
                 <details>

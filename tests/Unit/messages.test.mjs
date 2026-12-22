@@ -71,3 +71,19 @@ await test('No rows or read markers cross conversations', () => {
     const next = page([], { thread: { publicId: 'b' } });
     assert.deepEqual(merge(prior, next, false), next);
 });
+
+await test('A delayed older page cannot restore write access or rewind the read position', () => {
+    const fresh = page([4, 5], {
+        thread: { publicId: 'a', canSend: false, unread: 0 },
+        readThrough: '5',
+    });
+    const earlier = page([1, 2, 3], {
+        thread: { publicId: 'a', canSend: true, unread: 3 },
+        readThrough: '1',
+    });
+    const merged = merge(fresh, earlier, true);
+    assert.equal(merged.thread.canSend, false);
+    assert.equal(merged.thread.unread, 0);
+    assert.equal(merged.readThrough, '5');
+    assert.deepEqual(ids(merged), ['1', '2', '3', '4', '5']);
+});

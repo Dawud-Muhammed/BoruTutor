@@ -77,8 +77,7 @@ export function Participants({
                     {format.number(s.offerVersion)}
                 </summary>
                 <p className="mt-2">
-                    {t('ofRequest')} {format.number(s.requestVersion)} ·{' '}
-                    {t('agSource')} #{s.proposal}
+                    {t('ofRequest')} {format.number(s.requestVersion)}
                     {s.rosterVersion !== null && (
                         <>
                             {' '}

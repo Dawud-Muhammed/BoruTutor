@@ -157,3 +157,28 @@
         font-size: 1.38rem;
     }
 }
+
+.find-card {
+    transition:
+        border-color var(--motion-select),
+        box-shadow var(--motion-select);
+}
+.find-card:focus-within {
+    border-color: var(--link);
+}
+.find-footer a svg,
+.find-card button[aria-pressed] svg {
+    transition: transform var(--motion-select) var(--ease-enter);
+}
+.find-card button[aria-pressed='true'] svg {
+    transform: scale(1.12);
+}
+@media (hover: hover) {
+    .find-card:hover {
+        border-color: color-mix(in srgb, var(--link) 38%, var(--border));
+        box-shadow: var(--shadow-surface);
+    }
+    .find-footer a:is(:focus-visible, :hover) svg {
+        transform: translateX(0.18rem);
+    }
+}

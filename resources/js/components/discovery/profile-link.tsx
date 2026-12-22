@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import { rememberResult } from '@/hooks/use-result-focus';
 import type { ComponentProps } from 'react';
 import { index as saved } from '@/routes/bookmarks';
 import { index } from '@/routes/discovery';
@@ -12,8 +13,10 @@ let previous:
 
 export function ProfileLink({
     publicId,
+    'data-test': kind = 'find-profile',
     ...props
 }: Omit<ComponentProps<typeof Link>, 'href' | 'onStart'> & {
+    'data-test'?: string;
     publicId: string;
 }) {
     const {
@@ -23,6 +26,7 @@ export function ProfileLink({
     return (
         <Link
             {...props}
+            data-test={kind}
             href={show.url(publicId)}
             onStart={() => {
                 const path = url.split('?')[0];
@@ -35,6 +39,13 @@ export function ProfileLink({
                               fromSaved: path === saved.url(),
                           }
                         : undefined;
+                if (previous)
+                    rememberResult(
+                        url,
+                        auth.user?.id,
+                        show.url(publicId),
+                        kind,
+                    );
             }}
         />
     );

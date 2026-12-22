@@ -261,6 +261,12 @@ Volunteer offers and creator records should reference the existing user ID. Futu
 
 ## Tutor discovery
 
+The default homepage renders its published text, real HTML search and a dimensioned WebP before [the enhancement](../resources/js/components/site/lake/player.ts) requests Three.js. The [scene](../resources/js/components/site/lake/scene.ts) batches original indexed meshes by rigid part, articulates limbs and pages and shades the water locally. The poster comes from the same orthographic scene at time zero. Keep the [MIT notice](../public/three-license.txt) with the distribution. Published Owner images use the normal picture sources and historic student fallback.
+
+In a visible tab a WebGL fence bounds the queue to one outstanding frame. Smaller screens and weaker devices start with lower geometry and pixel budgets. The renderer targets about 20 or 30 draws per second, adjusts resolution, suspends out of view and releases scene resources on unmount, lost context or a motion preference change. Restore builds a fresh scene. Missing WebGL, CPU rasterization, a slow device, data saving and accessibility settings can leave the poster in place. No learner, pointer trace or GPU identifier is sent to a service.
+
+[Result focus](../resources/js/hooks/use-result-focus.ts) preserves only a position across an authorized history reload. The marker is consumed once and expires in 15 seconds. Direct in-app returns also match the public link and current viewer in memory. A new listing always wins over the previous cards. A reordered list on browser Back may focus a different result in the same position.
+
 The [routes](../routes/discovery.php) expose `GET /tutors` for public filters and `POST /tutors/search` for active filters. [TutorSearchRequest](../app/Http/Requests/TutorSearchRequest.php) validates codes against active reference data and limits pagination and radius. The browser keeps accommodations and a one-time device fix out of history. The server returns private, no-store responses. Keep body and query logging disabled in reverse proxies and observability tools as well.
 
 [SearchTutors](../app/Actions/Discovery/SearchTutors.php) serves the homepage, search, bookmarks, comparison and assistant. Approval requires an active verified Member, a published complete profile, professional review, current evidence and teachable offers. The `discovery_approvals` table records which approved submission matches the current encrypted evidence snapshot. Qualification edits invalidate that link. Every read also checks approval, publication, active evidence and reference data. No certificate or reviewer note goes to the client. A subsequent read reflects a suspension or revocation. An already open page has no push channel for changes.
@@ -274,6 +280,8 @@ A Member saves a public ID with `PUT /saved-tutors/{publicId}`. Deletion uses th
 For another city, add reviewed public centres and localized area choices, extend the in-person reference mapping and supply a licensed regional map. The same geography index and metre-based rules apply. The [performance harness](../tests/Performance/DiscoveryPerformanceTest.php) uses synthetic profiles on the isolated test connection.
 
 ## Requests and private offers
+
+[Request availability](../app/Services/Requests/RequestAvailability.php) is a preference. The nullable JSONB column preserves old revisions and their common day window. A new set of windows must match the selected weekdays in order, match the original start and end columns for the first window and fit the intended duration in every window. Flexible requests have no fixed windows. Their compatibility columns cover the entire week. The catalogue displays the preference and keeps the requested quantity separate. Neither creates an appointment.
 
 [FindWork](../app/Queries/Work/FindWork.php) supplies the public catalogue, homepage previews and local assistant links. It selects eligible public IDs before building the visible cards. [WorkCard](../app/Queries/Work/WorkCard.php) limits the fields. The public count never includes a list of authors or bid terms. [SavedWork](../app/Queries/Work/SavedWork.php) rechecks availability and scopes entries to the authenticated Member. A sign-in link stores only a safe return destination.
 
@@ -292,6 +300,10 @@ The [agreement routes](../routes/agreements.php) use the same selected hire for 
 The individual learner, named family customer or current group leader acts for the customer side and approves future delivery. A guardian can pay without gaining either right. [AgreementPolicy](../app/Policies/AgreementPolicy.php) checks the selected tutor, the customer and the current relationships. An individual keeps the sealed request requirements. Families and groups also use [SealedRoster](../app/Services/Participation/SealedRoster.php) to capture the exact participants, grades and subjects. A different roster requires a new request and hire.
 
 ### Drafts and revisions
+
+[LessonPattern](../app/Data/LessonPattern.php) expands a single date or an inclusive local range into the same concrete lessons used for custom dates. The Gregorian and Ethiopian pickers send date-only values. Weekday overrides replace the shared interval. Exclusions must refer to distinct generated dates, and at least one lesson must remain. The server rejects supplied derived values and validates the expanded plan before pricing. An explicit equal split distributes residual santim in date order. Without that choice the date preview remains available and a paid period still needs an allocation before save. Custom schedules keep individual amounts.
+
+The original pattern allows a private draft to reopen without guessing recurrence from accepted dates. The immutable dated revision remains the input to agreement review, acceptance and booking. Availability warnings never hold or release a slot. Existing locks, pricing snapshots, stale-revision checks and UTC reservation claims remain authoritative.
 
 [ProposeAgreement](../app/Actions/Agreements/ProposeAgreement.php) previews the [price](decisions.md#pricing-and-escrow-design) on the server. Each party has a private encrypted draft. Publishing creates an immutable revision and requires a separate acceptance from each party. A decline or change request blocks that revision. A counteroffer retains earlier decisions and starts with no acceptances.
 

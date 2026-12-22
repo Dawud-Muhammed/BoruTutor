@@ -11,6 +11,7 @@ use App\Queries\Discovery\TutorOffers;
 use App\Queries\Messaging\ConversationContexts;
 use App\Queries\Requests\RequestAuthority;
 use App\Services\Offers\TutorMatch;
+use App\Services\Requests\RequestAvailability;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +72,7 @@ final readonly class ProposalDesk
         $summary = array_intersect_key((array) $v, array_flip(['title', 'brief', 'objective', 'revision', 'kind', 'learner_count',
             'format', 'language', 'area', 'method', 'duration', 'frequency', 'sessions', 'unit', 'amount_santim', 'per_person', 'start_date']));
         $summary['support'] = json_decode($v->support, true, flags: JSON_THROW_ON_ERROR);
+        $summary['availability'] = RequestAvailability::summary($v);
         $summary['days'] = json_decode($v->days, true, flags: JSON_THROW_ON_ERROR);
         $summary['hours'] = sprintf('%02d:%02d–%02d:%02d', intdiv($v->starts, 60), $v->starts % 60, intdiv($v->ends, 60), $v->ends % 60);
         $summary['pairs'] = DB::table('request_requirements')->where('revision_id', $v->id)->select('subject', 'grade')->distinct()->get()->all();

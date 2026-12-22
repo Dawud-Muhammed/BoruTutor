@@ -6,8 +6,10 @@ import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
 import { preview } from '@/routes/agreements';
 import { Comparison } from './comparison';
-import { LessonFields } from './lesson-fields';
-import { initial, payload } from './plan';
+import { PatternFields } from './pattern-fields';
+import { Overview } from './overview';
+import { useAppearance } from '@/hooks/use-appearance';
+import { initial, payload, period } from './plan';
 import { PriceFields } from './price-fields';
 import { Price, Schedule, card } from './summary';
 import { Support } from './support';
@@ -16,6 +18,7 @@ import type { Fault } from './transport';
 import type { Controls, Quote, Terms } from './types';
 
 type Estimate = {
+    plan?: Terms;
     quote?: Quote;
     available?: boolean;
     fault?: Fault;
@@ -38,15 +41,15 @@ function useEstimate(
                 revision,
                 ...payload(terms, free),
             };
-            const result = await post<{ quote: Quote; available: boolean }>(
-                preview.url(publicId),
-                scope,
-                body,
-                abort.signal,
-            );
+            const result = await post<{
+                terms: Terms;
+                quote?: Quote;
+                available?: boolean;
+            }>(preview.url(publicId), scope, body, abort.signal);
             if (!abort.signal.aborted)
                 set({
                     terms,
+                    plan: result.data?.terms,
                     quote: result.data?.quote,
                     available: result.data?.available,
                     fault: result.fault,
@@ -67,8 +70,10 @@ type Props = { controls: Controls; cancel: () => void };
 export function Editor({ controls, cancel }: Props) {
     const { desk, publicId, save, busy } = controls;
     const { t, format } = useLanguage();
-    const { maxLessons } = usePage().props.lessonLimits;
-    const [terms, set] = useState(() => initial(desk, maxLessons));
+    const {
+        preferences: { calendar },
+    } = useAppearance();
+    const [terms, set] = useState(() => initial(desk));
     const [reviewing, review] = useState(false);
     const heading = useRef<HTMLHeadingElement>(null);
     const { estimate, retry } = useEstimate(
@@ -77,7 +82,8 @@ export function Editor({ controls, cancel }: Props) {
         terms,
         desk.voluntary,
     );
-    const { quote, fault } = estimate ?? {};
+    const { quote, fault, plan } = estimate ?? {};
+    const shown = plan ?? terms;
     const errors = Object.fromEntries(
         Object.entries(fault?.fields ?? {}).map(([name, key]) => [
             name,
@@ -93,7 +99,16 @@ export function Editor({ controls, cancel }: Props) {
         heading.current?.focus();
     }, [reviewing]);
     function patch(part: Partial<Terms>) {
-        set({ ...terms, ...part });
+        const next = { ...terms, ...part };
+        if (
+            part.unit &&
+            part.unit !== terms.unit &&
+            terms.pattern?.kind === 'repeat'
+        ) {
+            Object.assign(next, period(terms.start, part.unit, calendar));
+            next.pattern = { ...terms.pattern, exclude: [] };
+        }
+        set(next);
     }
     function submit() {
         if (!quote || quote.missing.length) return;
@@ -107,8 +122,34 @@ export function Editor({ controls, cancel }: Props) {
             destination: quote.destination?.version ?? 0,
         });
     }
+    if (
+        fault &&
+        ['expired', 'workUnavailable', 'agConflict'].includes(fault.error)
+    ) {
+        return (
+            <div className={card} role="alert" data-test="agreement-failed">
+                <p>{t(fault.error)}</p>
+                <Button onClick={() => location.reload()}>{t('retry')}</Button>
+            </div>
+        );
+    }
     const summary = quote && (
         <>
+            {!reviewing && (
+                <div className="mb-4 space-y-2 border-b pb-3">
+                    <Overview terms={shown} />
+                    <p className="text-sm text-muted-foreground">
+                        {t(source.format)} · {t('rqZone')}
+                    </p>
+                    {!prior && shown.lessons.length !== source.sessions && (
+                        <p className="text-sm font-medium">
+                            {t('workSessions')} · {t('agSource')}{' '}
+                            {format.number(source.sessions)} → {t('agAfter')}{' '}
+                            {format.number(shown.lessons.length)}
+                        </p>
+                    )}
+                </div>
+            )}
             {estimate?.available === false && (
                 <p
                     role="status"
@@ -118,7 +159,7 @@ export function Editor({ controls, cancel }: Props) {
                 </p>
             )}
             <Price
-                terms={terms}
+                terms={shown}
                 quote={quote}
                 count={count}
                 approver={source.approver}
@@ -130,15 +171,18 @@ export function Editor({ controls, cancel }: Props) {
             <h2 className="workspace-heading" ref={heading} tabIndex={-1}>
                 {t(reviewing ? 'contentPreview' : 'prDraft')}
             </h2>
-            {!prior && terms.lessons.length !== source.sessions && (
-                <p
-                    className="rounded-lg border border-link p-3 font-semibold"
-                    role="status"
+            {!reviewing && (
+                <a
+                    href="#plan-actions"
+                    className="action-link flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-lg bg-secondary p-3 text-sm lg:hidden"
                 >
-                    {t('workSessions')} · {t('agSource')}{' '}
-                    {format.number(source.sessions)} → {t('agAfter')}{' '}
-                    {format.number(terms.lessons.length)}
-                </p>
+                    <span>
+                        {t('agSchedule')} ·{' '}
+                        {plan ? format.number(plan.lessons.length) : '—'} ·{' '}
+                        {quote ? format.etb(quote.total) : '—'}
+                    </span>
+                    <strong>{t('agReview')}</strong>
+                </a>
             )}
             {reviewing && quote ? (
                 <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
@@ -149,7 +193,7 @@ export function Editor({ controls, cancel }: Props) {
                                 after={{
                                     ...source,
                                     quote,
-                                    terms,
+                                    terms: shown,
                                     consent: desk.consent,
                                 }}
                             />
@@ -160,7 +204,7 @@ export function Editor({ controls, cancel }: Props) {
                             parties={source}
                         />
                         <Schedule
-                            terms={terms}
+                            terms={shown}
                             quote={quote}
                             zone={source.timezone}
                         />
@@ -200,20 +244,30 @@ export function Editor({ controls, cancel }: Props) {
                 <FieldErrors.Provider value={errors}>
                     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
                         <fieldset className="min-w-0 space-y-4" disabled={busy}>
+                            <PatternFields
+                                desk={desk}
+                                terms={terms}
+                                patch={patch}
+                                plan={plan}
+                            />
                             <PriceFields
                                 terms={terms}
                                 patch={patch}
                                 desk={desk}
                             />
-                            <LessonFields
-                                terms={terms}
-                                patch={patch}
-                                free={desk.voluntary}
-                                zone={source.timezone}
-                            />
                         </fieldset>
-                        <section className={card + ' space-y-4'}>
+                        <section
+                            className={card + ' space-y-4 lg:sticky lg:top-4'}
+                        >
                             {!estimate && <p role="status">{t('loading')}</p>}
+                            {plan && !quote && (
+                                <div className="space-y-3" role="status">
+                                    <Overview terms={plan} />
+                                    <p className="font-semibold">
+                                        {t('agChooseSplit')}
+                                    </p>
+                                </div>
+                            )}
                             {fault && (
                                 <div
                                     role="alert"
@@ -261,7 +315,11 @@ export function Editor({ controls, cancel }: Props) {
                                 commercial={quote ?? desk.commercial}
                                 desk={desk}
                             />
-                            <div className="flex flex-wrap gap-2">
+                            <div
+                                id="plan-actions"
+                                tabIndex={-1}
+                                className="flex flex-wrap gap-2"
+                            >
                                 <Button
                                     type="button"
                                     onClick={() => review(true)}

@@ -42,7 +42,11 @@ final readonly class BookingGuidance
         $text = __('ai.bkHelpBoundary', [], $locale);
         if ($actor && Participation::member($actor) && ! self::refuse($question)) {
             try {
-                [$text, $links] = $this->read($actor, $question, $page, $locale);
+                if (! str_starts_with($page, '/bookings') && WorkGuidance::planning($question)) {
+                    $text = __('marketplace.jobsSchedule', [], $locale);
+                } else {
+                    [$text, $links] = $this->read($actor, $question, $page, $locale);
+                }
             } catch (RecordNotFoundException) {
                 // Unknown and inaccessible booking URLs share the same refusal.
             } catch (HttpExceptionInterface $error) {

@@ -61,7 +61,8 @@ export function CommunicationProvider({ children }: PropsWithChildren) {
                 ? new BroadcastChannel('borututor.inbox.' + scope)
                 : null;
         let timer: number | undefined;
-        let pending = false,
+        let pending: AbortController | undefined;
+        let reconnecting = false,
             dirty = false,
             live = false;
         let failures = 0,
@@ -151,7 +152,12 @@ export function CommunicationProvider({ children }: PropsWithChildren) {
                 abort.signal.aborted
             )
                 return;
-            pending = true;
+            const probe = new AbortController();
+            pending = probe;
+            // The browser can report online before the first HTTP request
+            // can get through. Allow one prompt retry for a transport failure.
+            let retrySoon = reconnecting;
+            reconnecting = false;
             const initial = !last && !dirty;
             dirty = false;
             try {
@@ -162,10 +168,12 @@ export function CommunicationProvider({ children }: PropsWithChildren) {
                     redirect: 'error',
                     signal: AbortSignal.any([
                         abort.signal,
+                        probe.signal,
                         AbortSignal.timeout(12000),
                     ]),
                 });
-                if (abort.signal.aborted) return;
+                if (abort.signal.aborted || probe.signal.aborted) return;
+                retrySoon = false;
                 if ([401, 403, 409, 419, 423].includes(result.status)) {
                     stop();
                     setCounts({ unreadCount: 0, unreadMessages: 0 });
@@ -175,7 +183,12 @@ export function CommunicationProvider({ children }: PropsWithChildren) {
                 }
                 if (!result.ok) throw new Error();
                 const current: Status = await result.json();
-                if (abort.signal.aborted || !navigator.onLine) return;
+                if (
+                    abort.signal.aborted ||
+                    probe.signal.aborted ||
+                    !navigator.onLine
+                )
+                    return;
                 setCounts({
                     unreadCount: current.unreadCount,
                     unreadMessages: current.unreadMessages,
@@ -185,36 +198,49 @@ export function CommunicationProvider({ children }: PropsWithChildren) {
                 if (!initial) change((n) => n + 1);
                 failures = 0;
             } catch {
-                if (!abort.signal.aborted) {
-                    failures++;
+                if (!abort.signal.aborted && !probe.signal.aborted) {
+                    if (!retrySoon) failures++;
                     state('offline');
                 }
             } finally {
-                pending = false;
-                last = performance.now();
-                if (failures) schedule(Math.min(120000, 5000 * 2 ** failures));
-                else schedule(dirty ? 500 : live ? 60000 : 20000);
+                // A superseded read must not replace the new connection's timer.
+                if (pending === probe && !abort.signal.aborted) {
+                    pending = undefined;
+                    last = performance.now();
+                    if (retrySoon) schedule(1000);
+                    else if (failures)
+                        schedule(Math.min(120000, 5000 * 2 ** failures));
+                    else schedule(dirty ? 500 : live ? 60000 : 20000);
+                }
             }
         }
-        function offline() {
+        function pause() {
             window.clearTimeout(timer);
+            pending?.abort();
+            pending = undefined;
             stop();
             retryAt = 0;
+            delay = 2000;
+        }
+        function offline() {
+            pause();
             state('offline');
         }
+        function online() {
+            reconnecting = true;
+            failures = 0;
+            wake();
+        }
         function visible() {
-            if (document.hidden) {
-                window.clearTimeout(timer);
-                stop();
-                retryAt = 0;
-            } else wake();
+            if (document.hidden) pause();
+            else wake();
         }
         signal.current = (notify) => {
             if (notify) tabs?.postMessage('changed');
             wake();
         };
         if (tabs) tabs.onmessage = wake;
-        window.addEventListener('online', wake);
+        window.addEventListener('online', online);
         window.addEventListener('offline', offline);
         window.addEventListener('focus', wake);
         document.addEventListener('visibilitychange', visible);
@@ -226,7 +252,7 @@ export function CommunicationProvider({ children }: PropsWithChildren) {
             signal.current = () => {};
             stop();
             tabs?.close();
-            window.removeEventListener('online', wake);
+            window.removeEventListener('online', online);
             window.removeEventListener('offline', offline);
             window.removeEventListener('focus', wake);
             document.removeEventListener('visibilitychange', visible);

@@ -1,13 +1,17 @@
-import { usePage } from '@inertiajs/react';
-import { Choice, Choices, TextField } from '@/components/profiles/fields';
-import { units, weekdays } from '@/components/profiles/lessons';
+import PreferenceDetails from './preference-details';
+import { CalendarDays } from 'lucide-react';
+import { Choice, TextField } from '@/components/profiles/fields';
+import { units } from '@/components/profiles/lessons';
 import type { Unit } from '@/components/profiles/lessons';
 import { LocalizedDateInput } from '@/components/shared/calendar-preference';
 import { useLanguage } from '@/hooks/use-language';
 import { calendars, convertDate } from '@/lib/calendar';
 import type { Calendar, CalendarDate } from '@/lib/calendar';
 import { localDate } from '@/lib/translations';
-import { labels, santim } from './terms';
+import { preferred, AvailabilitySummary, LessonSummary } from './availability';
+import FreeTime from './free-time';
+import { changeBasis, LessonPreference } from './lesson-preference';
+import { santim } from './terms';
 import type { Fields, Terms } from './terms';
 
 export function Price({ data, count }: { data: Terms; count: number }) {
@@ -88,133 +92,138 @@ export default function Schedule({
     setInvalidDate,
 }: DateFields & { count: number }) {
     const { t, format } = useLanguage();
-    const { maxMinutes } = usePage().props.lessonLimits;
-    function coverage(unit: Unit, frequency: number) {
-        patch({
-            unit,
-            frequency: unit === 'session' ? 1 : frequency,
-            sessions:
-                unit === 'session'
-                    ? 1
-                    : unit === 'week'
-                      ? frequency
-                      : unit === 'month'
-                        ? Math.min(
-                              Math.max(data.sessions, frequency),
-                              frequency * 5,
-                          )
-                        : Math.max(data.sessions, frequency),
-        });
-    }
+    const start = data.start_date
+        ? format.date(data.start_date, data.calendar, t) +
+          ' · ' +
+          t(data.calendar)
+        : t('rqInvalid');
+    const preferredDays = preferred(data);
     return (
-        <>
-            <div className="grid gap-4 sm:grid-cols-2">
-                <TextField
-                    name="amount"
-                    inputMode="decimal"
-                    maxLength={16}
-                    label={t('prRate')}
-                    value={data.amount ?? ''}
-                    update={(amount) => patch({ amount })}
-                />
-                <Choice
-                    name="unit"
-                    label={t('workBasis')}
-                    value={data.unit}
-                    update={(unit) => coverage(unit as Unit, data.frequency)}
+        <div className="motion-enter @container">
+            <div className="grid min-w-0 items-start gap-5 @2xl:grid-cols-[minmax(0,1fr)_16rem]">
+                <div
+                    className="min-w-0 space-y-4"
+                    id="request-time"
+                    tabIndex={-1}
                 >
-                    {Object.entries(units).map(([unit, key]) => (
-                        <option key={unit} value={unit}>
-                            {t(key)}
-                        </option>
-                    ))}
-                </Choice>
-                {count > 1 && (
-                    <Choice
-                        name="per_person"
-                        label={t('workLearners')}
-                        value={data.per_person ? 'each' : 'flat'}
-                        update={(v) => patch({ per_person: v === 'each' })}
+                    <FreeTime data={data} patch={patch} />
+                    <PreferenceDetails
+                        initial={
+                            !!invalidDate ||
+                            data.start_date < localDate(new Date())!.iso
+                        }
                     >
-                        <option value="flat">{t('rqFlat')}</option>
-                        <option value="each">{t('rqPer')}</option>
-                    </Choice>
-                )}
-            </div>
-            <Price data={data} count={count} />
-            <div>
-                <h3 className="font-semibold">{t('workSchedule')}</h3>
-                <p className="text-sm text-muted-foreground">
-                    {t('prGeneral')}
-                </p>
-            </div>
-            <Choices
-                name="days"
-                label={t('prAvailability')}
-                options={[...weekdays]}
-                selected={data.days.map((d) => weekdays[d - 1])}
-                change={(days) =>
-                    patch({
-                        days: weekdays.flatMap((day, i) =>
-                            days.includes(day) ? [i + 1] : [],
-                        ),
-                    })
-                }
-            />
-            <div className="grid gap-4 sm:grid-cols-2">
-                {(['start', 'end'] as const).map((name) => (
-                    <TextField
-                        key={name}
-                        name={name}
-                        label={t(labels[name])}
-                        value={data[name]}
-                        type="time"
-                        update={(value) => patch({ [name]: value })}
-                    />
-                ))}
-            </div>
-            <div className="grid gap-4 sm:grid-cols-3">
-                {(['duration', 'frequency', 'sessions'] as const).map(
-                    (name) => (
-                        <TextField
-                            key={name}
-                            name={name}
-                            label={t(labels[name])}
-                            hint={
-                                name === 'duration'
-                                    ? format.number(1) +
-                                      '–' +
-                                      format.number(maxMinutes)
-                                    : undefined
-                            }
-                            readOnly={
-                                name !== 'duration' &&
-                                (data.unit === 'session' ||
-                                    (data.unit === 'week' &&
-                                        name === 'sessions'))
-                            }
-                            value={String(data[name] || '')}
-                            inputMode="numeric"
-                            maxLength={5}
-                            update={(value) => {
-                                if (!/^\d*$/.test(value)) return;
-                                if (
-                                    name === 'frequency' &&
-                                    data.unit === 'week'
-                                )
-                                    coverage('week', Number(value));
-                                else patch({ [name]: Number(value) });
+                        <summary
+                            data-test="start-choice"
+                            className="cursor-pointer py-2 text-sm font-semibold text-link"
+                        >
+                            {t('workStart')} · {start}
+                        </summary>
+                        <div className="motion-enter grid min-w-0 gap-4 pt-2">
+                            <StartDate
+                                {...{
+                                    data,
+                                    patch,
+                                    invalidDate,
+                                    setInvalidDate,
+                                }}
+                            />
+                        </div>
+                    </PreferenceDetails>
+                    <div className="space-y-4 border-t pt-4">
+                        <h3 className="text-xl font-semibold">
+                            {t('workBudget')}
+                        </h3>
+                        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3">
+                            <TextField
+                                name="amount"
+                                inputMode="decimal"
+                                maxLength={16}
+                                label={t('prRate')}
+                                value={data.amount ?? ''}
+                                update={(amount) => patch({ amount })}
+                            />
+                            <Choice
+                                name="unit"
+                                label={t('workBasis')}
+                                value={data.unit}
+                                update={(unit) =>
+                                    patch(changeBasis(unit as Unit, data))
+                                }
+                            >
+                                {Object.entries(units).map(([unit, key]) => (
+                                    <option key={unit} value={unit}>
+                                        {t(key)}
+                                    </option>
+                                ))}
+                            </Choice>
+                            {count > 1 && (
+                                <Choice
+                                    name="per_person"
+                                    label={t('workLearners')}
+                                    value={data.per_person ? 'each' : 'flat'}
+                                    update={(v) =>
+                                        patch({ per_person: v === 'each' })
+                                    }
+                                >
+                                    <option value="flat">{t('rqFlat')}</option>
+                                    <option value="each">{t('rqPer')}</option>
+                                </Choice>
+                            )}
+                        </div>
+                        <LessonPreference
+                            lesson={{
+                                duration: data.duration,
+                                unit: data.unit,
+                                frequency: data.frequency,
+                                sessions: data.sessions,
                             }}
+                            update={patch}
                         />
-                    ),
-                )}
+                        {data.unit !== 'hour' && (
+                            <p className="text-sm text-muted-foreground">
+                                {t(
+                                    data.unit === 'month'
+                                        ? 'ofBasis'
+                                        : 'ofCoverage',
+                                )}
+                            </p>
+                        )}
+                    </div>
+                </div>
+                <aside
+                    className="min-w-0 space-y-3 rounded-2xl border bg-muted p-4 text-sm wrap-anywhere @2xl:sticky @2xl:top-24"
+                    data-test="preferred-summary"
+                >
+                    <div className="flex items-center gap-2 text-link">
+                        <CalendarDays className="size-5 shrink-0" aria-hidden />
+                        <h3 className="font-semibold">{t('rqOption')}</h3>
+                    </div>
+                    <div
+                        className="space-y-2"
+                        aria-live="polite"
+                        aria-atomic="true"
+                    >
+                        <p className="text-base font-semibold">
+                            <AvailabilitySummary availability={preferredDays} />
+                        </p>
+                        <p>
+                            {t('workStart')} · {start}
+                        </p>
+                        <p className="font-semibold">
+                            <LessonSummary lesson={data} />
+                        </p>
+                        <p>{t(data.format)}</p>
+                    </div>
+                    <Price data={data} count={count} />
+                    <a
+                        href="#request-time"
+                        className="action-link inline-flex min-h-11 items-center"
+                    >
+                        {t('rqEdit')}
+                    </a>
+                </aside>
             </div>
-            {data.unit !== 'hour' && (
-                <p className="text-sm text-muted-foreground">
-                    {t(data.unit === 'month' ? 'ofBasis' : 'ofCoverage')}
-                </p>
-            )}
-            <StartDate {...{ data, patch, invalidDate, setInvalidDate }} />
-        </>
+        </div>
     );
 }

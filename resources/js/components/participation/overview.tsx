@@ -57,13 +57,13 @@ export default function ParticipationOverview({
     ];
     return (
         <div
-            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+            className="workspace-surface grid divide-y xl:grid-cols-3 xl:divide-x xl:divide-y-0"
             data-test="participation-overview"
         >
             {cards.map(({ icon: Icon, title, url, hint, pending }) => (
                 <div
                     key={url}
-                    className="min-w-0 space-y-2 rounded-2xl border bg-card p-5"
+                    className="min-w-0 space-y-1 p-[var(--surface-gap)]"
                 >
                     <Link
                         href={url}
@@ -78,7 +78,7 @@ export default function ParticipationOverview({
                     </Link>
                     <p className="text-sm text-muted-foreground">{hint}</p>
                     {pending && (
-                        <p className="text-sm font-semibold text-link">
+                        <p className="text-sm font-semibold text-destructive-foreground">
                             {pending}
                         </p>
                     )}

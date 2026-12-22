@@ -4,6 +4,7 @@ import Bookmark from '@/components/discovery/bookmark';
 import { Pagination } from '@/components/discovery/pagination';
 import Card from '@/components/work/card';
 import { Frame } from '@/components/workspace/presentation';
+import { useResultFocus } from '@/hooks/use-result-focus';
 import { useLanguage } from '@/hooks/use-language';
 import { work } from '@/routes/site';
 import { saved } from '@/routes/work';
@@ -16,6 +17,7 @@ type Props = {
 };
 export default function Saved({ items, page, last }: Props) {
     const { t, format } = useLanguage();
+    useResultFocus();
     useEffect(() => {
         function update() {
             router.reload({ only: ['items', 'page', 'last'] });

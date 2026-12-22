@@ -23,7 +23,9 @@ export default function RequestFeedback() {
     const inlineConnection = usePage().component === 'messages/index';
     useEffect(() => {
         let activeForm: HTMLFormElement | null = null;
+        let pending = 0;
         const capture = (event: SubmitEvent) => {
+            cancelAnimationFrame(pending);
             activeForm =
                 event.target instanceof HTMLFormElement ? event.target : null;
         };
@@ -46,7 +48,9 @@ export default function RequestFeedback() {
         });
         const validation = router.on('error', (event) => {
             // Inertia can redirect a refused request to a different form.
+            cancelAnimationFrame(pending);
             const submitted = activeForm;
+            activeForm = null;
             let attempts = 0;
             // Inertia emits error before React applies aria-invalid and removes inert.
             const focusError = () => {
@@ -56,13 +60,13 @@ export default function RequestFeedback() {
                           '[role=dialog][data-state=open]',
                       ) ?? document);
                 const invalid = scope.querySelector<HTMLElement>(
-                    'input[aria-invalid="true"]',
+                    ':is(input, select, textarea, fieldset[tabindex])[aria-invalid="true"]:not(:disabled)',
                 );
                 if (
                     (!invalid || invalid.closest('[inert]')) &&
                     attempts++ < 10
                 ) {
-                    requestAnimationFrame(focusError);
+                    pending = requestAnimationFrame(focusError);
                     return;
                 }
                 if (invalid) {
@@ -83,7 +87,7 @@ export default function RequestFeedback() {
                     );
                 }
             };
-            requestAnimationFrame(focusError);
+            pending = requestAnimationFrame(focusError);
         });
         const http = router.on('httpException', (event) => {
             event.preventDefault();
@@ -97,6 +101,7 @@ export default function RequestFeedback() {
             toast.error(<Feedback notice={notice} />);
         });
         return () => {
+            cancelAnimationFrame(pending);
             document.removeEventListener('submit', capture, true);
             validation();
             network();

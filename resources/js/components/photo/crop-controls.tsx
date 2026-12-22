@@ -56,7 +56,7 @@ export default function CropControls({
             <div
                 data-test="photo-preview"
                 className={
-                    'relative w-full max-w-[240px] min-w-0 touch-none overflow-hidden bg-white ring-2 ring-border select-none ' +
+                    'relative w-full max-w-[240px] min-w-0 touch-none overflow-hidden bg-white ring-2 ring-input ring-offset-4 ring-offset-card select-none ' +
                     (branding ? 'rounded-md' : 'rounded-full')
                 }
                 style={{
@@ -115,7 +115,7 @@ export default function CropControls({
                     }}
                 />
             </div>
-            <div className="min-w-0 flex-1 basis-52 space-y-3">
+            <div className="min-w-0 flex-1 basis-52 space-y-3 rounded-xl bg-muted p-[min(3vw,1rem)]">
                 <p
                     id="photo-controls-hint"
                     className="text-sm text-muted-foreground"
@@ -139,6 +139,11 @@ export default function CropControls({
                             id={'photo-' + key}
                             type="range"
                             aria-describedby="photo-controls-hint"
+                            aria-valuetext={
+                                key === 'zoom'
+                                    ? format.percent(zoom / 100)
+                                    : format.number(enabled ? crop[key] : 0)
+                            }
                             disabled={!enabled || disabled}
                             min={key === 'zoom' ? 100 : -100}
                             max={key === 'zoom' ? 400 : 100}

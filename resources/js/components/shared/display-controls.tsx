@@ -172,7 +172,7 @@ export function ReadingControls({ dialog = false }: { dialog?: boolean } = {}) {
                 {options.map((key) => (
                     <label
                         key={key}
-                        className="flex min-h-12 cursor-pointer items-center gap-3 py-2"
+                        className="motion-select flex min-h-12 cursor-pointer items-center gap-3 px-2 py-2 hover:bg-muted has-checked:bg-secondary"
                     >
                         <input
                             type="checkbox"

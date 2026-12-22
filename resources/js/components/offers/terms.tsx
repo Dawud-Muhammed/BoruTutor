@@ -1,4 +1,8 @@
-import { units, weekdays } from '@/components/profiles/lessons';
+import {
+    LessonSummary,
+    AvailabilitySummary,
+} from '@/components/requests/availability';
+import { units } from '@/components/profiles/lessons';
 import { Timestamp } from '@/components/shared/timestamp';
 import { useLanguage } from '@/hooks/use-language';
 import type { LabelKey } from '@/types/workspace';
@@ -60,21 +64,13 @@ export function NeedSummary({ need }: { need: Need }) {
                         {t(units[need.unit])} ·{' '}
                         {t(need.per_person ? 'workEach' : 'ofFlat')}
                     </p>
-                    <p>
-                        {t('workSchedule')} ·{' '}
-                        {need.days.map((d) => t(weekdays[d - 1])).join(' · ')}{' '}
-                        {need.hours}
-                    </p>
+                    <AvailabilitySummary availability={need.availability} />
                     <p>
                         {t('workStart')} ·{' '}
                         <Timestamp value={need.start_date} dateOnly />
                     </p>
                     <p>
-                        {t('workSessions')} {format.number(need.sessions)} ×{' '}
-                        {t('workMinutes', {
-                            count: need.duration,
-                        })}{' '}
-                        · {t('workFrequency')} {format.number(need.frequency)}
+                        <LessonSummary lesson={need} />
                     </p>
                 </div>
             </div>

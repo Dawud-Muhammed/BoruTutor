@@ -1,71 +1,17 @@
 import { usePage } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
-import { useContext, useState } from 'react';
+import { useContext } from 'react';
 import { FieldErrors, TextField } from '@/components/profiles/fields';
-import { LocalizedDateInput } from '@/components/shared/calendar-preference';
+import { DateEntry } from './coverage';
 import { Timestamp } from '@/components/shared/timestamp';
 import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useLanguage } from '@/hooks/use-language';
 import { shift, convertDate, daysInMonth } from '@/lib/calendar';
-import type { CalendarDate } from '@/lib/calendar';
 import { localDate } from '@/lib/translations';
 import { manual } from './plan';
 import { card, grid } from './summary';
 import type { Lesson, Terms } from './types';
-
-function DateEntry({
-    name,
-    label,
-    value,
-    change,
-}: {
-    name: string;
-    label: string;
-    value: string;
-    change: (v: string) => void;
-}) {
-    const {
-        preferences: { calendar },
-    } = useAppearance();
-    const [invalid, set] = useState<CalendarDate>();
-    const errors = useContext(FieldErrors);
-    const date =
-        localDate(value)?.[calendar] ??
-        invalid ??
-        localDate(new Date())?.[calendar];
-    if (!date) return null;
-    return (
-        <details className="min-w-0">
-            <summary
-                id={'pr-' + name}
-                className="cursor-pointer rounded-md border border-input p-2 text-sm"
-            >
-                <strong>{label}</strong>{' '}
-                {value && (
-                    <span className="text-link">
-                        <Timestamp value={value} dateOnly />
-                    </span>
-                )}
-            </summary>
-            {errors?.[name] && (
-                <p className="text-sm text-destructive-foreground">
-                    {errors[name]}
-                </p>
-            )}
-            <LocalizedDateInput
-                id={'date-' + name}
-                legend={label}
-                value={date}
-                onChange={(entry) => {
-                    const result = convertDate(entry);
-                    set(result ? undefined : entry);
-                    change(result?.iso ?? '');
-                }}
-            />
-        </details>
-    );
-}
 
 type Props = {
     terms: Terms;
@@ -148,17 +94,18 @@ export function LessonFields({ terms, free, patch, zone }: Props) {
                     {t('agMonthEnd')} · <Timestamp value={monthEnd} dateOnly />
                 </Button>
             )}
-            <TextField
-                name="frequency"
-                label={t('workFrequency')}
-                min={1}
-                max={lessons.length}
-                type="number"
-                inputMode="numeric"
-                value={String(terms.frequency || '')}
-                readOnly={terms.unit === 'week'}
-                update={(n) => patch({ frequency: Number(n) })}
-            />
+            {lessons.length > 1 && terms.unit !== 'week' && (
+                <TextField
+                    name="frequency"
+                    label={t('workFrequency')}
+                    min={1}
+                    max={lessons.length}
+                    type="number"
+                    inputMode="numeric"
+                    value={String(terms.frequency || '')}
+                    update={(n) => patch({ frequency: Number(n) })}
+                />
+            )}
             {lessons.map((lesson, i) => {
                 const id = 'lessons.' + i + '.';
                 return (
@@ -178,7 +125,8 @@ export function LessonFields({ terms, free, patch, zone }: Props) {
                         <div className={grid}>
                             <TextField
                                 name={id + 'time'}
-                                label={t('prStart') + ' (16:00)'}
+                                label={t('prStart')}
+                                type="time"
                                 value={lesson.time}
                                 maxLength={5}
                                 update={(time) => edit(i, { time })}

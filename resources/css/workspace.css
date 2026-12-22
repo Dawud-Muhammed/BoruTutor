@@ -1,0 +1,225 @@
+/* Paper for reading and editing, lighter floating controls over the paper. */
+:where(.workspace-surface, .section) {
+    box-shadow: var(--shadow-surface);
+}
+
+.workspace-surface {
+    min-width: 0;
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+}
+
+.workspace-nav {
+    position: relative;
+}
+
+.workspace-nav-marker {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    height: 1.5rem;
+    width: 3px;
+    border-radius: 4px;
+    pointer-events: none;
+    background: var(--link);
+    transition: translate var(--motion-select) var(--ease-enter);
+}
+
+.workspace-nav-marker::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: -1px;
+    top: -0.42rem;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--warning);
+}
+
+.workspace-nav a[aria-current] {
+    font-weight: 650;
+}
+
+.workspace-row {
+    padding: var(--surface-gap);
+    display: flex;
+    align-items: flex-start;
+    gap: min(3vw, 1rem);
+}
+
+.workspace-row-icon {
+    flex: none;
+    padding: 0.625rem;
+    border-radius: var(--radius);
+    background: var(--tint);
+    color: var(--link);
+}
+
+.workspace-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1.25rem;
+    font-size: 0.9375rem;
+    color: var(--muted-foreground);
+}
+
+.workspace-counts strong {
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: 0.2em;
+}
+
+.workspace-counts [data-action='true'] {
+    font-weight: 600;
+    color: var(--warning);
+}
+
+.workspace-table thead th {
+    font-weight: 600;
+    background: var(--muted);
+}
+
+.workspace-table th:first-child {
+    border-start-start-radius: var(--radius);
+}
+.workspace-table th:last-child {
+    border-start-end-radius: var(--radius);
+}
+.workspace-table tr:focus-within {
+    box-shadow: inset 3px 0 var(--link);
+}
+.workspace-table :is(a, button) {
+    text-underline-offset: 0.2em;
+}
+@container (24rem <= width < 46rem) {
+    .workspace-table td {
+        display: grid;
+        grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+        align-items: baseline;
+        gap: 0.5rem;
+    }
+}
+
+@media (max-width: 35rem) {
+    .workspace-row-icon {
+        display: none;
+    }
+}
+
+.auth-page > div:first-child {
+    border-top: 3px solid var(--link);
+    padding-top: var(--surface-gap);
+}
+
+.auth-page [data-slot='input'] {
+    background: var(--card);
+    box-shadow: var(--shadow-surface);
+}
+
+.auth-page button[type='submit'].bg-primary {
+    box-shadow: 0 5px 14px -6px var(--blue);
+}
+
+@media (min-width: 64rem) {
+    .auth-page > div:first-child {
+        border: 1px solid var(--border);
+        padding: clamp(1.25rem, 2.5vw, 2.5rem);
+        border-radius: calc(2 * var(--radius));
+        background: var(--card);
+        box-shadow: var(--shadow-floating);
+    }
+}
+
+[data-landscape] .book-orbit {
+    stroke: var(--link);
+    stroke-dasharray: 1;
+    animation: trace 650ms var(--ease-enter);
+}
+
+[data-slot='sheet-content'] {
+    overscroll-behavior: contain;
+    max-height: 100dvh;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-floating);
+}
+
+:is([data-slot='sheet-content'], [data-slot='dialog-content'])
+    > button:last-child:has(> svg) {
+    min-width: var(--target);
+    min-height: var(--target);
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius);
+}
+
+:is([data-slot='dropdown-menu-content'], [data-slot='select-content'])
+    [role]:is([data-highlighted], [data-state='checked']) {
+    background: var(--tint);
+    color: var(--foreground);
+}
+
+@supports (backdrop-filter: blur(12px)) {
+    @media (prefers-contrast: no-preference) and (forced-colors: none) {
+        :root:not([data-simplified='true'], [data-contrast='true'])
+            [data-slot='dropdown-menu-content'] {
+            background: color-mix(in srgb, var(--card) 95%, transparent);
+            backdrop-filter: blur(12px);
+        }
+    }
+}
+
+:root:is([data-simplified='true'], [data-contrast='true']) {
+    --shadow-surface: none;
+    --shadow-floating: none;
+    --shadow-hover: none;
+}
+
+:root[data-simplified='true'] .workspace-nav-marker::before {
+    display: none;
+}
+
+@media (forced-colors: active) {
+    .workspace-nav [aria-current='page'],
+    [aria-pressed='true'] {
+        border-inline-start: 4px solid Highlight;
+    }
+}
+
+.message-log {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+}
+
+.message-arrival {
+    animation:
+        arrive var(--motion-select) var(--ease-enter),
+        appear var(--motion-menu) var(--ease-enter);
+}
+
+.notice-row[data-read='false'] {
+    box-shadow: inset 3px 0 var(--link);
+}
+
+.notice-row:focus-within {
+    background: var(--muted);
+}
+
+@container (width >= 34rem) {
+    .notice-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+    }
+    .notice-row > div:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+.workspace-page details:has(> .workspace-heading)[open] > summary {
+    color: var(--link);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+}
+.workspace-page details[open] > :where(div, fieldset):first-of-type {
+    animation: appear var(--motion-select) var(--ease-enter);
+}

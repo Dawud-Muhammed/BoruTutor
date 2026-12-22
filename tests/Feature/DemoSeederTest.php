@@ -21,6 +21,7 @@ use App\Models\PublicContentRevision;
 use App\Models\User;
 use App\Policies\VerificationPolicy;
 use App\Queries\ProfileData;
+use App\Queries\Scheduling\Availability;
 use App\Queries\TutorEligibility;
 use App\Services\Access\Authority;
 use Database\Seeders\Demo\DemoDatabaseSeeder;
@@ -152,6 +153,10 @@ final class DemoSeederTest extends TestCase
         $this->assertSame(27, app(TutorEligibility::class)->discoverable()->count());
         $this->assertSame(24, DB::table('tutoring_requests')->where('status', 'open')->whereNull('target_id')->count());
         $this->assertDatabaseCount('tutor_hires', 1);
+        $this->assertDatabaseHas('request_revisions', ['title' => 'Grade 10 Mathematics', 'sessions' => 1, 'frequency' => 1]);
+        $this->assertDatabaseHas('request_revisions', ['title' => 'Grade 11 Biology', 'availability->flexible' => true]);
+        self::assertSame('16:00', DB::table('request_revisions')->where('title', 'Grade 9 English')->value('availability->times->1->start'));
+        self::assertTrue($this->account('local-12')->display_preferences['reducedMotion']);
         $this->assertDatabaseCount('tutor_proposals', 9);
         $this->assertDatabaseCount('proposal_offers', 11);
         $this->assertDatabaseCount('tutor_invitations', 6);
@@ -188,16 +193,22 @@ final class DemoSeederTest extends TestCase
         $demo->run([], 'dry-run', true);
         $this->assertDatabaseCount('users', 0);
         $demo->run([], 'apply', true);
-        $counts = ['users' => 58, 'tutor_hires' => 21, 'agreement_drafts' => 1, 'agreement_revisions' => 17,
+        $counts = ['users' => 58, 'tutor_hires' => 22, 'agreement_drafts' => 1, 'agreement_revisions' => 17,
             'agreement_acceptances' => 12, 'agreement_finalizations' => 4, 'tutoring_commission_policies' => 1,
             'agreement_conditions' => 1, 'tutor_payout_destinations' => 1];
         foreach ($counts as $table => $count) {
             $this->assertDatabaseCount($table, $count);
         }
-        $tables = [...array_keys($counts), 'agreement_consents', 'agreement_withdrawals', 'access_events', 'notifications', 'jobs', 'staff_grants', 'request_revisions'];
+        $this->assertDatabaseHas('request_revisions', ['title' => 'Monthly mathematics', 'unit' => 'month', 'sessions' => 8, 'duration' => 120]);
+        $selam = $this->account('hybrid');
+        $lessons = array_map(static fn ($day) => ['date' => '2027-02-'.$day, 'time' => '16:00', 'minutes' => 120], ['01', '03', '08', '10', '15', '17', '22', '24']);
+        self::assertTrue(Availability::openPlan($selam->id, 'formatOnline', $lessons));
+        self::assertFalse(Availability::openPlan($selam->id, 'formatOnline', [['date' => '2027-02-03', 'time' => '18:00', 'minutes' => 60]]));
+        $tables = [...array_keys($counts), 'agreement_consents', 'agreement_withdrawals', 'access_events', 'notifications', 'jobs', 'staff_grants', 'request_revisions', 'member_profiles', 'tutor_availability', 'profile_decisions'];
         $before = $this->snapshot(...$tables);
         $demo->run([], 'apply', true);
         self::assertSame($before, $this->snapshot(...$tables));
+        self::assertTrue(Availability::openPlan($selam->id, 'formatOnline', $lessons));
         $free = DB::table('agreement_revisions')->where('total', 0)->sole();
         self::assertNull($free->destination);
         self::assertSame([], json_decode($free->quote, true, flags: JSON_THROW_ON_ERROR)['units']);
@@ -214,7 +225,7 @@ final class DemoSeederTest extends TestCase
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseCount('bookings', 0);
         $demo->run([], 'apply', bookings: true);
-        $counts = ['users' => 58, 'tutor_hires' => 51, 'agreement_revisions' => 48, 'agreement_finalizations' => 35,
+        $counts = ['users' => 58, 'tutor_hires' => 52, 'agreement_revisions' => 48, 'agreement_finalizations' => 35,
             'bookings' => 20, 'booking_sessions' => 21, 'reservation_attempts' => 21, 'participant_claims' => 51,
             'schedule_changes' => 3, 'booking_cancellations' => 2, 'collection_simulations' => 3];
         foreach ($counts as $table => $count) {

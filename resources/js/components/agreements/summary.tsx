@@ -1,5 +1,5 @@
 import { plannedSlot } from '@/lib/calendar';
-import { CalendarDays, ReceiptText } from 'lucide-react';
+import { ReceiptText } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { units } from '@/components/profiles/lessons';
 import { Timestamp } from '@/components/shared/timestamp';
@@ -7,6 +7,7 @@ import { roundingLabels } from '@/components/workspace/commission-breakdown';
 import { useLanguage } from '@/hooks/use-language';
 import type { LabelKey } from '@/types/workspace';
 import { localDate } from '@/lib/translations';
+import { Overview } from './overview';
 import type { Quote, Terms } from './types';
 
 export const card =
@@ -78,10 +79,6 @@ export function Price({
                 </p>
             </div>
             <dl>
-                <Line label="workSessions">
-                    {format.number(terms.lessons.length)} ·{' '}
-                    {t('workMinutes', { count: minutes })}
-                </Line>
                 <Line label="feePlatform">
                     {quote.policy && (
                         <span className="text-sm font-normal">
@@ -108,13 +105,16 @@ export function Price({
                 </Line>
             </dl>
             {quote.policy && (
-                <div className="space-y-1 border-t pt-3 text-sm text-muted-foreground">
+                <details className="space-y-1 border-t text-sm text-muted-foreground">
+                    <summary className="min-h-11 cursor-pointer py-3 font-medium text-link">
+                        {t('feePolicy')}
+                    </summary>
                     <p className="font-medium text-foreground">
                         {t('feePolicy')} {format.number(quote.policy.version)} ·{' '}
                         {t(roundingLabels[quote.policy.rounding])}
                     </p>
                     <p>{t('feeBasis')}</p>
-                </div>
+                </details>
             )}
             {quote.total === 0 && <p className="text-sm">{t('feeFree')}</p>}
         </div>
@@ -133,18 +133,8 @@ export function Schedule({
     const { t, format } = useLanguage();
     return (
         <section className={card + ' space-y-3'} data-test="agreement-schedule">
-            <h2 className="workspace-heading flex items-center gap-2">
-                <CalendarDays
-                    className="size-5 shrink-0 text-link"
-                    aria-hidden
-                />
-                {t('agSchedule')} · {format.number(terms.lessons.length)}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-                <Timestamp value={terms.start} dateOnly /> –{' '}
-                <Timestamp value={terms.end} dateOnly /> · {t('workFrequency')}{' '}
-                {format.number(terms.frequency)} · {zone}
-            </p>
+            <Overview terms={terms} />
+            <p className="text-sm text-muted-foreground">{zone}</p>
             {quote.units.length > 0 && (
                 <p className="font-medium text-link">
                     {t(
@@ -154,60 +144,77 @@ export function Schedule({
                     )}
                 </p>
             )}
-            <ol className="divide-y border-y">
-                {terms.lessons.map((lesson, i) => {
-                    const { startsAt: start, endsAt: end } = plannedSlot(
-                        lesson.date,
-                        lesson.time,
-                        lesson.minutes,
-                    );
-                    const unit = quote.units[i];
-                    return (
-                        <li
-                            key={i}
-                            className="py-3"
-                            data-test="agreement-lesson"
-                        >
-                            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                <span>
-                                    <strong>
-                                        {t('agLesson', {
-                                            number: String(i + 1),
-                                        })}
-                                    </strong>{' '}
-                                    · <Timestamp value={lesson.date} dateOnly />
-                                </span>
-                                <bdi
-                                    className="font-bold tabular-nums"
-                                    data-santim={quote.allocations[i]}
-                                >
-                                    {format.etb(quote.allocations[i])}
-                                </bdi>
-                            </div>
-                            <p className="text-sm text-muted-foreground">
-                                <time dateTime={start}>{lesson.time}</time> –{' '}
-                                {localDate(end)?.iso === lesson.date ? (
-                                    <time dateTime={end}>
-                                        {format.time(end)}
-                                    </time>
-                                ) : (
-                                    <Timestamp value={end} />
-                                )}{' '}
-                                · {t('workMinutes', { count: lesson.minutes })}
-                            </p>
-                            {quote.units.length > 1 &&
-                                unit.commission !== null &&
-                                unit.net !== null && (
-                                    <p className="text-sm">
-                                        {t('feePlatform')}{' '}
-                                        {format.etb(unit.commission)} ·{' '}
-                                        {t('feeTutor')} {format.etb(unit.net)}
-                                    </p>
-                                )}
-                        </li>
-                    );
-                })}
-            </ol>
+            <details>
+                <summary
+                    data-test="plan-details"
+                    className="min-h-11 cursor-pointer py-3 font-medium text-link"
+                >
+                    {t('agDetails')}
+                </summary>
+                <ol className="divide-y border-y">
+                    {terms.lessons.map((lesson, i) => {
+                        const { startsAt: start, endsAt: end } = plannedSlot(
+                            lesson.date,
+                            lesson.time,
+                            lesson.minutes,
+                        );
+                        const unit = quote.units[i];
+                        return (
+                            <li
+                                key={i}
+                                className="py-3"
+                                data-test="agreement-lesson"
+                            >
+                                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                    <span>
+                                        <strong>
+                                            {t('agLesson', {
+                                                number: String(i + 1),
+                                            })}
+                                        </strong>{' '}
+                                        ·{' '}
+                                        <Timestamp
+                                            value={lesson.date}
+                                            dateOnly
+                                        />
+                                    </span>
+                                    <bdi
+                                        className="font-bold tabular-nums"
+                                        data-santim={quote.allocations[i]}
+                                    >
+                                        {format.etb(quote.allocations[i])}
+                                    </bdi>
+                                </div>
+                                <p className="text-sm text-muted-foreground">
+                                    <time dateTime={start}>{lesson.time}</time>{' '}
+                                    –{' '}
+                                    {localDate(end)?.iso === lesson.date ? (
+                                        <time dateTime={end}>
+                                            {format.time(end)}
+                                        </time>
+                                    ) : (
+                                        <Timestamp value={end} />
+                                    )}{' '}
+                                    ·{' '}
+                                    {t('workMinutes', {
+                                        count: lesson.minutes,
+                                    })}
+                                </p>
+                                {quote.units.length > 1 &&
+                                    unit.commission !== null &&
+                                    unit.net !== null && (
+                                        <p className="text-sm">
+                                            {t('feePlatform')}{' '}
+                                            {format.etb(unit.commission)} ·{' '}
+                                            {t('feeTutor')}{' '}
+                                            {format.etb(unit.net)}
+                                        </p>
+                                    )}
+                            </li>
+                        );
+                    })}
+                </ol>
+            </details>
             {quote.total > 0 && (
                 <p className="text-sm text-muted-foreground">{t('agFrozen')}</p>
             )}

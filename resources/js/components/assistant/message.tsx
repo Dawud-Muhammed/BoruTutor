@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Check, Copy } from 'lucide-react';
+import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useClipboard } from '@/hooks/use-clipboard';
@@ -163,8 +163,8 @@ export default function Bubble({
             data-speaker={row.role}
             className={
                 assistant
-                    ? 'space-y-3'
-                    : 'ms-5 space-y-1 rounded-xl rounded-br-sm bg-secondary p-3'
+                    ? 'space-y-3 border-s-2 border-link ps-3'
+                    : 'ms-4 space-y-2 rounded-xl rounded-br-sm bg-secondary p-3'
             }
         >
             <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-bold text-link">
@@ -191,12 +191,16 @@ export default function Bubble({
                             {links.map((link) => (
                                 <li key={link.url}>
                                     <Link
-                                        className="inline-block py-2 font-semibold text-link underline underline-offset-4"
+                                        className="motion-select inline-flex min-h-11 items-center gap-1 rounded-lg bg-secondary px-3 py-2 font-semibold text-link underline-offset-4 hover:underline"
                                         href={link.url}
                                         lang={link.locale}
                                         onClick={close}
                                     >
                                         {link.label}
+                                        <ArrowUpRight
+                                            className="size-4 shrink-0"
+                                            aria-hidden
+                                        />
                                     </Link>
                                 </li>
                             ))}

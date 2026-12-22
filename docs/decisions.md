@@ -10,6 +10,8 @@ Phase 1 covers identity, account security, settings and development infrastructu
 
 Phase 6 adds guardian and group authority. [Phase 7](architecture.md#tutor-discovery) adds public discovery and private saved lists. [Phase 8](architecture.md#requests-and-private-offers) adds requests, private proposals and one selection per request. [Phase 9](architecture.md#tutoring-agreements) records agreement terms and mutual acceptance. [Phase 10](architecture.md#reservations-and-the-teaching-calendar) protects time for every participant. [Phase 11](architecture.md#private-conversations-and-live-updates) adds private conversations, delivery and recovery. Movement of funds remains future work. Pending checks below have no implementation result.
 
+Phase 11.1 separates a learner's availability from the dates agreed by both parties. Keep the [shared interaction and accessibility conventions](accessibility.md#motion-and-focus) in later phases. Phase 12 escrow and payment work remains pending. The roadmap keeps private handling of booking reliability in Phase 21 and defers bot and channel integration until after deployment.
+
 ## Who can act
 
 A **Member** uses one identity as student, guardian, tutor, group leader, participant, course creator, book creator or buyer. **Staff** need explicit permission and a record within their assigned scope. The **Platform Owner** manages platform policy and permissions. Neither staff nor owner status grants participant consent or permission to bypass settlement rules.

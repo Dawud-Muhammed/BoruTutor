@@ -1,4 +1,5 @@
 import type { Unit } from '@/components/profiles/lessons';
+import type { Availability } from '@/components/requests/availability';
 import type { Kind } from '@/components/requests/terms';
 import type { Quote as Commission } from '@/components/workspace/commission-breakdown';
 import type { LabelKey } from '@/types/workspace';
@@ -54,7 +55,15 @@ export type Lesson = {
     minutes: number;
     allocation?: string | null;
 };
-export type Terms = {
+export type Hours = { from: string; to: string };
+export type Pattern = Hours & {
+    kind: 'single' | 'repeat';
+    days: number[];
+    times: (Hours & { day: number })[];
+    exclude: string[];
+    split: boolean;
+};
+type Basis = {
     currency: 'ETB';
     unit: Unit;
     amount: string;
@@ -62,9 +71,14 @@ export type Terms = {
     grouping: 'together' | 'separate';
     start: string;
     end: string;
+};
+export type Terms = Basis & {
     frequency: number;
     lessons: Lesson[];
+    pattern?: Pattern;
 };
+export type Proposal = Basis &
+    ({ pattern: Pattern } | { frequency: number; lessons: Lesson[] });
 type Fees = { total: number; commission: number | null; net: number | null };
 type Commercial = {
     policy: Pick<Commission, 'rateBps' | 'rounding' | 'version'> | null;
@@ -96,6 +110,7 @@ type Source = Parties & {
     direct: boolean;
     start: string;
     days: number[];
+    availability: Availability;
     time: string;
     schedule: string;
     unit: Unit;
@@ -150,8 +165,8 @@ export type Change =
           consent: number;
       }
     | { operation: 'revoke'; consent: number }
-    | (Terms & { operation: 'draft'; consent: number })
-    | (Terms & {
+    | (Proposal & { operation: 'draft'; consent: number })
+    | (Proposal & {
           operation: 'submit';
           active: number;
           consent: number;

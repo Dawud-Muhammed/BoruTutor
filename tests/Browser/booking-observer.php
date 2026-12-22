@@ -12,7 +12,7 @@ require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 if (! $app->environment('testing') || ! config('ai.fake') || config('app.url') !== 'http://localhost:8014'
-    || DB::scalar("select current_database()='borututor_test' and current_user='borututor_test' and inet_server_addr()='127.0.0.1'::inet", [], false) !== true
+    || DB::scalar("select current_database()='borututor_test' and current_user='borututor_test' and session_user='borututor_test' and inet_server_addr()='127.0.0.1'::inet", [], false) !== true
     || ! DB::table('access_events')->where('action', 'demo.bookings')->exists()) {
     throw new RuntimeException('The schedule observer needs the isolated demo.');
 }

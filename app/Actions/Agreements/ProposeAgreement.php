@@ -6,6 +6,7 @@ namespace App\Actions\Agreements;
 
 use App\Data\AgreementPrice;
 use App\Data\AgreementState;
+use App\Data\LessonPattern;
 use App\Models\TutoringRequest;
 use App\Models\User;
 use App\Queries\Agreements\AgreementParties;
@@ -27,13 +28,22 @@ final readonly class ProposeAgreement
     public function execute(User $actor, TutoringRequest $request, array $input): array
     {
         return $this->book->open($actor, $request, $input['revision'], function (AgreementState $state) use ($actor, $input) {
-            $terms = array_intersect_key($input, AgreementPrice::rules());
+            $terms = isset($input['pattern'])
+                ? LessonPattern::expand($input, $state->requirements->learner_count, $state->voluntary)
+                : array_intersect_key($input, AgreementPrice::rules());
+            // Preview the dated rows for a custom split without suggesting a
+            // redistribution of a previously accepted agreement. An incomplete
+            // allocation cannot be saved, submitted or quoted.
+            if ($input['operation'] === 'preview' && LessonPattern::requiresAllocation($terms, $state->voluntary)
+                && ! $terms['pattern']['split']) {
+                return ['terms' => $terms];
+            }
             $quote = $this->commercial->quote($terms, $state->requirements->learner_count, $state->offer->tutor_id, $state->voluntary);
             if ($input['operation'] !== 'draft' && ! AgreementBook::upcoming($terms)) {
                 throw new DomainException('comCoverage');
             }
             if ($input['operation'] === 'preview') {
-                return ['quote' => $quote, 'available' => Availability::openPlan($state->offer->tutor_id,
+                return ['terms' => $terms, 'quote' => $quote, 'available' => Availability::openPlan($state->offer->tutor_id,
                     $state->requirements->format, $terms['lessons'], $state->request->id)];
             }
 

@@ -80,6 +80,14 @@ export default function BookLandscape({ className }: { className?: string }) {
                 fill="var(--ink)"
                 opacity=".08"
             />
+            <path
+                className="book-orbit"
+                d="M92 242C-52 259 99 133 265 75S575 39 470 139"
+                strokeWidth="1.7"
+                pathLength="1"
+                opacity=".65"
+            />
+            <circle cx="470" cy="139" r="5" fill="var(--clay)" />
             <circle cx="269" cy="211" r="188" fill="url(#sky)" />
             <circle cx="271" cy="165" r="90" fill="url(#sun)" />
             <g stroke="var(--clay)" strokeWidth="2" strokeLinecap="round">

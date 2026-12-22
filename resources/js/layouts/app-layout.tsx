@@ -7,6 +7,7 @@ import type { PropsWithChildren } from 'react';
 import { usePage } from '@inertiajs/react';
 import { AppearanceProvider } from '@/hooks/use-appearance';
 import { useBrandMetadata } from '@/hooks/use-branding';
+import { useDialogViewport } from '@/hooks/use-dialog-viewport';
 import { useNavigationFocus } from '@/hooks/use-navigation-focus';
 import AppHeader from '@/components/app-header';
 import RequestFeedback from '@/components/shared/request-feedback';
@@ -64,6 +65,7 @@ function Shell({ children }: PropsWithChildren) {
 
 export default function AppLayout({ children }: PropsWithChildren) {
     useNavigationFocus();
+    useDialogViewport();
     const { auth } = usePage().props;
     return (
         <LanguageProvider key={auth.user?.id ?? 'guest'}>

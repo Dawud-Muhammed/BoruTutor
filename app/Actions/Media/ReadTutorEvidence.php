@@ -69,8 +69,11 @@ final readonly class ReadTutorEvidence
         if ($submission === null) {
             $members->whereKey($actor->id)->where('session_version', $actor->session_version);
         } else {
-            $records = $this->verification->scoped($actor)->whereKey($submission)->select('record_id');
-            $members->whereIn('id', DB::table('review_records')->select('subject_id')->whereIn('id', $records));
+            // Both lookups use primary keys. Resolve the authorized subject once
+            // so PostgreSQL need not repeat the permission checks for each member.
+            $record = $this->verification->scoped($actor)->whereKey($submission)->select('record_id');
+            $subject = DB::table('review_records')->select('subject_id')->where('id', '=', $record);
+            $members->where('id', '=', $subject);
         }
         $member = $members->sharedLock()->first(['id', 'mobile', 'mobile_verified_at', 'suspended_at']);
 

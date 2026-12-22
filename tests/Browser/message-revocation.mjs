@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { copy } from './language.mjs';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as pause } from 'node:timers/promises';
 import {
@@ -147,6 +148,13 @@ export async function revocation({ browser, session, inspect, watch, record }) {
             (el) => el === document.activeElement && el.scrollTop === 0,
         ),
     );
+    const locale = await student.locator('html').getAttribute('lang');
+    await student
+        .getByRole('button', {
+            name: copy[locale].communication.msgNew,
+            exact: true,
+        })
+        .waitFor();
     await enter(student, 'thread-latest');
     await item(student, 'thread-latest').waitFor({ state: 'detached' });
     assert.ok(
@@ -190,6 +198,9 @@ export async function revocation({ browser, session, inspect, watch, record }) {
     assert.equal(await item(student, 'thread-body').count(), 0);
     assert.equal(await item(student, 'thread-download').count(), 0);
     assert.equal(await item(student, 'thread-row').count(), 0);
+    assert.equal(await item(student, 'thread-attachment').count(), 0);
+    assert.equal(await item(student, 'thread-active').count(), 0);
+    assert.equal(await item(student, 'thread-send').count(), 0);
     assert.ok(
         await item(student, 'thread-revoked').evaluate(
             (el) => el === document.activeElement,

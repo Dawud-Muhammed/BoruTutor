@@ -32,7 +32,7 @@ final class Languages
         'bkHelpBoundary', 'bkHelpReserved', 'bkHelpExpiry', 'bkHelpWindow',
         'agHelpBoundary', 'agHelpChoose', 'aiPublishingGuide', 'aiCommissionGuide', 'aiParticipationQuestion', 'aiMemberOnly',
         'aiFamilyGuide', 'aiGroupGuide', 'aiGroupAuthority', 'aiObservationGuide',
-        'jobsBoundary', 'jobsUnits', 'jobsDraft', 'jobsReview', 'jobsEligibility',
+        'jobsBoundary', 'jobsUnits', 'jobsSchedule', 'jobsDraft', 'jobsReview', 'jobsEligibility',
         'aiConcernGuide', 'aiParticipationRefusal',
         'aiSearchQuestion', 'aiSearchEmpty', 'aiSearchMatches', 'aiSearchWhy', 'aiSearchCompare', 'aiSearchPrivate', 'aiSearchSaved',
     ];
@@ -107,6 +107,9 @@ final class Languages
             $messages += array_intersect_key(self::group('communication', $locale), array_flip(['msgTitle', 'msgUnread', 'msgReload']));
             if ($page->is('messages*', 'bookings*', 'requests*')) {
                 $groups[] = 'communication';
+            }
+            if ($page->is('dashboard')) {
+                $messages['familyDeclined'] = self::group('family', $locale)['familyDeclined'];
             }
             if ($page->is('messages*')) {
                 $messages['sgConcern'] = self::group('groups', $locale)['sgConcern'];

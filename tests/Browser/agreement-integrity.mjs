@@ -178,6 +178,8 @@ export async function commission({ hana, inspect }, owner, b17) {
     await open(hana, await find(hana, 'New policy'));
     await enter(hana, 'agreement-edit');
     await field(hana, 'unit').selectOption('month');
+    await enter(hana, 'plan-custom');
+    await enter(hana, 'agreement-add');
     const dates = hana.locator('[id="pr-lessons.0.date"]');
     await dates.press('Enter');
     const day = hana.locator('[id="date-lessons.0.date-day"]');

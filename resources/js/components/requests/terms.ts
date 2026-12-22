@@ -1,4 +1,5 @@
 import type { Unit } from '@/components/profiles/lessons';
+import type { DayWindow } from './availability';
 import type { Calendar } from '@/lib/calendar';
 import { localDate } from '@/lib/translations';
 import type { LabelKey } from '@/types/workspace';
@@ -35,7 +36,8 @@ export const labels = {
     per_person: 'workEach',
     unit: 'workBasis',
     start_date: 'workStart',
-    days: 'prAvailability',
+    days: 'rqOption',
+    availability: 'rqSeparate',
     start: 'prStart',
     end: 'prEnd',
     duration: 'rqDuration',
@@ -81,6 +83,7 @@ export type Terms = {
     per_person: boolean;
     start_date: string;
     days: number[];
+    availability?: { flexible: boolean; times: DayWindow[] };
     start: string;
     end: string;
     frequency: number;
@@ -148,12 +151,12 @@ export function initial(
         amount: null,
         unit: 'hour',
         per_person: false,
-        days: [1, 3],
+        days: [1],
         start: '16:00',
         end: '18:00',
-        duration: 90,
-        frequency: 2,
-        sessions: 8,
+        duration: 60,
+        frequency: 1,
+        sessions: 1,
         calendar,
         start_date: localDate(new Date(Date.now() + 7 * 86_400_000))!.iso,
         ...defaults,
@@ -211,8 +214,7 @@ export function check(
         issues.amount = 'rqInvalid';
     if (!data.start_date || data.start_date < localDate(new Date())!.iso)
         issues.start_date = 'rqInvalid';
-    if (!data.start) issues.start = 'rqInvalid';
-    if (!data.end) issues.end = 'rqInvalid';
+
     const minutes = (time: string) =>
         Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
     if (!data.days.length) issues.days = 'rqInvalid';
@@ -222,8 +224,22 @@ export function check(
         data.duration > maxMinutes
     )
         issues.duration = 'rqInvalid';
-    else if (minutes(data.start) + data.duration > minutes(data.end))
-        issues.end = 'rqInterval';
+    if (data.availability) {
+        if (
+            data.availability.times.some(
+                ({ start, end }) =>
+                    !start ||
+                    !end ||
+                    minutes(start) + data.duration > minutes(end),
+            )
+        )
+            issues.availability = 'rqInterval';
+    } else {
+        if (!data.start) issues.start = 'rqInvalid';
+        if (!data.end) issues.end = 'rqInvalid';
+        else if (minutes(data.start) + data.duration > minutes(data.end))
+            issues.end = 'rqInterval';
+    }
     if (
         !Number.isInteger(data.frequency) ||
         data.frequency < 1 ||

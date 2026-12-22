@@ -1,0 +1,179 @@
+/* States change immediately. Only presentation follows this timing scale. */
+:root {
+    --motion-feedback: 100ms;
+    --motion-press: 120ms;
+    --motion-select: 180ms;
+    --motion-menu: 180ms;
+    --motion-panel: 260ms;
+    --motion-page: 220ms;
+    --motion-exit: 140ms;
+    --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@keyframes arrive {
+    from {
+        translate: 0 4px;
+    }
+}
+
+@keyframes trace {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes leave {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes raise-panel {
+    from {
+        transform: translateY(10px);
+        opacity: 0;
+    }
+}
+
+@keyframes lower-panel {
+    to {
+        transform: translateY(6px);
+        opacity: 0;
+    }
+}
+
+/* No outgoing page snapshots. Shared navigation stays on the page. */
+:where(.motion-enter, .workspace-page, .auth-page, .settings-page) {
+    animation: arrive var(--motion-page) var(--ease-enter);
+}
+
+.motion-select,
+[data-slot='checkbox'],
+[data-slot='switch'] {
+    transition-property: background-color, border-color, box-shadow, color;
+    transition-duration: var(--motion-select);
+    transition-timing-function: var(--ease-enter);
+}
+
+:where(.motion-card) {
+    transition-property: border-color, box-shadow;
+    transition-duration: var(--motion-select);
+    transition-timing-function: var(--ease-enter);
+}
+
+.motion-card:is(:hover, :focus-within) {
+    border-color: var(--link);
+    box-shadow: var(--shadow-hover);
+}
+
+[data-slot='button'] {
+    transition-property: background-color, border-color, box-shadow, translate;
+    transition-duration: var(--motion-press);
+    transition-timing-function: var(--ease-enter);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :root:not([data-reduced-motion='true'], [data-simplified='true'])
+        [data-slot='button']:active:not(:disabled, [aria-disabled='true']) {
+        translate: 0 1px;
+        transition-duration: var(--motion-feedback);
+    }
+}
+
+:where(
+    .workspace-input,
+    [data-slot='input'],
+    [data-slot='input-otp-slot'],
+    textarea,
+    .action-link
+) {
+    transition:
+        border-color var(--motion-feedback),
+        background-color var(--motion-feedback),
+        text-decoration-color var(--motion-feedback);
+}
+
+:where([role='alert'], [data-slot='checkbox-indicator']) {
+    animation: appear var(--motion-feedback) var(--ease-enter);
+}
+
+/* Radix keeps the focus scope until the closing animation completes. */
+:is(
+    [data-slot='dialog-content'],
+    [data-slot='dialog-overlay'],
+    [data-slot='sheet-content'],
+    [data-slot='sheet-overlay']
+) {
+    animation-duration: var(--motion-panel);
+    animation-timing-function: var(--ease-enter);
+}
+
+[data-slot='dialog-content'][data-state='open'] {
+    animation-name: raise-panel;
+}
+
+[data-slot='dialog-content'][data-state='closed'] {
+    animation-name: lower-panel;
+}
+
+:is(
+    [data-slot='select-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content']
+) {
+    animation: appear var(--motion-menu) var(--ease-enter);
+    box-shadow: var(--shadow-floating);
+}
+
+:is(
+    [data-slot='select-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content']
+)[data-state='closed'] {
+    animation-name: leave;
+}
+
+:is(
+    [data-slot='dialog-content'],
+    [data-slot='dialog-overlay'],
+    [data-slot='sheet-content'],
+    [data-slot='sheet-overlay'],
+    [data-slot='select-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content']
+)[data-state='closed'] {
+    animation-duration: var(--motion-exit);
+    animation-timing-function: var(--ease-exit);
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+:root:is([data-reduced-motion='true'], [data-simplified='true']) *,
+:root:is([data-reduced-motion='true'], [data-simplified='true']) *::before,
+:root:is([data-reduced-motion='true'], [data-simplified='true']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+}

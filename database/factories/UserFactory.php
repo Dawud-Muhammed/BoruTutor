@@ -53,6 +53,11 @@ class UserFactory extends Factory
         return $this->state(['name' => $name, 'mobile' => $mobile, 'mobile_verified_at' => now(), 'category' => AccountCategory::Member]);
     }
 
+    public function withReadingPreferences(): static
+    {
+        return $this->state(['display_preferences' => ['textSize' => 150, 'reducedMotion' => true, 'contrast' => true, 'calendar' => 'ethiopian']]);
+    }
+
     /**
      * Indicate that the member's mobile number should be unverified.
      */

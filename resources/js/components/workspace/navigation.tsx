@@ -31,7 +31,7 @@ import {
     ShieldCheck,
     Users,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
 import { useSettingsLinks } from '@/hooks/use-settings-links';
@@ -63,8 +63,33 @@ export default function WorkspaceNavigation({
     } = usePage();
     const settings = useSettingsLinks();
     const [collapsed, setCollapsed] = useState(false);
-    if (!workspace) return null;
     const path = url.split(/[?#]/)[0];
+    const rail = useRef<HTMLDivElement>(null);
+    const marker = useRef<HTMLSpanElement>(null);
+    useLayoutEffect(() => {
+        const nav = rail.current;
+        const line = marker.current;
+        if (!nav || !line) return;
+        // Move only the accent. Link positions, names and focus remain stable.
+        const selected = nav.querySelector<HTMLElement>(
+            'a[aria-current="page"]',
+        );
+        line.hidden = !selected;
+        if (!selected) return;
+        function place() {
+            if (!line || !selected) return;
+            const y =
+                selected.offsetTop +
+                (selected.offsetHeight - line.offsetHeight) / 2;
+            line.style.translate = '0 ' + y + 'px';
+        }
+        place();
+        const observer = new ResizeObserver(place);
+        observer.observe(nav);
+        observer.observe(selected);
+        return () => observer.disconnect();
+    }, [path, collapsed, workspace?.version, t]);
+    if (!workspace) return null;
     const main = [
         ...(workspace.ready
             ? [
@@ -181,7 +206,7 @@ export default function WorkspaceNavigation({
             >
                 <div
                     className={cn(
-                        'mb-5 flex items-center gap-3',
+                        'mb-5 flex items-center gap-3 border-b pb-5',
                         collapsed ? 'justify-center' : 'px-2',
                     )}
                 >
@@ -192,76 +217,89 @@ export default function WorkspaceNavigation({
                         </bdi>
                     )}
                 </div>
-                {groups.map(({ title, links }, index) => (
-                    <div
-                        key={index}
-                        className="space-y-1 border-b pb-5 not-first:pt-5"
-                    >
+                <div ref={rail} className="workspace-nav">
+                    <span
+                        ref={marker}
+                        aria-hidden
+                        className="workspace-nav-marker"
+                    />
+                    {groups.map(({ title, links }, index) => (
                         <div
-                            className={cn(
-                                'mb-2 px-3 text-sm font-semibold text-muted-foreground',
-                                collapsed && 'sr-only',
-                            )}
+                            key={index}
+                            className="space-y-1 border-b pb-5 not-first:pt-5"
                         >
-                            {title}
-                        </div>
-                        {links.map(({ title, url, icon: Icon }) => {
-                            const current =
-                                path === url ||
-                                (url !== '/profile' &&
-                                    path.startsWith(url + '/'));
-                            return (
-                                <Link
-                                    key={url}
-                                    href={url}
-                                    onClick={onNavigate}
-                                    title={collapsed ? title : undefined}
-                                    aria-current={current ? 'page' : undefined}
-                                    className={cn(
-                                        'flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold transition-colors',
-                                        current
-                                            ? 'bg-secondary text-link shadow-[inset_3px_0_currentColor]'
-                                            : 'hover:bg-muted',
-                                        collapsed && 'justify-center px-0',
-                                    )}
-                                >
-                                    <Icon
-                                        aria-hidden
-                                        className="size-5 shrink-0"
-                                    />
-                                    <span
-                                        className={
-                                            collapsed ? 'sr-only' : undefined
+                            <div
+                                className={cn(
+                                    'mb-2 px-3 text-sm font-semibold text-muted-foreground',
+                                    collapsed && 'sr-only',
+                                )}
+                            >
+                                {title}
+                            </div>
+                            {links.map(({ title, url, icon: Icon }) => {
+                                const current =
+                                    path === url ||
+                                    (url !== '/profile' &&
+                                        path.startsWith(url + '/'));
+                                return (
+                                    <Link
+                                        key={url}
+                                        href={url}
+                                        onClick={onNavigate}
+                                        title={collapsed ? title : undefined}
+                                        aria-current={
+                                            current ? 'page' : undefined
                                         }
+                                        className={cn(
+                                            'motion-select flex min-h-11 items-center gap-3 rounded-md px-3 py-2 font-medium',
+                                            current
+                                                ? 'bg-secondary text-link'
+                                                : 'hover:bg-muted',
+                                            collapsed && 'justify-center px-0',
+                                        )}
                                     >
-                                        {title}
-                                    </span>
-                                    {url === messages.url() && (
+                                        <Icon
+                                            aria-hidden
+                                            className="size-5 shrink-0"
+                                        />
                                         <span
-                                            data-test="message-count"
-                                            data-unread={unreadMessages}
-                                            className={cn(
-                                                'ms-auto rounded-md bg-primary px-2 py-0.5 text-xs text-primary-foreground',
-                                                (!unreadMessages ||
-                                                    collapsed) &&
-                                                    'sr-only',
-                                            )}
+                                            className={
+                                                collapsed
+                                                    ? 'sr-only'
+                                                    : undefined
+                                            }
                                         >
-                                            <span className="sr-only">
-                                                {t('msgUnread', {
-                                                    count: unreadMessages,
-                                                })}
-                                            </span>
-                                            <span aria-hidden>
-                                                {format.number(unreadMessages)}
-                                            </span>
+                                            {title}
                                         </span>
-                                    )}
-                                </Link>
-                            );
-                        })}
-                    </div>
-                ))}
+                                        {url === messages.url() && (
+                                            <span
+                                                data-test="message-count"
+                                                data-unread={unreadMessages}
+                                                className={cn(
+                                                    'ms-auto rounded-md bg-primary px-2 py-0.5 text-xs text-primary-foreground',
+                                                    (!unreadMessages ||
+                                                        collapsed) &&
+                                                        'sr-only',
+                                                )}
+                                            >
+                                                <span className="sr-only">
+                                                    {t('msgUnread', {
+                                                        count: unreadMessages,
+                                                    })}
+                                                </span>
+                                                <span aria-hidden>
+                                                    {format.number(
+                                                        unreadMessages,
+                                                    )}
+                                                </span>
+                                            </span>
+                                        )}
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    ))}
+                </div>
                 {!onNavigate && (
                     <Button
                         type="button"

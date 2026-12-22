@@ -48,4 +48,6 @@ return [
     'ofAccept' => 'Accept invitation',
     'ofCancel' => 'Cancel invitation',
     'ofUnavailable' => 'Tutor unavailable for these requirements',
+    'ofUseTimes' => 'Use preferred times',
+    'ofMatch' => 'I can teach within your preferred times. We can agree on dates together.',
 ];

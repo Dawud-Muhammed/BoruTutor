@@ -93,24 +93,24 @@ export default function Index() {
                 choose={choose}
             />
             <Feedback notice={result?.fault} refresh={reload} />
+            {!result?.fault && (view === 'month' || view === 'week') && (
+                <CalendarGrid
+                    busy={!result}
+                    month={view === 'month'}
+                    days={days}
+                    today={today}
+                    selected={date}
+                    select={(date) => {
+                        choose({ date, view: 'day' });
+                        document.getElementById('booking-range')?.focus();
+                    }}
+                    from={from}
+                    length={length}
+                />
+            )}
             {!result && <p role="status">{t('loading')}</p>}
             {data && (
                 <>
-                    {(view === 'month' || view === 'week') && (
-                        <CalendarGrid
-                            days={days}
-                            today={today}
-                            selected={date}
-                            select={(date) => {
-                                choose({ date, view: 'day' });
-                                document
-                                    .getElementById('booking-range')
-                                    ?.focus();
-                            }}
-                            from={from}
-                            length={length}
-                        />
-                    )}
                     {days.size ? (
                         <Agenda days={days} />
                     ) : (

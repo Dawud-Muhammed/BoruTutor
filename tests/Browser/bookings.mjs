@@ -93,6 +93,8 @@ async function inspect(page, name = 'booking') {
             'comparison',
             'conflict',
             'desktop',
+            'month',
+            'month-next',
         ].includes(name)
     ) {
         await page.screenshot({
@@ -204,7 +206,7 @@ async function calendar(page, id) {
     );
     await card.waitFor();
     if (!narrow) {
-        for (const width of [320, 375, 390, 768, 1024, 1280, 1536, 1920]) {
+        for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1536, 1920]) {
             await page.setViewportSize({
                 width,
                 height: width >= 1280 ? 1080 : 844,
@@ -244,6 +246,37 @@ async function calendar(page, id) {
                 page,
                 view === 'month' ? 'booking-grid' : 'booking-list',
             ).waitFor();
+            if (view === 'month') {
+                const grid = item(page, 'booking-dates');
+                const height = async () =>
+                    Math.round((await grid.boundingBox()).height);
+                const first = () =>
+                    grid.locator('button').first().getAttribute('data-iso');
+                const before = await first();
+                const size = await height();
+                await enter(page, 'booking-next');
+                await page
+                    .locator('[data-test=booking-grid][aria-busy=false]')
+                    .waitFor();
+                assert.notEqual(await first(), before);
+                assert.equal(await height(), size);
+                assert.ok(
+                    await item(page, 'booking-next').evaluate(
+                        (el) => el === document.activeElement,
+                    ),
+                );
+                await inspect(page, 'month-next');
+                await enter(page, 'booking-previous');
+                await page
+                    .locator('[data-test=booking-grid][aria-busy=false]')
+                    .waitFor();
+                assert.equal(await first(), before);
+                assert.equal(await height(), size);
+                assert.equal(
+                    await grid.locator('button[aria-pressed=true]').count(),
+                    1,
+                );
+            }
             await inspect(page, view);
         }
     }

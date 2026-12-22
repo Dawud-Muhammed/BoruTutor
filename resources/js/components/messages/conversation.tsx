@@ -31,7 +31,8 @@ export function Conversation({
     const [reading, mark] = useState(false);
     const current = useRef<History | undefined>(undefined);
     const active = useRef<AbortController | null>(null);
-    const requested = useRef({ earlier: false, latest: false });
+    const previous = useRef<AbortController | null>(null);
+    const requested = useRef(false);
     const marking = useRef<AbortController | null>(null);
     const allowed = !!result;
     useEffect(() => {
@@ -43,54 +44,61 @@ export function Conversation({
         () => () => {
             active.current?.abort();
             active.current = null;
+            previous.current?.abort();
             marking.current?.abort();
         },
         [],
     );
 
-    const update = useCallback(
-        async (earlier = false) => {
-            // Reconnects and echoes can arrive during an older-page read.
-            // Coalesce each direction and advance one cursor at a time.
-            const queue = requested.current;
-            if (earlier) {
-                queue.earlier = true;
-                load(true);
-            } else queue.latest = true;
-            if (active.current) return;
-            const controller = new AbortController();
-            active.current = controller;
-            let catchUpPages = 0;
-            while (queue.earlier || queue.latest) {
-                const older = queue.earlier;
-                if (older) queue.earlier = false;
-                else queue.latest = false;
-                const all = current.current?.items;
-                const params = older
-                    ? { before: all?.[0]?.id }
-                    : { after: all?.at(-1)?.id };
-                const { data, error } = await request<History>(
-                    history(publicId),
-                    scope,
-                    controller.signal,
-                    params,
-                );
-                if (controller.signal.aborted) return;
-                if (older) load(false);
-                if (error === 'msgExpired') return revoke();
-                fail(error);
-                if (data) {
-                    current.current = merge(current.current, data, older);
-                    set(current.current);
-                    // Leave large backlogs to Load more and future updates.
-                    if (!older && data.newer && ++catchUpPages < 3)
-                        queue.latest = true;
-                }
+    // A slow read of older rows must not block a fresh permission check on
+    // reconnect or a live membership change. Bound each direction to one read.
+    async function earlier() {
+        const before = current.current?.items[0]?.id;
+        if (!before || previous.current) return;
+        const controller = new AbortController();
+        previous.current = controller;
+        load(true);
+        const { data, error } = await request<History>(
+            history(publicId),
+            scope,
+            controller.signal,
+            { before },
+        );
+        if (controller.signal.aborted) return;
+        previous.current = null;
+        load(false);
+        if (error === 'msgExpired') return revoke();
+        if (!data) return fail(error);
+        current.current = merge(current.current, data, true);
+        set(current.current);
+    }
+
+    const update = useCallback(async () => {
+        requested.current = true;
+        if (active.current) return;
+        const controller = new AbortController();
+        active.current = controller;
+        let catchUpPages = 0;
+        while (requested.current) {
+            requested.current = false;
+            const { data, error } = await request<History>(
+                history(publicId),
+                scope,
+                controller.signal,
+                { after: current.current?.items.at(-1)?.id },
+            );
+            if (controller.signal.aborted) return;
+            if (error === 'msgExpired') return revoke();
+            fail(error);
+            if (data) {
+                current.current = merge(current.current, data, false);
+                set(current.current);
+                // Leave large backlogs to Load more and future updates.
+                if (data.newer && ++catchUpPages < 3) requested.current = true;
             }
-            active.current = null;
-        },
-        [scope, publicId, revoke],
-    );
+        }
+        active.current = null;
+    }, [scope, publicId, revoke]);
 
     useEffect(() => {
         void update();
@@ -121,7 +129,7 @@ export function Conversation({
             data-id={publicId}
             data-read-through={result?.readThrough}
             data-unread={result?.thread.unread}
-            className="min-w-0 rounded-xl border bg-card shadow-xs"
+            className="workspace-surface"
         >
             {error && (
                 <div role="alert" className="space-y-2 p-3">
@@ -142,7 +150,7 @@ export function Conversation({
             )}
             {result && (
                 <>
-                    <div className="flex flex-wrap items-start justify-between gap-2 p-[min(4vw,1rem)]">
+                    <div className="flex flex-wrap items-start justify-between gap-3 p-[min(4vw,1.25rem)]">
                         <div>
                             <p className="text-sm font-semibold text-link">
                                 {t(kinds[result.thread.kind])}
@@ -200,7 +208,7 @@ export function Conversation({
                         publicId={publicId}
                         revoke={revoke}
                         history={result}
-                        older={() => void update(true)}
+                        older={() => void earlier()}
                         loading={loading}
                         reading={reading}
                         mark={() => void readLatest()}

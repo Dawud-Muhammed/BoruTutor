@@ -24,7 +24,7 @@ final readonly class DemoAgreements
         'Replacement example' => 'replacement', 'Volunteer lesson' => 'free', 'Review support' => 'withdrawn',
         'Hourly algebra' => 'prepare', 'B-17' => 'awaiting', 'Revision practice' => 'awaiting', 'Family practice' => 'prepare',
         'Group physics' => 'awaiting', 'Support practice' => 'prepare', 'Concurrent review' => 'awaiting', 'Retry practice' => 'awaiting',
-        'New policy' => 'prepare', 'Wallet change' => 'awaiting',
+        'New policy' => 'prepare', 'Wallet change' => 'awaiting', 'Monthly mathematics' => 'prepare',
     ];
 
     /** @param array<string,User> $users */
@@ -46,6 +46,7 @@ final readonly class DemoAgreements
             || DB::table('tutor_payout_destinations')->where('tutor_id', $tutor->id)->exists()) {
             throw new DomainException('This example needs unconfigured test settings. Existing terms have been preserved.');
         }
+        DemoBookingPlans::agreementHours($tutor);
         $policy = app(PublishTutoringCommission::class);
         $previewed = $policy->preview($owner, 'fictional', 0, 80000, null, 500, 'half_up');
         $policy->publish($owner, 'fictional', $previewed['review'], 'other');
@@ -55,6 +56,7 @@ final readonly class DemoAgreements
             $unit = match ($title) {
                 'Hourly algebra','Group physics','Support practice' => 'hour',
                 'Family practice','Volunteer lesson' => 'session',
+                'Monthly mathematics' => 'month',
                 default => 'week',
             };
             $request = app(DemoAgreementHires::class)->create($users, $title, $unit);

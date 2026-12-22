@@ -52,10 +52,78 @@ async function fillMath(page, title) {
     );
 }
 
-async function budget(page, amount) {
+async function alternatives(page, capture) {
+    const monday = page.locator('[name=days][value=prMonday]');
+    const wednesday = page.locator('[name=days][value=prWednesday]');
+    const availability = item(page, 'availability');
+    const intent = item(page, 'lesson-intent');
+    await monday.uncheck();
+    await monday.press('Space');
+    await wednesday.press('Space');
+    const same = /Monday or Wednesday\s+16:00–18:00/;
+    assert.match(await availability.innerText(), same);
+    assert.match(await intent.innerText(), /One lesson/);
+    assert.equal(await field(page, 'frequency').inputValue(), '1');
+    assert.equal(await field(page, 'sessions').inputValue(), '1');
+    if (!capture) return;
+
+    await inspect(page, capture, 'request-alternatives');
+    await item(page, 'lesson-counts').press('Enter');
+    const sessions = field(page, 'sessions');
+    await sessions.fill('');
+    await sessions.pressSequentially('12');
+    assert.equal(await sessions.inputValue(), '12');
+    assert.equal(
+        await sessions.evaluate((el) => el === document.activeElement),
+        true,
+    );
+    await sessions.fill('1');
+    await item(page, 'lesson-counts').press('Enter');
+    await field(page, 'length').selectOption('custom');
+    await field(page, 'minutes').selectOption('30');
+    assert.match(await intent.innerText(), /1 hour 30 minutes/);
+    await field(page, 'length').selectOption('60');
+    await field(page, 'separate').press('Space');
+    await field(page, 'start-3').fill('17:30');
+    await next(page);
+    await item(page, 'rq-errors')
+        .getByText(copy.en.requests.rqInterval, { exact: false })
+        .waitFor();
+    await field(page, 'start-3').fill('17:00');
+    assert.match(await availability.innerText(), /Wednesday\s+17:00–18:00/);
+    await field(page, 'flexible').press('Space');
+    assert.equal(await availability.innerText(), copy.en.requests.rqFlexible);
+    await field(page, 'flexible').press('Space');
+    assert.equal(await field(page, 'start-3').inputValue(), '17:00');
+    await field(page, 'separate').press('Space');
+
+    const date = item(page, 'start-choice');
+    const original = await date.innerText();
+    await date.press('Enter');
+    await field(page, 'calendar').selectOption('ethiopian');
+    assert.notEqual(await date.innerText(), original);
+    await field(page, 'calendar').selectOption('gregorian');
+    assert.equal(await date.innerText(), original);
+    await date.press('Enter');
+    await selectLanguage(page, 'am', { keyboard: true });
+    assert.ok((await availability.innerText()).includes(copy.am.requests.rqOr));
+    assert.ok((await intent.innerText()).includes(copy.am.requests.rqLesson));
+    await checkReflow(page, 'am', 'request availability');
+    await checkTree(page, 'am', 'request availability');
+    await item(page, 'preferred-summary').evaluate((el) =>
+        el.scrollIntoView({ block: 'center', behavior: 'instant' }),
+    );
+    await capture(page, 'request-availability-am');
+    await selectLanguage(page, 'en', { keyboard: true });
+    assert.match(await availability.innerText(), same);
+    assert.match(await intent.innerText(), /One lesson/);
+}
+
+async function budget(page, amount, capture) {
     await next(page);
     await field(page, 'amount').fill(amount);
     assert.equal(await field(page, 'unit').inputValue(), 'hour');
+    await alternatives(page, capture);
     await next(page);
     await item(page, 'rq-preview').waitFor();
     assert.equal(await item(page, 'rq-publish').isDisabled(), true);
@@ -70,6 +138,7 @@ export async function publishMath(page, title) {
 }
 
 async function writing(page) {
+    await item(page, 'request-support').press('Enter');
     await field(page, 'private_support').fill(confidential);
     const trigger = item(page, 'writing-request');
     if (process.env.AI_ASSISTANT_ENABLED === 'false') {
@@ -111,7 +180,7 @@ async function student(page, capture) {
     await field(page, 'brief').fill('i need help with quadratic equations');
     await writing(page);
     await inspect(page, capture, 'request-needs');
-    await budget(page, '400.00');
+    await budget(page, '400.00', capture);
     assert.ok(
         !(await item(page, 'rq-preview').innerText()).includes(confidential),
     );
@@ -122,6 +191,12 @@ async function student(page, capture) {
     await page.route(
         '**/requests',
         async (route) => {
+            const { terms } = route.request().postDataJSON();
+            assert.deepEqual(terms.days, [1, 3]);
+            assert.equal(terms.frequency, 1);
+            assert.equal(terms.sessions, 1);
+            assert.equal(terms.duration, 60);
+            assert.ok(!('lessons' in terms));
             const response = await route.fetch();
             assert.equal(response.status(), 200);
             original = await response.json();
@@ -136,6 +211,13 @@ async function student(page, capture) {
     assert.ok((await item(page, 'rq-preview').innerText()).includes(title));
     const id = await confirm(page);
     assert.equal(id, original.id);
+    assert.match(
+        await item(page, 'availability').innerText(),
+        /Monday or Wednesday/,
+    );
+    console.log(
+        'Monday or Wednesday availability published with one requested lesson and no binding dates.',
+    );
     return id;
 }
 
@@ -225,6 +307,7 @@ async function study(page, capture) {
     );
     await field(page, 'format').selectOption('formatInPerson');
     await field(page, 'area').selectOption('areaBahirDar');
+    await item(page, 'request-support').press('Enter');
     await page.locator('[name=support][value=supportText]').check();
     await next(page);
     await field(page, 'amount').fill('800');

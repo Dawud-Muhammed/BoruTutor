@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
+import { bridgeHistoryReturn } from './use-result-focus';
 import { useLanguage } from '@/hooks/use-language';
 import { version as currentVersion } from '@/routes/workspace';
 import { dashboard } from '@/routes';
@@ -73,7 +74,7 @@ export function useWorkspace() {
                 );
             const refreshOnReturn =
                 publicSearch ||
-                /^\/(?:requests|saved-work|messages)(?:\/|$)/.test(
+                /^\/(?:requests|saved-work|messages|agreements|bookings|tutor\/payout|settings\/security)(?:\/|$)/.test(
                     window.location.pathname,
                 );
             if (!authenticated && !refreshOnReturn) return;
@@ -99,6 +100,7 @@ export function useWorkspace() {
                 return;
             event.stopImmediatePropagation();
             document.documentElement.style.visibility = 'hidden';
+            bridgeHistoryReturn();
             if (publicSearch) {
                 try {
                     sessionStorage.setItem(focusKey, '1');

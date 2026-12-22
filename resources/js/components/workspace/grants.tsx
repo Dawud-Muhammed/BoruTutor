@@ -63,7 +63,7 @@ export default function Grants({
                               title: t('staff'),
                               cell: (grant: Grant) => (
                                   <Link
-                                      className="action-link inline-flex min-h-7 items-center"
+                                      className="action-link inline-flex min-h-11 items-center"
                                       href={owner.person(grant.staff.id)}
                                   >
                                       <bdi>{grant.staff.name}</bdi>
@@ -77,7 +77,7 @@ export default function Grants({
                     cell: (grant) =>
                         person || directory ? (
                             <Link
-                                className="action-link inline-flex min-h-7 items-center"
+                                className="action-link inline-flex min-h-11 items-center"
                                 href={owner.role(grant.role.id)}
                             >
                                 <bdi>{grant.role.name}</bdi>

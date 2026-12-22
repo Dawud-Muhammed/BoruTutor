@@ -18,7 +18,9 @@ export function merge(
           )
         : page.items;
     return {
-        ...page,
+        // An older page can arrive after a permissions or unread update.
+        // Only the latest page may replace live thread metadata.
+        ...(earlier ? current : page),
         items: earlier
             ? [...fresh, ...current.items]
             : [...current.items, ...fresh],

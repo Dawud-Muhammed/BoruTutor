@@ -80,9 +80,18 @@ async function online(page, narrow, check) {
         assert.equal(tutor.distance, null);
     }
     await page.waitForURL((url) => url.searchParams.get('max') === '450');
+    await field(page, 'sort').selectOption('low');
+    await page.waitForURL((url) => url.searchParams.get('sort') === 'low');
     const url = page.url();
     await check(page);
-    await field(page, 'profile').first().press('Enter');
+    const chosen = field(page, 'profile').last();
+    await chosen.evaluate((a) => {
+        a.scrollIntoView({ block: 'center', behavior: 'instant' });
+        a.focus({ preventScroll: true });
+    });
+    const top = await page.evaluate(() => scrollY);
+    const href = await chosen.getAttribute('href');
+    await chosen.press('Enter');
     await page.locator('[data-test="public-tutor"]').waitFor();
     await page.goBack();
     await page.waitForURL(url);
@@ -91,6 +100,15 @@ async function online(page, narrow, check) {
         copy.en.support.subjectMath,
     );
     assert.equal(await count(page), online.total);
+    await page.locator('[data-test=find-profile]:focus').waitFor();
+    assert.equal(await field(page, 'sort').inputValue(), 'low');
+    assert.equal(await chosen.getAttribute('href'), href);
+    assert.ok(await chosen.evaluate((a) => a === document.activeElement));
+    const returned = await page.evaluate(() => scrollY);
+    assert.ok(
+        Math.abs(returned - top) < 4,
+        'Result scroll position ' + top + ' returned at ' + returned,
+    );
 }
 
 async function nearby(page, narrow, check) {

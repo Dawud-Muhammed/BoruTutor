@@ -129,9 +129,11 @@ Use the full isolated catalogue above. With an empty test database this gives 24
 4. Inspect **Private algebra support** as Hana and Selam. Search the public catalogue as a visitor to verify its absence. Start a new private request from a tutor profile, or invite a tutor to a compatible public request.
 5. Use `guardian` for a linked learner and the mixed-grade family. Check the customer and payer shown for each. Use `sami` for the four-person Physics group in Bahir Dar. Compare the local proposals and check the communication requirement. An ordinary participant cannot act for the leader.
 
+On a fresh catalogue, **Grade 10 Mathematics** offers Monday or Wednesday afternoon for one lesson. **Grade 9 English** has different Tuesday and Thursday times. **Grade 11 Biology** leaves the timing flexible. **Reaction rates** includes longer Amharic text. Try a search for `NoMatchingTopic` to inspect the empty state. Use `local-12` to start with 150% text, high contrast, reduced motion and the Ethiopian calendar. A repeat run keeps the member’s changes.
+
 ### Try the agreement scenarios
 
-Use the same launcher, private directory and sign-in steps above. Begin with a fresh isolated catalogue before changing the family, group, tutor or Owner settings. The optional examples add 20 hires to the ordinary selection. They need an unconfigured test policy, conditions and Selam's destination. A prepared catalogue keeps later decisions when reapplied.
+Use the same launcher, private directory and sign-in steps above. Begin with a fresh isolated catalogue before changing the family, group, tutor or Owner settings. The optional examples add 21 hires to the ordinary selection. They need an unconfigured test policy, conditions and Selam's destination. A prepared catalogue keeps later decisions when reapplied.
 
 ```bash
 bash tests/Browser/demo.sh --list
@@ -145,6 +147,8 @@ bash tests/Browser/demo.sh --serve --agreements
 2. Open **Revision practice** twice as Hana. Leave one confirmation open at ETB 800. Accept in the other tab. As Selam, propose ETB 900 and allocate ETB 600 to the second lesson. Confirm the old tab, check the difference, then accept revision two separately in each profile. Look back at revision one.
 3. Start **Hourly algebra** through the selected offer. At ETB 400 per hour, 90 minutes cost ETB 600. `guardian` (Almaz) is the proposed payer. Hana decides. Use Almaz for **Family practice** and `sami` for **Group physics**. Compare the roster price and explicit per-person option. Try **Support practice** to share and revoke specific arrangements.
 4. Check **Volunteer lesson**, **Replacement example** and **Review support**. The ordinary **Quadratic graphs** selection has no configured destination. Change the fictional destination as Selam and inspect **Wallet change**. Finally, change the sample rate as `owner` and compare a new quote with accepted B-17. Use only fictional terms and destinations.
+
+**Monthly mathematics** starts with a selected offer for Hana and Selam. From a new catalogue, try a monthly arrangement in the Gregorian calendar for 1–28 February 2027, Mondays and Wednesdays from 16:00 to 18:00 in Ethiopia. Review the eight dates, exclude Wednesday 10 February and restore it. Once February 2027 is in the past, choose a future month and review the resulting dates. The example leaves submission and acceptance to the two participants.
 
 Stop the demonstration with Ctrl+C. Run `bash tests/Browser/demo.sh --test-agreements` and `bash tests/Browser/demo.sh --test-agreements-disabled` separately against fresh, prepared test databases, with the local Playwright path configured. Each run changes the test records. The first uses simulated AI and the second disables AI.
 

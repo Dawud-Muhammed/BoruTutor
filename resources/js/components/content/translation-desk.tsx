@@ -54,7 +54,7 @@ export default function TranslationDesk({
         keys[0];
     return (
         <details
-            className="min-w-0 rounded-xl border bg-card px-4 sm:px-6"
+            className="workspace-surface px-[var(--surface-gap)]"
             data-test="translation-panel"
         >
             <summary className="workspace-heading cursor-pointer py-4">
@@ -82,7 +82,7 @@ export default function TranslationDesk({
                                 aria-pressed={l === target}
                                 disabled={dirty}
                                 onClick={() => choose(l)}
-                                className="grid min-w-0 gap-1 rounded-lg border p-3 text-start text-sm aria-pressed:border-link aria-pressed:bg-muted"
+                                className="motion-select grid min-w-0 gap-1 rounded-lg border p-3 text-start text-sm hover:bg-muted aria-pressed:border-link aria-pressed:bg-secondary"
                             >
                                 <strong lang={l}>{languages[l].native}</strong>
                                 <span>
@@ -94,6 +94,14 @@ export default function TranslationDesk({
                                         {format.number(missing)}
                                     </span>
                                 )}
+                                <progress
+                                    aria-hidden
+                                    className="my-1 h-1.5 w-full accent-primary"
+                                    max={keys.length || 1}
+                                    value={
+                                        keys.length - pendingReview(item).length
+                                    }
+                                />
                                 <span className="text-muted-foreground">
                                     {format.number(
                                         keys.length -

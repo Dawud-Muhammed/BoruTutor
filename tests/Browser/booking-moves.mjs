@@ -57,6 +57,10 @@ export async function moves({
         const result = await detail(page, id);
         assert.equal(result.changes[0].status, 'conflict');
         assert.equal(result.sessions[0].startsAt, original);
+        assert.equal(result.sessions[0].endsAt, initial.sessions[0].endsAt);
+        assert.equal(result.status, initial.status);
+        assert.equal(result.total, initial.total);
+        assert.equal(result.expiresAt, initial.expiresAt);
         assert.ok(!JSON.stringify(result).includes(winner));
     }
     assert.equal(counts('Tuesday algebra').claims, 2);

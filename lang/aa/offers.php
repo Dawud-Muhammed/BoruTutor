@@ -48,4 +48,6 @@ return [
     'ofAccept' => 'Seeco oggol',
     'ofCancel' => 'Seeco kal',
     'ofUnavailable' => 'Barsiise ta shartih mayan',
+    'ofUseTimes' => 'Doorimte wakti xoqoysim',
+    'ofMatch' => 'Atu doorite waktil barsiisam duuda. Ayrooral sittin geynam dudna.',
 ];

@@ -24,7 +24,7 @@ final readonly class TutorPopulation
     public function grow(int $from, int $to): void
     {
         if (! app()->environment('testing') || ! DB::transactionLevel() || $to > 5000
-            || ! DB::scalar("SELECT current_database()='borututor_test' AND current_user='borututor_test'", [], false)) {
+            || ! DB::scalar("SELECT current_database()='borututor_test' AND current_user='borututor_test' AND session_user='borututor_test'", [], false)) {
             throw new LogicException('This fixture requires the isolated test transaction.');
         }
         DB::insert(<<<'SQL'

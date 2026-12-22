@@ -5,20 +5,22 @@ declare(strict_types=1);
 namespace App\Queries\Work;
 
 use App\Data\Hundredths;
+use App\Services\Requests\RequestAvailability;
 use Illuminate\Support\Str;
 use stdClass;
 
 final class WorkCard
 {
-    public const FIELDS = ['r.public_id', 'v.title', 'v.brief', 'v.kind', 'v.format', 'v.area', 'v.unit', 'v.amount_santim', 'v.per_person', 'v.learner_count'];
+    public const FIELDS = ['r.public_id', 'v.title', 'v.brief', 'v.kind', 'v.format', 'v.area', 'v.unit', 'v.amount_santim', 'v.per_person', 'v.learner_count', 'v.days', 'v.starts', 'v.ends', 'v.availability'];
 
-    public const DETAIL = ['r.revision', 'v.objective', 'v.language', 'v.method', 'v.days', 'v.starts', 'v.ends', 'v.start_date', 'v.duration', 'v.sessions', 'v.frequency', 'v.support'];
+    public const DETAIL = ['r.revision', 'v.objective', 'v.language', 'v.method', 'v.start_date', 'v.duration', 'v.sessions', 'v.frequency', 'v.support'];
 
     /** @return array<string,mixed> */
     public static function present(stdClass $row): array
     {
         $card = [
             'publicId' => $row->public_id, 'title' => $row->title, 'brief' => isset($row->revision) ? $row->brief : Str::limit($row->brief, 96, '…', preserveWords: true),
+            'availability' => RequestAvailability::summary($row),
             'pairs' => json_decode($row->pairs, true, flags: JSON_THROW_ON_ERROR),
             'guardian' => in_array($row->kind, ['linked', 'family'], true),
             'kind' => in_array($row->kind, ['linked', 'self'], true) ? 'individual' : $row->kind,
@@ -37,13 +39,8 @@ final class WorkCard
             'language' => $row->language, 'method' => $row->method,
             'support' => json_decode($row->support, true, flags: JSON_THROW_ON_ERROR),
             'days' => json_decode($row->days, true, flags: JSON_THROW_ON_ERROR),
-            'start' => self::time($row->starts), 'end' => self::time($row->ends), 'date' => $row->start_date,
+            'start' => RequestAvailability::time($row->starts), 'end' => RequestAvailability::time($row->ends), 'date' => $row->start_date,
             'duration' => $row->duration, 'sessions' => $row->sessions, 'frequency' => $row->frequency,
         ];
-    }
-
-    private static function time(int $minutes): string
-    {
-        return sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
     }
 }

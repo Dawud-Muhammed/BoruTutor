@@ -28,6 +28,7 @@ final class DemoDatabaseSeeder extends Seeder
         if (! Schema::hasTable('observation_decisions') || ! Schema::hasTable('tutor_service_areas')
             || ! Schema::hasTable('tutor_bookmarks') || ! Schema::hasTable('discovery_approvals')
             || ! Schema::hasTable('tutor_hires') || ! Schema::hasTable('request_bookmarks')
+            || ! Schema::hasColumn('request_revisions', 'availability')
             || ($messaging && ! Schema::hasTable('notification_preferences'))) {
             throw new DomainException('Apply the forward test migrations before loading demonstration data.');
         }

@@ -3,6 +3,9 @@ import { Link } from '@inertiajs/react';
 import {
     ArrowUpRight,
     FolderCheck,
+    Calculator,
+    FilePenLine,
+    FileSignature,
     ShieldCheck,
     UserPlus,
     Users,
@@ -58,12 +61,12 @@ export default function OwnerDashboard({
                 </Button>
             }
         >
-            <div className="rounded-xl border bg-card shadow-xs">
+            <div className="workspace-surface">
                 <div className="grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                     {metrics.map(({ title, value, url, icon: Icon }) => (
                         <Link
                             key={url}
-                            className="group p-5 first:rounded-tl-xl hover:bg-muted max-sm:first:rounded-tr-xl sm:p-6 sm:last:rounded-tr-xl"
+                            className="motion-select group p-5 first:rounded-tl-xl hover:bg-secondary focus-visible:bg-secondary max-sm:first:rounded-tr-xl sm:p-6 sm:last:rounded-tr-xl"
                             href={url}
                         >
                             <div className="mb-4 flex items-center justify-between gap-2">
@@ -86,7 +89,7 @@ export default function OwnerDashboard({
                         (status) => (
                             <Link
                                 key={status}
-                                className="inline-flex min-h-9 items-center gap-2 text-sm font-medium hover:underline"
+                                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium hover:underline"
                                 href={owner.staff({ query: { status } })}
                             >
                                 {t(status)}{' '}
@@ -98,6 +101,25 @@ export default function OwnerDashboard({
                     )}
                 </div>
             </div>
+            <ul className="workspace-surface flex flex-wrap gap-x-5 gap-y-1 px-[var(--surface-gap)] py-2">
+                {(
+                    [
+                        ['publicContent', '/owner/content', FilePenLine],
+                        ['commission', '/owner/commission', Calculator],
+                        ['comConditions', '/owner/conditions', FileSignature],
+                    ] as const
+                ).map(([key, url, Icon]) => (
+                    <li key={key}>
+                        <Link
+                            className="action-link inline-flex min-h-11 items-center gap-2"
+                            href={url}
+                        >
+                            <Icon aria-hidden className="size-5 shrink-0" />
+                            {t(key)}
+                        </Link>
+                    </li>
+                ))}
+            </ul>
             <History events={events} />
         </Frame>
     );

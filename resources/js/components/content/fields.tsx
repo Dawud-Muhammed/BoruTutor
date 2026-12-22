@@ -70,12 +70,12 @@ export default function Fields({
                     data-test={'content-' + section}
                     key={section}
                     open={section === 'home'}
-                    className="group rounded-xl border bg-card px-4 sm:px-6"
+                    className="workspace-surface group px-[var(--surface-gap)]"
                 >
                     <summary className="workspace-heading cursor-pointer py-4">
                         {t(sections[section])}
                     </summary>
-                    <div className="mb-5 grid gap-5 md:grid-cols-2">
+                    <div className="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
                         {Object.entries(shape[section]).map(
                             ([key, maxLength]) => {
                                 const id = 'content-' + key;
@@ -118,7 +118,7 @@ export default function Fields({
                                         className={
                                             'grid min-w-0 gap-1.5 ' +
                                             (long || key === 'name'
-                                                ? 'md:col-span-2'
+                                                ? 'lg:col-span-2'
                                                 : '')
                                         }
                                     >
@@ -198,7 +198,7 @@ export default function Fields({
                             },
                         )}
                         {section === 'home' && (
-                            <fieldset className="md:col-span-2">
+                            <fieldset className="lg:col-span-2">
                                 <legend className="text-sm font-semibold">
                                     {t('editPopular')}
                                 </legend>
@@ -206,7 +206,7 @@ export default function Fields({
                                     {subjects.map((code) => (
                                         <label
                                             key={code}
-                                            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm has-checked:border-link has-checked:bg-muted"
+                                            className="motion-select flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm has-checked:border-link has-checked:bg-secondary"
                                         >
                                             <input
                                                 type="checkbox"

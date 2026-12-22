@@ -28,7 +28,7 @@ export default function Commission({
             <div
                 data-test="fee-active"
                 data-version={version}
-                className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border bg-card px-5 py-4"
+                className="workspace-surface flex flex-wrap items-center gap-x-5 gap-y-2 p-[var(--surface-gap)]"
             >
                 {activePolicy ? (
                     <>
@@ -37,7 +37,7 @@ export default function Commission({
                             {format.number(version)}
                         </strong>
                         <span>{terms(activePolicy)}</span>
-                        <span className="text-sm text-muted-foreground">
+                        <span className="text-sm text-muted-foreground sm:ms-auto">
                             <Timestamp value={activePolicy.publishedAt} />
                         </span>
                     </>

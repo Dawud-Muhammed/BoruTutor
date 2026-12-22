@@ -37,15 +37,15 @@ export default function Calculation({ quote }: { quote: Quote }) {
                 {t(roundingLabels[quote.rounding])}
             </strong>
             <p>{t('feeBasis')}</p>
-            <dl className="divide-y border-y">
+            <dl className="divide-y rounded-lg border bg-card px-[min(3vw,1rem)]">
                 {values.map(([key, label]) => (
                     <div
                         key={key}
-                        className="flex flex-wrap items-baseline justify-between gap-x-2 py-3"
+                        className="group flex flex-wrap items-baseline justify-between gap-x-2 py-3"
                     >
                         <dt>{t(label)}</dt>
                         <dd
-                            className="font-bold tabular-nums"
+                            className="font-semibold tabular-nums group-last:text-lg"
                             data-test={'fee-' + key}
                             data-santim={quote[key]}
                         >

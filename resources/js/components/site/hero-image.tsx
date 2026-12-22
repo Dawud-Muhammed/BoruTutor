@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { play } from './lake/player';
+import { useAppearance } from '@/hooks/use-appearance';
 import { useBranding } from '@/hooks/use-branding';
 
 export default function HeroImage({ alt }: { alt: string }) {
     const { assets, darkHero, version } = useBranding();
     const hero = darkHero ? assets.dark_hero : assets.hero;
+    if (!hero) return <LivingBook alt={alt} />;
     return (
         <Illustration
             key={String(version) + '-' + hero}
@@ -56,6 +59,38 @@ function Illustration({
                     }
                 />
             </picture>
+        </div>
+    );
+}
+
+function LivingBook({ alt }: { alt: string }) {
+    const { preferences, resolvedAppearance } = useAppearance();
+    const night = resolvedAppearance === 'dark';
+    const still =
+        preferences.simplified ||
+        preferences.contrast ||
+        preferences.reducedMotion;
+    const canvas = useRef<HTMLCanvasElement>(null);
+    const [failed, fail] = useState(false);
+    useEffect(() => {
+        if (!still && canvas.current && !failed)
+            return play(canvas.current, night);
+    }, [night, still, failed]);
+    if (failed) return <Illustration alt={alt} />;
+    const base = '/images/student-book-' + (night ? 'night' : 'day');
+    return (
+        <div className="student living-book" aria-hidden={!alt || undefined}>
+            <img
+                width={1536}
+                height={637}
+                alt={alt}
+                src={base + '-1536.webp'}
+                srcSet={base + '-768.webp 768w, ' + base + '-1536.webp 1536w'}
+                sizes="(max-width: 1536px) 100vw, 1536px"
+                fetchPriority="high"
+                onError={() => fail(true)}
+            />
+            {!still && <canvas ref={canvas} aria-hidden="true" />}
         </div>
     );
 }

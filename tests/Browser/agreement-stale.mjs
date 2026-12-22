@@ -125,6 +125,8 @@ export async function stale(customer, tutor, { pause = async () => {} } = {}) {
         await pause('old', old);
         await confirm(old, 409);
         await price(old, 90000, 4500, 85500);
+        assert.equal(await accepted(old, 'customer'), 'false');
+        assert.equal(await accepted(old, 'tutor'), 'false');
         const changes = old.locator('section[data-test=agreement-changes]');
         assert.match(await changes.innerText(), /800\.00/);
         assert.match(await changes.innerText(), /900\.00/);

@@ -38,7 +38,7 @@ export default function StaffDashboard({
             {workspace?.canVerify && (
                 <Link
                     href="/staff/verifications"
-                    className="flex min-h-12 flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-5 font-semibold text-link hover:underline"
+                    className="motion-card workspace-surface flex min-h-12 flex-wrap items-center justify-between gap-3 p-5 font-semibold text-link hover:underline"
                 >
                     {t('prVerifications')}
                     {profilePending != null && (
@@ -56,7 +56,7 @@ export default function StaffDashboard({
                             <li key={item.id}>
                                 <Link
                                     href={queueUrl(item)}
-                                    className="flex h-full items-center gap-3 rounded-xl border bg-card p-4 shadow-xs transition-colors hover:border-link"
+                                    className="motion-card workspace-surface flex h-full flex-wrap items-center gap-3 p-4"
                                 >
                                     <Folder className="size-5 shrink-0 text-link" />
                                     <bdi className="flex-1 font-semibold">

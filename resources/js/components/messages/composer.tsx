@@ -1,4 +1,4 @@
-import { Paperclip, Send, X } from 'lucide-react';
+import { LoaderCircle, Paperclip, Send, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useCommunication } from '@/hooks/use-communication';
@@ -23,6 +23,7 @@ export function Composer({ publicId, revoke, sent }: Props) {
     const [status, report] = useState<
         'msgSending' | 'msgUploading' | 'msgSent'
     >();
+    const [batch, setBatch] = useState({ start: 0, total: 0 });
     const lock = useRef<AbortController | null>(null);
     const text = useRef<HTMLTextAreaElement>(null);
     const file = useRef<HTMLInputElement>(null);
@@ -50,6 +51,7 @@ export function Composer({ publicId, revoke, sent }: Props) {
         const controller = new AbortController();
         lock.current = controller;
         fail(undefined);
+        setBatch({ start: attachments.length, total: files.length });
         report('msgUploading');
         const items = [...attachments];
         for (const selected of files) {
@@ -138,7 +140,7 @@ export function Composer({ publicId, revoke, sent }: Props) {
                 id="thread-body"
                 data-test="thread-body"
                 autoComplete="off"
-                className="workspace-input resize-y py-2"
+                className="workspace-input resize-y py-2 leading-relaxed"
                 aria-invalid={error === 'msgEmpty' || error === 'msgInvalid'}
                 aria-describedby={
                     error && !fileError ? 'thread-error' : 'thread-guidance'
@@ -155,7 +157,7 @@ export function Composer({ publicId, revoke, sent }: Props) {
                     {attachments.map((f, i) => (
                         <li
                             key={f.id}
-                            className="flex flex-wrap items-center gap-1 rounded-md bg-muted ps-2 text-sm"
+                            className="flex flex-wrap items-center gap-1 rounded-md border bg-muted ps-2 text-sm"
                             data-test="thread-attachment"
                         >
                             <span>
@@ -223,25 +225,54 @@ export function Composer({ publicId, revoke, sent }: Props) {
                         }}
                     />
                 </label>
-                <span
-                    role="status"
-                    data-test={status === 'msgSent' ? 'thread-sent' : undefined}
-                    className="text-sm font-medium"
-                >
-                    {status && t(status)}
-                </span>
                 <Button
                     type="submit"
                     data-test="thread-send"
                     aria-disabled={busy}
+                    aria-busy={busy}
                 >
-                    <Send aria-hidden />
+                    {busy ? (
+                        <LoaderCircle aria-hidden className="animate-spin" />
+                    ) : (
+                        <Send aria-hidden />
+                    )}
                     {t(
                         error === 'offline' || error === 'failed'
                             ? 'retry'
                             : 'msgSend',
                     )}
                 </Button>
+            </div>
+            <div className="flex min-h-5 flex-wrap items-center gap-2">
+                <span
+                    role="status"
+                    data-test={status === 'msgSent' ? 'thread-sent' : undefined}
+                    className="text-sm font-medium"
+                >
+                    {status && t(status)}
+                    {status === 'msgUploading' &&
+                        ' ' +
+                            format.number(
+                                Math.min(
+                                    batch.total,
+                                    attachments.length - batch.start + 1,
+                                ),
+                            ) +
+                            ' / ' +
+                            format.number(batch.total)}
+                </span>
+                {status === 'msgUploading' && (
+                    <progress
+                        className="h-2 w-full max-w-40 accent-primary"
+                        aria-label={t('msgUploading')}
+                        max={batch.total}
+                        value={
+                            batch.total === 1
+                                ? undefined
+                                : attachments.length - batch.start
+                        }
+                    />
+                )}
             </div>
             <p id="thread-help" className="text-xs text-muted-foreground">
                 {t('msgFiles')}

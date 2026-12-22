@@ -1,6 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
-import { weekdays } from '@/components/profiles/lessons';
+import type { ReactNode } from 'react';
+import {
+    LessonSummary,
+    AvailabilitySummary,
+} from '@/components/requests/availability';
 import Translation from '@/components/profiles/translation';
 import {
     arrangements,
@@ -26,7 +30,7 @@ export default function Details({
         preferences: { calendar },
     } = useAppearance();
     const back = useReturnUrl(item.publicId);
-    const details = [
+    const details: [string, ReactNode][] = [
         [
             t('workLearners'),
             t(arrangements[item.kind]) + ' · ' + format.number(item.count),
@@ -42,20 +46,13 @@ export default function Details({
             format.date(item.date, calendar, t) + ' (' + t(calendar) + ')',
         ],
         [
-            t('workSchedule'),
-            item.days.map((day) => t(weekdays[day - 1])).join(', ') +
-                ' · ' +
-                item.start +
-                '–' +
-                item.end,
+            t('rqOption'),
+            <AvailabilitySummary
+                key="availability"
+                availability={item.availability}
+            />,
         ],
-        [t('workFrequency'), format.number(item.frequency)],
-        [
-            t('workSessions'),
-            format.number(item.sessions) +
-                ' × ' +
-                t('workMinutes', { count: item.duration }),
-        ],
+        [t('rqLength'), <LessonSummary key="lessons" lesson={item} />],
     ];
     if (item.objective !== item.brief)
         details.unshift([t('rqObjective'), item.objective]);

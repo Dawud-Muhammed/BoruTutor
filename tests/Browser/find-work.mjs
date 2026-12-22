@@ -122,7 +122,10 @@ async function search(page, capture) {
     await item(page, 'work-back').press('Enter');
     await page.waitForURL(listing);
     await page.locator('[data-test=find-page-2][aria-current=page]').waitFor();
+    await page.locator('[data-test=work-detail]:focus').waitFor();
+    assert.ok(await detail.evaluate((a) => a === document.activeElement));
     assert.equal(await detail.getAttribute('href'), href);
+    await card.first().locator('[data-test=availability]').waitFor();
     assert.ok(await item(page, 'work-posted-guardian').isChecked());
     await apply(page, ['unit-week', 'format-formatInPerson']);
     const badges = await card.locator('.work-badge.guardian').count();

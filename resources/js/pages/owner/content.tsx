@@ -149,7 +149,7 @@ export default function Content({
 
     return (
         <Frame title={t('publicContent')} hint={t('contentHint')}>
-            <div className="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-4">
+            <div className="workspace-surface flex flex-wrap items-center gap-4 p-[var(--surface-gap)]">
                 <label className="grid min-w-0 flex-1 basis-52 gap-2 text-sm font-semibold">
                     {t('contentLocale')}
                     <select
@@ -208,7 +208,7 @@ export default function Content({
                 </Button>
             </div>
             <details
-                className="min-w-0 rounded-xl border bg-card px-4 sm:px-6"
+                className="workspace-surface px-[var(--surface-gap)]"
                 data-test="branding-panel"
             >
                 <summary className="workspace-heading cursor-pointer py-4">

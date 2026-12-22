@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogClose,
     DialogContent,
     DialogDescription,
     DialogTitle,
@@ -90,7 +91,14 @@ export default function LocalAi() {
                         <DialogTitle ref={title} tabIndex={-1}>
                             {t('aiEnable')}
                         </DialogTitle>
-                        <DialogDescription>{t('aiTerms')}</DialogDescription>
+                        <DialogDescription className="rounded-lg bg-muted p-4 text-base leading-relaxed text-foreground">
+                            {t('aiTerms')}
+                        </DialogDescription>
+                        <DialogClose asChild>
+                            <Button variant="outline" disabled={working}>
+                                {t('cancel')}
+                            </Button>
+                        </DialogClose>
                         <Button
                             aria-busy={working}
                             disabled={working}

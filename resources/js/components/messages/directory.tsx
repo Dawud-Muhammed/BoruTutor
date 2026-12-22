@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight, MessagesSquare, Users } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pagination } from '@/components/discovery/pagination';
 import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
@@ -14,7 +14,10 @@ import { request } from './transport';
 import { kinds } from './types';
 import type { Context, Listing, Thread } from './types';
 
-function useRows<T>(action: typeof contexts | typeof listing) {
+function useRows<T>(
+    action: typeof contexts | typeof listing,
+    received?: (page: Listing<T>) => void,
+) {
     const { scope, revision, refresh } = useCommunication();
     const [page, go] = useState(1);
     const [rows, set] = useState<Listing<T>>();
@@ -26,10 +29,11 @@ function useRows<T>(action: typeof contexts | typeof listing) {
         }).then(({ data, error }) => {
             if (controller.signal.aborted) return;
             if (data || error === 'msgExpired') set(data);
+            if (data) received?.(data);
             fail(error);
         });
         return () => controller.abort();
-    }, [scope, action, revision, page]);
+    }, [scope, action, revision, page, received]);
     const { t } = useLanguage();
     const feedback = error ? (
         <div role="alert" className="space-y-2 p-3">
@@ -69,12 +73,12 @@ function ThreadLink({
             href={show.url(thread.publicId)}
             aria-current={selected ? 'page' : undefined}
             className={cn(
-                'grid gap-1 rounded-lg border-s-4 border-transparent p-3 text-sm hover:bg-muted',
+                'motion-select grid gap-1.5 rounded-lg border-s-4 border-transparent p-3 text-sm hover:bg-muted focus-visible:-outline-offset-4',
                 selected && 'border-link bg-secondary text-link',
             )}
         >
             <span className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 font-semibold text-link">
+                <span className="inline-flex flex-wrap items-center gap-1 font-medium text-muted-foreground">
                     <Icon aria-hidden className="size-4 shrink-0" />
                     {t(kinds[thread.kind])}
                     <BookingReference link={thread.context} />
@@ -88,7 +92,13 @@ function ThreadLink({
                     </span>
                 )}
             </span>
-            <strong className="text-base">
+            <strong
+                className={
+                    thread.unread
+                        ? 'text-lg font-semibold'
+                        : 'text-lg font-medium'
+                }
+            >
                 <bdi>{thread.title}</bdi>
             </strong>
             {thread.name && <bdi>{thread.name}</bdi>}
@@ -107,11 +117,28 @@ function ThreadLink({
 export function Threads({
     selected,
     revoked,
+    revoke,
 }: {
     selected?: string;
     revoked?: string;
+    revoke: () => void;
 }) {
-    const { rows, go, feedback } = useRows<Thread>(listing);
+    const verify = useCallback(
+        (page: Listing<Thread>) => {
+            // A complete, fresh directory is an independent permission check
+            // even when an older, previously authorized history read is stalled.
+            if (
+                selected &&
+                selected !== revoked &&
+                page.page === 1 &&
+                page.last === 1 &&
+                !page.items.some((thread) => thread.publicId === selected)
+            )
+                revoke();
+        },
+        [selected, revoked, revoke],
+    );
+    const { rows, go, feedback } = useRows<Thread>(listing, verify);
     const { t } = useLanguage();
     const items = rows?.items.filter((row) => row.publicId !== revoked);
     return (
@@ -120,7 +147,7 @@ export function Threads({
             {feedback}
             {rows && (
                 <>
-                    <ul className="max-h-[68dvh] divide-y overflow-y-auto rounded-xl border bg-card p-1 shadow-xs">
+                    <ul className="workspace-surface max-h-[68dvh] divide-y overflow-y-auto p-1">
                         {items?.map((thread) => (
                             <li key={thread.publicId}>
                                 <ThreadLink
@@ -151,9 +178,11 @@ export function Start() {
     const { rows, go, feedback } = useRows<Context>(contexts);
     const { t } = useLanguage();
     return (
-        <section className="min-w-0 space-y-3 rounded-xl border bg-card p-[min(4vw,1.25rem)] shadow-xs">
+        <section className="workspace-surface space-y-3 p-[min(4vw,1.25rem)]">
             <h2 className="workspace-heading">{t('msgStart')}</h2>
-            <p className="text-sm text-muted-foreground">{t('msgBoundary')}</p>
+            <p className="max-w-prose text-muted-foreground">
+                {t('msgBoundary')}
+            </p>
             {feedback}
             {rows && (
                 <>
@@ -171,7 +200,7 @@ export function Start() {
                                         {t(kinds[row.kind])}
                                         <BookingReference link={row.link} />
                                     </p>
-                                    <h3 className="font-bold">
+                                    <h3 className="mt-1 text-lg font-semibold">
                                         <bdi>{row.title}</bdi>
                                     </h3>
                                     {row.name && (

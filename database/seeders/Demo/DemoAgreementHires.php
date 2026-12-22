@@ -23,13 +23,17 @@ final readonly class DemoAgreementHires
         $customer = $accounts['hana'];
         $tutor = $accounts['hybrid'];
         $creator = $customer;
-        $week = $unit === 'week';
+        $series = in_array($unit, ['week', 'month'], true);
         $request = [
-            'title' => $title, 'amount' => $week ? '800.00' : '400.00', 'unit' => $unit,
-            'frequency' => $week ? 2 : 1, 'sessions' => $week ? 2 : 1,
+            'title' => $title, 'amount' => $series ? '800.00' : '400.00', 'unit' => $unit,
+            'frequency' => $series ? 2 : 1, 'sessions' => $series ? 2 : 1,
             'start_date' => now('Africa/Addis_Ababa')->addWeeks(4)->startOfWeek()->toDateString(),
         ];
-        if ($title === 'Hourly algebra') {
+        if ($title === 'Monthly mathematics') {
+            $request['duration'] = 120;
+            $request['sessions'] = 8;
+            $request['start_date'] = max('2027-02-01', $request['start_date']);
+        } elseif ($title === 'Hourly algebra') {
             $creator = $accounts['guardian'];
             $request += ['kind' => 'linked', 'days' => [3], 'source' => $this->link($creator, $customer), 'target' => MemberProfile::findOrFail($tutor->id)->public_id];
         } elseif ($title === 'Group physics') {
@@ -65,7 +69,7 @@ final readonly class DemoAgreementHires
         } else {
             $proposal = $this->submit->execute($tutor, $record, 1, null, 0, [
                 'amount' => $request['amount'], 'unit' => $request['unit'], 'minutes' => $request['duration'] ?? 90, 'sessions' => $request['sessions'], 'frequency' => $request['frequency'],
-                'schedule' => isset($request['start']) ? $request['start_date'].' at '.$request['start'] : ($request['unit'] === 'week' ? 'Monday and Wednesday at 16:00' : 'Monday at 16:00'),
+                'schedule' => isset($request['start']) ? $request['start_date'].' at '.$request['start'] : (in_array($request['unit'], ['week', 'month'], true) ? 'Monday and Wednesday at 16:00' : 'Monday at 16:00'),
                 'approach' => 'Work through examples together.', 'message' => 'We can review the steps as we go.',
                 'clarification' => null, 'per_person' => false, 'format' => $request['format'] ?? 'formatOnline', 'support' => [],
             ]);

@@ -92,7 +92,7 @@ export function Frame({
                     {parent ? (
                         <nav aria-label={t('breadcrumb')}>
                             <Link
-                                className="action-link inline-flex items-center gap-2 text-sm"
+                                className="action-link inline-flex min-h-11 items-center gap-2 text-sm"
                                 href={parent.url}
                             >
                                 <ArrowLeft className="size-4 shrink-0" />
@@ -101,7 +101,7 @@ export function Frame({
                         </nav>
                     ) : (
                         workspace && (
-                            <div className="text-sm font-semibold text-link">
+                            <div className="flex items-center gap-2 text-sm font-semibold text-link before:h-0.5 before:w-6 before:rounded-full before:bg-current">
                                 {t(workspace.category)}
                             </div>
                         )
@@ -128,7 +128,13 @@ export function Empty({ message }: { message?: string }) {
             role="status"
             className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-input bg-card p-6 text-center text-muted-foreground"
         >
-            <Inbox aria-hidden className="size-6" />
+            <span className="relative rounded-xl bg-secondary p-3 text-link">
+                <Inbox aria-hidden className="size-6" />
+                <span
+                    aria-hidden
+                    className="absolute end-1 top-1 size-1.5 rounded-full bg-destructive"
+                />
+            </span>
             {message ?? t('empty')}
         </div>
     );
@@ -307,7 +313,7 @@ export function Table<T extends { id: number }>({
 }) {
     if (!rows.length) return <Empty message={empty} />;
     return (
-        <div className="workspace-table rounded-xl border bg-card shadow-xs">
+        <div className="workspace-table rounded-xl border bg-card">
             <table role="table" className="w-full table-fixed text-sm">
                 <caption className="sr-only">{caption}</caption>
                 <thead
@@ -338,7 +344,7 @@ export function Table<T extends { id: number }>({
                                     >
                                         {title}
                                     </span>
-                                    {cell(row)}
+                                    <div className="min-w-0">{cell(row)}</div>
                                 </td>
                             ))}
                         </tr>

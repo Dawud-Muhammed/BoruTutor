@@ -101,13 +101,10 @@ export function Workspace({ controls }: { controls: Controls }) {
                     {t(state)}
                 </span>
                 <span className="text-sm font-medium">
-                    #{publicId.slice(0, 8)}
                     {version && (
                         <>
-                            {' '}
-                            · {t('rqRevision')}{' '}
-                            {format.number(version.revision)} ·{' '}
-                            <bdi>{version[version.author]}</bdi> ·{' '}
+                            {t('rqRevision')} {format.number(version.revision)}{' '}
+                            · <bdi>{version[version.author]}</bdi> ·{' '}
                             <Timestamp value={version.created} />
                         </>
                     )}

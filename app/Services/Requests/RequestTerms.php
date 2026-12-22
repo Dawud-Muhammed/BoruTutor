@@ -38,7 +38,8 @@ final readonly class RequestTerms
             'format' => ['required', 'string', Rule::in($active['format'])],
             'method' => ['required', 'string', Rule::in($active['method'])],
             'area' => ($data['format'] ?? null) === 'formatInPerson' ? ['required', 'string', Rule::in(array_keys(ServiceAreas::POINTS))] : 'prohibited',
-            'start' => 'required|date_format:H:i', 'end' => 'required|date_format:H:i',
+            'availability' => 'sometimes|required|array:flexible,times',
+            'start' => 'required|string|date_format:H:i', 'end' => 'required|string|date_format:H:i',
             'days' => 'required|array|list|between:1,7', 'days.*' => 'required|integer:strict|between:1,7|distinct:strict',
             'start_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.now('Africa/Addis_Ababa')->toDateString()],
             'calendar' => 'required|string|in:gregorian,ethiopian', 'duration' => LessonPlan::MINUTES_RULE,
@@ -81,6 +82,9 @@ final readonly class RequestTerms
             }) {
                 $issues['sessions'] = 'rqCoverage';
             }
+        }
+        if (! $issues && isset($data['availability']) && ($error = RequestAvailability::error($data))) {
+            $issues['availability'] = $error;
         }
         foreach (['title', 'brief', 'objective'] as $field) {
             if (isset($issues[$field]) || $data[$field] === null) {

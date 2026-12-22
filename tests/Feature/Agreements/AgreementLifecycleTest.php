@@ -13,6 +13,42 @@ final class AgreementLifecycleTest extends TestCase
 {
     use Agreements, RefreshDatabase;
 
+    public function test_server_expands_the_same_month_at_preview_draft_and_submission_and_rejects_forged_calculations(): void
+    {
+        $this->parties();
+        $r = $this->hired();
+        $url = '/agreements/'.$r->public_id;
+        $month = now('Africa/Addis_Ababa')->addMonthsNoOverflow(2)->startOfMonth();
+        $input = ['unit' => 'month', 'start' => $month->toDateString(), 'end' => $month->copy()->endOfMonth()->toDateString(),
+            'pattern' => ['kind' => 'repeat', 'days' => [1, 3], 'from' => '16:00', 'to' => '18:00', 'times' => [], 'exclude' => [], 'split' => true]]
+            + array_diff_key($this->terms(), array_flip(['lessons', 'frequency']));
+        $preview = $input + ['operation' => 'preview', 'revision' => 0];
+        $terms = $this->acting($this->customer)->postJson($url.'/preview', $preview)->assertOk()
+            ->assertJsonPath('quote.total', 80000)->assertJsonPath('terms.frequency', 2)->assertJsonPath('terms.lessons.0.minutes', 120)->json('terms');
+        self::assertGreaterThanOrEqual(8, count($terms['lessons']));
+        $uneven = ['pattern' => ['split' => false] + $input['pattern']];
+        $this->postJson($url.'/preview', $uneven + $preview)->assertOk()->assertJsonMissingPath('quote')
+            ->assertJsonMissingPath('terms.lessons.0.allocation')->assertJsonCount(count($terms['lessons']), 'terms.lessons');
+        foreach (['lessons' => [], 'frequency' => 1, 'total' => 1, 'minutes' => 1] as $field => $value) {
+            $this->postJson($url.'/preview', $preview + [$field => $value])->assertUnprocessable();
+        }
+        foreach ([['days' => [1, 1]], ['days' => []], ['minutes' => 5], ['exclude' => [$month->toDateString(), $month->toDateString()]], ['to' => '15:00']] as $bad) {
+            $this->postJson($url.'/preview', ['pattern' => $bad + $input['pattern']] + $preview)->assertUnprocessable();
+        }
+        $this->postJson($url, $input + ['operation' => 'draft', 'consent' => 0, 'revision' => 0])->assertOk();
+        self::assertSame($terms, $this->desk($r)['draft']);
+        self::assertNull($this->desk($r, $this->tutor)['draft']);
+        $submission = $input + array_diff_key($this->submission(), array_flip(['frequency', 'lessons']));
+        $this->postJson($url, $submission + ['allocations' => [1]])->assertUnprocessable();
+        $this->postJson($url, $uneven + $submission)->assertUnprocessable()->assertJsonPath('errors.pattern', 'agChooseSplit');
+        $this->postJson($url, $submission)->assertOk();
+        $history = $this->desk($r)['history'];
+        self::assertEquals($terms, $history[0]['terms']);
+        self::assertSame(80000, array_sum($history[0]['quote']['allocations']));
+        $this->postJson($url, $submission)->assertConflict();
+        $this->assertDatabaseCount('agreement_acceptances', 0);
+    }
+
     public function test_the_customer_in_an_old_tab_cannot_bind_a_new_weekly_price(): void
     {
         $this->parties();

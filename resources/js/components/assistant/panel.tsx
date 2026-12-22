@@ -33,16 +33,19 @@ export default function Panel({ resume, minimize, close }: Props) {
     const [deleting, setDeleting] = useState(false);
     const input = useRef<HTMLTextAreaElement>(null);
     const transcript = useRef<HTMLDivElement>(null);
+    const following = useRef(true);
     const stop = useRef<HTMLButtonElement>(null);
     const blocked = !!busy;
     const sending = busy === 'send';
     const completed = notice === 'aiDone' && messages.at(-1);
     const questions = [
-        component.startsWith('profiles/')
-            ? 'aiTutorQuestion'
-            : auth.user
-              ? 'aiSettingsQuestion'
-              : 'aiStartQuestion',
+        component.startsWith('requests/') || component.startsWith('agreements/')
+            ? 'rqWhen'
+            : component.startsWith('profiles/')
+              ? 'aiTutorQuestion'
+              : auth.user
+                ? 'aiSettingsQuestion'
+                : 'aiStartQuestion',
         component.startsWith('auth/') || component === 'settings/security'
             ? 'aiPasswordQuestion'
             : 'aiHelpQuestion',
@@ -51,9 +54,10 @@ export default function Panel({ resume, minimize, close }: Props) {
     useEffect(() => {
         const region = transcript.current;
         if (!region) return;
-        if (threads || (!messages.length && !chat.partial))
+        if (threads || (!messages.length && !chat.partial)) {
             region.scrollTop = 0;
-        else region.scrollTop = region.scrollHeight;
+            following.current = true;
+        } else if (following.current) region.scrollTop = region.scrollHeight;
     }, [messages, threads, chat.partial]);
     useEffect(() => {
         if (threads) transcript.current?.focus();
@@ -154,14 +158,22 @@ export default function Panel({ resume, minimize, close }: Props) {
                         role="region"
                         aria-label={t(threads ? 'aiHistory' : 'aiReply')}
                         tabIndex={0}
-                        className="min-h-[6rem] flex-1 space-y-4 overflow-y-auto px-1 py-2"
+                        className="min-h-[6rem] flex-1 space-y-4 overflow-y-auto overscroll-contain px-1 py-2"
+                        onScroll={(event) => {
+                            const el = event.currentTarget;
+                            following.current =
+                                el.scrollHeight -
+                                    el.clientHeight -
+                                    el.scrollTop <
+                                24;
+                        }}
                     >
                         {ai.fake && (
                             <p className="rounded-md bg-secondary px-3 py-2 text-sm font-semibold text-link">
                                 {t('aiMock')}
                             </p>
                         )}
-                        <p className="text-sm leading-relaxed text-muted-foreground">
+                        <p className="rounded-lg bg-muted p-3 text-sm leading-relaxed text-muted-foreground">
                             {t('aiPrivacy')}
                         </p>
                         {threads ? (
@@ -270,7 +282,7 @@ export default function Panel({ resume, minimize, close }: Props) {
                         )}
                     </p>
                     {failure && (
-                        <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive-foreground p-2">
                             <p
                                 role="alert"
                                 className="text-sm text-destructive-foreground"

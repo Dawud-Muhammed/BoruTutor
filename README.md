@@ -10,6 +10,10 @@ A Member can use one account for a basic profile and a tutor profile. The two re
 
 ## Public site and Owner settings
 
+The development site reads its own approved listings. If it has none, the empty states are expected. An already running [fictional marketplace](http://localhost:8014) uses a separate database. Never run refresh, test suites or the demo launcher against a database in active use.
+
+The default open book starts with a local WebP render of the [Three.js scene](resources/js/components/site/lake/scene.ts). On supported hardware the artwork animates as it comes into view. The subject, area and popular searches work independently. Choose reduced motion or simplified presentation in Accessibility for the still version. An Owner's published hero replaces the scene. To check fallback, disable WebGL in a test browser, reload, search for Mathematics and open a result.
+
 The [homepage](http://localhost:8013) opens [Find a tutor](http://localhost:8013/tutors) with your subject or keyword and optional area. Popular subject links respect the same area selection. **Featured tutors** shows up to three currently eligible public profiles in directory order, sorted by display name and then public ID. Editorial changes leave eligibility and rates under the control of the profile and verification workflows.
 
 After [Owner enrolment](docs/privileged-identities.md), open [Public content](http://localhost:8013/owner/content?locale=en) in the dashboard. The language of the page being edited is separate from the interface language. Edit the structured fields, save and preview. Contact details and decorative image descriptions can be left blank. The ordinary `php artisan db:seed` initializes permissions, reference data and missing releases, preserves existing edits and creates no demonstration accounts. Use the [isolated examples](docs/privileged-identities.md#explore-isolated-demonstration-accounts) to practise without changing the development homepage.
@@ -33,6 +37,8 @@ Search as a visitor or a signed-in Member. Use **Online across Ethiopia** for na
 - Nearby search tests both the visitor's radius and the tutor's coverage using PostGIS. Distances are approximate. **Use my location** is optional. A one-time location reading is rounded in the browser and expires after five minutes. Clear it or choose an area manually at any time. The device position and support checklist stay out of shareable search URLs.
 - **Expand map** groups the current page's in-person offers by broad area. The circle illustrates the search radius around a manually selected area. The list and manual controls work independently of the map. The local drawing needs no external tile service, account or key.
 
+To check a return visit, filter Mathematics by hourly pricing, sort by lowest price and open a result with Enter. Go back. Public filters, ordering and page come from the URL. The keyboard returns to the result position when it still exists. Private support and device location are deliberately short-lived.
+
 ### Try tutor discovery in isolation
 
 With a current production frontend build, no running Vite server and a disposable `borututor_test` database, follow the [isolated launcher and sign-in instructions](docs/privileged-identities.md#explore-isolated-demonstration-accounts). Once prepared, start with `bash tests/Browser/demo.sh --serve` and open [localhost:8014/tutors](http://localhost:8014/tutors). Stop the web server and worker together with Ctrl+C. Keep the generated credentials private. Do not run schema-resetting tests alongside this demonstration.
@@ -52,6 +58,8 @@ The airport area uses a rounded [Bahir Dar Airport location from GeoNames](https
 
 ## Find work and choose a tutor
 
+After upgrading, run `php artisan migrate` on the intended database before opening Find Work. Older requests keep their shared time window. For a new request select acceptable days, set separate windows if needed, or choose flexible availability. Monday and Wednesday can both work for **one** lesson. Expand the lesson options only when asking for more meetings.
+
 Visitors can browse [Find work](http://localhost:8013/find-work) or open a request from the homepage. Use a subject or keyword, grade, teaching language, broad area, lesson format, learner arrangement, posting role and budget unit to narrow the list. Results include open public requests with current authority. A Member can privately [save a request](http://localhost:8013/saved-work). Signing in from a card returns to the details and leaves the action to the Member.
 
 1. In the Member workspace, open [Tutoring requests](http://localhost:8013/requests) and [create a request](http://localhost:8013/requests/create). Choose yourself or an available learner, family or group. Check who decides and who would pay. Save a draft, check the public wording and confirm publication separately. Keep names, medical information, contact details and exact locations out of descriptions.
@@ -62,6 +70,8 @@ Visitors can browse [Find work](http://localhost:8013/find-work) or open a reque
 Use the [fictional cases](docs/privileged-identities.md#try-the-hiring-scenarios) on port 8014 for practice. A development database without published requests shows an empty state. Read the [transaction and privacy rules](docs/architecture.md#requests-and-private-offers) before changing this flow.
 
 ## Review tutoring agreements
+
+Choose one lesson, repeating lessons or custom dates. For example, select February 2027 in the Gregorian calendar, Monday and Wednesday, with local time 16:00–18:00. The preview has eight lessons. Skip 10 February for seven and select it again to restore eight. For a fixed 800 ETB month, a new repeating plan starts with equal shares selected. When revising existing terms, select the split again or enter individual amounts under custom dates. Review the exact dates, payment units and totals before accepting. A preview or signature does not hold the time.
 
 The selected tutor and the authorized customer can open [Tutoring agreements](http://localhost:8013/agreements) from the Member workspace or their hiring outcome. Check the selected offer, payer, planned lessons, price basis and proposed total. In a family or group, check whether the price covers the roster or each learner. A learner can share specific learning arrangements separately. Private notes stay with their author.
 

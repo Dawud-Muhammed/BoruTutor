@@ -1,3 +1,4 @@
+import PreferenceDetails from './preference-details';
 import { Choices, TextField } from '@/components/profiles/fields';
 import WritingHelp from '@/components/requests/writing-help';
 import { useLanguage } from '@/hooks/use-language';
@@ -85,22 +86,34 @@ export function Needs({
                     </p>
                 )}
             </div>
-            <Choices
-                name="support"
-                label={t('findSupport')}
-                options={choices.accommodation}
-                selected={data.support}
-                change={(support) => patch({ support })}
-            />
-            <TextField
-                name="private_support"
-                label={t('rqNote')}
-                value={data.private_support ?? ''}
-                hint={t('rqConfidential')}
-                rows={2}
-                maxLength={500}
-                update={(private_support) => patch({ private_support })}
-            />
+            <PreferenceDetails
+                initial={!!data.support.length || !!data.private_support}
+            >
+                <summary
+                    data-test="request-support"
+                    className="cursor-pointer py-2 font-semibold text-link"
+                >
+                    {t('rqSupport')}
+                </summary>
+                <div className="motion-enter space-y-4 pt-3">
+                    <Choices
+                        name="support"
+                        label={t('findSupport')}
+                        options={choices.accommodation}
+                        selected={data.support}
+                        change={(support) => patch({ support })}
+                    />
+                    <TextField
+                        name="private_support"
+                        label={t('rqNote')}
+                        value={data.private_support ?? ''}
+                        hint={t('rqConfidential')}
+                        rows={2}
+                        maxLength={500}
+                        update={(private_support) => patch({ private_support })}
+                    />
+                </div>
+            </PreferenceDetails>
         </>
     );
 }

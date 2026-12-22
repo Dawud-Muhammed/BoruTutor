@@ -52,13 +52,13 @@ function BrandPreview({ assets }: { assets: BrandAssets }) {
                     <figure
                         key={mode}
                         className={
-                            'space-y-3 rounded-xl border p-3 ' +
+                            'space-y-4 rounded-xl border p-[var(--surface-gap)] ' +
                             (dark
                                 ? 'bg-slate-950 text-white'
                                 : 'bg-white text-slate-950')
                         }
                     >
-                        <figcaption className="text-sm font-semibold">
+                        <figcaption className="border-b pb-2 text-sm font-semibold">
                             {t(mode)}
                         </figcaption>
                         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -160,7 +160,7 @@ export default function BrandingEditor({
                 <div className="flex flex-wrap items-center gap-3">
                     {edition.id && (
                         <a
-                            className="action-link py-2"
+                            className="action-link inline-flex min-h-11 items-center py-2"
                             data-test="brand-page-preview"
                             target="_blank"
                             rel="noreferrer"

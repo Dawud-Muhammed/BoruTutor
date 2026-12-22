@@ -7,6 +7,7 @@ import { unsafeKeyword } from '@/components/discovery/use-search';
 import Card from '@/components/work/card';
 import { Chips, Sidebar } from '@/components/work/filters';
 import { Bar } from '@/components/work/search-bar';
+import { useResultFocus } from '@/hooks/use-result-focus';
 import { useLanguage } from '@/hooks/use-language';
 import { work } from '@/routes/site';
 import type { WorkProps, WorkFilters } from '@/types/work';
@@ -21,6 +22,7 @@ export default function Directory({
     issue,
 }: WorkProps) {
     const { t } = useLanguage();
+    useResultFocus();
     const [draft, setDraft] = useState(filters);
     const [busy, setBusy] = useState(false);
     const [problem, setProblem] = useState<LabelKey | null>(issue);
