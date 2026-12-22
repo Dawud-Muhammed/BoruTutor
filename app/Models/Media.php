@@ -51,10 +51,14 @@ final class Media extends Model
     public static function eligibleForRemoval(): Builder
     {
         return self::query()->where('visibility', 'private')
-            ->where(fn ($rows) => $rows->whereIn('purpose', ['profile_photo', 'tutor_evidence'])
+            ->where(fn ($rows) => $rows->whereIn('purpose', ['profile_photo', 'tutor_evidence', 'message_attachment'])
                 ->orWhereIn('id', self::unreferencedBranding()->select('id')))
             ->where(fn ($rows) => $rows->whereNull('owner_id')->orWhere('delete_after', '<=', now()))
             ->where(fn ($rows) => $rows->whereNull('retain_until')->orWhere('retain_until', '<=', now()))
+            // File deletion happens before the database row is removed. Check the binding here
+            // even if an active file ever receives a cleanup deadline by mistake.
+            ->whereNotExists(fn ($files) => $files->selectRaw('1')->from('message_attachments')
+                ->whereColumn('media_id', 'media.id')->whereNotNull('message_id'))
             ->whereNotExists(fn ($users) => $users->selectRaw('1')->from('users')->whereColumn('photo_uuid', 'media.public_id'))
             ->whereNotExists(fn ($qualifications) => $qualifications->selectRaw('1')->from('tutor_qualifications')->whereColumn('evidence_uuid', 'media.public_id'));
     }

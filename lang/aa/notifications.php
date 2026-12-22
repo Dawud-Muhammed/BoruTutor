@@ -36,4 +36,13 @@ return [
     'inboxBookingCancelled' => 'Baritto kalte.',
     'inboxBookingReview' => 'Wakti abnisso cubbusso faxxa.',
     'inboxBookingReplaced' => 'Qusba sittin gey naharsi wakti baddalisse.',
+    'inboxMessageNew' => 'Qusba baxsa le farmo luk tanito.',
+    'inboxCategory' => 'Kassiisih qaynat',
+    'inboxPreferences' => 'Kassiisih dooritte',
+    'inboxRequired' => 'Ku sanduugal table kassiisitte door. Cisaab kee amaanih kassiisitte umman tamaate. Farmoomah aydaadu ma milaagta.',
+    'inboxMarketplace' => 'Esseroora, seecitte, xayyowta kee sittin geyitte',
+    'inboxLessons' => 'Ballamah milaagitte',
+    'inboxPeople' => 'Buqre kee barittoh buttitte',
+    'inboxEssential' => 'Cisaab kee faxximta kassiisitte',
+    'inboxSaved' => 'Kassiisih dooritte dacrisimen.',
 ];

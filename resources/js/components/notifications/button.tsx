@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Bell } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import NotificationList from '@/components/notifications/list';
@@ -11,21 +11,24 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import { useLanguage } from '@/hooks/use-language';
-import { requestHeaders } from '@/lib/http';
+import { useCommunication } from '@/hooks/use-communication';
+import { useInbox } from './use-inbox';
 import { index, preview } from '@/routes/notifications';
 
-type Preview = { items: Notice[]; unreadCount: number };
+type Preview = { items: Notice[]; unreadCount: number; through?: string };
 
 export default function NotificationButton() {
     const { t, format } = useLanguage();
-    const { auth, unreadCount } = usePage().props;
-    const actor = auth.user?.id;
+    const { auth } = usePage().props;
+    const { unreadCount, refresh } = useCommunication();
     const revision = auth.user?.photoRevision;
     const last = useRef(revision);
     const [open, setOpen] = useState(false);
-    const [result, setResult] = useState<Preview | null>(null);
-    const [retry, setRetry] = useState(0);
-    const [failed, setFailed] = useState(false);
+    const {
+        data: result,
+        failed,
+        reload,
+    } = useInbox<Preview>(open ? preview.url() : null);
     const description = useId();
     const title = useRef<HTMLHeadingElement>(null);
 
@@ -33,68 +36,19 @@ export default function NotificationButton() {
         if (last.current === revision) return;
         last.current = revision;
         // Refresh once after a local photo change. Opening the inbox always requests live data.
-        const timer = window.setTimeout(
-            () => router.reload({ only: ['unreadCount'] }),
-            2000,
-        );
+        const timer = window.setTimeout(() => refresh(), 2000);
         return () => window.clearTimeout(timer);
-    }, [revision]);
-
-    useEffect(() => {
-        if (!open) return;
-        const controller = new AbortController();
-        async function load() {
-            try {
-                const response = await fetch(preview.url(), {
-                    headers: {
-                        ...requestHeaders(),
-                        'X-Inbox-Scope': String(actor),
-                    },
-                    signal: controller.signal,
-                    cache: 'no-store',
-                    redirect: 'error',
-                });
-                if (!response.ok) throw new Error();
-                const data: Preview = await response.json();
-                if (controller.signal.aborted) return;
-                setResult(data);
-                router.replaceProp('unreadCount', data.unreadCount);
-            } catch {
-                if (!controller.signal.aborted) setFailed(true);
-            }
-        }
-        void load();
-        return () => controller.abort();
-    }, [actor, open, retry]);
-
-    function toggle(next: boolean) {
-        setOpen(next);
-        setResult(null);
-        setFailed(false);
-    }
-
-    function afterRead(id: string | null, count: number) {
-        setResult(
-            (previous) =>
-                previous && {
-                    unreadCount: count,
-                    items: previous.items.map((item) =>
-                        id === null || item.id === id
-                            ? { ...item, read: true }
-                            : item,
-                    ),
-                },
-        );
-    }
+    }, [revision, refresh]);
 
     return (
-        <Sheet open={open} onOpenChange={toggle}>
+        <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
                 <Button
                     variant="ghost"
                     size="icon"
                     className="display-trigger min-w-max! gap-0.5"
                     data-test="notifications-button"
+                    data-unread={unreadCount}
                     aria-label={t('notifications')}
                     aria-describedby={description}
                     title={t('notifications')}
@@ -135,8 +89,7 @@ export default function NotificationButton() {
                             type="button"
                             onClick={() => {
                                 title.current?.focus();
-                                setFailed(false);
-                                setRetry(retry + 1);
+                                reload();
                             }}
                         >
                             {t('retry')}
@@ -145,8 +98,8 @@ export default function NotificationButton() {
                 ) : result ? (
                     <NotificationList
                         {...result}
-                        close={() => toggle(false)}
-                        afterRead={afterRead}
+                        close={() => setOpen(false)}
+                        afterRead={reload}
                     />
                 ) : (
                     <p role="status">{t('loading')}</p>
@@ -156,7 +109,7 @@ export default function NotificationButton() {
                         data-test="notifications-history"
                         className="shrink-0"
                         href={index()}
-                        onClick={() => toggle(false)}
+                        onClick={() => setOpen(false)}
                     >
                         {t('inboxAll')}
                     </Link>

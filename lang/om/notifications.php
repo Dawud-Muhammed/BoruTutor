@@ -36,4 +36,13 @@ return [
     'inboxBookingCancelled' => 'Barnoonni haqame.',
     'inboxBookingReview' => 'Beellamni gamaaggama barbaada.',
     'inboxBookingReplaced' => 'Waliigalteen haaraan beellama duraa bakka bu’e.',
+    'inboxMessageNew' => 'Ergaa dhuunfaa haaraa qabda.',
+    'inboxCategory' => 'Gosa beeksisaa',
+    'inboxPreferences' => 'Filannoo beeksisaa',
+    'inboxRequired' => 'Beeksisoota argachuu barbaaddu filadhu. Beeksisoonni herregaa fi nageenyaa yeroo hunda ni dhufu. Seenaan ergaa hin jijjiiramu.',
+    'inboxMarketplace' => 'Gaaffilee, afeerrii, yaada dhiyaatee fi waliigalteewwan',
+    'inboxLessons' => 'Jijjiirama beellamaa',
+    'inboxPeople' => 'Maatii fi garee qo’annoo',
+    'inboxEssential' => 'Herregaa fi beeksisoota barbaachisoo',
+    'inboxSaved' => 'Filannoon beeksisaa ol kaa’ame.',
 ];

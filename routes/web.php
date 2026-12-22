@@ -55,6 +55,7 @@ Route::post('cancel-verification', [VerificationController::class, 'cancel'])->n
 require __DIR__.'/settings.php';
 require __DIR__.'/photo.php';
 require __DIR__.'/notifications.php';
+require __DIR__.'/messages.php';
 require __DIR__.'/support.php';
 require __DIR__.'/profile-ai.php';
 require __DIR__.'/profile-media.php';

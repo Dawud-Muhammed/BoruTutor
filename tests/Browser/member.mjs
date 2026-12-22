@@ -473,6 +473,11 @@ async function runSuite() {
     await go('/family');
     await go('/groups');
     await go('/observation');
+    await go('/messages');
+    await page
+        .getByText(copy.en.communication.msgNone, { exact: true })
+        .waitFor();
+    await checkTree(page, 'en', 'empty-messages');
     await go('/settings/support');
     await checkTree(page, 'en', 'support-settings');
     const captions = page.locator('input[value=supportCaptions]');

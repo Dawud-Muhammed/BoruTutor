@@ -170,6 +170,33 @@ Open [Bookings](http://localhost:8014/bookings) and navigate to next week. Use [
 
 Stop the demo with Ctrl+C. Reapplying keeps all decisions and deadlines, even after the example dates pass. To recreate upcoming examples **only when all disposable test records can be discarded**, stop the test server and its workers. Run `php artisan test --filter=test_required_extensions_survive_a_database_refresh` to rebuild the guarded `borututor_test` schema and verify extensions. Repeat the launcher steps above. For Playwright, use `--test-bookings` or `--test-bookings-disabled` instead of `--serve --bookings` against fresh, separate runs with the [browser prerequisites](../README.md#browser-regression).
 
+### Try private messages and notices
+
+Use the same disposable test database, media directory and [private sign-in instructions](#sign-in). The [messaging examples](../database/seeders/Demo/DemoMessaging.php) include the agreement and booking catalogue. They add two study groups and their own simulated confirmations. The ordinary development database and website stay separate. Use different browser profiles for each person.
+
+```bash
+bash tests/Browser/demo.sh --list
+bash tests/Browser/demo.sh --prepare
+bash tests/Browser/demo.sh --dry-run --messaging
+bash tests/Browser/demo.sh --apply --messaging
+bash tests/Browser/demo.sh --serve --messaging
+```
+
+This starts the isolated HTTP demo and its database queue worker. Open [Messages](http://localhost:8014/messages). To try live delivery, stop this demo with Ctrl+C and run the following command from the project root.
+
+```bash
+bash tests/Browser/demo.sh --serve --messaging --live
+```
+
+The launcher generates temporary Reverb credentials and listens for WebSockets on loopback port 8087. Open the site with **localhost** so the browser origin matches the allowed host. Ctrl+C stops the temporary web server, Reverb and the worker. Reapplying the catalogue preserves decisions, including removals and unread state.
+
+1. Sign in as `liya` and open **Physics study circle**. Download the tutor’s distance graph. Keep the tab open. As `sami`, open **Study groups**, choose **Motion and energy** and remove Liya. As `hybrid` (Selam), send a new exercise to the circle. Check the conversation as `hana` and check that Liya has lost access. Files already downloaded remain on the recipient’s device. This example changes the roster and requires review of the earlier booking. Remaining original members keep their conversation.
+2. As `ruth`, open **Funded example** and take the tab offline. Ask Selam to send two exercises. Reconnect, then open a message notice in [Notifications](http://localhost:8014/notifications) in another tab. Check both tabs and use the conversation’s read control. In notification preferences, switch message alerts off and compare the conversation with the inbox after the next exercise. Ruth starts with optional marketplace alerts off.
+3. As `hana`, compare the invitation to `math-02` with the two separate proposals from `hybrid` and `math-01` under **Grade 10 Mathematics**. Compare **Free mathematics** with **Tuesday algebra**. Only the first has a confirmed lesson conversation.
+4. As `guardian` (Almaz), open **Family study plan**. Hana’s individual **Geometry revision** conversation stays private even though Almaz is the payer. As `abel`, check the separate **Motion practice** example. Abel was removed from **Practice group** and cannot retrieve its worksheet.
+
+To run the [browser checks](../tests/Browser/messaging.mjs), stop the interactive demo first. Use the [Playwright prerequisites](../README.md#browser-regression) with separate, freshly prepared disposable catalogues for each run. `bash tests/Browser/demo.sh --test-messaging` starts temporary Reverb and controls worker delivery during removal, replay, rollback, disconnection and recovery. `bash tests/Browser/demo.sh --test-messaging-disabled` checks the HTTP interface at 320 pixels with enlarged text and AI disabled. These runs send fictional messages and change test account preferences. They do not reset a used catalogue.
+
 ### Try the participation scenarios
 
 The full catalogue has 58 fictional accounts, including the original 22 and eight participation examples. See the [discovery examples](../README.md#try-tutor-discovery-in-isolation). Selecting `--scenario=guardian` brings in the connected family, classmates, the pending profile, the hybrid tutor and required reviewers. Use separate browser profiles for concurrent sign-ins. A second `--apply` preserves decisions already made. The normal application on port 8013 never receives these examples.

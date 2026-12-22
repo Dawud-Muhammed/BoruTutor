@@ -75,6 +75,17 @@ The browser runner's `features` suite checks these operations with the assistant
 - Open the bell by keyboard. Check the accessible unread count, retry on failure, focus return on Escape, opening a notice and marking all read.
 - Toggle a support choice with Space. Check the skip link preserves unsaved choices. Save and check persistence after a reload.
 
+## Messages and notification checks
+
+Use the [messaging scenarios](privileged-identities.md#try-private-messages-and-notices) with a keyboard and screen reader. Repeat with enlarged text and the phone keyboard open.
+
+1. Choose a conversation. On narrow screens use **Conversations** to return to the list. Check the sender, date, local time and read state in the focusable history.
+2. Load earlier messages and scroll up. Have another member send a message. Check that the new-message indicator leaves focus and reading position alone. Activate **Jump to latest**. Reconnect and listen for duplicate announcements.
+3. Send an empty draft and check that focus returns to the text area. Change language, attach a file, remove it and retry. Check that the assistant launcher and keyboard leave the controls usable. Have the group leader remove the participant and check that focus reaches the access alert.
+4. Open the bell, go to the full history, filter unread notices and toggle a preference with Space. Compare the bell and conversation counts after reading a single notice and then marking messages read.
+
+The [browser journey](../tests/Browser/messaging.mjs) checks Chromium layout and semantics. Spoken feedback, touch targets and virtual keyboards still need device testing. Flattened downloads lose selectable text. Include a text explanation of the material in the message.
+
 ## Booking and calendar checks
 
 Use the [isolated booking scenarios](privileged-identities.md#try-the-booking-scenarios) with a keyboard, a screen reader and a touch device. Repeat at 320 CSS pixels with 200% text, increased spacing and high contrast.

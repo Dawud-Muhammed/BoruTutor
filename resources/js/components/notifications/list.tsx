@@ -1,11 +1,12 @@
 import { index as bookings } from '@/routes/bookings';
-import { router, usePage } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { ArrowUpRight, Check, CheckCheck } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Timestamp } from '@/components/shared/timestamp';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
-import { requestHeaders } from '@/lib/http';
+import { useCommunication } from '@/hooks/use-communication';
+import { inboxHeaders } from './use-inbox';
 import { all, read } from '@/routes/notifications';
 import { edit } from '@/routes/profile';
 import type { LabelKey } from '@/types/workspace';
@@ -17,6 +18,8 @@ export type Notice = {
     read: boolean;
 };
 function destination(title?: LabelKey) {
+    if (title === 'inboxMessageNew')
+        return { url: '/messages', label: 'msgTitle' } as const;
     if (title?.startsWith('inboxBooking'))
         return { url: bookings.url(), label: 'bkTitle' } as const;
     if (title?.startsWith('inboxAgreement'))
@@ -41,22 +44,23 @@ function destination(title?: LabelKey) {
 
 type Props = {
     items: Notice[];
+    through?: string;
+    filtered?: boolean;
     unreadCount: number;
     close?: () => void;
-    afterRead?: (id: string | null, count: number) => void;
+    afterRead: () => void;
 };
 
 export default function NotificationList({
     items,
+    through,
+    filtered,
     unreadCount,
     close,
     afterRead,
 }: Props) {
     const { t } = useLanguage();
-    const {
-        props: { auth },
-        component,
-    } = usePage();
+    const { scope, refresh } = useCommunication();
     const prefix = useId();
     const request = useRef<AbortController | null>(null);
     const [busy, setBusy] = useState(false);
@@ -73,28 +77,29 @@ export default function NotificationList({
         try {
             const response = await fetch(route.url, {
                 method: route.method.toUpperCase(),
-                headers: {
-                    ...requestHeaders(),
-                    'X-Inbox-Scope': String(auth.user?.id),
-                },
+                headers: inboxHeaders(scope),
+                body: id === null ? JSON.stringify({ through }) : undefined,
+                cache: 'no-store',
                 redirect: 'error',
-                signal: controller.signal,
+                signal: AbortSignal.any([
+                    controller.signal,
+                    AbortSignal.timeout(12000),
+                ]),
             });
             if (!response.ok) throw new Error();
-            const { unreadCount: count }: { unreadCount: number } =
+            const { destination: target }: { destination?: string } =
                 await response.json();
             if (controller.signal.aborted) return;
+            afterRead();
+            refresh(true);
             if (open) {
                 close?.();
                 const title = items.find((item) => item.id === id)?.title;
-                router.visit(destination(title).url);
-                return;
-            }
-            afterRead?.(id, count);
-            if (component === 'notifications') {
-                router.reload({ only: ['unreadCount', 'inbox'] });
-            } else {
-                router.replaceProp('unreadCount', count);
+                const url =
+                    target && /^\/messages\/[a-f0-9-]{36}$/u.test(target)
+                        ? target
+                        : destination(title).url;
+                router.visit(url);
             }
         } catch {
             if (!controller.signal.aborted) setFailed(true);
@@ -114,7 +119,7 @@ export default function NotificationList({
                 >
                     {t('inboxUnread', { count: unreadCount })}
                 </p>
-                {items.length > 0 && (
+                {items.length > 0 && !filtered && !!through && (
                     <Button
                         type="button"
                         variant="outline"
@@ -135,7 +140,7 @@ export default function NotificationList({
             )}
             {!items.length ? (
                 <p className="rounded-xl border border-dashed p-5 text-center text-muted-foreground">
-                    {t('inboxEmpty')}
+                    {t(filtered ? 'empty' : 'inboxEmpty')}
                 </p>
             ) : (
                 <ul className="divide-y rounded-xl border bg-card">
@@ -143,6 +148,7 @@ export default function NotificationList({
                         <li
                             key={item.id}
                             data-test="notification-item"
+                            data-read={item.read}
                             className="grid min-w-0 gap-2 p-4"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">

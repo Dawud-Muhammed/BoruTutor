@@ -66,6 +66,12 @@ The six `bookings.php` catalogues cover controls, states and validation messages
 
 Run `node --test tests/Unit/calendar.test.mjs` to compare both directions with ICU across the 400 Gregorian years from 1800 through 2199. The checks include the Ethiopian News Agency's statements for [New Year 2016](https://www.ena.et/web/eng/w/eng_3328038) and [New Year 2017](https://www.ena.et/web/ara/w/ara_5140840). Afar Gregorian month names follow [Unicode CLDR](https://unicode.org/cldr/charts/43/delta/aa.html). Somali and Afar spellings of Ethiopian month names need native review.
 
+## Messages and notifications
+
+Use `communication.php` for conversation controls and errors, and `notifications.php` for the inbox and preferences. The assistant renders `msgHelp` and `msgRefuse` on the server. Both stay outside the language switch response. Switching languages preserves the draft and updates validation feedback. Names and message bodies stay in their original form. Private text and files remain outside automatic translation.
+
+The [message history](../resources/js/components/messages/history.tsx) groups UTC timestamps by local day in `Africa/Addis_Ababa`. Switching calendars changes the day labels. [Unit checks](../tests/Unit/messages.test.mjs) cover midnight at Ethiopian New Year. [Browser checks](../tests/Browser/message-display.mjs) compare the same draft, timestamps and messages across six languages and both calendars. The new wording still needs fluent-speaker review.
+
 ## Regional support and review
 
 On this workstation PHP 8.5.13 with ICU 78.3 resolved date and number data for English, Amharic, Oromo, Tigrinya and Somali. Afar resolved to English or POSIX. Chromium 159 reported date, number and relative-time resources for English and Amharic, and plural rules for those two plus Oromo, Tigrinya and Somali. [The regional helpers](../resources/js/lib/translations.ts) probe each API independently. Unsupported time and number formats use numeric British conventions, relative descriptions fall back to the local date, and unsupported plural rules use English categories. The interface copy still uses the selected language. Installed Ethiopic fonts are preferred. Check glyph coverage on target devices.

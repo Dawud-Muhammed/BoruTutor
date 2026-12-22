@@ -176,8 +176,7 @@
     background: color-mix(in srgb, var(--blue), black 12%);
 }
 .find-locate:hover,
-.find-drawer:hover,
-.find-pages button:enabled:hover {
+.find-drawer:hover {
     background: var(--tint);
     color: var(--link);
 }
@@ -207,28 +206,6 @@
     gap: 1rem;
     align-items: start;
     margin-top: clamp(1rem, 2vw, 1.5rem);
-}
-.find-pages {
-    margin-block: 1.15rem;
-    justify-content: center;
-}
-.find-pages button {
-    display: grid;
-    place-content: center;
-    min-width: 2.65rem;
-    min-height: 2.65rem;
-    padding: 0.4em;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 0.55rem;
-    font-weight: 550;
-}
-.find-pages [aria-current='page'] {
-    color: var(--paper);
-    background: var(--blue);
-}
-.find-pages button:disabled {
-    color: var(--disabled);
 }
 .find-empty {
     padding: clamp(1rem, 5vw, 5rem);
@@ -291,24 +268,14 @@
     .find-bar :is(.find-part, .find-locate) svg {
         max-width: 7vw;
     }
-    .find-pages {
-        gap: 0.25rem;
-    }
-    .find-pages button {
-        min-width: 2.25rem;
-    }
 }
 :root[data-simplified='true'] :is(.find-bar, .find-panel, .find-card) {
     box-shadow: none;
 }
 @media (forced-colors: active) {
     .find-primary,
-    .find-drawer,
-    .find-pages [aria-current='page'] {
+    .find-drawer {
         border: 2px solid ButtonText;
-    }
-    .find-pages [aria-current='page'] {
-        text-decoration: underline;
     }
 }
 

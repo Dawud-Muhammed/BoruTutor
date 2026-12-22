@@ -1,3 +1,4 @@
+import { CommunicationProvider } from '@/hooks/use-communication';
 import { SiteFooter, SiteStatus } from '@/components/site/chrome';
 import { useSite } from '@/components/site/site';
 import LocalAi from '@/components/local-ai';
@@ -67,7 +68,9 @@ export default function AppLayout({ children }: PropsWithChildren) {
     return (
         <LanguageProvider key={auth.user?.id ?? 'guest'}>
             <AppearanceProvider>
-                <Shell>{children}</Shell>
+                <CommunicationProvider>
+                    <Shell>{children}</Shell>
+                </CommunicationProvider>
                 <Toaster />
             </AppearanceProvider>
         </LanguageProvider>

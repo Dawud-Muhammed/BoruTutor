@@ -7,6 +7,7 @@ namespace App\Queries\Offers;
 use App\Actions\Discovery\SearchTutors;
 use App\Models\TutoringRequest;
 use App\Models\User;
+use App\Queries\Messaging\ConversationContexts;
 use App\Queries\TutorEligibility;
 use App\Services\Offers\OfferTerms;
 use App\Services\Offers\TutorMatch;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 final readonly class ProposalRows
 {
-    public function __construct(private SearchTutors $search, private TutorMatch $match, private TutorEligibility $eligible) {}
+    public function __construct(private SearchTutors $search, private TutorMatch $match, private TutorEligibility $eligible, private ConversationContexts $conversations) {}
 
     /** @param array<int,int> $ids
      * @return array<int,string> */
@@ -45,7 +46,9 @@ final readonly class ProposalRows
         $matches = $this->match->ids($r, $ids);
         $publicIds = DB::table('member_profiles')->whereIn('user_id', $ids)->pluck('public_id', 'user_id');
         $profiles = array_column($this->search->execute([], null, array_values($publicIds->all()), 12)['tutors'], null, 'publicId');
-        $history = $this->history($list->pluck('id')->all());
+        $proposals = $list->pluck('id')->all();
+        $history = $this->history($proposals);
+        $actions = $this->conversations->actions($actor, 'proposal', $proposals);
         $items = [];
         foreach ($list as $proposal) {
             $profile = $profiles[$publicIds[$proposal->tutor_id] ?? ''] ?? null;
@@ -53,7 +56,7 @@ final readonly class ProposalRows
             $current = $offers[0];
             $available = $profile && in_array($proposal->tutor_id, $matches, true)
                 && ! array_diff($current['terms']['support'], $profile['accommodation']);
-            $item = ['id' => $proposal->id, 'version' => $proposal->version, 'status' => $proposal->status, 'profile' => $profile,
+            $item = ['messageContext' => $actions[$proposal->id] ?? null, 'id' => $proposal->id, 'version' => $proposal->version, 'status' => $proposal->status, 'profile' => $profile,
                 'available' => $available, 'current' => $current, 'history' => $offers, 'stale' => $current['revision'] !== $r->revision];
             if ($customer) {
                 $item['shortlisted'] = $proposal->shortlisted;

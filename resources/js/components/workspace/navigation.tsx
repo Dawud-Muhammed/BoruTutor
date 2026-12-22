@@ -1,3 +1,5 @@
+import { useCommunication } from '@/hooks/use-communication';
+import { index as messages } from '@/routes/messages';
 import { index as bookings } from '@/routes/bookings';
 import { index as family } from '@/routes/family';
 import { index as groupsIndex } from '@/routes/groups';
@@ -20,6 +22,7 @@ import {
     Folders,
     GraduationCap,
     History,
+    MessagesSquare,
     IdCard,
     LayoutDashboard,
     ListChecks,
@@ -52,7 +55,8 @@ export default function WorkspaceNavigation({
 }: {
     onNavigate?: () => void;
 }) {
-    const { t } = useLanguage();
+    const { t, format } = useLanguage();
+    const { unreadMessages } = useCommunication();
     const {
         props: { workspace, auth },
         url,
@@ -76,6 +80,11 @@ export default function WorkspaceNavigation({
             : []),
         ...(workspace.category === 'member' && workspace.ready
             ? [
+                  {
+                      title: t('msgTitle'),
+                      url: messages.url(),
+                      icon: MessagesSquare,
+                  },
                   { title: t('findTitle'), url: '/tutors', icon: Search },
                   {
                       title: t('savedTutors'),
@@ -227,6 +236,27 @@ export default function WorkspaceNavigation({
                                     >
                                         {title}
                                     </span>
+                                    {url === messages.url() && (
+                                        <span
+                                            data-test="message-count"
+                                            data-unread={unreadMessages}
+                                            className={cn(
+                                                'ms-auto rounded-md bg-primary px-2 py-0.5 text-xs text-primary-foreground',
+                                                (!unreadMessages ||
+                                                    collapsed) &&
+                                                    'sr-only',
+                                            )}
+                                        >
+                                            <span className="sr-only">
+                                                {t('msgUnread', {
+                                                    count: unreadMessages,
+                                                })}
+                                            </span>
+                                            <span aria-hidden>
+                                                {format.number(unreadMessages)}
+                                            </span>
+                                        </span>
+                                    )}
                                 </Link>
                             );
                         })}

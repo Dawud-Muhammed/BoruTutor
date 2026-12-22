@@ -163,3 +163,9 @@ Ask “When is my next Mathematics lesson?” or “Which lessons are reserved?�
 For a public availability check, try “Find Mathematics tutors online 2028-02-29 from 09:00–10:00” with a future date and Addis Ababa times. The [availability query](../app/Queries/Scheduling/Availability.php) checks the full requested interval. Results and suggested alternatives may change before confirmation.
 
 The assistant reads locally, retains only a topic label for each scheduling turn and sends no appointment details to the provider. It cannot reserve, cancel, move, pay or accept a change. The ordinary calendar and confirmation forms remain available with AI disabled. [Simulated tests](../tests/Feature/Assistant/BookingAssistantTest.php) cover authorized guidance, refusals, privacy and occupied slots.
+
+## Private conversations and notices
+
+[MessageGuidance](../app/Services/Assistant/MessageGuidance.php) handles the messages and notifications workspaces and recognized communication questions locally. The usual safety screen still rejects secrets, injection and payment commands. Eligible Members receive general navigation to the two workspaces. The assistant has no message lookup, attachment, sending, case access or financial tool. The destination resolves participation again. Asking to read someone else's thread, post for the user or restore access cannot start an operation.
+
+Only the localized topic placeholder enters assistant history for communication guidance. Site turns are excluded from subsequent model input. Thread data is fetched separately from page props, and a draft stays in the browser tab. Do not paste private material into general AI prompts. Text classifiers cannot reliably recognize every sensitive excerpt. The [simulated provider tests](../tests/Feature/Assistant/MessageGuidanceTest.php) cover six locales, refusals and follow-up isolation.

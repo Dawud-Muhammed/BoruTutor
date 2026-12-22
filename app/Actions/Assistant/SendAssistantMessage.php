@@ -16,6 +16,7 @@ use App\Services\Assistant\AssistantHistory;
 use App\Services\Assistant\AssistantResponder;
 use App\Services\Assistant\BookingGuidance;
 use App\Services\Assistant\DiscoveryGuidance;
+use App\Services\Assistant\MessageGuidance;
 use App\Services\Assistant\ParticipationGuidance;
 use App\Services\Assistant\WorkGuidance;
 use Closure;
@@ -34,16 +35,17 @@ final readonly class SendAssistantMessage
      */
     public function execute(?User $actor, string $owner, ?AssistantConversation $conversation, array $turn, Closure $heartbeat): array
     {
-        $bookings = BookingGuidance::applies($turn['message'], $turn['page']);
-        $agreement = ! $bookings && AgreementGuidance::applies($turn['message'], $turn['page']);
-        $work = $bookings || $agreement ? null : WorkGuidance::topic($turn['message'], $turn['page']);
-        $topic = $bookings || $agreement || $work !== null ? null : ParticipationGuidance::topic($turn['message'], $turn['page']);
+        $communication = MessageGuidance::applies($turn['message'], $turn['page']);
+        $bookings = ! $communication && BookingGuidance::applies($turn['message'], $turn['page']);
+        $agreement = ! $communication && ! $bookings && AgreementGuidance::applies($turn['message'], $turn['page']);
+        $work = $communication || $bookings || $agreement ? null : WorkGuidance::topic($turn['message'], $turn['page']);
+        $topic = $communication || $bookings || $agreement || $work !== null ? null : ParticipationGuidance::topic($turn['message'], $turn['page']);
         if ($topic === null) {
             AiSafety::question($turn['message']);
         } else {
             ParticipationGuidance::screen($turn['message']);
         }
-        $discovery = ! $bookings && ! $agreement && $work === null && $topic === null ? DiscoveryGuidance::topic($turn['message'], $turn['page']) : null;
+        $discovery = ! $communication && ! $bookings && ! $agreement && $work === null && $topic === null ? DiscoveryGuidance::topic($turn['message'], $turn['page']) : null;
         $fresh = $actor?->fresh();
         if (($actor && (! $fresh?->isEligible() || $fresh->session_version !== $actor->session_version || $fresh->access_version !== $actor->access_version || $fresh->category !== $actor->category))
             || ! hash_equals(AiScope::forActor($fresh, $this->session->getId()), $owner)
@@ -60,7 +62,9 @@ final readonly class SendAssistantMessage
         $pending = null;
         try {
             $question = $turn['message'];
-            if ($bookings) {
+            if ($communication) {
+                $turn['message'] = __('communication.msgTitle', [], $turn['locale']);
+            } elseif ($bookings) {
                 $turn['message'] = __('bookings.bkTitle', [], $turn['locale']);
             } elseif ($agreement) {
                 $turn['message'] = __('agreements.agTitle', [], $turn['locale']);
@@ -89,7 +93,10 @@ final readonly class SendAssistantMessage
                     throw new AiFailure('expired');
                 }
             };
-            if ($bookings) {
+            if ($communication) {
+                $authorizeTool();
+                $response = MessageGuidance::answer($actor, $question, $turn['locale']);
+            } elseif ($bookings) {
                 $authorizeTool();
                 $response = app(BookingGuidance::class)->answer($actor, $question, $turn['page'], $turn['locale']);
             } elseif ($agreement) {
@@ -126,9 +133,9 @@ final readonly class SendAssistantMessage
                 $thread = AssistantConversation::owned($owner, $member)->lockForUpdate()->findOrFail($conversation->id);
                 $base = ['conversation_id' => $thread->id, 'provider' => $provider];
                 $help = $response['tools']['help']['topic'] ?? null;
-                $search = in_array($help, ['discovery', 'work', 'agreement', 'bookings'], true);
+                $search = in_array($help, ['discovery', 'work', 'agreement', 'bookings', 'communication'], true);
                 $placeholder = match ($help) {
-                    'work' => 'marketplace.jobsFind','agreement' => 'agreements.agTitle','bookings' => 'bookings.bkTitle',default => 'ai.aiDiscovery'
+                    'work' => 'marketplace.jobsFind','agreement' => 'agreements.agTitle','bookings' => 'bookings.bkTitle','communication' => 'communication.msgTitle',default => 'ai.aiDiscovery'
                 };
                 if ($help === 'discovery') {
                     $turn['message'] = __('ai.aiSearchQuestion', [], $turn['locale']);

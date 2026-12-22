@@ -1,0 +1,44 @@
+.find-pages {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block: 1.15rem;
+    justify-content: center;
+}
+.find-pages button {
+    display: grid;
+    place-content: center;
+    min-width: 2.65rem;
+    min-height: 2.65rem;
+    padding: 0.4em;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.55rem;
+    font-weight: 550;
+}
+.find-pages [aria-current='page'] {
+    color: var(--paper);
+    background: var(--blue);
+}
+.find-pages button:disabled {
+    color: var(--disabled);
+}
+.find-pages button:enabled:hover {
+    background: var(--tint);
+    color: var(--link);
+}
+@media (max-width: 380px) {
+    .find-pages {
+        gap: 0.25rem;
+    }
+    .find-pages button {
+        min-width: 2.25rem;
+    }
+}
+@media (forced-colors: active) {
+    .find-pages [aria-current='page'] {
+        border: 2px solid ButtonText;
+        text-decoration: underline;
+    }
+}

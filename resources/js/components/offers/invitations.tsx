@@ -1,3 +1,4 @@
+import { MessageEntry } from '@/components/messages/entry';
 import { useState } from 'react';
 import { Pagination } from '@/components/discovery/pagination';
 import { ProfileLink } from '@/components/discovery/profile-link';
@@ -60,6 +61,7 @@ export function Invitations({ controls: c }: { controls: Controls }) {
                                 <bdi>{i.note}</bdi>
                             </p>
                         )}
+                        <MessageEntry source={i.messageContext} />
                         {i.status === 'pending' && d.status === 'open' && (
                             <div className="flex flex-wrap gap-2">
                                 {d.customer ? (

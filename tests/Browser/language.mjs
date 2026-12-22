@@ -18,7 +18,7 @@ export const copy = JSON.parse(
             '-r',
             `foreach (array_slice($argv, 1) as $locale) {
             $messages[$locale]['published'] = require "database/data/site/$locale.php";
-            foreach (['common','access','account','ai','workspace','privilege','governance','calendar','notifications','support','photo','cms','branding','publishing','commission','profiles','verification','participation','discovery','market','search','work','requests','offers','marketplace','agreements','commercial','bookings','groups','family','observation','site','auth','validation','google','mobile','sms','errors'] as $group) {
+            foreach (['common','access','account','ai','workspace','privilege','governance','calendar','notifications','support','photo','cms','branding','publishing','commission','profiles','verification','participation','discovery','market','search','work','requests','offers','marketplace','agreements','commercial','bookings','communication','groups','family','observation','site','auth','validation','google','mobile','sms','errors'] as $group) {
                 $messages[$locale][$group] = require "lang/$locale/$group.php";
             }
         }
@@ -149,6 +149,30 @@ export async function selectLanguage(
         const path = new URL(request.url()).pathname;
         // Visible simulated passages can request their next language before
         // the language menu finishes returning focus. Verify those separately.
+        // Private history uses POST so its payload stays out of Inertia and URLs.
+        // A live signal can trigger a read while the language menu is open.
+        if (
+            request.method() === 'POST' &&
+            new URL(url).pathname.startsWith('/messages')
+        ) {
+            if (path === '/messages/listing' || path === '/messages/contexts') {
+                const body = request.postDataJSON();
+                assert.deepEqual(Object.keys(body), ['page']);
+                assert.ok(Number.isInteger(body.page) && body.page > 0);
+                return;
+            }
+            if (path === new URL(url).pathname + '/history') {
+                const body = request.postDataJSON();
+                assert.ok(
+                    Object.keys(body).every(
+                        (key) =>
+                            ['before', 'after'].includes(key) &&
+                            /^[0-9]+$/u.test(body[key]),
+                    ),
+                );
+                return;
+            }
+        }
         const source = translationSources.find(
             (item) => path === '/translations/' + item.id,
         );
@@ -177,6 +201,9 @@ export async function selectLanguage(
             const catalog = await response.json();
             assert.equal(catalog.locale, locale);
             const ai = { ...copy[locale].ai };
+            const communication = { ...copy[locale].communication };
+            delete communication.msgHelp;
+            delete communication.msgRefuse;
             delete ai.bkHelpBoundary;
             delete ai.bkHelpReserved;
             delete ai.bkHelpExpiry;
@@ -242,6 +269,7 @@ export async function selectLanguage(
                 ...copy[locale].agreements,
                 ...copy[locale].commercial,
                 ...copy[locale].bookings,
+                ...communication,
             });
             const announcement = copy[locale].common.languageSaved.replace(
                 ':language',

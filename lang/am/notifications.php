@@ -36,4 +36,13 @@ return [
     'inboxBookingCancelled' => 'ትምህርት ተሰርዟል።',
     'inboxBookingReview' => 'ማስያዣው ግምገማ ይፈልጋል።',
     'inboxBookingReplaced' => 'የቀድሞው ቀጠሮ በጸደቀ ስምምነት ተተክቷል።',
+    'inboxMessageNew' => 'አዲስ የግል መልዕክት አለዎት።',
+    'inboxCategory' => 'የማሳወቂያ ዓይነት',
+    'inboxPreferences' => 'የማሳወቂያ ምርጫዎች',
+    'inboxRequired' => 'የሚደርሱዎትን ማሳወቂያዎች ይምረጡ። የመለያና የደኅንነት ማሳወቂያዎች ሁልጊዜ ይደርሳሉ። የመልዕክት ታሪክ አይቀየርም።',
+    'inboxMarketplace' => 'ጥያቄዎች፣ ግብዣዎች፣ የማስተማር ሀሳቦችና ስምምነቶች',
+    'inboxLessons' => 'የቀጠሮ ለውጦች',
+    'inboxPeople' => 'ቤተሰብና የጥናት ቡድኖች',
+    'inboxEssential' => 'የመለያና አስፈላጊ ማሳወቂያዎች',
+    'inboxSaved' => 'የማሳወቂያ ምርጫዎች ተቀምጠዋል።',
 ];

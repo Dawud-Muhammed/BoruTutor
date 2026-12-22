@@ -187,7 +187,8 @@ final class NotificationsTest extends TestCase
             $this->travel(1)->minutes();
             $this->patchJson('/notifications/'.$id.'/read')->assertJsonPath('unreadCount', 1);
             $this->assertEquals($first, $other->notifications()->findOrFail($id)->read_at);
-            $this->patchJson('/notifications/read')->assertOk()->assertJsonPath('unreadCount', 0);
+            $boundary = $this->getJson('/notifications/preview')->assertOk()->json('through');
+            $this->patchJson('/notifications/read', ['through' => $boundary])->assertOk()->assertJsonPath('unreadCount', 0);
             $this->assertSame(1, $member->unreadNotifications()->count());
         }
     }

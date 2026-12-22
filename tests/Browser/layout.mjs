@@ -35,7 +35,8 @@ async function layout(page) {
         );
         // Offscreen suggestions inside the scrollable chat can have coordinates
         // behind the composer. Compare only their painted, interactive areas.
-        const buttons = visible('button,a[href]').map((el) => {
+        const clickable = visible('button,a[href]');
+        const buttons = clickable.map((el) => {
             const rect = el.getBoundingClientRect();
             const scroller = el.closest('[role="region"]');
             if (!scroller || getComputedStyle(scroller).overflowY !== 'auto')
@@ -48,6 +49,31 @@ async function layout(page) {
                 right: Math.min(rect.right, clip.right),
             };
         });
+        function bounds(index) {
+            const el = clickable[index];
+            const test = el.dataset.test ?? el.dataset.testid ?? '';
+            const { top, left, bottom, right } = buttons[index];
+            return {
+                tag: el.tagName,
+                test: /^[a-z-]{1,60}$/.test(test) ? test : null,
+                bounds: [left, top, right, bottom].map(Math.round),
+            };
+        }
+        function overlap() {
+            for (const [i, a] of buttons.entries()) {
+                for (let j = i + 1; j < buttons.length; j++) {
+                    const b = buttons[j];
+                    if (
+                        Math.min(a.right, b.right) - Math.max(a.left, b.left) >
+                            2 &&
+                        Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) >
+                            2
+                    )
+                        return [bounds(i), bounds(j)];
+                }
+            }
+            return false;
+        }
         return {
             overflow:
                 document.documentElement.scrollWidth > window.innerWidth + 1 ||
@@ -66,19 +92,7 @@ async function layout(page) {
                     width: [el.clientWidth, el.scrollWidth],
                     height: [el.clientHeight, el.scrollHeight],
                 })),
-            overlapping: buttons.some((a, i) =>
-                buttons
-                    .slice(i + 1)
-                    .some(
-                        (b) =>
-                            Math.min(a.right, b.right) -
-                                Math.max(a.left, b.left) >
-                                2 &&
-                            Math.min(a.bottom, b.bottom) -
-                                Math.max(a.top, b.top) >
-                                2,
-                    ),
-            ),
+            overlapping: overlap(),
             unlabelled: visible('input:enabled:not([type=hidden])').filter(
                 (el) =>
                     el.getAttribute('aria-hidden') !== 'true' &&

@@ -33,16 +33,21 @@ export APP_KEY DB_PASSWORD
 directory="${BORUTUTOR_DEMO_DIR:-$HOME/.local/share/borututor/test-demo}"
 if [[ ! -d "$directory" ]]; then mkdir -m 700 -p "$directory"; fi
 export MEDIA_ROOT="$directory/media"
+live=false
 case "${1:-}" in
-    --serve|--test|--test-participation|--test-participation-disabled|--test-discovery|--test-discovery-disabled|--test-marketplace|--test-marketplace-disabled|--test-agreements|--test-agreements-disabled|--test-bookings|--test-bookings-disabled)
+    --serve|--test|--test-participation|--test-participation-disabled|--test-discovery|--test-discovery-disabled|--test-marketplace|--test-marketplace-disabled|--test-agreements|--test-agreements-disabled|--test-bookings|--test-bookings-disabled|--test-messaging|--test-messaging-disabled)
         action="$1"
         shift
+        if [[ "$action" == --serve && "${1:-}" == --messaging && "${2:-}" == --live && $# == 2 ]]; then
+            live=true
+            set -- --messaging
+        fi
         if [[ "$action" == --test-*-disabled ]]; then
             export AI_ASSISTANT_ENABLED=false AI_TRANSLATION_ENABLED=false AI_DEMO_ENABLED=false
         fi
         if [[ "$action" == --test* && $# -ne 0 ]]; then echo 'The browser check requires all scenarios.' >&2; exit 1; fi
         for arg in "$@"; do
-            if [[ "$arg" != --scenario=* && "$arg" != --agreements && "$arg" != --bookings ]]; then echo 'Use --scenario=name, --agreements or --bookings with --serve.' >&2; exit 1; fi
+            if [[ "$arg" != --scenario=* && "$arg" != --agreements && "$arg" != --bookings && "$arg" != --messaging ]]; then echo 'Use --scenario=name, --agreements, --bookings or --messaging [--live] with --serve.' >&2; exit 1; fi
         done
         ;;
     --expire)
@@ -62,17 +67,29 @@ esac
 php -r 'exit(@stream_socket_server("tcp://127.0.0.1:8014") ? 0 : 1);' || { echo 'Test port 8014 is already occupied.' >&2; exit 1; }
 if [[ "$action" == --test-agreements* ]]; then set -- --agreements; fi
 if [[ "$action" == --test-bookings* ]]; then set -- --bookings; fi
+if [[ "$action" == --test-messaging* ]]; then set -- --messaging; fi
+if [[ "$action" == --test-messaging || "$live" == true ]]; then
+    php -r 'exit(@stream_socket_server("tcp://127.0.0.1:8087") ? 0 : 1);' || { echo 'Test socket port 8087 is already occupied.' >&2; exit 1; }
+    REVERB_APP_ID="$(openssl rand -hex 8)"
+    REVERB_APP_KEY="$(openssl rand -hex 16)"
+    REVERB_APP_SECRET="$(openssl rand -hex 32)"
+    export BROADCAST_CONNECTION=reverb REVERB_APP_ID REVERB_APP_KEY REVERB_APP_SECRET
+    export REVERB_HOST=127.0.0.1 REVERB_PORT=8087 REVERB_SCHEME=http
+    export REVERB_SERVER_HOST=127.0.0.1 REVERB_SERVER_PORT=8087 REVERB_ALLOWED_ORIGINS=localhost
+fi
 php artisan borututor:demo-seed --apply "$@"
 
 SESSION_COOKIE="bt_demo_$(openssl rand -hex 16)"
 export SESSION_COOKIE
 web=
 worker=
+socket=
+exercise=
 stop_demo() {
-    for pid in "$worker" "$web"; do
+    for pid in "$exercise" "$worker" "$socket" "$web"; do
         if [[ -n "$pid" ]]; then
-            if [[ ( "$action" == --test-marketplace* || "$action" == --test-agreements* || "$action" == --test-bookings* ) && "$pid" == "$web" ]]; then
-                kill -TERM -- "-$web" 2>/dev/null || true
+            if [[ "$pid" == "$exercise" || ( "${#launcher[@]}" -gt 0 && "$pid" == "$web" ) ]]; then
+                kill -TERM -- "-$pid" 2>/dev/null || true
             else
                 kill "$pid" 2>/dev/null || true
             fi
@@ -85,7 +102,7 @@ trap 'exit 130' INT TERM
 # The two-tab check needs concurrent HTTP handlers. Isolate this listener
 # and its children in their own process group for bounded cleanup.
 launcher=()
-if [[ "$action" == --test-marketplace* || "$action" == --test-agreements* || "$action" == --test-bookings* ]]; then
+if [[ "$action" == --test-marketplace* || "$action" == --test-agreements* || "$action" == --test-bookings* || "${1:-}" == --messaging ]]; then
     launcher=(setsid env PHP_CLI_SERVER_WORKERS=4)
 fi
 (cd public && exec "${launcher[@]}" php -S 127.0.0.1:8014 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) >/dev/null 2>&1 &
@@ -97,6 +114,21 @@ for ((attempt=0; attempt<50; attempt++)); do
 done
 kill -0 "$web"
 curl --silent --fail --noproxy '*' http://127.0.0.1:8014/up >/dev/null
+if [[ "$action" == --test-messaging* ]]; then
+    # This check starts and stops its own Reverb and drains the actual demo
+    # queue at the experiment boundaries. Keep those children together.
+    setsid node tests/Browser/messaging.mjs &
+    exercise=$!
+    wait "$exercise"
+    exit
+fi
+if [[ "$live" == true ]]; then
+    php artisan reverb:start --host=127.0.0.1 --port=8087 --quiet &
+    socket=$!
+    php -r 'for ($n=0;$n<50;$n++) { if (@fsockopen("127.0.0.1",8087)) exit(0); usleep(100000); } exit(1);'
+    kill -0 "$socket"
+    echo 'Live demo enabled on loopback. Open localhost, as the socket restricts browser origins.'
+fi
 php artisan queue:work database --queue=demo --sleep=1 --tries=1 --quiet &
 worker=$!
 if [[ "$action" == --test ]]; then
@@ -113,5 +145,5 @@ elif [[ "$action" == --test-bookings* ]]; then
     node tests/Browser/bookings.mjs
 else
     echo 'Demo sign-in: http://localhost:8014/login. Press Ctrl+C to stop the server and worker.'
-    wait -n "$web" "$worker"
+    wait -n
 fi

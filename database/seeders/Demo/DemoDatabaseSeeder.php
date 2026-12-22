@@ -18,7 +18,7 @@ final class DemoDatabaseSeeder extends Seeder
      * @param  list<string>  $selection
      * @return array<string,string>
      */
-    public function run(array $selection = [], string $mode = 'dry-run', bool $agreements = false, bool $bookings = false): array
+    public function run(array $selection = [], string $mode = 'dry-run', bool $agreements = false, bool $bookings = false, bool $messaging = false): array
     {
         if (! in_array($mode, ['apply', 'remove', 'dry-run'], true)) {
             throw new DomainException('Invalid demo operation.');
@@ -27,11 +27,14 @@ final class DemoDatabaseSeeder extends Seeder
         DemoEnvironment::credentialsPath();
         if (! Schema::hasTable('observation_decisions') || ! Schema::hasTable('tutor_service_areas')
             || ! Schema::hasTable('tutor_bookmarks') || ! Schema::hasTable('discovery_approvals')
-            || ! Schema::hasTable('tutor_hires') || ! Schema::hasTable('request_bookmarks')) {
+            || ! Schema::hasTable('tutor_hires') || ! Schema::hasTable('request_bookmarks')
+            || ($messaging && ! Schema::hasTable('notification_preferences'))) {
             throw new DomainException('Apply the forward test migrations before loading demonstration data.');
         }
 
-        return DB::transaction(function () use ($keys, $mode, $agreements, $bookings): array {
+        $bookings = $bookings || $messaging;
+
+        return DB::transaction(function () use ($keys, $mode, $agreements, $bookings, $messaging): array {
             DB::selectOne("SELECT pg_advisory_xact_lock(hashtextextended('borututor.bootstrap-owner', 0))");
             DB::selectOne("SELECT pg_advisory_xact_lock(hashtext('borututor.access'))");
             $accounts = new DemoAccounts;
@@ -80,6 +83,9 @@ final class DemoDatabaseSeeder extends Seeder
             }
             if ($bookings && $mode !== 'remove') {
                 $changes['bookings'] = app(DemoBookings::class)->create($users, $mode === 'dry-run');
+            }
+            if ($messaging && $mode !== 'remove') {
+                $changes['messaging'] = app(DemoMessaging::class)->create($users, $mode === 'dry-run');
             }
             if (array_intersect($changes, ['Added', 'Removed'])) {
                 $accounts->save();

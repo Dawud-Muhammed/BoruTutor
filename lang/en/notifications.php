@@ -36,4 +36,13 @@ return [
     'inboxBookingCancelled' => 'A lesson was cancelled.',
     'inboxBookingReview' => 'A booking needs review.',
     'inboxBookingReplaced' => 'An accepted agreement replaced the previous booking.',
+    'inboxMessageNew' => 'You have a new private message.',
+    'inboxCategory' => 'Notification category',
+    'inboxPreferences' => 'Notification preferences',
+    'inboxRequired' => 'Choose which updates appear in your inbox. Account and security notices always stay on. Message history is unaffected.',
+    'inboxMarketplace' => 'Requests, invitations, proposals and agreements',
+    'inboxLessons' => 'Booking changes',
+    'inboxPeople' => 'Family and study groups',
+    'inboxEssential' => 'Account and essential notices',
+    'inboxSaved' => 'Notification preferences saved.',
 ];

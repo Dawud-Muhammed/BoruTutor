@@ -24,10 +24,11 @@ final class Languages
         'aa' => ['name' => 'Afar', 'native' => 'Qafar af', 'region' => 'aa-ET', 'dir' => 'ltr'],
     ];
 
-    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission', 'profiles', 'verification', 'cms', 'branding', 'family', 'groups', 'observation', 'participation', 'discovery', 'search', 'market', 'work', 'requests', 'offers', 'marketplace', 'agreements', 'commercial', 'bookings'];
+    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission', 'profiles', 'verification', 'cms', 'branding', 'family', 'groups', 'observation', 'participation', 'discovery', 'search', 'market', 'work', 'requests', 'offers', 'marketplace', 'agreements', 'commercial', 'bookings', 'communication'];
 
     // Delivered through the authenticated assistant, never bundled into language switch responses.
     public const SERVER_GUIDES = [
+        'msgHelp', 'msgRefuse',
         'bkHelpBoundary', 'bkHelpReserved', 'bkHelpExpiry', 'bkHelpWindow',
         'agHelpBoundary', 'agHelpChoose', 'aiPublishingGuide', 'aiCommissionGuide', 'aiParticipationQuestion', 'aiMemberOnly',
         'aiFamilyGuide', 'aiGroupGuide', 'aiGroupAuthority', 'aiObservationGuide',
@@ -103,6 +104,13 @@ final class Languages
         }
         if ($page?->user()) {
             $groups[] = 'notifications';
+            $messages += array_intersect_key(self::group('communication', $locale), array_flip(['msgTitle', 'msgUnread', 'msgReload']));
+            if ($page->is('messages*', 'bookings*', 'requests*')) {
+                $groups[] = 'communication';
+            }
+            if ($page->is('messages*')) {
+                $messages['sgConcern'] = self::group('groups', $locale)['sgConcern'];
+            }
             $messages['bkTitle'] = self::group('bookings', $locale)['bkTitle'];
             if ($page->is('bookings*', 'agreements*', 'dashboard')) {
                 $groups[] = 'bookings';

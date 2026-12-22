@@ -15,8 +15,9 @@ final readonly class ExpireReservation
     public function execute(int $attemptId): bool
     {
         return DB::transaction(function () use ($attemptId) {
-            $id = DB::table('reservation_attempts')->where('id', $attemptId)->value('booking_id');
-            $booking = DB::table('bookings')->where('id', $id)->lockForUpdate()->firstOrFail();
+            // The lookup and booking lock share a round trip. Always lock the attempt second.
+            $owner = DB::table('reservation_attempts')->select('booking_id')->where('id', $attemptId);
+            $booking = DB::table('bookings')->where('id', $owner)->lockForUpdate()->firstOrFail();
             $attempt = DB::table('reservation_attempts')->where('id', $attemptId)->lockForUpdate()->firstOrFail();
             if (! in_array($booking->status, ['reserved', 'review'], true) || $attempt->status !== 'reserved' || now()->lt($attempt->expires_at)) {
                 return false;

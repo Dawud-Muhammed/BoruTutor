@@ -51,6 +51,16 @@ The shared [layout](../resources/js/layouts/app-layout.tsx) retains the logo, in
 
 Owner and Staff operational routes require a recent password proof. Wrong categories receive 403. Missing and inaccessible individual records both yield 404. An open page can retain already rendered information until revalidation. It cannot authorize another request. Returning through browser history forces a fresh request. See [Staff authorization](access-control.md) and [assistant context](assistant.md#workspace-changes).
 
+## Messages and notifications
+
+Members can open **Messages** from the dashboard or navigation. Choose a conversation or start one from an eligible invitation, proposal or confirmed booking. Each record has a separate history. Use the short booking reference to distinguish lessons with the same tutor. **Read only** means you can review the discussion while access remains valid. In a study group, **Private concern** opens the group's confidential form.
+
+- Send up to 4,000 characters and three learning materials. Each file can be a JPEG, PNG or static PDF of one to three pages, up to 2 MiB. Each download is a flattened JPEG. **Sent** confirms server acceptance. If a reply is interrupted, retry the unchanged draft. Leaving the conversation discards unsent text.
+- Open the bell for recent notices or **View all notifications** to filter by category and read state. **Notification preferences** controls optional notices. Essential notices stay on. Disabling message notices leaves conversations and their unread counts intact.
+- Opening a notice marks that notice read. **Mark all as read** uses the delivery boundary of the unfiltered inbox, so a new arrival stays unread. In a conversation, **Mark as read** covers messages and their notices through the latest loaded message.
+
+The [update listener](../resources/js/hooks/use-communication.tsx) checks the server after a live signal, on return to the tab and on reconnect. A visible tab checks every 20 seconds when live updates are disabled or every minute when connected. After a socket failure it checks access before retrying at increasing intervals of two, four and eight seconds. Each handshake has six seconds to complete. Failed HTTP checks back off for up to two minutes. Use **Refresh** to check sooner. An offline tab may still show previously loaded text until the server can recheck access. Try the [isolated messaging scenarios](privileged-identities.md#try-private-messages-and-notices).
+
 ## My bookings
 
 Open **My bookings** from the Member dashboard, navigation or a booking notification. [The calendar](../app/Queries/Bookings/BookingCalendar.php) combines teaching and learning under one identity. Dashboard counts cover upcoming lessons, distinct reserved bookings and pending changes to upcoming lessons. The agenda starts with 31 days from today. Filter by status or teaching format, move to earlier dates for history or open a lesson for details. The grid and agenda share a page of up to 50 lessons.

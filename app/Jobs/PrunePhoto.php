@@ -38,7 +38,7 @@ final class PrunePhoto implements ShouldBeEncrypted, ShouldQueue
                 throw UnableToDeleteFile::atLocation('private media');
             }
             SecurityLog::record(match ($media->purpose) {
-                'branding' => 'branding.pruned', 'tutor_evidence' => 'evidence.pruned', default => 'photo.pruned'
+                'message_attachment' => 'attachment.pruned', 'branding' => 'branding.pruned', 'tutor_evidence' => 'evidence.pruned', default => 'photo.pruned'
             }, $media->owner_id);
             $media->delete();
 

@@ -89,12 +89,23 @@ function Launcher() {
         }
         const observer = new ResizeObserver(position);
         observer.observe(document.body);
+        // A live list can replace buttons without resizing the document,
+        // especially when the navigation rail is taller than the results.
+        const workspace = document
+            .querySelector('main [data-live-workspace]')
+            ?.closest('.workspace-page');
+        const changes = new MutationObserver(position);
+        if (workspace) {
+            observer.observe(workspace);
+            changes.observe(workspace, { childList: true, subtree: true });
+        }
         position();
         window.addEventListener('scroll', position, { passive: true });
         window.addEventListener('resize', position);
         document.addEventListener('focusin', position);
         return () => {
             observer.disconnect();
+            changes.disconnect();
             window.removeEventListener('scroll', position);
             window.removeEventListener('resize', position);
             document.removeEventListener('focusin', position);

@@ -73,7 +73,7 @@ export function useWorkspace() {
                 );
             const refreshOnReturn =
                 publicSearch ||
-                /^\/(?:requests|saved-work)(?:\/|$)/.test(
+                /^\/(?:requests|saved-work|messages)(?:\/|$)/.test(
                     window.location.pathname,
                 );
             if (!authenticated && !refreshOnReturn) return;

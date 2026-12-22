@@ -1,3 +1,4 @@
+import type { Source as MessageSource } from '@/components/messages/types';
 import type { Unit } from '@/components/profiles/lessons';
 import type { TutorSummary } from '@/types/discovery';
 import type { LabelKey } from '@/types/workspace';
@@ -51,6 +52,7 @@ export type Offer = {
     count: number;
 };
 export type Proposal = {
+    messageContext?: MessageSource | null;
     id: number;
     status: 'active' | 'closed' | 'selected' | 'withdrawn' | 'declined';
     version: number;
@@ -62,6 +64,7 @@ export type Proposal = {
     shortlisted?: boolean;
 };
 type Invitation = {
+    messageContext?: MessageSource | null;
     id: number;
     name: string | null;
     note: string | null;

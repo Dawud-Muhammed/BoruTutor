@@ -8,6 +8,7 @@ use App\Models\TutoringRequest;
 use App\Models\User;
 use App\Policies\ProposalPolicy;
 use App\Queries\Discovery\TutorOffers;
+use App\Queries\Messaging\ConversationContexts;
 use App\Queries\Requests\RequestAuthority;
 use App\Services\Offers\TutorMatch;
 use Illuminate\Support\Facades\Crypt;
@@ -17,7 +18,7 @@ use stdClass;
 
 final readonly class ProposalDesk
 {
-    public function __construct(private ProposalPolicy $policy, private TutorMatch $match, private RequestAuthority $authority, private ProposalRows $rows) {}
+    public function __construct(private ProposalPolicy $policy, private TutorMatch $match, private RequestAuthority $authority, private ProposalRows $rows, private ConversationContexts $conversations) {}
 
     /** Private data is loaded separately, never serialized into navigation history.
      * @param array<string,mixed> $filters
@@ -35,7 +36,7 @@ final readonly class ProposalDesk
                 unset($filters['compare'], $filters['shortlist']);
             }
             $desk = $this->rows->for($actor, $r, $customer, $filters);
-            $invites = $this->invitations($r, $customer ? null : $actor->id, $filters['invitations'] ?? 1);
+            $invites = $this->invitations($actor, $r, $customer ? null : $actor->id, $filters['invitations'] ?? 1);
             $canOffer = ! $customer && $r->status === 'open' && $this->match->can($r, $actor);
             $canInvite = $customer && $r->status === 'open' && ! $r->target_id;
             $hire = $r->status === 'hired' ? DB::table('tutor_hires as h')
@@ -98,15 +99,16 @@ final readonly class ProposalDesk
     }
 
     /** @return array<string,mixed> */
-    private function invitations(TutoringRequest $request, ?int $tutor, int $page): array
+    private function invitations(User $actor, TutoringRequest $request, ?int $tutor, int $page): array
     {
         $records = DB::table('tutor_invitations')->where('request_id', $request->id)
             ->when($tutor, fn ($q) => $q->where('tutor_id', $tutor))->orderByDesc('id')->paginate(10, ['*'], 'invitations', $page);
         $ids = $records->getCollection()->pluck('tutor_id')->all();
         $names = $tutor ? [] : $this->rows->names($ids);
+        $actions = $this->conversations->actions($actor, 'invitation', $records->getCollection()->pluck('id')->all());
         $rows = [];
         foreach ($records as $row) {
-            $rows[] = ['id' => $row->id, 'status' => $row->status, 'revision' => $row->request_version,
+            $rows[] = ['messageContext' => $actions[$row->id] ?? null, 'id' => $row->id, 'status' => $row->status, 'revision' => $row->request_version,
                 'name' => $names[$row->tutor_id] ?? null, 'proposal' => $row->proposal_id,
                 'note' => $row->note ? Crypt::decryptString($row->note) : null, 'date' => Date::parse($row->created_at)->toISOString()];
         }

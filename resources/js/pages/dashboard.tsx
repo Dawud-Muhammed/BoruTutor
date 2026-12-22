@@ -1,3 +1,6 @@
+import { useCommunication } from '@/hooks/use-communication';
+import { index as messages } from '@/routes/messages';
+import { MessagesSquare } from 'lucide-react';
 import { index as bookingIndex } from '@/routes/bookings';
 import { states as agreementStates } from '@/components/agreements/types';
 import ParticipationOverview, {
@@ -89,6 +92,7 @@ export default function Dashboard({
     profileSummary?: ProfileSummary;
     participation: ParticipationSummary;
 }) {
+    const { unreadMessages } = useCommunication();
     const { t, locale, format } = useLanguage();
     const { auth } = usePage().props;
     const links = useSettingsLinks();
@@ -132,6 +136,25 @@ export default function Dashboard({
                 </div>
                 <SharedLandscape className="hidden w-44 shrink-0 xl:block" />
             </div>
+            <Link
+                href={messages.url()}
+                className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 hover:bg-secondary"
+            >
+                <MessagesSquare
+                    aria-hidden
+                    className="size-5 shrink-0 text-link"
+                />
+                <span className="workspace-heading text-link">
+                    {t('msgTitle')}
+                </span>
+                <span className="text-sm">
+                    {t('msgUnread', { count: unreadMessages })}
+                </span>
+                <ArrowUpRight
+                    aria-hidden
+                    className="ms-auto size-5 shrink-0 text-link"
+                />
+            </Link>
             {bookings && (
                 <section
                     aria-labelledby="booking-heading"

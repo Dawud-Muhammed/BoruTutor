@@ -313,6 +313,11 @@ async function logout(page, locale) {
     await page
         .getByText(copy[locale].published.description, { exact: true })
         .waitFor();
+    // The next full navigation can cancel the public font after the text paints.
+    await page.evaluate(async () => {
+        await document.fonts.load('16px Outfit');
+        await document.fonts.ready;
+    });
 }
 
 async function login(page, locale, member, invalidFirst = false) {

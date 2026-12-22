@@ -7,14 +7,17 @@ namespace App\Queries\Bookings;
 use App\Data\BookingPlan;
 use App\Models\User;
 use App\Policies\BookingPolicy;
+use App\Queries\Messaging\ConversationContexts;
 use App\Queries\Scheduling\Availability;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use stdClass;
 
-final class BookingDetails
+final readonly class BookingDetails
 {
+    public function __construct(private ConversationContexts $conversations) {}
+
     /** @return array<string,mixed> */
     public function project(User $actor, stdClass $row, string $role): array
     {
@@ -46,7 +49,11 @@ final class BookingDetails
                 'alternatives' => $alternatives] + ($financial ? ['allocation' => $plan->quote['allocations'][$index]] : []);
         }
 
-        return ['agreement' => $row->agreement, 'revision' => $row->revision, 'role' => $role, 'tutor' => $names['tutor'],
+        $context = in_array($row->status, ['confirmed', 'voluntary'], true)
+            ? $this->conversations->actions($actor, 'booking', [$row->id])[$row->id] ?? null
+            : null;
+
+        return ['messageContext' => $context, 'agreement' => $row->agreement, 'revision' => $row->revision, 'role' => $role, 'tutor' => $names['tutor'],
             'title' => $row->title, 'kind' => $row->kind, 'format' => $row->format, 'area' => $row->area, 'timezone' => $row->timezone,
             'version' => $row->version, 'unit' => $row->unit, 'status' => $row->status, 'start' => $plan->terms['start'], 'end' => $plan->terms['end'],
             'serverNow' => now()->toISOString(), 'expiresAt' => $deadline ? Date::parse($deadline)->toISOString() : null,

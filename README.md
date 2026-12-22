@@ -82,6 +82,40 @@ Use the agenda or the month, week and day controls to inspect individual lessons
 - Deploy the forward migrations with PostgreSQL `btree_gist` available. Keep the database queue on the application connection and supervise `php artisan queue:work database`. Restart workers after changing code or configuration.
 - Run Laravel’s `php artisan schedule:run` every minute in deployment. For local supervised testing, use `php artisan schedule:work`. One `php artisan bookings:expire` invocation handles up to 100 overdue attempts. Repeat if a backlog remains. Monitor the oldest due attempt and failed jobs. The demo has its own [guarded expiry command](docs/privileged-identities.md#try-the-booking-scenarios). No system scheduler is installed by the application.
 
+## Messages and notification delivery
+
+Open [Messages](http://localhost:8013/messages) from a Member workspace. Start from an eligible invitation, proposal or confirmed booking. Use the corresponding business form for price, acceptance and schedule changes. [Notifications](http://localhost:8013/notifications) offers filters, read controls and four optional categories. Reading a notice and reading the conversation are separate decisions.
+
+For an upgraded checkout with PostgreSQL running, keep a single normal site on 8013. If it is already running, reuse it. Build while browser tests and Vite are stopped. Run the worker in another terminal to deliver stored notifications. Stop each foreground process with Ctrl+C.
+
+```bash
+npm run build
+php artisan serve --host=127.0.0.1 --port=8013
+```
+
+```bash
+php artisan queue:work database --queue=default
+```
+
+The default site uses authenticated HTTP. Its visible tabs refresh periodically and on focus or reconnection. With no worker, new messages remain readable and queued notices wait. Inspect `php artisan queue:failed` and address the cause before retrying an individual ID. Retrying the same stored event preserves its identity.
+
+For actual WebSockets with [fictional accounts](docs/privileged-identities.md#try-private-messages-and-notices), use the following from a built checkout with a configured disposable test database. Stop other testing processes using that database. The interactive launcher preserves existing decisions.
+
+```bash
+bash tests/Browser/demo.sh --prepare
+bash tests/Browser/demo.sh --dry-run --messaging
+bash tests/Browser/demo.sh --apply --messaging
+bash tests/Browser/demo.sh --serve --messaging --live
+```
+
+Open [localhost:8014](http://localhost:8014/messages) in separate browser profiles. This last command owns the temporary HTTP server, database worker and loopback Reverb on 8087. Ctrl+C stops all three. Omit `--live` for HTTP only. Bind failures call for inspecting the existing listener and stopping only your own test process. A dropped socket switches the application to HTTP. Keep the draft in the open tab and use **Refresh** if necessary. Retry an interrupted send with the offered retry control. A page reload discards an unsent draft.
+
+### Enabling Reverb outside the demo
+
+Use a single private environment shared by the application, the database worker and `php artisan reverb:start --host=127.0.0.1 --port=8087`. For local opt-in set `BROADCAST_CONNECTION=reverb`, `SESSION_DRIVER=database`, `REVERB_HOST=127.0.0.1`, `REVERB_PORT=8087`, `REVERB_SCHEME=http` and `REVERB_ALLOWED_ORIGINS=localhost`. Use `APP_URL=http://localhost:8013` and open that exact origin. Supply unique `REVERB_APP_ID`, `REVERB_APP_KEY` and `REVERB_APP_SECRET` values with a secure generator. Keep credentials in private server configuration only. The authenticated status response supplies the client key and address. Clear cached configuration and restart the HTTP server and worker together when changing modes. Stop Reverb and unset the opt-in overrides to return to HTTP.
+
+For deployment, terminate TLS for HTTPS and WSS, use `REVERB_SCHEME=https`, a reachable TLS hostname and port, and explicit comma-separated browser hostnames without wildcards. Keep the internal listener private. Match the application URL to the browser origin and use secure cookies. Protect the broadcast API, turn off debug output, redact signed requests in infrastructure logs and monitor queue delays and connection limits. Check the real TLS route, firewall, allowed origins, reconnects and supervision before deployment.
+
 ## Start on the configured Omarchy machine
 
 Reuse the running site, worker and database when available. Check which BoruTutor cluster is running. The default user service uses port 55432. For the foreground alternative on 55433, set `export DB_PORT=55433` in each command shell that connects to it.
@@ -337,6 +371,10 @@ php artisan test --filter=test_required_extensions_survive_a_database_refresh
 bash tests/Browser/demo.sh --test-bookings
 php artisan test --filter=test_required_extensions_survive_a_database_refresh
 bash tests/Browser/demo.sh --test-bookings-disabled
+php artisan test --filter=test_required_extensions_survive_a_database_refresh
+bash tests/Browser/demo.sh --test-messaging
+php artisan test --filter=test_required_extensions_survive_a_database_refresh
+bash tests/Browser/demo.sh --test-messaging-disabled
 ```
 
 For an opt-in performance run, use `vendor/bin/phpunit tests/Performance/DiscoveryPerformanceTest.php` on the disposable test database. **This refreshes the test schema.** Run it before preparing any demonstration decisions you want to keep. The [harness](tests/Performance/DiscoveryPerformanceTest.php) measures seven operations with 24, 1,000 and 5,000 fictional tutors. It reports query counts, warm median timings, JSON sizes and selected PostgreSQL `EXPLAIN ANALYZE` and buffer statistics.
@@ -345,6 +383,8 @@ For public requests, filters, pagination, homepage previews and bookmarks, use `
 
 Use `vendor/bin/phpunit tests/Performance/BookingPerformanceTest.php` to measure two tutor calendars, group access, free time, reservation, replacement and expiry at 97, 1,249 and 2,497 sessions. This also rebuilds the isolated test database.
 
+Use `vendor/bin/phpunit tests/Performance/CommunicationPerformanceTest.php` for 400, 2,400 and 12,000 messages across multiple conversations. Run the [real socket and HTTP checks](tests/Browser/messaging.mjs) with the two messaging commands above. The first needs 8087 free. The disabled run uses a narrow viewport, 200% text and HTTP only. Both change disposable fixtures.
+
 ## Release limits
 
-Live SMS, device-specific passkeys and remote CI need separate verification. Keep SMS Catcher disabled outside a private loopback environment. Review Composer and npm audit results before deployment. Changes to dependencies require review. Broadcasting, lesson delivery and payments remain future work.
+Live SMS, device-specific passkeys and remote CI need separate verification. Keep SMS Catcher disabled outside a private loopback environment. Review Composer and npm audit results before deployment. Changes to dependencies require review. Production WebSocket infrastructure needs deployment verification. Lesson delivery and payments remain future work.

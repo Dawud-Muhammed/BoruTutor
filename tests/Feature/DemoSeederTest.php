@@ -11,6 +11,7 @@ use App\Actions\Family\ChangeGuardianLink;
 use App\Actions\Groups\ChangeGroupMembership;
 use App\Actions\Media\ReadTutorEvidence;
 use App\Actions\Media\ReadTutorPortrait;
+use App\Actions\Notifications\UpdateNotificationPreferences;
 use App\Actions\Profiles\UpdateMemberProfile;
 use App\Data\ServiceAreas;
 use App\Enums\ReviewPermission;
@@ -235,6 +236,35 @@ final class DemoSeederTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_messaging_uses_guarded_booking_examples_once_and_keeps_decisions_and_attachment_bindings(): void
+    {
+        Http::preventStrayRequests();
+        Mail::fake();
+        $this->artisan('borututor:demo-seed --dry-run --messaging')->expectsOutputToContain('Would add private conversations')->assertSuccessful();
+        $this->assertDatabaseCount('users', 0);
+        $this->artisan('borututor:demo-seed --apply --bookings')->assertSuccessful();
+        $decisions = $this->snapshot('booking_cancellations', 'schedule_changes', 'agreement_responses', 'profile_decisions');
+        $this->artisan('borututor:demo-seed --apply --messaging')->assertSuccessful();
+        self::assertSame($decisions, $this->snapshot('booking_cancellations', 'schedule_changes', 'agreement_responses', 'profile_decisions'));
+        $counts = ['users' => 58, 'bookings' => 24, 'collection_simulations' => 7,
+            'conversations' => 9, 'messages' => 17, 'message_attachments' => 2];
+        foreach ($counts as $table => $count) {
+            $this->assertDatabaseCount($table, $count);
+        }
+        self::assertSame(2, DB::table('message_attachments')->whereNotNull('message_id')->count());
+        self::assertSame(1, $this->account('ruth')->notifications()->where('type', 'message.new')->whereNotNull('read_at')->count());
+        self::assertSame(1, $this->account('hana')->unreadNotifications()->where('type', 'message.new')->count());
+        $tables = [...array_keys($counts), 'conversation_participants', 'notification_preferences', 'media', 'notifications', 'jobs', 'agreement_revisions',
+            'agreement_finalizations', 'group_memberships', 'reservation_attempts', 'participant_claims', 'access_events'];
+        $before = $this->snapshot(...$tables);
+        $this->travel(8)->days();
+        $this->artisan('borututor:demo-seed --apply --messaging')->expectsOutputToContain('Kept fictional conversations')->assertSuccessful();
+        self::assertSame($before, $this->snapshot(...$tables));
+        $this->assertDatabaseCount('sms_outbox_messages', 0);
+        Mail::assertNothingSent();
+        Http::assertNothingSent();
+    }
+
     public function test_discovery_examples_cover_geo_controls_portrait_consent_and_retained_changes(): void
     {
         $keys = ['local-01', 'local-02', 'local-09', 'local-10', 'local-11', 'local-pending', 'local-suspended',
@@ -408,6 +438,16 @@ final class DemoSeederTest extends TestCase
         $this->artisan('borututor:demo-seed --apply --scenario=no-profile')->assertFailed();
         $this->artisan('borututor:demo-seed --remove --scenario=no-profile')->assertFailed();
         $this->assertModelExists($member);
+    }
+
+    public function test_demo_removal_preserves_notification_preferences(): void
+    {
+        $this->load('member');
+        $user = $this->account('member');
+        app(UpdateNotificationPreferences::class)->execute($user, 'messages', false);
+        $this->artisan('borututor:demo-seed --remove --scenario=member')->assertFailed();
+        $this->assertModelExists($user);
+        $this->assertDatabaseHas('notification_preferences', ['user_id' => $user->id, 'category' => 'messages', 'enabled' => false]);
     }
 
     public function test_catalogue_upgrade_skips_changed_participants_without_restoring_revoked_authority(): void

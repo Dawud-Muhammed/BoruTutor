@@ -116,6 +116,7 @@ export default function Bubble({
             '/saved-tutors',
             '/agreements',
             '/bookings',
+            '/messages',
             '/requests',
             '/requests/create',
         );

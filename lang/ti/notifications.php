@@ -36,4 +36,13 @@ return [
     'inboxBookingCancelled' => 'ትምህርቲ ተሰሪዙ።',
     'inboxBookingReview' => 'ቆጸራ ገምጋም የድልዮ።',
     'inboxBookingReplaced' => 'ሓድሽ ስምምዕ ንናይ ቀደም ቆጸራ ተኪእዎ።',
+    'inboxMessageNew' => 'ሓድሽ ብሕታዊ መልእኽቲ ኣሎካ።',
+    'inboxCategory' => 'ዓይነት ምልክታ',
+    'inboxPreferences' => 'ምርጫታት ምልክታ',
+    'inboxRequired' => 'ኣብ ሳጹንካ ዝርኣዩ ምልክታታት ምረጽ። ናይ ሕሳብን ድሕነትን ምልክታታት ወትሩ ይመጹ። ታሪኽ መልእኽቲ ኣይቕየርን።',
+    'inboxMarketplace' => 'ሕቶታት፣ ዕድመታት፣ ዝቐረቡ ሓሳባትን ስምምዓትን',
+    'inboxLessons' => 'ለውጥታት ቆጸራ',
+    'inboxPeople' => 'ስድራ ቤትን ጉጅለታት መጽናዕትን',
+    'inboxEssential' => 'ሕሳብን ኣገደስቲ ምልክታታትን',
+    'inboxSaved' => 'ምርጫታት ምልክታ ተዓቂቦም።',
 ];

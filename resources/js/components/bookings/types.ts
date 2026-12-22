@@ -1,3 +1,4 @@
+import type { Source as MessageSource } from '@/components/messages/types';
 import type { Desk } from '@/components/agreements/types';
 import type { Kind } from '@/components/requests/terms';
 import type { LabelKey } from '@/types/workspace';
@@ -86,6 +87,7 @@ export type Change = Slot & {
     available?: boolean;
 };
 export type Detail = Source & {
+    messageContext?: MessageSource | null;
     version: number;
     unit: number;
     status: Status;

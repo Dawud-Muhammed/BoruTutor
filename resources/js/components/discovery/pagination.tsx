@@ -1,3 +1,4 @@
+import '../../../css/pagination.css';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
 

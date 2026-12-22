@@ -18,6 +18,7 @@ final class SeedDemo extends Command
         {--list : List fictional examples without connecting to a database}
         {--agreements : Include isolated agreement examples and illustrative commercial settings}
         {--bookings : Include agreements, calendar examples and simulated scheduling outcomes}
+        {--messaging : Include booking, conversation and protected attachment examples}
         {--scenario=* : Select a named example. Repeat for more examples}
         {--dry-run : Check which records would be added (default)}
         {--apply : Add selected examples and their dependencies, or all examples}
@@ -53,12 +54,13 @@ final class SeedDemo extends Command
             if (in_array(null, $selection, true)) {
                 throw new DomainException('Each --scenario needs a name.');
             }
-            $bookings = (bool) $this->option('bookings');
+            $messaging = (bool) $this->option('messaging');
+            $bookings = $messaging || (bool) $this->option('bookings');
             $agreements = $bookings || (bool) $this->option('agreements');
             if ($agreements && ($selection || $mode === 'remove')) {
                 throw new DomainException('The agreement walkthrough requires the full demo catalogue.');
             }
-            $changes = $seeder->run($selection, $mode, $agreements, $bookings);
+            $changes = $seeder->run($selection, $mode, $agreements, $bookings, $messaging);
             foreach ($changes as $key => $status) {
                 $this->line($key.' · '.$status);
             }

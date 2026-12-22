@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { FieldError } from '@/components/input-error';
@@ -20,6 +20,7 @@ function Feedback({
 }
 
 export default function RequestFeedback() {
+    const inlineConnection = usePage().component === 'messages/index';
     useEffect(() => {
         let activeForm: HTMLFormElement | null = null;
         const capture = (event: SubmitEvent) => {
@@ -28,6 +29,9 @@ export default function RequestFeedback() {
         };
         document.addEventListener('submit', capture, true);
         const disconnect = () => {
+            // Messages already announces disconnection in the workspace.
+            // A second, floating notice would cover the composer.
+            if (inlineConnection && !navigator.onLine) return;
             toast.error(<Feedback notice="offline" />, { id: 'network' });
         };
         const reconnect = () => {
@@ -100,6 +104,6 @@ export default function RequestFeedback() {
             window.removeEventListener('offline', disconnect);
             window.removeEventListener('online', reconnect);
         };
-    }, []);
+    }, [inlineConnection]);
     return null;
 }

@@ -22,18 +22,22 @@ final readonly class StageUpload
      *
      * @template T
      *
-     * @param  'profile_photo'|'tutor_evidence'  $purpose
+     * @param  'profile_photo'|'tutor_evidence'|'message_attachment'  $purpose
      * @param  Closure():T  $lock
      * @param  Closure(T, Media):void  $activate
      */
     public function store(User $owner, string $purpose, string $jpeg, Closure $lock, Closure $activate): void
     {
-        $evidence = $purpose === 'tutor_evidence';
+        $evidence = $purpose !== 'profile_photo';
         $bytes = $evidence ? Crypt::encryptString($jpeg) : $jpeg;
         $size = getimagesizefromstring($jpeg);
         abort_unless($size && $size[2] === IMAGETYPE_JPEG, 503);
         $media = DB::transaction(function () use ($lock, $owner, $purpose, $bytes, $size, $evidence): Media {
             $lock();
+            if ($purpose === 'message_attachment') {
+                // Two conversations may share the same uploader and pending allowance.
+                DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['upload.'.$owner->id]);
+            }
             // Permanent review history never enters the cleanup queue.
             $pending = Media::where('owner_id', $owner->id)->where('purpose', $purpose)
                 ->whereNotNull('delete_after')
@@ -46,7 +50,11 @@ final readonly class StageUpload
             return Media::forceCreate([
                 'public_id' => (string) Str::uuid(), 'owner_id' => $owner->id,
                 'purpose' => $purpose, 'visibility' => 'private', 'status' => 'staged',
-                'disk' => 'private-media', 'storage_key' => $evidence ? "evidence/{$key}.enc" : "photos/{$key}.jpg",
+                'disk' => 'private-media', 'storage_key' => match ($purpose) {
+                    'message_attachment' => "messages/{$key}.enc",
+                    'tutor_evidence' => "evidence/{$key}.enc",
+                    default => "photos/{$key}.jpg",
+                },
                 'mime_type' => 'image/jpeg', 'byte_size' => strlen($bytes), 'sha256' => hash('sha256', $bytes),
                 'width' => $size[0], 'height' => $size[1], 'delete_after' => now()->addHour(),
             ]);

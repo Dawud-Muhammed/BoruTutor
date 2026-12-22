@@ -36,4 +36,13 @@ return [
     'inboxBookingCancelled' => 'Cashar ayaa la joojiyey.',
     'inboxBookingReview' => 'Qabasho waxay u baahan tahay dib u eegis.',
     'inboxBookingReplaced' => 'Heshiis la aqbalay ayaa beddelay ballantii hore.',
+    'inboxMessageNew' => 'Waxaad haysataa farriin gaar ah oo cusub.',
+    'inboxCategory' => 'Nooca ogeysiiska',
+    'inboxPreferences' => 'Dookhyada ogeysiisyada',
+    'inboxRequired' => 'Dooro ogeysiisyada aad rabto. Kuwa akoontiga iyo amniga mar walba way kuu imanayaan. Taariikhda farriimaha isma beddesho.',
+    'inboxMarketplace' => 'Codsiyada, martiqaadyada, soojeedinnada iyo heshiisyada',
+    'inboxLessons' => 'Isbeddellada ballamaha',
+    'inboxPeople' => 'Qoyska iyo kooxaha waxbarashada',
+    'inboxEssential' => 'Akoontiga iyo ogeysiisyada muhiimka ah',
+    'inboxSaved' => 'Dookhyada ogeysiisyada waa la kaydiyey.',
 ];

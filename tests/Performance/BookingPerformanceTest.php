@@ -9,7 +9,6 @@ use App\Actions\Bookings\ReserveBooking;
 use App\Queries\Bookings\BookingCalendar;
 use App\Queries\Scheduling\Availability;
 use Carbon\CarbonImmutable;
-use Closure;
 use Database\Factories\BookingPlanFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +19,7 @@ use Tests\TestCase;
 /** Opt in on the disposable PostgreSQL database. Measure the real Actions, encrypted queue writes and scoped reads. */
 final class BookingPerformanceTest extends TestCase
 {
-    use BookingScenarios, RefreshDatabase;
+    use BookingScenarios, MeasuresDatabaseOperations, RefreshDatabase;
 
     public function test_calendar_costs_with_two_teachers_sharing_the_week_and_a_study_group(): void
     {
@@ -74,7 +73,7 @@ final class BookingPerformanceTest extends TestCase
                 }
                 fwrite(STDOUT, sprintf("%s sessions=%d queries=%d median=%.2fms json=%dB\n", $name, $sessions, $queries, $time, $bytes));
                 if ($periods === 26 && in_array($name, ['teacher', 'openings', 'expire'], true)) {
-                    $this->explain($log);
+                    $this->explain($log, '/booking_sessions|participant_claims|reservation_attempts/');
                 }
             }
         }
@@ -94,48 +93,5 @@ final class BookingPerformanceTest extends TestCase
         }
 
         return $terms;
-    }
-
-    /** Five warm observations after discarding the first. Savepoints give each sample an identical starting state. */
-    private function measure(Closure $operation): array
-    {
-        $samples = [];
-        for ($i = 0; $i < 6; $i++) {
-            DB::beginTransaction();
-            DB::flushQueryLog();
-            DB::enableQueryLog();
-            try {
-                $start = hrtime(true);
-                $result = $operation();
-                if ($i) {
-                    $samples[] = (hrtime(true) - $start) / 1e6;
-                }
-                $queries = DB::getQueryLog();
-            } finally {
-                DB::disableQueryLog();
-                DB::rollBack();
-            }
-        }
-        sort($samples);
-
-        return [$samples[2], count($queries), strlen(json_encode($result, JSON_THROW_ON_ERROR)), $queries, $result];
-    }
-
-    /** Print only plan characteristics. Conditions and bindings can contain identifiers. */
-    private function explain(array $queries): void
-    {
-        foreach ($queries as $query) {
-            if (! str_starts_with($query['query'], 'select ') || ! preg_match('/booking_sessions|participant_claims|reservation_attempts/', $query['query'])) {
-                continue;
-            }
-            $row = DB::scalar('EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON) '.$query['query'], $query['bindings']);
-            $report = json_decode($row, true, flags: JSON_THROW_ON_ERROR)[0];
-            $plan = $report['Plan'];
-            preg_match_all('/"Index Name"\\s*:\\s*"([^"]+)"/', $row, $indexes);
-            fwrite(STDOUT, sprintf("plan=%.2fms execution=%.2fms hits=%d reads=%d indexes=%s\n",
-                $report['Planning Time'], $report['Execution Time'], $plan['Shared Hit Blocks'], $plan['Shared Read Blocks'], implode(',', array_unique($indexes[1]))));
-
-            return;
-        }
     }
 }

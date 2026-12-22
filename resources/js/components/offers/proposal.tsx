@@ -1,3 +1,4 @@
+import { MessageEntry } from '@/components/messages/entry';
 import { BadgeCheck } from 'lucide-react';
 import { useState } from 'react';
 import { TutorDetails } from '@/components/discovery/compare-card';
@@ -138,6 +139,7 @@ export function ProposalCard({
             </p>
             {current && !offered && <p className="text-sm">{t('ofReply')}</p>}
             <Quote {...p.current} />
+            <MessageEntry source={p.messageContext} />
             {d.customer && active && !filters.compare && (
                 <label className="flex min-h-11 items-center gap-2 font-medium">
                     <input

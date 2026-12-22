@@ -30,14 +30,16 @@ final readonly class DemoBookingPlans
     private array $rosters;
 
     /** @param array<string,User> $users */
-    public function __construct(private array $users)
+    public function __construct(private array $users, ?string $additionalGroup = null)
     {
         DemoEnvironment::credentialsPath();
         $this->monday = CarbonImmutable::now('Africa/Addis_Ababa')->startOfWeek(CarbonImmutable::MONDAY)->addWeek();
-        $this->hours($users['hybrid'], [1, 2, 3, 4, 5], true);
-        $this->hours($users['math-03'], [2, 4, 5], false);
-        app(RegisterTutorPayoutDestination::class)->execute($users['math-03'], 0, '07'.str_repeat('0', 6).'18');
-        $this->rosters = $this->rosters();
+        if ($additionalGroup === null) {
+            $this->hours($users['hybrid'], [1, 2, 3, 4, 5], true);
+            $this->hours($users['math-03'], [2, 4, 5], false);
+            app(RegisterTutorPayoutDestination::class)->execute($users['math-03'], 0, '07'.str_repeat('0', 6).'18');
+        }
+        $this->rosters = $this->rosters($additionalGroup ?? 'Physics revision team');
     }
 
     /** Add only the extra windows for the fictional teaching week, preserving prior ones.
@@ -70,11 +72,11 @@ final readonly class DemoBookingPlans
     }
 
     /** @return array<string,array<string,mixed>> */
-    private function rosters(): array
+    private function rosters(string $name): array
     {
         $leader = $this->users['sami'];
         $group = app(CreateStudyGroup::class)->execute($leader, [
-            'name' => 'Physics revision team', 'objective' => 'Practise motion and energy problems together.',
+            'name' => $name, 'objective' => 'Practise motion and energy problems together.',
             'language' => 'teachEnglish', 'format' => 'formatInPerson', 'area' => 'areaBahirDar', 'subject' => 'subjectPhysics', 'grade' => 'gradeEleven',
         ]);
         foreach (['hana', 'liya', 'abel', 'kebede'] as $key) {

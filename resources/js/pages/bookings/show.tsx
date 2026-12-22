@@ -1,3 +1,4 @@
+import { MessageEntry } from '@/components/messages/entry';
 import { Link } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { card } from '@/components/agreements/summary';
@@ -110,6 +111,7 @@ function Booking({ publicId }: { publicId: string }) {
                                     {t('bkDetails')} #{publicId.slice(0, 8)}
                                 </h2>
                                 <Badge status={data.status} />
+                                <MessageEntry source={data.messageContext} />
                             </div>
                             <p className="text-sm text-muted-foreground">
                                 {t('prZone')} · {data.timezone}
