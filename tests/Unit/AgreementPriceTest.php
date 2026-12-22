@@ -68,6 +68,37 @@ final class AgreementPriceTest extends TestCase
         }
     }
 
+    public function test_periods_may_cross_years_and_allow_multiple_short_or_long_lessons_per_day(): void
+    {
+        foreach (['week' => '2028-01-03', 'month' => '2028-01-27'] as $unit => $end) {
+            $start = '2027-12-28';
+            $lessons = [];
+            foreach (range(0, 6) as $hour) {
+                $lessons[] = ['date' => $start, 'time' => sprintf('%02d:00', $hour), 'minutes' => 1, 'allocation' => '50.00'];
+            }
+            $lessons[] = ['date' => $end, 'time' => '00:00', 'minutes' => 1439, 'allocation' => '150.00'];
+            $price = AgreementPrice::calculate(compact('unit', 'start', 'end', 'lessons') + ['frequency' => 8] + self::TERMS, 1, false);
+            self::assertSame(50_000, $price->total);
+            self::assertCount(8, $price->allocations);
+        }
+        // Yekatit in the Ethiopian calendar spans a Gregorian February.
+        $terms = ['start' => '2028-02-09', 'end' => '2028-03-09', 'unit' => 'month'] + self::TERMS;
+        self::assertSame(50_000, AgreementPrice::calculate($terms, 1, false)->total);
+    }
+
+    public function test_one_sealed_plan_is_bounded_before_funding_unit_expansion(): void
+    {
+        $lessons = [];
+        for ($i = 0; $i < 128; $i++) {
+            $lessons[] = ['time' => sprintf('%02d:%02d', intdiv($i, 60), $i % 60), 'minutes' => 1] + self::FIRST;
+        }
+        $base = ['unit' => 'hour', 'amount' => '60'] + self::TERMS;
+        self::assertCount(128, AgreementPrice::calculate(compact('lessons') + $base, 1, false)->allocations);
+        $lessons[] = ['time' => '02:08', 'minutes' => 1] + self::FIRST;
+        self::expectException(DomainException::class);
+        AgreementPrice::calculate(compact('lessons') + $base, 1, false);
+    }
+
     /** @return iterable<string,array{array<string,mixed>,int?,bool?}> */
     public static function invalid(): iterable
     {
@@ -87,6 +118,8 @@ final class AgreementPriceTest extends TestCase
         yield 'start after lesson' => [['start' => '2028-03-01']];
         yield 'end after period' => [['end' => '2028-02-29', 'lessons' => [['time' => '23:30'] + self::FIRST]]];
         yield 'invalid time' => [['lessons' => [['time' => '25:00'] + self::FIRST]]];
+        yield 'longer than every advertised window' => [['lessons' => [['minutes' => 1440] + self::FIRST]]];
+        yield 'exceeds both rolling calendars in February' => [['unit' => 'month', 'start' => '2028-02-01', 'end' => '2028-03-02']];
         yield 'invalid duration' => [['lessons' => [['minutes' => 0] + self::FIRST]]];
         yield 'fixed has two lessons' => [['lessons' => [self::FIRST, self::SECOND]]];
         yield 'duplicate occurrence' => [['unit' => 'hour', 'lessons' => [self::FIRST, self::FIRST]]];

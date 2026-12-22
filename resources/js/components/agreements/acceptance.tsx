@@ -1,3 +1,6 @@
+import { Button } from '@/components/ui/button';
+import { Link } from '@inertiajs/react';
+import { review, index } from '@/routes/bookings';
 import { CircleCheck, Clock3 } from 'lucide-react';
 import { Timestamp } from '@/components/shared/timestamp';
 import { useLanguage } from '@/hooks/use-language';
@@ -71,6 +74,26 @@ export function Acceptance({
                 );
             })}
             <p className="text-sm text-muted-foreground">{t('agBoundary')}</p>
+
+            {version.status === 'accepted' &&
+                desk.active === version.revision && (
+                    <Button asChild className="w-full">
+                        <Link
+                            data-test="agreement-reserve"
+                            href={
+                                desk.side === 'customer'
+                                    ? review.url(controls.publicId)
+                                    : index.url()
+                            }
+                        >
+                            {t(
+                                desk.side === 'customer'
+                                    ? 'bkReservation'
+                                    : 'bkTitle',
+                            )}
+                        </Link>
+                    </Button>
+                )}
             {pending && !accepted && (
                 <div className="grid min-w-0 gap-3">
                     <Decision

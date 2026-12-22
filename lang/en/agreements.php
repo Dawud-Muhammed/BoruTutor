@@ -6,7 +6,7 @@ return [
     'agTitle' => 'Tutoring agreements',
     'agOpen' => 'Open agreement',
     'agWaiting' => 'Waiting for acceptance',
-    'agAccepted' => 'Accepted · reservation pending',
+    'agAccepted' => 'Accepted',
     'agChanges' => 'Changes requested',
     'agPrepare' => 'Prepare agreement',
     'agReview' => 'Review agreement',
@@ -57,4 +57,6 @@ return [
     'agStop' => 'This closes this revision for both parties. Continuing requires new terms and fresh acceptance.',
     'agRevisit' => 'Some terms need review. Check the dates and commercial terms before proposing a new revision.',
     'agSend' => 'Send revision for review',
+    'agTimeUnavailable' => 'The tutor is unavailable for at least one lesson. Check the dates and times. Acceptance alone does not reserve them.',
+    'agMonthEnd' => 'Use the last day of this month',
 ];

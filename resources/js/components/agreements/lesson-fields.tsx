@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useContext, useState } from 'react';
 import { FieldErrors, TextField } from '@/components/profiles/fields';
@@ -6,10 +7,10 @@ import { Timestamp } from '@/components/shared/timestamp';
 import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useLanguage } from '@/hooks/use-language';
-import { convertDate } from '@/lib/calendar';
+import { shift, convertDate, daysInMonth } from '@/lib/calendar';
 import type { CalendarDate } from '@/lib/calendar';
 import { localDate } from '@/lib/translations';
-import { manual, shift } from './plan';
+import { manual } from './plan';
 import { card, grid } from './summary';
 import type { Lesson, Terms } from './types';
 
@@ -74,6 +75,13 @@ type Props = {
 };
 export function LessonFields({ terms, free, patch, zone }: Props) {
     const { t } = useLanguage();
+    const { maxMinutes, maxLessons } = usePage().props.lessonLimits;
+    const {
+        preferences: { calendar },
+    } = useAppearance();
+    const month = terms.unit === 'month' && localDate(terms.start)?.[calendar];
+    const monthEnd =
+        month && convertDate({ ...month, day: daysInMonth(month) })?.iso;
     const { lessons } = terms;
     const errors = useContext(FieldErrors);
     function edit(index: number, change: Partial<Lesson>) {
@@ -131,9 +139,20 @@ export function LessonFields({ terms, free, patch, zone }: Props) {
                 value={terms.end}
                 change={(end) => patch({ end })}
             />
+            {monthEnd && (
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => patch({ end: monthEnd })}
+                >
+                    {t('agMonthEnd')} · <Timestamp value={monthEnd} dateOnly />
+                </Button>
+            )}
             <TextField
                 name="frequency"
                 label={t('workFrequency')}
+                min={1}
+                max={lessons.length}
                 type="number"
                 inputMode="numeric"
                 value={String(terms.frequency || '')}
@@ -167,6 +186,8 @@ export function LessonFields({ terms, free, patch, zone }: Props) {
                             <TextField
                                 name={id + 'minutes'}
                                 label={t('ofDuration')}
+                                min={1}
+                                max={maxMinutes}
                                 type="number"
                                 inputMode="numeric"
                                 value={String(lesson.minutes || '')}
@@ -205,19 +226,18 @@ export function LessonFields({ terms, free, patch, zone }: Props) {
                     </fieldset>
                 );
             })}
-            {terms.unit !== 'session' &&
-                lessons.length < (terms.unit === 'week' ? 7 : 128) && (
-                    <Button
-                        variant="outline"
-                        type="button"
-                        data-test="agreement-add"
-                        disabled={!last.date || last.date >= '9999-12-31'}
-                        onClick={add}
-                    >
-                        <Plus aria-hidden />
-                        {t('agAdd')}
-                    </Button>
-                )}
+            {terms.unit !== 'session' && lessons.length < maxLessons && (
+                <Button
+                    variant="outline"
+                    type="button"
+                    data-test="agreement-add"
+                    disabled={!last.date || last.date >= '9999-12-31'}
+                    onClick={add}
+                >
+                    <Plus aria-hidden />
+                    {t('agAdd')}
+                </Button>
+            )}
         </section>
     );
 }

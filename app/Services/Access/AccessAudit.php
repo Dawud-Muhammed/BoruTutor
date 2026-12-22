@@ -64,8 +64,11 @@ final class AccessAudit
         if (isset($state['archived']) && is_bool($state['archived'])) {
             $safe['archived'] = $state['archived'];
         }
-        if (in_array($state['status'] ?? null, ['pending', 'active', 'suspended', 'enrolling', 'cancelled'], true)) {
+        if (in_array($state['status'] ?? null, ['pending', 'active', 'suspended', 'enrolling', 'cancelled', 'reserved', 'confirmed', 'voluntary', 'expired', 'replaced', 'review'], true)) {
             $safe['status'] = $state['status'];
+        }
+        if (in_array($state['side'] ?? null, ['tutor', 'customer', 'system'], true)) {
+            $safe['side'] = $state['side'];
         }
         if (is_array($state['abilities'] ?? null)) {
             $safe['abilities'] = [];

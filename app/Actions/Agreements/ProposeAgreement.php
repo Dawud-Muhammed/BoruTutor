@@ -10,6 +10,7 @@ use App\Models\TutoringRequest;
 use App\Models\User;
 use App\Queries\Agreements\AgreementParties;
 use App\Queries\Agreements\CommercialTerms;
+use App\Queries\Scheduling\Availability;
 use App\Services\Agreements\AgreementBook;
 use App\Services\Agreements\AgreementEvents;
 use DomainException;
@@ -32,7 +33,8 @@ final readonly class ProposeAgreement
                 throw new DomainException('comCoverage');
             }
             if ($input['operation'] === 'preview') {
-                return ['quote' => $quote];
+                return ['quote' => $quote, 'available' => Availability::openPlan($state->offer->tutor_id,
+                    $state->requirements->format, $terms['lessons'], $state->request->id)];
             }
 
             $r = $state->request;

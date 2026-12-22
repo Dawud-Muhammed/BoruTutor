@@ -204,6 +204,37 @@ final class DemoSeederTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_bookings_add_upcoming_lessons_once_and_retain_every_demo_decision(): void
+    {
+        Http::preventStrayRequests();
+        Mail::fake();
+        $demo = app(DemoDatabaseSeeder::class);
+        $demo->run([], 'dry-run', bookings: true);
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('bookings', 0);
+        $demo->run([], 'apply', bookings: true);
+        $counts = ['users' => 58, 'tutor_hires' => 51, 'agreement_revisions' => 48, 'agreement_finalizations' => 35,
+            'bookings' => 20, 'booking_sessions' => 21, 'reservation_attempts' => 21, 'participant_claims' => 51,
+            'schedule_changes' => 3, 'booking_cancellations' => 2, 'collection_simulations' => 3];
+        foreach ($counts as $table => $count) {
+            $this->assertDatabaseCount($table, $count);
+        }
+        self::assertSame(41, DB::table('participant_claims')->whereNull('released_at')->count());
+        $this->assertDatabaseHas('collection_simulations', ['credit' => 'fictional-late-credit', 'outcome' => 'review']);
+        $this->assertDatabaseHas('booking_cancellations', ['review' => true, 'previous_status' => 'confirmed']);
+        $this->assertDatabaseHas('bookings', ['status' => 'voluntary']);
+        $this->assertDatabaseHas('bookings', ['status' => 'expired']);
+        $tables = [...array_keys($counts), 'agreement_acceptances', 'access_events', 'notifications', 'jobs', 'roles', 'staff_grants',
+            'tutor_availability', 'tutor_payout_destinations', 'group_memberships', 'guardian_links'];
+        $before = $this->snapshot(...$tables);
+        $this->travel(8)->days();
+        $this->artisan('borututor:demo-seed --apply --bookings')->expectsOutputToContain('Kept fictional schedules')->assertSuccessful();
+        self::assertSame($before, $this->snapshot(...$tables));
+        $this->assertDatabaseCount('sms_outbox_messages', 0);
+        Mail::assertNothingSent();
+        Http::assertNothingSent();
+    }
+
     public function test_discovery_examples_cover_geo_controls_portrait_consent_and_retained_changes(): void
     {
         $keys = ['local-01', 'local-02', 'local-09', 'local-10', 'local-11', 'local-pending', 'local-suspended',

@@ -71,6 +71,17 @@ The selected tutor and the authorized customer can open [Tutoring agreements](ht
 
 Try the [isolated agreement examples](docs/privileged-identities.md#try-the-agreement-scenarios) or read the [storage and concurrency rules](docs/architecture.md#tutoring-agreements).
 
+## Reserve and manage lessons
+
+Open [My bookings](http://localhost:8013/bookings) or review an accepted agreement. As the authorized customer, check the learners, dates, amounts and lessons that must be reserved together. Confirm the selected units. A paid reservation holds time pending collection. A voluntary lesson requires separate approval. The isolated examples simulate these outcomes without a payment service.
+
+Use the agenda or the month, week and day controls to inspect individual lessons. Either party can propose a different time. The original appointment remains protected until the other party accepts and the database can secure the new time for everyone. Cancellation requires a reason. Financially sensitive cases remain under review. See the [five-minute demonstration](docs/privileged-identities.md#try-the-booking-scenarios) and [scheduling rules](docs/architecture.md#reservations-and-the-teaching-calendar).
+
+- Configure `BOOKING_HOLD_MINUTES` to the approved positive whole-minute limit. Without a policy, new paid reservations are blocked. Existing attempts retain their deadlines. The isolated launcher uses 60 minutes.
+- Set `BOOKING_CANCELLABLE_CONDITIONS` only for reviewed condition versions allowing immediate unfunded cancellation. Supply a comma-separated list of version numbers. An empty list requires review. The test configuration permits version 1. No policy text is interpreted automatically.
+- Deploy the forward migrations with PostgreSQL `btree_gist` available. Keep the database queue on the application connection and supervise `php artisan queue:work database`. Restart workers after changing code or configuration.
+- Run Laravel’s `php artisan schedule:run` every minute in deployment. For local supervised testing, use `php artisan schedule:work`. One `php artisan bookings:expire` invocation handles up to 100 overdue attempts. Repeat if a backlog remains. Monitor the oldest due attempt and failed jobs. The demo has its own [guarded expiry command](docs/privileged-identities.md#try-the-booking-scenarios). No system scheduler is installed by the application.
+
 ## Start on the configured Omarchy machine
 
 Reuse the running site, worker and database when available. Check which BoruTutor cluster is running. The default user service uses port 55432. For the foreground alternative on 55433, set `export DB_PORT=55433` in each command shell that connects to it.
@@ -234,7 +245,7 @@ Use separate browser sessions for a fictional Member and a Staff reviewer. Uploa
 4. As the reviewer, open the submission and each document. Try rejecting with a specific correction. The Member can read the reason, replace evidence and submit again. Reload the latest submission, inspect every file and approve that revision. An older review tab cannot approve its replacement. Check [Notifications](http://localhost:8013/notifications) after the worker runs.
 5. As the Member, open the [private preview](http://localhost:8013/profile/preview). Stop here to keep the profile private. To test visitor access, choose **Publish profile** on the tutor page and open its generated link in a signed-out window. The portrait is optional and needs consent for the current photo. Choose **Hide profile** to withdraw the page. Replacing credentials also hides it and requires a new review.
 
-See [participation and consent](docs/workspaces.md#guardians-study-groups-and-observation) for family plans, group invitations, private concerns and independent observation decisions. The dashboard uses the same Member identity throughout. Run forward migrations and restart the existing database worker after upgrading. Normal seeding creates no relationships. Only the [isolated demo](docs/privileged-identities.md#explore-isolated-demonstration-accounts) supplies example tutoring arrangements. Agreements, payments, lesson delivery and online meetings remain future work.
+See [participation and consent](docs/workspaces.md#guardians-study-groups-and-observation) for family plans, group invitations, private concerns and independent observation decisions. The dashboard uses the same Member identity throughout. Run forward migrations and restart the existing database worker after upgrading. Normal seeding creates no relationships. Only the [isolated demo](docs/privileged-identities.md#explore-isolated-demonstration-accounts) supplies example tutoring arrangements. Payments, lesson delivery and online meetings remain future work.
 
 ### Private evidence and PDF tools
 
@@ -305,7 +316,7 @@ The [profiles check](tests/Browser/profiles.mjs) runs with AI disabled and cover
 
 Omit `PLAYWRIGHT_PATH` if Node already resolves `playwright`. The runner removes temporary media, inbox captures and screenshots on exit. Set `EVIDENCE_DIR` to a private output directory to keep selected evidence. Use `member` to run the account workflow separately from the `accessibility` and `localization` groups. The `translation` group repeats the translation portion of `ai` independently. The `public` group checks the empty homepage, publishes three fictional profiles through the isolated review workflow, then tests real links and search results in the browser. The `cms` group stages branding, reviews five simulated suggestions, publishes and restores all six languages, and checks access controls. The `publication` and `publication-disabled` groups exercise publishing and commission with simulated AI and disabled AI respectively. Use the `localization` argument for account journeys in six languages, `features` for the AI-disabled photo, calendar, notification and support journeys, `guidance` for simulated help or `access` for the four workspace identities. The suite checks all six languages, seven viewport widths, Light, Dark and System, zoom, clipboard entry, authenticator and backup-code login, and Chromium's virtual WebAuthn device. It verifies the four SMS purposes in the local inbox, including enrolment of an email-only test member. It intercepts Google authorization and simulates cancellation. A real external Google sign-in needs a separate manual check. Close local inboxes after use. Never capture codes, credentials or real member data in evidence.
 
-### Discovery and marketplace checks
+### Discovery, marketplace, agreement and scheduling checks
 
 Use **fresh disposable test fixtures for each suite**. Stop the test server first. These tests make real changes in `borututor_test`, including language and accessibility preferences, bookmarks and a reviewer revocation. Do the read-only demonstration separately if you need the initial decisions. As with the existing browser regression suites, the following database refresh removes all previous decisions in the test database. Skip it if those decisions must be preserved. Each pair runs once with simulated AI and once with AI disabled. The marketplace tests also change requests and proposals. They require a Unix environment with `setsid` and multiple PHP CLI server workers so both browser selections can reach PostgreSQL together.
 
@@ -318,12 +329,22 @@ php artisan test --filter=test_required_extensions_survive_a_database_refresh
 bash tests/Browser/demo.sh --test-marketplace
 php artisan test --filter=test_required_extensions_survive_a_database_refresh
 bash tests/Browser/demo.sh --test-marketplace-disabled
+php artisan test --filter=test_required_extensions_survive_a_database_refresh
+bash tests/Browser/demo.sh --test-agreements
+php artisan test --filter=test_required_extensions_survive_a_database_refresh
+bash tests/Browser/demo.sh --test-agreements-disabled
+php artisan test --filter=test_required_extensions_survive_a_database_refresh
+bash tests/Browser/demo.sh --test-bookings
+php artisan test --filter=test_required_extensions_survive_a_database_refresh
+bash tests/Browser/demo.sh --test-bookings-disabled
 ```
 
 For an opt-in performance run, use `vendor/bin/phpunit tests/Performance/DiscoveryPerformanceTest.php` on the disposable test database. **This refreshes the test schema.** Run it before preparing any demonstration decisions you want to keep. The [harness](tests/Performance/DiscoveryPerformanceTest.php) measures seven operations with 24, 1,000 and 5,000 fictional tutors. It reports query counts, warm median timings, JSON sizes and selected PostgreSQL `EXPLAIN ANALYZE` and buffer statistics.
 
 For public requests, filters, pagination, homepage previews and bookmarks, use `vendor/bin/phpunit tests/Performance/WorkPerformanceTest.php`. For the private desk, comparison, invitations and selection use `vendor/bin/phpunit tests/Performance/OfferPerformanceTest.php`. Both commands rebuild the disposable test schema. Run them separately, with the test site and workers stopped.
 
+Use `vendor/bin/phpunit tests/Performance/BookingPerformanceTest.php` to measure two tutor calendars, group access, free time, reservation, replacement and expiry at 97, 1,249 and 2,497 sessions. This also rebuilds the isolated test database.
+
 ## Release limits
 
-Live SMS, device-specific passkeys and remote CI need separate verification. Keep SMS Catcher disabled outside a private loopback environment. Review Composer and npm audit results before deployment. Changes to dependencies require review. Broadcasting, agreements, lesson delivery and payments remain future work.
+Live SMS, device-specific passkeys and remote CI need separate verification. Keep SMS Catcher disabled outside a private loopback environment. Review Composer and npm audit results before deployment. Changes to dependencies require review. Broadcasting, lesson delivery and payments remain future work.

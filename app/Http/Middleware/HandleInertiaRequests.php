@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Data\LessonPlan;
 use App\Http\Resources\MemberResource;
 use App\Queries\Branding;
 use App\Queries\NotificationInbox;
@@ -51,6 +52,7 @@ class HandleInertiaRequests extends Middleware
             'workspace' => Inertia::always(fn () => app(Workspace::class)->share($request)),
             'errorTranslations' => Inertia::always(FieldMessages::render($request->session()->get('field_messages', []))),
             'name' => config('app.name'),
+            'lessonLimits' => ['maxLessons' => LessonPlan::MAX_LESSONS, 'maxMinutes' => LessonPlan::MAX_MINUTES],
             'auth' => [
                 'user' => $request->user() ? (new MemberResource($request->user()))->resolve($request) : null,
             ],

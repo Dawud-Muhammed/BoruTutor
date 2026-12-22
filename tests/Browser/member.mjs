@@ -463,6 +463,8 @@ async function runSuite() {
     await go('/profile/tutor');
     await go('/saved-tutors');
     await go('/requests');
+    await go('/bookings');
+    await page.locator('#booking-range').waitFor();
     await go('/agreements');
     await page.getByText(copy.en.requests.rqEmpty, { exact: true }).waitFor();
     await go('/requests/create');

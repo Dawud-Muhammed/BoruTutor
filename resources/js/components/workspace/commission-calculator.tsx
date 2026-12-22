@@ -1,5 +1,5 @@
 import { Calculator as CalculatorIcon } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,6 +24,11 @@ const invalid = {
     version: 'feeStale',
 } as const;
 
+// A fast preview can finish before React attaches the error or result panel.
+function focusFeedback(panel: HTMLDivElement | null) {
+    panel?.focus();
+}
+
 export default function Calculator({
     version,
     policies,
@@ -41,7 +46,6 @@ export default function Calculator({
         keyof typeof invalid | 'failed' | 'confirmHint'
     >();
     const [busy, setBusy] = useState(false);
-    const feedback = useRef<HTMLDivElement>(null);
     const historical = policies.find((item) => String(item.id) === policy);
 
     async function calculate() {
@@ -80,7 +84,6 @@ export default function Calculator({
             setProblem('failed');
         } finally {
             setBusy(false);
-            requestAnimationFrame(() => feedback.current?.focus());
         }
     }
 
@@ -205,7 +208,7 @@ export default function Calculator({
                     </fieldset>
                     {problem && (
                         <div
-                            ref={feedback}
+                            ref={focusFeedback}
                             tabIndex={-1}
                             role="alert"
                             id="fee-error"
@@ -242,7 +245,7 @@ export default function Calculator({
                         role="status"
                         aria-atomic="true"
                         tabIndex={-1}
-                        ref={result ? feedback : undefined}
+                        ref={result ? focusFeedback : undefined}
                     >
                         {result ? (
                             <Calculation quote={result} />

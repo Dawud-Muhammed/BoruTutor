@@ -20,6 +20,7 @@ const publicKeys = [
     'min',
     'max',
     'day',
+    'date',
     'start',
     'end',
     'volunteer',

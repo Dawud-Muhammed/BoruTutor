@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { units } from '@/components/profiles/lessons';
 import type { Unit } from '@/components/profiles/lessons';
@@ -55,6 +56,7 @@ export function OfferEditor({
     proposal?: Proposal;
 }) {
     const { t } = useLanguage();
+    const { maxMinutes } = usePage().props.lessonLimits;
     const { desk, clear, submit, busy, fault } = controls;
     const [open, toggle] = useState(false);
     const [terms, set] = useState(() => defaults(desk, proposal));
@@ -114,7 +116,7 @@ export function OfferEditor({
         ) : null;
     }
     const counts = [
-        ['minutes', 'ofDuration', 15, 240],
+        ['minutes', 'ofDuration', 1, maxMinutes],
         ['frequency', 'workFrequency', 1, 7],
         ['sessions', 'workSessions', 1, 32767],
     ] as const;

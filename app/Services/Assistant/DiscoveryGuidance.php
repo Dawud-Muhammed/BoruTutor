@@ -6,11 +6,13 @@ namespace App\Services\Assistant;
 
 use App\Actions\Discovery\SearchTutors;
 use App\Data\Hundredths;
+use App\Data\LessonPlan;
 use App\Models\User;
 use App\Policies\BookmarkPolicy;
 use App\Queries\ReferenceData;
 use App\Queries\SavedTutors;
 use App\Support\Localization\Languages;
+use DomainException;
 
 /** The model may select a topic. Only the server can supply the search fields and viewer. */
 final readonly class DiscoveryGuidance
@@ -102,6 +104,22 @@ final readonly class DiscoveryGuidance
     {
         $filters = [];
         $text = mb_strtolower($text);
+        if (preg_match('~\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}:\d{2}\b~', $text)) {
+            // A partial or invalid time query must not turn into an unrestricted result.
+            if (! preg_match('~\b(\d{4}-\d{2}-\d{2})\s+(?:(?:from|at)\s+)?(\d{2}:\d{2})\s*(?:to|[-–—])\s*(\d{2}:\d{2})\b~u', $text, $range)) {
+                return [];
+            }
+            [, $date, $start, $end] = $range;
+            try {
+                $first = LessonPlan::date($date, $start);
+                if ($first <= now() || $first >= LessonPlan::date($date, $end)) {
+                    return [];
+                }
+            } catch (DomainException) {
+                return [];
+            }
+            $filters += compact('date', 'start', 'end');
+        }
         $support = [];
         foreach (array_keys(Languages::SUPPORTED) as $locale) {
             $labels = Languages::group('support', $locale);

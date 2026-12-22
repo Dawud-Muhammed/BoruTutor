@@ -35,7 +35,7 @@ final class ProtectMemberSession
         }
 
         if ($request->routeIs('discovery.search', 'discovery.compare', 'bookmarks.store', 'bookmarks.destroy', 'work.store', 'work.destroy', 'offers.read', 'offers.preview', 'offers.store')
-            || (! $request->isMethodSafe() && $request->routeIs('requests.*', 'agreements.*'))) {
+            || (! $request->isMethodSafe() && $request->routeIs('requests.*', 'agreements.*', 'bookings.*'))) {
             // A different account may have signed in through another tab.
             $scope = $request->header('X-Profile-Scope', 'guest');
             abort_unless($scope === (string) ($user->id ?? 'guest'), 403);

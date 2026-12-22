@@ -43,7 +43,20 @@ export function Areas({ data }: { data: Teaching }) {
     );
 }
 
-export function TutorDetails({ data }: { data: PublicTutor | Snapshot }) {
+export type Opening = {
+    date: string;
+    start: string;
+    end: string;
+    finish: string;
+    format: LabelKey;
+};
+export function TutorDetails({
+    data,
+    openings,
+}: {
+    data: PublicTutor | Snapshot;
+    openings?: Opening[];
+}) {
     const { t } = useLanguage();
     return (
         <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
@@ -177,6 +190,37 @@ export function TutorDetails({ data }: { data: PublicTutor | Snapshot }) {
                         />
                         {t('prAvailability')}
                     </h2>
+                    {!!openings?.length && (
+                        <div className="space-y-2 rounded-lg bg-secondary p-3 text-sm">
+                            <h3 className="font-semibold">
+                                {t('findOpenings')}
+                            </h3>
+                            <p>Africa/Addis_Ababa</p>
+                            <ul className="space-y-2">
+                                {openings.map((opening) => (
+                                    <li key={opening.date + opening.start}>
+                                        <strong>
+                                            <Timestamp
+                                                value={opening.date}
+                                                dateOnly
+                                            />
+                                        </strong>
+                                        <div>
+                                            {opening.start} –{' '}
+                                            {opening.finish !==
+                                                opening.date && (
+                                                <Timestamp
+                                                    value={opening.finish}
+                                                    dateOnly
+                                                />
+                                            )}{' '}
+                                            {opening.end} · {t(opening.format)}
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     <p className="text-sm text-muted-foreground">
                         {data.timezone} · {t('prGeneral')}
                     </p>

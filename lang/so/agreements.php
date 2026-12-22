@@ -6,7 +6,7 @@ return [
     'agTitle' => 'Heshiisyada waxbarista',
     'agOpen' => 'Fur heshiiska',
     'agWaiting' => 'Aqbalid ayaa la sugayaa',
-    'agAccepted' => 'Waa la aqbalay · ballan ayaa la sugayaa',
+    'agAccepted' => 'Waa la aqbalay',
     'agChanges' => 'Isbeddel ayaa la codsaday',
     'agPrepare' => 'Diyaari heshiis',
     'agReview' => 'Dib u eeg heshiiska',
@@ -57,4 +57,6 @@ return [
     'agStop' => 'Tani waxay nuqulkan ka xiraysaa labada dhinac. Si loo sii wado waxaa loo baahan yahay shuruudo iyo aqbalid cusub.',
     'agRevisit' => 'Shuruudaha qaar waxay u baahan yihiin dib u eegis. Hubi taariikhaha iyo shuruudaha ka hor soo jeedinta nuqul cusub.',
     'agSend' => 'Dir nuqulka si dib loo eego',
+    'agTimeUnavailable' => 'Macallinku ugu yaraan hal cashar ma heli karo. Hubi taariikhaha iyo waqtiyada. Oggolaanshaha keliya boos ma qabto.',
+    'agMonthEnd' => 'Adeegso maalinta ugu dambaysa bishan',
 ];

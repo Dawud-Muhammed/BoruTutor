@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import {
     adjacentMonth,
     calendarInZone,
+    calendarWindow,
+    plannedSlot,
     convertDate,
 } from '../../resources/js/lib/calendar.ts';
 
@@ -105,4 +107,55 @@ await test('the display zone changes a local day, never a date-only value or ins
     assert.deepEqual(local('2023-09-12T00:00:00+03:00'), local(instant));
     assert.deepEqual(local('2023-09-11T20:59:59Z').ethiopian, et(2015, 13, 6));
     assert.equal(instant.toISOString(), '2023-09-11T21:00:00.000Z');
+});
+
+await test('appointment navigation respects month boundaries in each calendar', () => {
+    const pagumen = calendarWindow(et(2015, 13, 6), 'month');
+    assert.equal(pagumen.length, 6);
+    assert.equal(pagumen.from, '2023-09-06');
+    assert.equal(pagumen.to, '2023-09-11');
+    assert.equal(pagumen.next, '2023-09-17');
+    assert.equal(calendarWindow(et(2016, 13, 5), 'month').length, 5);
+    const leap = calendarWindow(greg(2024, 2, 29), 'month');
+    assert.equal(leap.length, 29);
+    assert.equal(leap.to, '2024-02-29');
+    assert.equal(leap.next, '2024-03-29');
+    assert.equal(calendarWindow(greg(2023, 2, 28), 'month').length, 28);
+    assert.equal(
+        calendarWindow(greg(2026, 12, 31), 'month').next,
+        '2027-01-31',
+    );
+});
+
+await test('agenda and focused dates use the same instants on both sides of Addis midnight', () => {
+    const time = '2026-12-31T21:00:00Z';
+    const ethiopian = local(time).ethiopian;
+    const gregorian = local(time).gregorian;
+    for (const view of ['day', 'agenda', 'week']) {
+        const range = calendarWindow(ethiopian, view);
+        assert.deepEqual(range, calendarWindow(gregorian, view));
+    }
+    const week = calendarWindow(gregorian, 'week');
+    assert.equal(week.from, '2026-12-28');
+    assert.equal(week.to, '2027-01-03');
+    assert.equal(calendarWindow(ethiopian, 'day').from, '2027-01-01');
+    assert.equal(calendarWindow(ethiopian, 'agenda').previous, '2026-12-01');
+});
+
+await test('calendar navigation stops at the shared representable boundaries', () => {
+    const first = calendarWindow(et(1, 1, 1), 'day');
+    assert.equal(first.previous, null);
+    const last = calendarWindow(greg(9999, 12, 31), 'agenda');
+    assert.equal(last.to, '9999-12-31');
+    assert.equal(last.length, 1);
+    assert.equal(last.next, null);
+});
+await test('Addis previews preserve adjacent UTC endpoints through local midnight', () => {
+    const late = plannedSlot('2023-09-11', '23:30', 30);
+    const next = plannedSlot('2023-09-12', '00:00', 90);
+    assert.equal(Date.parse(late.endsAt), Date.parse(next.startsAt));
+    assert.equal(late.endsAt, '2023-09-11T21:00:00.000Z');
+    assert.equal(next.endsAt, '2023-09-11T22:30:00.000Z');
+    assert.deepEqual(local(late.startsAt).ethiopian, et(2015, 13, 6));
+    assert.deepEqual(local(late.endsAt).ethiopian, et(2016, 1, 1));
 });

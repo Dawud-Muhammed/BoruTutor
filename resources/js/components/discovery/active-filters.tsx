@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { units, weekdays } from '@/components/profiles/lessons';
+import { useAppearance } from '@/hooks/use-appearance';
 import { useLanguage } from '@/hooks/use-language';
 import type { SearchFilters } from '@/types/discovery';
 import type { LabelKey } from '@/types/workspace';
@@ -8,7 +9,10 @@ import { updateFilters } from './use-search';
 type Chip = { key: string; label: string; patch: SearchFilters };
 
 export function useChips(filters: SearchFilters) {
-    const { t } = useLanguage();
+    const { t, format } = useLanguage();
+    const {
+        preferences: { calendar },
+    } = useAppearance();
     const chips: Chip[] = [];
     if (filters.q)
         chips.push({ key: 'q', label: filters.q, patch: { q: undefined } });
@@ -53,10 +57,18 @@ export function useChips(filters: SearchFilters) {
             label: t(title[name]) + ' ' + filters[name],
             patch:
                 name === 'start'
-                    ? { start: undefined, end: undefined }
-                    : { [name]: undefined },
+                    ? { start: undefined, end: undefined, date: undefined }
+                    : name === 'end'
+                      ? { end: undefined, date: undefined }
+                      : { [name]: undefined },
         });
     }
+    if (filters.date)
+        chips.push({
+            key: 'date',
+            label: format.date(filters.date, calendar, t),
+            patch: { date: undefined },
+        });
     if (filters.day)
         chips.push({
             key: 'day',

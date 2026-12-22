@@ -10,4 +10,5 @@ return [
     'dsLocation' => 'Naannoo ykn bakka sirrii fi fageenya filadhaa.',
     'dsKeyword' => 'Qubee hanga 100 fayyadamaa. Bakka dhuunfaa hin galchinaa.',
     'dsNearest' => 'Fageenyaan tartiibessuuf naannoo filadhaa ykn bakka keessan fayyadamaa.',
+    'dsDate' => 'Guyyaa fuulduraa, sa’aatii jalqabaa fi dhumaa filadhu. Guyyaa torbanii duwwaa dhiisi.',
 ];

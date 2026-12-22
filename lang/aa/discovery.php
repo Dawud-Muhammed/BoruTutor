@@ -40,4 +40,8 @@ return [
     'findLow' => 'Dagah maaqatta naharat',
     'findHigh' => 'Naba maaqatta naharat',
     'findMapError' => 'Kaarta mageytimna. Roorisil abnisam duuddah.',
+    'findDate' => 'Doorimte ayro (Giriigooriyaan)',
+    'findDated' => 'Ta ayro tasmituh namma saaqata culus. Fakitte wakti milaagimtam duudah.',
+    'findRecurring' => 'Barsiseynah aracal elle bartaan wakti. Fakitte wakti tasmituh ayro doorit.',
+    'findOpenings' => 'Yamaate malcina ayrooril fakitte wakti. Xabbittaak naharat kaadu asmit.',
 ];

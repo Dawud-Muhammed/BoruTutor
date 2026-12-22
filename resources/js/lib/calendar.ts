@@ -122,3 +122,63 @@ export function calendarInZone(timeZone: string) {
         });
     };
 }
+
+export function shift(iso: string, days: number) {
+    const date = new Date(iso + 'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+}
+
+export function weekIndex(iso: string) {
+    return (new Date(iso + 'T00:00:00Z').getUTCDay() + 6) % 7;
+}
+
+export type CalendarView = 'month' | 'week' | 'day' | 'agenda';
+
+// The API accepts inclusive local dates. The database owns the corresponding UTC ranges.
+export function calendarWindow(date: CalendarDate, view: CalendarView) {
+    const iso = convertDate(date)!.iso;
+    const size =
+        view === 'month'
+            ? daysInMonth(date)
+            : view === 'week'
+              ? 7
+              : view === 'day'
+                ? 1
+                : 31;
+    const first =
+        view === 'month'
+            ? shift(iso, 1 - date.day)
+            : view === 'week'
+              ? shift(iso, -weekIndex(iso))
+              : iso;
+    const earliest = convertDate({
+        calendar: 'ethiopian',
+        year: 1,
+        month: 1,
+        day: 1,
+    })!.iso;
+    const from = first < earliest ? earliest : first;
+    const last = shift(first, size - 1);
+    const to = last.startsWith('+') ? '9999-12-31' : last;
+    const length = 1 + (Date.parse(to) - Date.parse(from)) / dayMs;
+    function adjacent(step: -1 | 1) {
+        if (view !== 'month') {
+            const target = shift(iso, step * size);
+            return target < earliest ? null : target;
+        }
+        const month = adjacentMonth(date, step);
+        return month ? convertDate(month)?.iso : null;
+    }
+    return { from, to, length, previous: adjacent(-1), next: adjacent(1) };
+}
+
+// Both editors preview the same Addis Ababa wall time. The request submits
+// only the local date and time. Laravel validates the actual occupied range.
+export function plannedSlot(date: string, time: string, minutes: number) {
+    const startsAt = date + 'T' + time + ':00+03:00';
+    return {
+        startsAt,
+        endsAt: new Date(Date.parse(startsAt) + minutes * 60000).toISOString(),
+    };
+}

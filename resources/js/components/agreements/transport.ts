@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { requestHeaders } from '@/lib/http';
 import type { LabelKey } from '@/types/workspace';
 
@@ -52,20 +52,34 @@ export async function post<T>(
 }
 
 // Private terms are fetched after navigation and stay out of Inertia history.
-export function useRead<T>(url: string, page?: number) {
+export function useRead<T>(url: string, page?: number | object) {
     const scope = String(usePage().props.auth.user?.id);
     const [attempt, retry] = useState(0);
-    const [result, set] = useState<Result<T>>();
+    const [last, set] = useState<{
+        url: string;
+        scope: string;
+        page?: number | object;
+        result: Result<T>;
+    }>();
+    const result =
+        last?.scope === scope && last.url === url && last.page === page
+            ? last.result
+            : undefined;
     useEffect(() => {
         const abort = new AbortController();
-        void post<T>(url, scope, { page }, abort.signal).then((value) => {
-            if (!abort.signal.aborted) set(value);
+        void post<T>(
+            url,
+            scope,
+            typeof page === 'object' ? page : { page },
+            abort.signal,
+        ).then((value) => {
+            if (!abort.signal.aborted) set({ url, scope, page, result: value });
         });
         return () => abort.abort();
     }, [scope, url, page, attempt]);
-    function reload() {
+    const reload = useCallback(() => {
         set(undefined);
         retry((n) => n + 1);
-    }
+    }, []);
     return { scope, result, reload };
 }

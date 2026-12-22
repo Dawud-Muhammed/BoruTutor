@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Data\LessonPlan;
 use App\Queries\ProfileData;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -28,7 +29,7 @@ final class OfferRequest extends ProfileRequest
                 'version' => 'required|integer:strict|between:0,2147483646',
                 'amount' => ['required', 'string', 'regex:/^(?!0(?:\.0{1,2})?$)(?:0|[1-9][0-9]{0,12})(?:\.[0-9]{1,2})?$/D'],
                 'unit' => 'required|string|in:hour,session,week,month',
-                'minutes' => 'required|integer:strict|between:15,240',
+                'minutes' => LessonPlan::MINUTES_RULE,
                 'sessions' => 'required|integer:strict|between:1,32767|gte:frequency',
                 'frequency' => 'required|integer:strict|between:1,7',
                 'per_person' => 'required|boolean:strict',

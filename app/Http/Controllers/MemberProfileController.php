@@ -17,6 +17,7 @@ use App\Models\MemberProfile;
 use App\Policies\BookmarkPolicy;
 use App\Queries\ProfileData;
 use App\Queries\PublicTutor;
+use App\Queries\Scheduling\Availability;
 use App\Queries\TutorEligibility;
 use App\Queries\VerificationQueue;
 use Illuminate\Http\RedirectResponse;
@@ -100,6 +101,8 @@ final class MemberProfileController
         $saved = $saveable && $actor && $policy->manage($actor) &&
             DB::table('tutor_bookmarks')->where('user_id', $actor->id)->where('tutor_id', $saveable)->exists();
 
-        return Inertia::render('profiles/public', ['tutor' => $tutor, 'privatePreview' => false, 'hireable' => $actor && $policy->manage($actor) && $saveable && $actor->id !== $saveable, 'saveable' => (bool) $saveable, 'saved' => $saved]);
+        return Inertia::render('profiles/public', ['tutor' => $tutor, 'privatePreview' => false,
+            'openings' => $saveable ? Availability::publicOpenings($saveable) : [],
+            'hireable' => $actor && $policy->manage($actor) && $saveable && $actor->id !== $saveable, 'saveable' => (bool) $saveable, 'saved' => $saved]);
     }
 }

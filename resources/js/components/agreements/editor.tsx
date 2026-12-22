@@ -15,7 +15,12 @@ import { post } from './transport';
 import type { Fault } from './transport';
 import type { Controls, Quote, Terms } from './types';
 
-type Estimate = { quote?: Quote; fault?: Fault; terms: Terms };
+type Estimate = {
+    quote?: Quote;
+    available?: boolean;
+    fault?: Fault;
+    terms: Terms;
+};
 function useEstimate(
     publicId: string,
     revision: number,
@@ -33,14 +38,19 @@ function useEstimate(
                 revision,
                 ...payload(terms, free),
             };
-            const result = await post<{ quote: Quote }>(
+            const result = await post<{ quote: Quote; available: boolean }>(
                 preview.url(publicId),
                 scope,
                 body,
                 abort.signal,
             );
             if (!abort.signal.aborted)
-                set({ terms, quote: result.data?.quote, fault: result.fault });
+                set({
+                    terms,
+                    quote: result.data?.quote,
+                    available: result.data?.available,
+                    fault: result.fault,
+                });
         }, 350);
         return () => {
             clearTimeout(timer);
@@ -57,7 +67,8 @@ type Props = { controls: Controls; cancel: () => void };
 export function Editor({ controls, cancel }: Props) {
     const { desk, publicId, save, busy } = controls;
     const { t, format } = useLanguage();
-    const [terms, set] = useState(() => initial(desk));
+    const { maxLessons } = usePage().props.lessonLimits;
+    const [terms, set] = useState(() => initial(desk, maxLessons));
     const [reviewing, review] = useState(false);
     const heading = useRef<HTMLHeadingElement>(null);
     const { estimate, retry } = useEstimate(
@@ -97,12 +108,22 @@ export function Editor({ controls, cancel }: Props) {
         });
     }
     const summary = quote && (
-        <Price
-            terms={terms}
-            quote={quote}
-            count={count}
-            approver={source.approver}
-        />
+        <>
+            {estimate?.available === false && (
+                <p
+                    role="status"
+                    className="rounded-lg border border-link p-3 font-medium"
+                >
+                    {t('agTimeUnavailable')}
+                </p>
+            )}
+            <Price
+                terms={terms}
+                quote={quote}
+                count={count}
+                approver={source.approver}
+            />
+        </>
     );
     return (
         <div data-test="agreement-editor" className="space-y-4">

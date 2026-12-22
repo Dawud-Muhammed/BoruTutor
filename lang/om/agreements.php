@@ -6,7 +6,7 @@ return [
     'agTitle' => 'Waliigalteewwan barsiisuu',
     'agOpen' => 'Waliigaltee bani',
     'agWaiting' => 'Fudhatama eeggata',
-    'agAccepted' => 'Fudhatame · beellama eeggata',
+    'agAccepted' => 'Fudhatame',
     'agChanges' => 'Jijjiiramni gaafatame',
     'agPrepare' => 'Waliigaltee qopheessi',
     'agReview' => 'Waliigaltee sakatta’i',
@@ -57,4 +57,6 @@ return [
     'agStop' => 'Kun fooyya’iinsa kana qaamota lamaaniif cufa. Itti fufuuf waliigaltee fi fudhatama haaraa barbaachisa.',
     'agRevisit' => 'Haalli tokko tokko sakatta’amuu qaba. Fooyya’iinsa haaraa dhiheessuu dura guyyaafi haala daldalaa ilaali.',
     'agSend' => 'Fooyya’iinsa sakatta’iinsaaf ergi',
+    'agTimeUnavailable' => 'Barsiisaan yoo xiqqaate barnoota tokkoof hin argamu. Guyyaa fi sa’aatii ilaali. Waliigaluu qofaan yeroon hin qabamu.',
+    'agMonthEnd' => 'Guyyaa dhumaa ji’a kanaa fayyadami',
 ];

@@ -40,4 +40,8 @@ return [
     'findLow' => 'Lowest price first',
     'findHigh' => 'Highest price first',
     'findMapError' => 'Map unavailable. You can still use the list.',
+    'findDate' => 'Specific date (Gregorian)',
+    'findDated' => 'Enter both times to check this date. Openings may change.',
+    'findRecurring' => 'Usual times in the tutor’s time zone. Choose a date to check an opening.',
+    'findOpenings' => 'Open times in the next seven days. Check again before reserving.',
 ];

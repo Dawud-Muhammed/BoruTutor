@@ -8,6 +8,7 @@ use App\Data\Hundredths;
 use App\Data\ServiceAreas;
 use App\Queries\Discovery\SubjectTerms;
 use App\Queries\ProfileData;
+use App\Support\Localization\Languages;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -48,7 +49,8 @@ final class TutorSearchRequest extends FormRequest
             'support' => [$transient, 'array', 'list', 'max:5'],
             'support.*' => [...$choice('accommodation'), 'distinct:strict'],
             'unit' => 'bail|string|in:hour,session,week,month', 'min' => $money, 'max' => $money,
-            'day' => 'integer|between:1,7', 'start' => 'required_with:end|date_format:H:i', 'end' => 'date_format:H:i',
+            'date' => ['bail', 'string', 'date_format:Y-m-d', 'missing_with:day', 'after_or_equal:'.now(Languages::ZONE)->toDateString()],
+            'day' => 'integer|between:1,7', 'start' => 'required_with:end,date|date_format:H:i', 'end' => 'required_with:date|date_format:H:i',
             'volunteer' => 'boolean', 'sort' => 'bail|string|in:relevant,nearest,low,high',
             'area' => ['bail', 'string', Rule::in(array_keys(ServiceAreas::POINTS))],
             'radius' => 'integer|in:1,3,5,10,20', 'page' => 'integer|between:1,10000',
@@ -75,6 +77,9 @@ final class TutorSearchRequest extends FormRequest
             if (isset($data['min'], $data['max']) && Hundredths::parse($data['min']) > Hundredths::parse($data['max'])) {
                 $validator->errors()->add('max', 'dsRange');
             }
+            if (isset($data['date']) && now(Languages::ZONE)->format('Y-m-d H:i') >= $data['date'].' '.$data['start']) {
+                $validator->errors()->add('date', 'dsDate');
+            }
             if (isset($data['start'], $data['end']) && $data['end'] <= $data['start']) {
                 $validator->errors()->add('end', 'dsTime');
             }
@@ -96,7 +101,8 @@ final class TutorSearchRequest extends FormRequest
             $errors[$field] = [match ($field) {
                 'q' => 'dsKeyword',
                 'lat','lng','area','radius' => 'dsLocation',
-                'start','end','day' => 'dsTime',
+                'date' => 'dsDate',
+                'start','end','day' => $this->filled('date') ? 'dsDate' : 'dsTime',
                 'unit' => 'dsUnit',
                 'min','max' => 'dsRange',
                 'sort' => $this->input('sort') === 'nearest' ? 'dsNearest' : 'dsInvalid',

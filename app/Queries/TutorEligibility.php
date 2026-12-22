@@ -10,6 +10,7 @@ use App\Models\MemberProfile;
 use App\Models\ProfileSubmission;
 use App\Models\User;
 use App\Queries\Discovery\TutorOffers;
+use App\Queries\Scheduling\Availability;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -79,6 +80,19 @@ final readonly class TutorEligibility
         return $current;
     }
 
+    /** Current professional approval does not require a public listing.
+     * @return Builder<MemberProfile> */
+    public function approvedTutors(): Builder
+    {
+        $qualifications = DB::table('tutor_qualifications as q')
+            ->whereColumn('q.user_id', 'member_profiles.user_id')->selectRaw('1');
+        $invalid = (clone $qualifications)->whereNotExists(DB::table('media as evidence')
+            ->whereColumn('evidence.public_id', 'q.evidence_uuid')->whereColumn('evidence.owner_id', 'q.user_id')
+            ->where('evidence.purpose', 'tutor_evidence')->where('evidence.status', 'active')->selectRaw('1'));
+
+        return $this->approved('tutor', currentEvidence: true)->whereExists($qualifications)->whereNotExists($invalid);
+    }
+
     /**
      * @param  list<string>  $subjects
      * @param  array<string,mixed>  $filters
@@ -86,19 +100,11 @@ final readonly class TutorEligibility
      */
     public function discoverable(array $subjects = [], array $filters = []): Builder
     {
-        // Constrain the same active offers that establish eligibility. A
-        // subject/grade or time/format must never match across two rows.
-        $qualifications = DB::table('tutor_qualifications as q')
-            ->whereColumn('q.user_id', 'member_profiles.user_id')->selectRaw('1');
-        $invalid = (clone $qualifications)->whereNotExists(DB::table('media as evidence')
-            ->whereColumn('evidence.public_id', 'q.evidence_uuid')->whereColumn('evidence.owner_id', 'q.user_id')
-            ->where('evidence.purpose', 'tutor_evidence')->where('evidence.status', 'active')->selectRaw('1'));
-
-        return $this->approved('tutor', currentEvidence: true)->where('member_profiles.published', true)
+        // A subject/grade or time/format must never match across two rows.
+        return $this->approvedTutors()->where('member_profiles.published', true)
             ->whereNotNull('member_profiles.display_name')->whereNotNull('member_profiles.headline')
             ->whereNotNull('member_profiles.biography')->whereNotNull('member_profiles.rate_santim')
-            ->whereExists($qualifications)->whereNotExists($invalid)
-            ->whereExists(TutorOffers::pairs($subjects, $filters['grade'] ?? null))->whereExists(TutorOffers::slots($filters))
+            ->whereExists(TutorOffers::pairs($subjects, $filters['grade'] ?? null))->whereExists(Availability::search($filters))
             ->whereExists(TutorOffers::references()->where('v.group_name', 'method'))
             ->whereExists(TutorOffers::references()->where('v.group_name', 'teaching_language'));
     }

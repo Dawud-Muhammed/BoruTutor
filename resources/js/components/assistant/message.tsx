@@ -46,7 +46,7 @@ function discoveryLink(url: string) {
         .slice(8)
         .split('&')
         .every((field) =>
-            /^(?:subject|grade|language|format|method|area|unit|volunteer|max)=[a-zA-Z0-9.]+$/u.test(
+            /^(?:date=\d{4}-\d{2}-\d{2}|(?:start|end)=\d{2}%3A\d{2}|(?:subject|grade|language|format|method|area|unit|volunteer|max)=[a-zA-Z0-9.]+)$/u.test(
                 field,
             ),
         );
@@ -115,6 +115,7 @@ export default function Bubble({
             '/profile/tutor',
             '/saved-tutors',
             '/agreements',
+            '/bookings',
             '/requests',
             '/requests/create',
         );
@@ -125,7 +126,7 @@ export default function Bubble({
             paths.includes(link.url) ||
             (workspace?.category === 'member' &&
                 row.provider === 'site' &&
-                /^\/agreements\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?:\/review)?$/u.test(
+                /^\/(?:agreements|bookings)\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?:\/review)?$/u.test(
                     link.url,
                 )) ||
             (row.provider === 'site' && discoveryLink(link.url)),

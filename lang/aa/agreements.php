@@ -6,7 +6,7 @@ return [
     'agTitle' => 'Barisô sittin geyitte',
     'agOpen' => 'Sittin gey fak',
     'agWaiting' => 'Oggol qambaalan',
-    'agAccepted' => 'Oggolime · ballama qambaalan',
+    'agAccepted' => 'Oggolime',
     'agChanges' => 'Milaagi essertime',
     'agPrepare' => 'Sittin gey massoys',
     'agReview' => 'Sittin gey wagitta',
@@ -57,4 +57,6 @@ return [
     'agStop' => 'Ta gexso nammi exxah aliftima. Guubisuh qusbâ sharti kee oggol faxximta.',
     'agRevisit' => 'Gersi sharti wagitto faxxa. Qusbâ gexso xayyossaak naharat ayro kee gaddalih sharti wagitta.',
     'agSend' => 'Gexso wagittoh rub',
+    'agTimeUnavailable' => 'Barsiseyna inkih innam inkitti darsih ma geytima. Ayro kee saaqata wagit. Oggol calli wakti ma xabbitta.',
+    'agMonthEnd' => 'Ta alsih cabo ayro xoqoysima',
 ];

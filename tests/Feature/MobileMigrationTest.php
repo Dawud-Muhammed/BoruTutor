@@ -37,7 +37,7 @@ final class MobileMigrationTest extends TestCase
         // Request revisions depend on study groups and family rosters.
         $marketplace = glob(database_path('migrations/2026_12_28_*'));
         $this->assertCount(5, $marketplace);
-        $files = [...$files, ...$publication, ...$profiles, ...$participation, ...$discovery, ...$marketplace, ...glob(database_path('migrations/2026_12_29_*'))];
+        $files = [...$files, ...$publication, ...$profiles, ...$participation, ...$discovery, ...$marketplace, ...glob(database_path('migrations/2026_12_29_*')), ...glob(database_path('migrations/2026_12_30_*'))];
         foreach (array_reverse($files) as $file) {
             (require $file)->down();
         }
@@ -47,6 +47,7 @@ final class MobileMigrationTest extends TestCase
         $this->assertFalse(Schema::hasTable('guardian_links'));
         $this->assertFalse(Schema::hasTable('tutoring_requests'));
         $this->assertFalse(Schema::hasTable('tutor_hires'));
+        $this->assertFalse(Schema::hasTable('bookings'));
         $record = User::factory()->withTwoFactor()->make()->getAttributes();
         unset($record['mobile'],$record['mobile_verified_at'],$record['session_version'],$record['category'],$record['access_version']);
         $id = DB::table('users')->insertGetId($record);

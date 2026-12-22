@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { FieldErrors, Section } from '@/components/profiles/fields';
 import {
@@ -31,6 +31,7 @@ function focus(id: string) {
 }
 
 export default function RequestEditor(props: EditorProps) {
+    const { maxMinutes } = usePage().props.lessonLimits;
     const { options, choices, places, target, record, history } = props;
     const { t, format } = useLanguage();
     const {
@@ -83,6 +84,7 @@ export default function RequestEditor(props: EditorProps) {
             data,
             count,
             save ? stages.length - 1 : step,
+            maxMinutes,
             save,
         );
         if (Object.keys(problems).length) return report(problems);

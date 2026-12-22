@@ -30,10 +30,10 @@ final readonly class AgreementBook
      * @param  Closure(AgreementState):T  $work
      * @return T
      */
-    public function open(User $actor, TutoringRequest $request, ?int $expected, Closure $work): mixed
+    public function open(User $actor, TutoringRequest $request, ?int $expected, Closure $work, bool $writing = false): mixed
     {
-        return $this->access->reviewTransaction(function () use ($actor, $request, $expected, $work) {
-            $r = TutoringRequest::query()->lock($expected !== null)->findOrFail($request->id);
+        return $this->access->reviewTransaction(function () use ($actor, $request, $expected, $work, $writing) {
+            $r = TutoringRequest::query()->lock($writing || $expected !== null)->findOrFail($request->id);
             $requirements = $this->match->requirements($r);
             if ($requirements->kind !== 'self') {
                 Participation::lockRelationships();

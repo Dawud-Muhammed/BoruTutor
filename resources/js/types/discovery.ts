@@ -23,6 +23,7 @@ export type SearchFilters = {
     min?: string;
     max?: string;
     day?: number;
+    date?: string;
     start?: string;
     end?: string;
     support?: string[];

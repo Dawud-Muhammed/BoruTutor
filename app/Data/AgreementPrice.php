@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Data;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use DomainException;
 
 /** One entry per dated lesson. Every entry is a fixed amount for the complete roster. */
@@ -25,12 +23,12 @@ final readonly class AgreementPrice
             'grouping' => 'required|string|in:together,separate',
             'start' => 'required|date_format:Y-m-d',
             'end' => 'required|date_format:Y-m-d',
-            'frequency' => 'required|integer:strict|between:1,7',
-            'lessons' => 'required|array|list|min:1|max:128',
+            'frequency' => 'required|integer:strict|between:1,'.LessonPlan::MAX_LESSONS,
+            'lessons' => 'required|array|list|min:1|max:'.LessonPlan::MAX_LESSONS,
             'lessons.*' => 'required|array:date,time,minutes,allocation',
             'lessons.*.date' => 'required|date_format:Y-m-d',
             'lessons.*.time' => 'required|date_format:H:i',
-            'lessons.*.minutes' => 'required|integer:strict|between:15,240',
+            'lessons.*.minutes' => LessonPlan::MINUTES_RULE,
             'lessons.*.allocation' => 'nullable|string|max:16',
         ];
     }
@@ -42,7 +40,7 @@ final readonly class AgreementPrice
             || $learners < 1 || ($terms['per_person'] && ($learners === 1 || $voluntary))) {
             throw new DomainException('comAmount');
         }
-        self::coverage($terms);
+        LessonPlan::validate($terms);
         $lessons = $terms['lessons'];
         $rate = self::money($terms['amount']);
         if ($voluntary && $rate !== 0) {
@@ -90,51 +88,5 @@ final readonly class AgreementPrice
         } catch (DomainException) {
             throw new DomainException($error);
         }
-    }
-
-    /** @param array<string,mixed> $terms */
-    private static function coverage(array $terms): void
-    {
-        $start = self::date($terms['start']);
-        $end = self::date($terms['end']);
-        $days = (int) $start->diff($end)->format('%a') + 1;
-        $lessons = $terms['lessons'];
-        $count = count($lessons);
-        $frequency = $terms['frequency'];
-        $valid = match ($terms['unit']) {
-            'session' => $count === 1,
-            'week' => $days <= 7 && $frequency === $count,
-            'month' => $days <= 31,
-            'hour' => true,
-            default => false,
-        };
-        if (! $valid || $start > $end || ! array_is_list($lessons) || $count > 128 || $frequency < 1 || $frequency > min(7, $count)) {
-            throw new DomainException('comCoverage');
-        }
-
-        $limit = $end->modify('+1 day');
-        $previous = $start;
-        foreach ($lessons as $lesson) {
-            $instant = self::date($lesson['date'], $lesson['time']);
-            $duration = $lesson['minutes'];
-            if (! is_int($duration) || $duration < 15 || $duration > 240 || $instant < $previous) {
-                throw new DomainException('comCoverage');
-            }
-            $previous = $instant->modify("+$duration minutes");
-            if ($previous > $limit) {
-                throw new DomainException('comCoverage');
-            }
-        }
-    }
-
-    private static function date(string $date, string $time = '00:00'): DateTimeImmutable
-    {
-        $local = $date.' '.$time;
-        $value = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $local, new DateTimeZone('Africa/Addis_Ababa'));
-        if (! $value || $value->format('Y-m-d H:i') !== $local) {
-            throw new DomainException('comCoverage');
-        }
-
-        return $value;
     }
 }

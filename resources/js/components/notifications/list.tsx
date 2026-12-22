@@ -1,3 +1,4 @@
+import { index as bookings } from '@/routes/bookings';
 import { router, usePage } from '@inertiajs/react';
 import { ArrowUpRight, Check, CheckCheck } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -16,6 +17,8 @@ export type Notice = {
     read: boolean;
 };
 function destination(title?: LabelKey) {
+    if (title?.startsWith('inboxBooking'))
+        return { url: bookings.url(), label: 'bkTitle' } as const;
     if (title?.startsWith('inboxAgreement'))
         return { url: '/agreements', label: 'agTitle' } as const;
     if (title?.startsWith('inboxRequest'))

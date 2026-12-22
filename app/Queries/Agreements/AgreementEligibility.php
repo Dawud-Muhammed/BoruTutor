@@ -19,7 +19,6 @@ class AgreementEligibility
 
     public function funded(int $requestId): bool
     {
-        // No funding orders exist yet. Replace this check under the hire lock before introducing them.
-        return false;
+        return DB::table('bookings')->where('request_id', $requestId)->whereIn('status', ['confirmed', 'review'])->exists();
     }
 }

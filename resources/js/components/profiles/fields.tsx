@@ -42,7 +42,14 @@ type FieldProps = {
 type TextProps = FieldProps &
     Pick<
         ComponentProps<'input'>,
-        'type' | 'inputMode' | 'maxLength' | 'minLength' | 'list' | 'readOnly'
+        | 'type'
+        | 'inputMode'
+        | 'maxLength'
+        | 'minLength'
+        | 'min'
+        | 'max'
+        | 'list'
+        | 'readOnly'
     > & { rows?: number };
 
 // JSON editors keep field errors in the active form across language changes.

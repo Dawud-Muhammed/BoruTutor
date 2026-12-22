@@ -18,7 +18,7 @@ export const copy = JSON.parse(
             '-r',
             `foreach (array_slice($argv, 1) as $locale) {
             $messages[$locale]['published'] = require "database/data/site/$locale.php";
-            foreach (['common','access','account','ai','workspace','privilege','governance','calendar','notifications','support','photo','cms','branding','publishing','commission','profiles','verification','participation','discovery','market','search','work','requests','offers','marketplace','agreements','commercial','groups','family','observation','site','auth','validation','google','mobile','sms','errors'] as $group) {
+            foreach (['common','access','account','ai','workspace','privilege','governance','calendar','notifications','support','photo','cms','branding','publishing','commission','profiles','verification','participation','discovery','market','search','work','requests','offers','marketplace','agreements','commercial','bookings','groups','family','observation','site','auth','validation','google','mobile','sms','errors'] as $group) {
                 $messages[$locale][$group] = require "lang/$locale/$group.php";
             }
         }
@@ -177,6 +177,10 @@ export async function selectLanguage(
             const catalog = await response.json();
             assert.equal(catalog.locale, locale);
             const ai = { ...copy[locale].ai };
+            delete ai.bkHelpBoundary;
+            delete ai.bkHelpReserved;
+            delete ai.bkHelpExpiry;
+            delete ai.bkHelpWindow;
             delete ai.agHelpBoundary;
             delete ai.agHelpChoose;
             delete ai.aiPublishingGuide;
@@ -237,6 +241,7 @@ export async function selectLanguage(
                 ...marketplace,
                 ...copy[locale].agreements,
                 ...copy[locale].commercial,
+                ...copy[locale].bookings,
             });
             const announcement = copy[locale].common.languageSaved.replace(
                 ':language',

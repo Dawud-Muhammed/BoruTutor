@@ -10,4 +10,5 @@ return [
     'dsLocation' => 'Dooro aag ama goob sax ah iyo masaafad.',
     'dsKeyword' => 'Adeegso ilaa 100 xaraf oo ka reeb goobaha gaarka ah.',
     'dsNearest' => 'Dooro aag ama isticmaal goobtaada si aad masaafad ugu kala hormariso.',
+    'dsDate' => 'Dooro taariikh mustaqbalka ah iyo labada waqti. Maalinta toddobaadka bannaan ka tag.',
 ];

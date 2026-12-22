@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actions\Auth\RecoverPendingSms;
+use App\Actions\Bookings\ExpireReservation;
 use App\Services\Sms\SmsCatcherSender;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -43,3 +44,9 @@ Artisan::command('ai:prune', function (): void {
 })->purpose('Delete expired conversations and usage older than 30 days');
 
 Schedule::command('ai:prune')->daily();
+
+Artisan::command('bookings:expire', function (ExpireReservation $expiry): void {
+    $this->info('Expired reservations: '.$expiry->due());
+})->purpose('Release up to 100 overdue unpaid reservations');
+
+Schedule::command('bookings:expire')->everyMinute();

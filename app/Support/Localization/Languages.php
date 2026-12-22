@@ -24,10 +24,11 @@ final class Languages
         'aa' => ['name' => 'Afar', 'native' => 'Qafar af', 'region' => 'aa-ET', 'dir' => 'ltr'],
     ];
 
-    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission', 'profiles', 'verification', 'cms', 'branding', 'family', 'groups', 'observation', 'participation', 'discovery', 'search', 'market', 'work', 'requests', 'offers', 'marketplace', 'agreements', 'commercial'];
+    public const UI = ['common', 'access', 'account', 'ai', 'workspace', 'governance', 'privilege', 'calendar', 'notifications', 'support', 'photo', 'site', 'publishing', 'commission', 'profiles', 'verification', 'cms', 'branding', 'family', 'groups', 'observation', 'participation', 'discovery', 'search', 'market', 'work', 'requests', 'offers', 'marketplace', 'agreements', 'commercial', 'bookings'];
 
     // Delivered through the authenticated assistant, never bundled into language switch responses.
     public const SERVER_GUIDES = [
+        'bkHelpBoundary', 'bkHelpReserved', 'bkHelpExpiry', 'bkHelpWindow',
         'agHelpBoundary', 'agHelpChoose', 'aiPublishingGuide', 'aiCommissionGuide', 'aiParticipationQuestion', 'aiMemberOnly',
         'aiFamilyGuide', 'aiGroupGuide', 'aiGroupAuthority', 'aiObservationGuide',
         'jobsBoundary', 'jobsUnits', 'jobsDraft', 'jobsReview', 'jobsEligibility',
@@ -102,6 +103,13 @@ final class Languages
         }
         if ($page?->user()) {
             $groups[] = 'notifications';
+            $messages['bkTitle'] = self::group('bookings', $locale)['bkTitle'];
+            if ($page->is('bookings*', 'agreements*', 'dashboard')) {
+                $groups[] = 'bookings';
+            }
+            if ($page->is('bookings*')) {
+                array_push($groups, 'agreements', 'commercial', 'requests', 'family', 'groups', 'offers', 'work', 'support', 'account', 'governance');
+            }
             $messages += array_intersect_key(self::group('agreements', $locale), array_flip(['agTitle', 'agOpen', 'agAccepted']));
             $messages += array_intersect_key(self::group('commercial', $locale), array_flip(['comPayout', 'comConditions', 'eventConditionsPublished']));
             if ($page->is('agreements*', 'dashboard', 'requests*')) {

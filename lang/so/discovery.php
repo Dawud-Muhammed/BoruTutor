@@ -40,4 +40,8 @@ return [
     'findLow' => 'Ugu jaban marka hore',
     'findHigh' => 'Ugu qaalisan marka hore',
     'findMapError' => 'Khariidadda lama heli karo. Liiska waad adeegsan kartaa.',
+    'findDate' => 'Taariikh gaar ah (Miilaadi)',
+    'findDated' => 'Geli labada waqti si aad u hubiso taariikhdan. Waqtiyada bannaan way is beddeli karaan.',
+    'findRecurring' => 'Waqtiyada caadiga ah ee aagga waqtiga macallinka. Dooro taariikh si aad boos u hubiso.',
+    'findOpenings' => 'Waqtiyada bannaan toddobada maalmood ee soo socda. Dib u hubi ka hor qabashada.',
 ];

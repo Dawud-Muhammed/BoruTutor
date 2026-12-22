@@ -1,3 +1,4 @@
+import { plannedSlot } from '@/lib/calendar';
 import { CalendarDays, ReceiptText } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { units } from '@/components/profiles/lessons';
@@ -155,9 +156,10 @@ export function Schedule({
             )}
             <ol className="divide-y border-y">
                 {terms.lessons.map((lesson, i) => {
-                    const start = lesson.date + 'T' + lesson.time + ':00+03:00';
-                    const end = new Date(
-                        Date.parse(start) + lesson.minutes * 60000,
+                    const { startsAt: start, endsAt: end } = plannedSlot(
+                        lesson.date,
+                        lesson.time,
+                        lesson.minutes,
                     );
                     const unit = quote.units[i];
                     return (
@@ -185,11 +187,11 @@ export function Schedule({
                             <p className="text-sm text-muted-foreground">
                                 <time dateTime={start}>{lesson.time}</time> –{' '}
                                 {localDate(end)?.iso === lesson.date ? (
-                                    <time dateTime={end.toISOString()}>
+                                    <time dateTime={end}>
                                         {format.time(end)}
                                     </time>
                                 ) : (
-                                    <Timestamp value={end.toISOString()} />
+                                    <Timestamp value={end} />
                                 )}{' '}
                                 · {t('workMinutes', { count: lesson.minutes })}
                             </p>

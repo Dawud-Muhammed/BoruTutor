@@ -9,6 +9,7 @@ use App\Actions\Profiles\PublishProfile;
 use App\Data\ServiceAreas;
 use App\Models\MemberProfile;
 use App\Models\User;
+use App\Queries\Scheduling\Availability;
 use App\Queries\TutorEligibility;
 use App\Support\Localization\Languages;
 use Database\Seeders\DatabaseSeeder;
@@ -110,6 +111,24 @@ final class SearchTutorsTest extends TestCase
         self::assertSame(1, $this->search->execute(['q' => 'Hana'])['total']);
         self::assertSame(0, $this->search->execute(['q' => '%'])['total']);
         self::assertSame(1, $this->search->execute()['total']);
+    }
+
+    public function test_date_search_covers_one_real_window_and_preserves_the_tutors_local_zone(): void
+    {
+        $profile = $this->publishedTutor(User::factory()->create());
+        $date = now(Languages::ZONE)->next('Monday')->toDateString();
+        $filters = ['date' => $date, 'start' => '08:00', 'end' => '10:00', 'format' => 'formatOnline'];
+        $this->postJson('/tutors/search', $filters)->assertOk()->assertJsonPath('total', 1);
+        self::assertSame(0, $this->search->execute(['end' => '10:01'] + $filters)['total']);
+        self::assertSame(0, $this->search->execute(['format' => 'formatInPerson'] + $filters)['total']);
+        $range = [['date' => $date, 'time' => '08:00', 'minutes' => 120]];
+        self::assertTrue(Availability::openPlan($profile->user_id, 'formatOnline', $range));
+        self::assertSame([['date' => $date, 'time' => '08:00']], Availability::openings($profile->user_id, 'formatOnline', 120, $date, $date));
+        self::assertSame([], Availability::openings($profile->user_id, 'formatOnline', 121, $date, $date));
+        $profile->forceFill(['timezone' => 'UTC'])->save();
+        self::assertSame(0, $this->search->execute($filters)['total']);
+        self::assertSame(1, $this->search->execute(['start' => '11:00', 'end' => '13:00'] + $filters)['total']);
+        self::assertFalse(Availability::advertisedPlan($profile->user_id, 'formatOnline', $range));
     }
 
     public function test_availability_is_half_open_with_a_single_active_format_per_interval(): void

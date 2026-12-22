@@ -155,3 +155,11 @@ Writing help in the request and proposal editors uses the existing opt-in [copye
 On the current agreement page, ask “Why am I paying 800 ETB?” or “What changed between these two versions?” [AgreementGuidance](../app/Services/Assistant/AgreementGuidance.php) opens the same authorized desk as the Member screen. It reports the latest submitted revision and compares it with its predecessor. It uses stored amounts and localized labels, regardless of the draft or history tab open in the browser. Open the revision itself for the complete lesson list.
 
 The reply is local. The transcript retains a topic label in place of the private exchange. Agreement details, personal notes, wallets and numbers from the conversation stay out of model history. There is no tool for editing, accepting, reserving or paying. Type a request to accept the terms to verify refusal. With AI off, use the regular review, history and confirmation controls.
+
+## Reservations and scheduling
+
+Ask “When is my next Mathematics lesson?” or “Which lessons are reserved?” to see up to five matches on your upcoming agenda. From a booking, ask “Has my tutor accepted the schedule change?” or “Which available times can I propose?” [BookingGuidance](../app/Services/Assistant/BookingGuidance.php) uses the same role checks as the calendar. Times in local answers use Gregorian dates and Africa/Addis_Ababa. Open the linked booking to see the details in your selected calendar.
+
+For a public availability check, try “Find Mathematics tutors online 2028-02-29 from 09:00–10:00” with a future date and Addis Ababa times. The [availability query](../app/Queries/Scheduling/Availability.php) checks the full requested interval. Results and suggested alternatives may change before confirmation.
+
+The assistant reads locally, retains only a topic label for each scheduling turn and sends no appointment details to the provider. It cannot reserve, cancel, move, pay or accept a change. The ordinary calendar and confirmation forms remain available with AI disabled. [Simulated tests](../tests/Feature/Assistant/BookingAssistantTest.php) cover authorized guidance, refusals, privacy and occupied slots.

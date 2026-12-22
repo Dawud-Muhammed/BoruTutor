@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { Choice, Choices, TextField } from '@/components/profiles/fields';
 import { units, weekdays } from '@/components/profiles/lessons';
 import type { Unit } from '@/components/profiles/lessons';
@@ -87,6 +88,7 @@ export default function Schedule({
     setInvalidDate,
 }: DateFields & { count: number }) {
     const { t, format } = useLanguage();
+    const { maxMinutes } = usePage().props.lessonLimits;
     function coverage(unit: Unit, frequency: number) {
         patch({
             unit,
@@ -97,7 +99,10 @@ export default function Schedule({
                     : unit === 'week'
                       ? frequency
                       : unit === 'month'
-                        ? frequency * 4
+                        ? Math.min(
+                              Math.max(data.sessions, frequency),
+                              frequency * 5,
+                          )
                         : Math.max(data.sessions, frequency),
         });
     }
@@ -177,9 +182,9 @@ export default function Schedule({
                             label={t(labels[name])}
                             hint={
                                 name === 'duration'
-                                    ? format.number(15) +
+                                    ? format.number(1) +
                                       '–' +
-                                      format.number(240)
+                                      format.number(maxMinutes)
                                     : undefined
                             }
                             readOnly={

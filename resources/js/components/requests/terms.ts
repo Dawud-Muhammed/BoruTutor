@@ -186,7 +186,13 @@ export function relatedStep(field: string) {
     return field === 'form' ? null : 2;
 }
 
-export function check(data: Terms, count: number, step: number, draft = false) {
+export function check(
+    data: Terms,
+    count: number,
+    step: number,
+    maxMinutes: number,
+    draft = false,
+) {
     const issues: Issues = {};
     if (data.kind !== 'self' && !data.source) issues.source = 'rqInvalid';
     if (!step) return issues;
@@ -212,8 +218,8 @@ export function check(data: Terms, count: number, step: number, draft = false) {
     if (!data.days.length) issues.days = 'rqInvalid';
     if (
         !Number.isInteger(data.duration) ||
-        data.duration < 15 ||
-        data.duration > 240
+        data.duration < 1 ||
+        data.duration > maxMinutes
     )
         issues.duration = 'rqInvalid';
     else if (minutes(data.start) + data.duration > minutes(data.end))

@@ -14,6 +14,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             workspace: Workspace | null;
             name: string;
+            lessonLimits: { maxLessons: number; maxMinutes: number };
             unreadCount: number;
             ai: {
                 scope: string;

@@ -148,6 +148,28 @@ bash tests/Browser/demo.sh --serve --agreements
 
 Stop the demonstration with Ctrl+C. Run `bash tests/Browser/demo.sh --test-agreements` and `bash tests/Browser/demo.sh --test-agreements-disabled` separately against fresh, prepared test databases, with the local Playwright path configured. Each run changes the test records. The first uses simulated AI and the second disables AI.
 
+### Try the booking scenarios
+
+Use a fresh disposable test catalogue and the private sign-in file described above. The optional [booking examples](../database/seeders/Demo/DemoBookings.php) load the agreement prerequisites, extend two fictional tutors’ hours and add a five-person group. They use the week beginning next Monday in Addis Ababa. The launcher prints the date on first application. All credits and voluntary approvals are simulated. No money moves.
+
+```bash
+bash tests/Browser/demo.sh --list
+bash tests/Browser/demo.sh --prepare
+bash tests/Browser/demo.sh --dry-run --bookings
+bash tests/Browser/demo.sh --apply --bookings
+bash tests/Browser/demo.sh --serve --bookings
+```
+
+Open [Bookings](http://localhost:8014/bookings) and navigate to next week. Use [Agreements](http://localhost:8014/agreements) for lessons awaiting reservation. Keep each account in a separate browser profile.
+
+1. As `hybrid` (Selam), propose moving **Tuesday algebra** from 09:00 to Wednesday at 14:00. As `ruth`, reserve **Wednesday algebra**. As `hana`, accept the proposed change. Both the original Tuesday lesson and Ruth’s Wednesday reservation should survive.
+2. As `hana`, reserve **Individual mathematics**. At ETB 400 per hour, Wednesday’s 90 minutes cost ETB 600. Check the pending payment state. As `guardian` (Almaz), compare payer access on this lesson with customer access on **Family equations**. Reserve the family session starting immediately after Tuesday algebra at 10:00.
+3. As `sami`, try **Five physics learners**. Someone already has a lesson. As `kebede`, cancel **Simultaneous equations** with a reason. Try the group reservation again. Inspect it as a learner. **Physics workshop** also has a proposed change to a time another learner has since reserved.
+4. Compare **B-17 weekly lessons** and **Separate lessons** as `hana`. The former covers ETB 300 and ETB 500 together. The latter splits them. Inspect **Free mathematics** and **Revised plan**. As `ruth`, compare **Renewal example**, **Expiry example** and **Late result**. Request cancellation of **Funded example** to trigger review.
+5. Most test holds last 60 minutes. **Deadline practice** for `liya` has five minutes from seeding. With the demo running, use `bash tests/Browser/demo.sh --expire` from another terminal to release due holds. As `abel`, reserve **Next in line**. A second expiry command should leave the new reservation intact.
+
+Stop the demo with Ctrl+C. Reapplying keeps all decisions and deadlines, even after the example dates pass. To recreate upcoming examples **only when all disposable test records can be discarded**, stop the test server and its workers. Run `php artisan test --filter=test_required_extensions_survive_a_database_refresh` to rebuild the guarded `borututor_test` schema and verify extensions. Repeat the launcher steps above. For Playwright, use `--test-bookings` or `--test-bookings-disabled` instead of `--serve --bookings` against fresh, separate runs with the [browser prerequisites](../README.md#browser-regression).
+
 ### Try the participation scenarios
 
 The full catalogue has 58 fictional accounts, including the original 22 and eight participation examples. See the [discovery examples](../README.md#try-tutor-discovery-in-isolation). Selecting `--scenario=guardian` brings in the connected family, classmates, the pending profile, the hybrid tutor and required reviewers. Use separate browser profiles for concurrent sign-ins. A second `--apply` preserves decisions already made. The normal application on port 8013 never receives these examples.

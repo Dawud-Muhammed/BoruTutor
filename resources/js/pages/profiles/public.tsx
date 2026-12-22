@@ -8,17 +8,20 @@ import Translation from '@/components/profiles/translation';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useInitials } from '@/hooks/use-initials';
 import { useLanguage } from '@/hooks/use-language';
+import type { Opening } from '@/components/profiles/details';
 import type { PublicTutor } from '@/types/profiles';
 
 export default function Public({
     tutor,
     privatePreview,
+    openings,
     hireable,
     saveable,
     saved,
 }: {
     tutor: PublicTutor;
     privatePreview: boolean;
+    openings?: Opening[];
     hireable?: boolean;
     saveable?: boolean;
     saved?: boolean;
@@ -137,7 +140,7 @@ export default function Public({
                         />
                     </div>
                 </section>
-                <TutorDetails data={tutor} />
+                <TutorDetails data={tutor} openings={openings} />
             </div>
         </article>
     );

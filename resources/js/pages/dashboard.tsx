@@ -1,3 +1,4 @@
+import { index as bookingIndex } from '@/routes/bookings';
 import { states as agreementStates } from '@/components/agreements/types';
 import ParticipationOverview, {
     type ParticipationSummary,
@@ -74,12 +75,14 @@ function ActivityPicker() {
 }
 
 export default function Dashboard({
+    bookings,
     agreements,
     security,
     profileSummary,
     participation,
     requests,
 }: {
+    bookings?: { upcoming: number; pending: number; reserved: number };
     agreements: Partial<Record<keyof typeof agreementStates, number>>;
     requests: { drafts: number; open: number; incoming: number };
     security: { google: boolean; twoFactor: boolean; passkeys: number };
@@ -129,6 +132,41 @@ export default function Dashboard({
                 </div>
                 <SharedLandscape className="hidden w-44 shrink-0 xl:block" />
             </div>
+            {bookings && (
+                <section
+                    aria-labelledby="booking-heading"
+                    className="rounded-xl border bg-card p-4"
+                >
+                    <h2 id="booking-heading" className="workspace-heading">
+                        <Link
+                            href={bookingIndex.url()}
+                            className="action-link inline-flex min-h-11 items-center gap-1"
+                        >
+                            {t('bkTitle')}
+                            <ArrowUpRight
+                                aria-hidden
+                                className="size-5 shrink-0"
+                            />
+                        </Link>
+                    </h2>
+                    <ul
+                        className="flex flex-wrap gap-x-5 gap-y-2 text-sm"
+                        data-test="booking-counts"
+                    >
+                        <li>
+                            {t('bkUpcoming')} ·{' '}
+                            {format.number(bookings.upcoming)}
+                        </li>
+                        <li>
+                            {t('bkReserved')} ·{' '}
+                            {format.number(bookings.reserved)}
+                        </li>
+                        <li>
+                            {t('bkPending')} · {format.number(bookings.pending)}
+                        </li>
+                    </ul>
+                </section>
+            )}
             {Object.keys(agreements).length > 0 && (
                 <section
                     aria-labelledby="agreement-heading"

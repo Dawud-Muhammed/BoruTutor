@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Requests;
 
 use App\Data\Hundredths;
+use App\Data\LessonPlan;
 use App\Data\ServiceAreas;
 use App\Queries\ProfileData;
 use Illuminate\Support\Facades\Validator;
@@ -40,7 +41,7 @@ final readonly class RequestTerms
             'start' => 'required|date_format:H:i', 'end' => 'required|date_format:H:i',
             'days' => 'required|array|list|between:1,7', 'days.*' => 'required|integer:strict|between:1,7|distinct:strict',
             'start_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.now('Africa/Addis_Ababa')->toDateString()],
-            'calendar' => 'required|string|in:gregorian,ethiopian', 'duration' => 'required|integer:strict|between:15,240',
+            'calendar' => 'required|string|in:gregorian,ethiopian', 'duration' => LessonPlan::MINUTES_RULE,
             'frequency' => 'required|integer:strict|between:1,7', 'sessions' => 'required|integer:strict|between:1,32767',
             'amount' => [$required, 'string', 'regex:/^(0|[1-9][0-9]{0,12})(\.[0-9]{1,2})?$/D'],
             'unit' => 'required|string|in:hour,session,week,month', 'per_person' => 'required|boolean:strict',

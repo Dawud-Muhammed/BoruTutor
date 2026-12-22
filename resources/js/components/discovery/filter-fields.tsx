@@ -1,5 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { units, weekdays } from '@/components/profiles/lessons';
+import { Timestamp } from '@/components/shared/timestamp';
+import { localDate } from '@/lib/translations';
 import { useLanguage } from '@/hooks/use-language';
 import type { DiscoveryProps, SearchFilters } from '@/types/discovery';
 import type { LabelKey } from '@/types/workspace';
@@ -160,9 +162,32 @@ export function FilterFields({ draft, edit, choices, showMore }: Props) {
                                 key,
                             ])}
                             onChange={(day) =>
-                                edit({ day: day ? Number(day) : undefined })
+                                edit({
+                                    day: day ? Number(day) : undefined,
+                                    date: undefined,
+                                })
                             }
                         />
+                        <label className="block">
+                            {t('findDate')}
+                            <input
+                                type="date"
+                                id="find-date"
+                                data-test="find-date"
+                                className="find-input"
+                                min={localDate(new Date())?.iso}
+                                value={draft.date ?? ''}
+                                onChange={(e) =>
+                                    edit({
+                                        day: undefined,
+                                        date: e.target.value || undefined,
+                                    })
+                                }
+                            />
+                        </label>
+                        {draft.date && localDate(draft.date) && (
+                            <Timestamp value={draft.date} dateOnly />
+                        )}
                         <div className="find-pair">
                             {(['start', 'end'] as const).map((name) => (
                                 <label key={name}>
@@ -181,7 +206,9 @@ export function FilterFields({ draft, edit, choices, showMore }: Props) {
                             ))}
                         </div>
                         <p className="mt-2 text-sm text-muted-foreground">
-                            {t('prZone')} · Africa/Addis_Ababa. {t('prGeneral')}
+                            {draft.date
+                                ? t('findDated') + ' · Africa/Addis_Ababa'
+                                : t('findRecurring')}
                         </p>
                     </fieldset>
                     <fieldset>

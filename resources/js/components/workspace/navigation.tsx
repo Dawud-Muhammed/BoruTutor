@@ -1,3 +1,4 @@
+import { index as bookings } from '@/routes/bookings';
 import { index as family } from '@/routes/family';
 import { index as groupsIndex } from '@/routes/groups';
 import { index as observation } from '@/routes/observation';
@@ -13,6 +14,7 @@ import {
     BriefcaseBusiness,
     BookMarked,
     Calculator,
+    CalendarDays,
     ClipboardList,
     FileSignature,
     Folders,
@@ -84,6 +86,11 @@ export default function WorkspaceNavigation({
                       title: t('rqTitle'),
                       url: '/requests',
                       icon: ClipboardList,
+                  },
+                  {
+                      title: t('bkTitle'),
+                      url: bookings.url(),
+                      icon: CalendarDays,
                   },
                   {
                       title: t('agTitle'),

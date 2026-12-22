@@ -40,4 +40,8 @@ return [
     'findLow' => 'Gatii xiqqaa irraa',
     'findHigh' => 'Gatii guddaa irraa',
     'findMapError' => 'Kaartaan hin jiru. Tarree fayyadamuu dandeessa.',
+    'findDate' => 'Guyyaa murtaa’e (Giriigooriyaan)',
+    'findDated' => 'Guyyaa kana mirkaneessuuf sa’aatii lamaan galchi. Yeroon banaan jijjiiramuu danda’a.',
+    'findRecurring' => 'Sa’aatii yeroo idilee naannoo barsiisaa. Yeroo banaa mirkaneessuuf guyyaa filadhu.',
+    'findOpenings' => 'Yeroo banaa guyyoota torban itti aanan. Qabsiisuu dura irra deebi’ii mirkaneessi.',
 ];

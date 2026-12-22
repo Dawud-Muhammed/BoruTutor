@@ -138,7 +138,7 @@ final readonly class AssistantTools
             throw new AiFailure('unsafe');
         }
         if ($this->actor?->category === AccountCategory::Member && $this->actor->isEligible()) {
-            $pages += ['profile.basic' => 'ai.aiMemberPage', 'profile.tutor' => 'ai.aiTutorPage', 'bookmarks.index' => 'market.savedTutors', 'agreements.index' => 'agreements.agTitle'];
+            $pages += ['profile.basic' => 'ai.aiMemberPage', 'profile.tutor' => 'ai.aiTutorPage', 'bookmarks.index' => 'market.savedTutors', 'agreements.index' => 'agreements.agTitle', 'bookings.index' => 'bookings.bkTitle'];
             $pages += ParticipationGuidance::PAGES;
         }
         if ($this->actor?->privilegedReady()) {

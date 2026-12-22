@@ -10,4 +10,5 @@ return [
     'dsLocation' => 'Choose a valid area or location and distance.',
     'dsKeyword' => 'Use up to 100 characters and leave out private locations.',
     'dsNearest' => 'Choose an area or use your location to sort by distance.',
+    'dsDate' => 'Choose a future date and both times. Leave the weekday blank.',
 ];

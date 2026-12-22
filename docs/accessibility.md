@@ -75,12 +75,23 @@ The browser runner's `features` suite checks these operations with the assistant
 - Open the bell by keyboard. Check the accessible unread count, retry on failure, focus return on Escape, opening a notice and marking all read.
 - Toggle a support choice with Space. Check the skip link preserves unsaved choices. Save and check persistence after a reload.
 
+## Booking and calendar checks
+
+Use the [isolated booking scenarios](privileged-identities.md#try-the-booking-scenarios) with a keyboard, a screen reader and a touch device. Repeat at 320 CSS pixels with 200% text, increased spacing and high contrast.
+
+1. Open **My bookings**. Change the date and filter by status. Check the announced range and the local time zone. On a wide screen, activate a day in the month or week grid and check focus reaches the date heading. Narrow layouts show the same lessons in a dated list. Every action is available through the list without dragging.
+2. From an accepted agreement, check the selected payment groups, lessons and amounts. Open the confirmation, press Escape and verify focus returns. Confirm once and check the reservation deadline is readable without repeated countdown announcements.
+3. Propose a new time. Enter an invalid date and follow the error link. Compare the current and proposed lessons when the panels stack. If the proposed time becomes unavailable, check that the conflict is announced and the original lesson remains visible.
+4. Open cancellation. Check the affected lessons, required reason and review conditions. Cancel the dialog before testing a confirmed decision. Verify the outcome is clear in words and focus reaches the result.
+
+The [booking browser journey](../tests/Browser/bookings.mjs) checks Chromium semantics, contrast and reflow. Spoken announcements and physical touch behavior still need human verification.
+
 ## Future features and media
 
 Follow the [six-language workflow](localization.md). Mark passages in another language with `lang`. Use the same controls and themes across roles. Check dynamic translation eligibility and define permitted assistant actions separately. Enforce authentication, authorization and consent on the server. Provide a direct keyboard path for every action.
 
 - Offer address search with a results list for maps.
-- Use labelled choices for booking slots and a table with row and column headings for tutor comparisons.
+- Use a table with row and column headings for tutor comparisons.
 - Use [AccessibleMedia](../resources/js/components/shared/accessible-media.tsx) for recorded video. Supply accurate caption tracks, a transcript and descriptions of essential visuals. Provide text alternatives for audio. Check caption readability, keyboard playback and accessible playback status on target devices.
 - Google Meet remains the external meeting provider. Verify any claimed capabilities with the actual provider setup. BoruTutor provides no built-in conferencing or automatic recording.
 

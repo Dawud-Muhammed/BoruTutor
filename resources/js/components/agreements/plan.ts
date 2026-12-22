@@ -1,20 +1,15 @@
+import { shift } from '@/lib/calendar';
 import type { Desk, Lesson, Terms } from './types';
-
-export function shift(iso: string, days: number) {
-    const date = new Date(iso + 'T00:00:00Z');
-    date.setUTCDate(date.getUTCDate() + days);
-    return date.toISOString().slice(0, 10);
-}
 
 // The accepted offer has a duration and proposed hours, not dated occurrences.
 // Start from requested weekdays. The parties review each date before publishing.
-export function initial(desk: Desk): Terms {
+export function initial(desk: Desk, maxLessons: number): Terms {
     const existing = desk.draft ?? desk.history[0]?.terms;
     if (existing) return existing;
     const s = desk.source;
     const lessons: Lesson[] = [];
     let date = s.start;
-    for (let i = 0; i < Math.min(128, s.sessions); i++) {
+    for (let i = 0; i < Math.min(maxLessons, s.sessions); i++) {
         for (
             let d = 0;
             d < 6 &&

@@ -51,14 +51,21 @@ final readonly class DemoAgreementHires
         } elseif ($title === 'Support practice') {
             $request['private_support'] = 'Keep this fictional author note private.';
         }
+
+        return $this->hire($creator, $customer, $tutor, $request);
+    }
+
+    /** @param array<string,mixed> $request */
+    public function hire(User $creator, User $customer, User $tutor, array $request): TutoringRequest
+    {
         $record = $this->requests->open($creator, $request);
         if ($record->target_id) {
             $this->offers->direct($record, $tutor);
             $proposal = DB::table('tutor_proposals')->where('request_id', $record->id)->sole()->id;
         } else {
             $proposal = $this->submit->execute($tutor, $record, 1, null, 0, [
-                'amount' => $request['amount'], 'unit' => $unit, 'minutes' => 90, 'sessions' => $request['sessions'], 'frequency' => $request['frequency'],
-                'schedule' => $week ? 'Monday and Wednesday at 16:00' : 'Monday at 16:00',
+                'amount' => $request['amount'], 'unit' => $request['unit'], 'minutes' => $request['duration'] ?? 90, 'sessions' => $request['sessions'], 'frequency' => $request['frequency'],
+                'schedule' => isset($request['start']) ? $request['start_date'].' at '.$request['start'] : ($request['unit'] === 'week' ? 'Monday and Wednesday at 16:00' : 'Monday at 16:00'),
                 'approach' => 'Work through examples together.', 'message' => 'We can review the steps as we go.',
                 'clarification' => null, 'per_person' => false, 'format' => $request['format'] ?? 'formatOnline', 'support' => [],
             ]);

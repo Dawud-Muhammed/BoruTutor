@@ -112,6 +112,7 @@ export function Filters({
                         !!(
                             draft.method ||
                             draft.day ||
+                            draft.date ||
                             draft.start ||
                             draft.end ||
                             draft.support?.length

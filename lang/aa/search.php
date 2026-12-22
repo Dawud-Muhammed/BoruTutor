@@ -10,4 +10,5 @@ return [
     'dsLocation' => 'Massowte baaxo hinnay arac kee xerá doorit.',
     'dsKeyword' => '100 fidalah fanah xoqoysim. Kaxxam sirri kinnih yan arac maki.',
     'dsNearest' => 'Xeráh tartiibisamkeh baaxo doorit hinnay ku arac xoqoysim.',
+    'dsDate' => 'Yemeete wayte ayro kee namma saaqatat doorit. Ayyaamih ayro foyya hay.',
 ];
